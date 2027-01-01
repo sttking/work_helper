@@ -5,6 +5,7 @@ quvi-data 에 '내 DB' 를 처음 연결한다 — 첫 DB Source + Universe 를 
   python setup_data.py db-types
   python setup_data.py connect --universe my-data --db-type POSTGRESQL --host localhost --port 15432 \
          --database sample --schema public --db-user quvi --db-password-env DB_PASSWORD [--test-only]
+  python setup_data.py add --universe my-work ... (connect 와 같은 인자)   두 번째 DB 부터: 콘솔 API 로 DB Source + 새 Universe
   python setup_data.py tables                       들여올 수 있는 테이블 목록
   python setup_data.py import orders customers      테이블 들여오기 (없으면 전부)
 
@@ -84,6 +85,18 @@ def main():
     s.add_argument("--db-user", required=True)
     s.add_argument("--db-password-env", required=True, help="비밀번호가 든 환경 변수(또는 .env.local 키) 이름")
     s.add_argument("--test-only", action="store_true")
+    # 두 번째 DB 부터는 설치(/setup) 길이 닫힌다 — 운영자 콘솔 API 로 DB Source 를 만들고 새 Universe 를 조립해 나를 거기에 세운다.
+    s = sub.add_parser("add", help="이미 설치가 끝난 뒤 다른 DB 를 새 Universe 로 붙인다 (System Admin)")
+    s.add_argument("--universe", required=True)
+    s.add_argument("--db-type", required=True)
+    s.add_argument("--host", required=True)
+    s.add_argument("--port", type=int, required=True)
+    s.add_argument("--database", required=True)
+    s.add_argument("--schema", default="")
+    s.add_argument("--sid", default="")
+    s.add_argument("--db-user", required=True)
+    s.add_argument("--db-password-env", required=True)
+    s.add_argument("--test-only", action="store_true")
     sub.add_parser("tables")
     s = sub.add_parser("import")
     s.add_argument("names", nargs="*")
@@ -110,6 +123,31 @@ def main():
         if a.test_only or st != 200 or not (res.get("data") or {}).get("ok", res.get("success")):
             return
         show(*c.call("POST", "/setup/datasource", body))
+    elif a.cmd == "add":
+        pw = os.environ.get(a.db_password_env) or env.get(a.db_password_env)
+        if not pw:
+            sys.exit(f"[data] no value in env/.env.local for {a.db_password_env}")
+        source = {"dbType": a.db_type, "host": a.host, "port": a.port, "databaseName": a.database,
+                  "schemaName": a.schema or None, "sid": a.sid or None, "dbUserId": a.db_user, "dbUserPw": pw}
+        st, res = c.call("POST", "/db-connections/test", source)
+        print("[data] connection test:", st, json.dumps(res, ensure_ascii=False)[:600])
+        if a.test_only or st != 200 or not (res.get("data") or {}).get("ok", res.get("success")):
+            return
+        st, res = c.call("POST", "/db-connections", source)
+        if st != 200:
+            sys.exit(f"[data] DB Source 생성 실패: {st} {json.dumps(res, ensure_ascii=False)[:400]}")
+        source_id = res["data"]["id"]
+        print(f"[data] DB Source 생성: id={source_id} {res['data'].get('label')}")
+        st, res = c.call("POST", "/universes", {"name": a.universe, "dbConnectionIds": [source_id]})
+        if st != 200:
+            sys.exit(f"[data] Universe 조립 실패: {st} {json.dumps(res, ensure_ascii=False)[:400]}")
+        universe_id = res["data"]["universeId"]
+        print(f"[data] Universe 조립: id={universe_id} name={a.universe}")
+        me = env.get("QUVI_ADMIN_USER") or env.get("QUVI_AGENT_BOOTSTRAP_ADMIN_USER_ID") or "admin"
+        st, res = c.call("POST", f"/universes/{universe_id}/assign", {"targetUserId": me})
+        print(f"[data] 나({me})를 그 Universe 에 배정:", st, json.dumps(res, ensure_ascii=False)[:200])
+        print("[data] 다음: python setup_data.py tables → python setup_data.py import <테이블…>")
+        show(*c.call("GET", "/setup/state"))
     elif a.cmd == "tables":
         show(*c.call("GET", "/setup/tables"))
     elif a.cmd == "import":

@@ -31,3 +31,7 @@ llm-bridge/done/
 front/.env
 front/.env_key
 
+
+# DB 덤프 (계정·대화가 들어 있다)
+*.dump
+

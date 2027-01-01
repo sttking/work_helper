@@ -1,0 +1,7 @@
+{
+  "title": "Scaling Agents on Kubernetes with acpx and ACP — Onur Solmaz, OpenClaw",
+  "channel": "AI Engineer",
+  "upload_date": "2026-05-21T08:00:06-07:00",
+  "description": "OpenClaw receives 300 to 500 pull requests per day. Most arrive AI generated, most are not mergeable, and every one of them is signal about something broken in the codebase. Onur Solmaz built acpx to process them without him in the loop.\\n\\nacpx is a headless CLI for the Agent Client Protocol. It replaces PTY scraping with structured agent to client communication and drives sessions through a node based workflow graph: reproduce the bug, judge the implementation, check for conflicts, run a review loop, emit structured JSON. Onur runs parallel Codex sessions from Discord channels while traveling, one channel per task. The talk ends with disposable agent pods on Kubernetes, a Go operator that provisions a full compute environment per task, wires it into Slack, and tears it down when the work is done.\\n\\nSpeaker info:\\n- https://x.com/onusoz\\n- https://www.linkedin.com/in/osolmaz/\\n- https://github.com/osolmaz",
+  "url": "https://www.youtube.com/watch?v=VaS2h-dY1-4"
+}

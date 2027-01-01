@@ -1,0 +1,9 @@
+{
+  "type": "toolCall",
+  "id": "call-7",
+  "name": "ExecuteSql",
+  "state": "run",
+  "startedAt": 1765800000000,
+  "visibility": "requester",
+  "sql": "SELECT region, SUM(amount) AS sales FROM orders GROUP BY region"
+}

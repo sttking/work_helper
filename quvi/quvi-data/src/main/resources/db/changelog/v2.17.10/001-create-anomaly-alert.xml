@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        비정상 조회 알림 — 탐지 한 건이 한 행이다. 상태(확인·오탐)가 바뀌는 것은 이 표뿐이고, 규칙 설정은
+        text_store(ANOMALY_WATCH)에 둔다.
+
+        reason 은 수치만 든다(건수·시간대·기준값). 질문 본문·고객 값은 싣지 않는다 — 대화 쪽이 그 값의 사본이 되지 않게.
+        dedup_key 는 같은 탐지를 다음 점검이 다시 만들지 않게 하는 키다(Universe 안에서 유일).
+        FK 를 걸지 않는다 — 참조무결성은 app 단일 소유이고, Universe 해체가 이 표의 행을 명시 삭제한다.
+    -->
+
+    <changeSet id="v2.17.10-seq-quvi-anomaly-alert" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_anomaly_alert"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_anomaly_alert" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.17.10-create-quvi-anomaly-alert" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_anomaly_alert"/></not>
+        </preConditions>
+        <createTable tableName="quvi_anomaly_alert">
+            <column name="anomaly_alert_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_anomaly_alert">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="severity" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 걸린 일의 대표 시각(KST 벽시계). 점검이 돈 시각이 아니다. -->
+            <column name="occurred_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="detected_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 해당 대화로 이동하는 좌표 — 대표 turn 하나. -->
+            <column name="workflow_id" type="VARCHAR(255)"/>
+            <column name="session_id" type="VARCHAR(255)"/>
+            <column name="dedup_key" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reviewed_by" type="VARCHAR(255)"/>
+            <column name="reviewed_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_anomaly_alert"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.10-pk-quvi-anomaly-alert" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_anomaly_alert"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_anomaly_alert" columnNames="anomaly_alert_id"
+                       constraintName="pk_quvi_anomaly_alert"/>
+    </changeSet>
+
+    <changeSet id="v2.17.10-uq-quvi-anomaly-alert-universe-id-dedup-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_anomaly_alert"
+                                         constraintName="uq_quvi_anomaly_alert_universe_id_dedup_key"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_anomaly_alert" columnNames="universe_id, dedup_key"
+                             constraintName="uq_quvi_anomaly_alert_universe_id_dedup_key"/>
+    </changeSet>
+
+    <!-- 화면이 Universe 안에서 시간 역순으로 훑는다. -->
+    <changeSet id="v2.17.10-idx-quvi-anomaly-alert-universe-id-occurred-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_anomaly_alert_universe_id_occurred_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_anomaly_alert_universe_id_occurred_at" tableName="quvi_anomaly_alert">
+            <column name="universe_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

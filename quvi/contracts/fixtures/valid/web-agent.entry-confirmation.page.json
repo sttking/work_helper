@@ -1,0 +1,12 @@
+{
+  "type": "confirmation",
+  "id": "i7",
+  "tool": "EditDbSources",
+  "summary": [
+    "Change a DB Source"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "page": "/quvi-bot/secret-card?card=eyJqIjoiMSJ9.c2ln&server=quvi-data"
+}

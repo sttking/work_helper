@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/037-create-user-attribute.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        계정이 지닌 Request Attribute 의 값 하나. 값이 여럿인 이름은 줄이 여럿이고 value_no 가 차례다. multi_valued 는 그 이름이 목록으로
+        주어졌는가(값이 하나여도 목록이면 1) — 토큰에 글로 실을지 목록으로 실을지가 갈린다. source_cd 는 IDP·ADMIN 이고, 한 이름에 둘이
+        있으면 IDP 의 것이 선다.
+    -->
+    <changeSet id="v1.0.0-create-quring-user-attribute" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_user_attribute"/></not>
+        </preConditions>
+        <createTable tableName="quring_user_attribute">
+            <column name="attribute_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attribute_nm" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attribute_value" type="${quring.human.varchar}(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="multi_valued" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_user_attribute"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-user-attribute" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_user_attribute"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_user_attribute" columnNames="attribute_id"
+                       constraintName="pk_quring_user_attribute"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-user-attribute-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_user_attribute_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_user_attribute_user_id" tableName="quring_user_attribute">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

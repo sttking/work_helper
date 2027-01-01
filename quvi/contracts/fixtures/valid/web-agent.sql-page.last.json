@@ -1,0 +1,12 @@
+{
+  "columns": [
+    { "name": "region", "type": "VARCHAR" },
+    { "name": "sales", "type": "NUMERIC" }
+  ],
+  "rows": [
+    ["East", 640],
+    ["Central", 75.25]
+  ],
+  "offset": 3,
+  "rowCount": 5
+}

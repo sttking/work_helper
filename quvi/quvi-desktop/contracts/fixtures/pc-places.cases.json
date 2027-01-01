@@ -1,0 +1,538 @@
+{
+ "about": "Judging a place on the person's PC (PCF-I3, PCF-I5). The app and the file helper both pass every case. All names are made up.",
+ "pc": {
+  "home": "C:\\Users\\kim",
+  "homes": "C:\\Users",
+  "appData": "C:\\Users\\kim\\AppData",
+  "system": [
+   "C:\\Windows",
+   "C:\\Program Files",
+   "C:\\Program Files (x86)",
+   "C:\\ProgramData"
+  ],
+  "ownNames": [
+   "PC-01",
+   "192.168.0.7"
+  ]
+ },
+ "lists": {
+  "person": [
+   {
+    "path": "D:\\인사",
+    "id": "vol2:10"
+   },
+   {
+    "path": "\\\\files\\team\\급여"
+   }
+  ],
+  "deployment": [
+   {
+    "path": "C:\\Users\\kim\\Documents\\감사"
+   }
+  ]
+ },
+ "forms": [
+  {
+   "path": "C:\\Users\\kim\\a.xlsx",
+   "refused": false
+  },
+  {
+   "path": "\\\\files\\team\\a.xlsx",
+   "refused": false
+  },
+  {
+   "path": "C:/Users/kim/a.xlsx",
+   "refused": false
+  },
+  {
+   "path": "a.xlsx",
+   "refused": true
+  },
+  {
+   "path": "C:a.xlsx",
+   "refused": true
+  },
+  {
+   "path": "\\a.xlsx",
+   "refused": true
+  },
+  {
+   "path": "",
+   "refused": true
+  },
+  {
+   "path": "\\\\?\\C:\\Users\\kim\\a.xlsx",
+   "refused": true
+  },
+  {
+   "path": "\\\\.\\PhysicalDrive0",
+   "refused": true
+  },
+  {
+   "path": "\\\\?\\GLOBALROOT\\Device\\HarddiskVolumeShadowCopy1\\a",
+   "refused": true
+  },
+  {
+   "path": "\\??\\C:\\a",
+   "refused": true
+  },
+  {
+   "path": "C:\\Users\\kim\\a.txt:hidden",
+   "refused": true
+  },
+  {
+   "path": "C:\\Users\\kim\\a.txt::$DATA",
+   "refused": true
+  },
+  {
+   "path": "\\\\localhost\\C$\\Users\\kim\\AppData\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\127.0.0.1\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\PC-01\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\pc-01\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\192.168.0.7\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "//localhost/share/a",
+   "refused": true
+  },
+  {
+   "path": "\\\\files\\D$\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\wsl$\\Ubuntu\\home\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\wsl.localhost\\Ubuntu\\home\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\files\\team\\@GMT-2026.12.01-00.00.00\\a",
+   "refused": true
+  },
+  {
+   "path": "C:\\Users\\kim\\CON",
+   "refused": true
+  },
+  {
+   "path": "C:\\Users\\kim\\a\u0000.txt",
+   "refused": true
+  },
+  {
+   "path": "\\\\localhost.\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\127.1\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\127.1.\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\0x7f.1\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\0177.0.0.1\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\2130706433\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\0.0.0.0\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\127.0.0.1@8080\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\0--1.ipv6-literal.net\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\0--ffff-7f00-1.ipv6-literal.net\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\PC-01.\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\pc-01@SSL\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\3232235527\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\wsl.localhost.\\share\\a",
+   "refused": true
+  },
+  {
+   "path": "\\\\192.168.0.70\\share\\a",
+   "refused": false
+  },
+  {
+   "path": "\\\\pc-011\\share\\a",
+   "refused": false
+  },
+  {
+   "path": "\\\\localhost-files\\share\\a",
+   "refused": false
+  },
+  {
+   "path": "\\\\12.7.0.1\\share\\a",
+   "refused": false
+  }
+ ],
+ "places": [
+  {
+   "what": "an ordinary file",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\Desktop\\11월 매출.xlsx",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\Desktop\\11월 매출.xlsx"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "another drive",
+   "finalPath": "\\\\?\\E:\\work\\a.docx",
+   "names": [
+    "\\\\?\\E:\\work\\a.docx"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "the desktop moved into OneDrive",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\OneDrive\\바탕 화면\\a.xlsx",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\OneDrive\\바탕 화면\\a.xlsx"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "the shared home",
+   "finalPath": "\\\\?\\C:\\Users\\Public\\Documents\\a.xlsx",
+   "names": [
+    "\\\\?\\C:\\Users\\Public\\Documents\\a.xlsx"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "application data",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\AppData\\Roaming\\Mail\\a.db",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\AppData\\Roaming\\Mail\\a.db"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "application data in another case",
+   "finalPath": "\\\\?\\c:\\users\\KIM\\appdata\\local\\a",
+   "names": [
+    "\\\\?\\c:\\users\\KIM\\appdata\\local\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "a dot folder of the home",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\.ssh\\config",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\.ssh\\config"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "a dot file of the home",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\.gitconfig",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\.gitconfig"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "a dot folder elsewhere",
+   "finalPath": "\\\\?\\D:\\src\\.github\\a.yml",
+   "names": [
+    "\\\\?\\D:\\src\\.github\\a.yml"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "a name that only begins like the closed one",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\AppDataOld\\a.txt",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\AppDataOld\\a.txt"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "the account's registry file",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\NTUSER.DAT",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\NTUSER.DAT"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "another person's home",
+   "finalPath": "\\\\?\\C:\\Users\\lee\\Desktop\\a.txt",
+   "names": [
+    "\\\\?\\C:\\Users\\lee\\Desktop\\a.txt"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "certificates on a stick",
+   "finalPath": "\\\\?\\F:\\NPKI\\KICA\\signPri.key",
+   "names": [
+    "\\\\?\\F:\\NPKI\\KICA\\signPri.key"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "certificates deep in a folder",
+   "finalPath": "\\\\?\\D:\\backup\\2025\\npki\\a.der",
+   "names": [
+    "\\\\?\\D:\\backup\\2025\\npki\\a.der"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "the system",
+   "finalPath": "\\\\?\\C:\\Windows\\System32\\config\\SAM",
+   "names": [
+    "\\\\?\\C:\\Windows\\System32\\config\\SAM"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "programs",
+   "finalPath": "\\\\?\\C:\\Program Files (x86)\\App\\a.ini",
+   "names": [
+    "\\\\?\\C:\\Program Files (x86)\\App\\a.ini"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "the recycle bin",
+   "finalPath": "\\\\?\\D:\\$Recycle.Bin\\S-1-5-21\\$R1.xlsx",
+   "names": [
+    "\\\\?\\D:\\$Recycle.Bin\\S-1-5-21\\$R1.xlsx"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "volume information",
+   "finalPath": "\\\\?\\D:\\System Volume Information\\a",
+   "names": [
+    "\\\\?\\D:\\System Volume Information\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "a Linux distribution's files",
+   "finalPath": "\\\\?\\UNC\\wsl.localhost\\Ubuntu\\home\\kim\\a",
+   "names": [
+    "\\\\?\\UNC\\wsl.localhost\\Ubuntu\\home\\kim\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "this PC as a server",
+   "finalPath": "\\\\?\\UNC\\PC-01\\share\\a.xlsx",
+   "names": [
+    "\\\\?\\UNC\\PC-01\\share\\a.xlsx"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "the person's folder",
+   "finalPath": "\\\\?\\D:\\인사\\2026\\평가.xlsx",
+   "names": [
+    "\\\\?\\D:\\인사\\2026\\평가.xlsx"
+   ],
+   "ids": null,
+   "closed": "person"
+  },
+  {
+   "what": "the person's folder itself",
+   "finalPath": "\\\\?\\D:\\인사",
+   "names": [
+    "\\\\?\\D:\\인사"
+   ],
+   "ids": null,
+   "closed": "person"
+  },
+  {
+   "what": "the person's folder, renamed after it was closed",
+   "finalPath": "\\\\?\\D:\\인사 (옛것)\\평가.xlsx",
+   "names": [
+    "\\\\?\\D:\\인사 (옛것)\\평가.xlsx"
+   ],
+   "ids": [
+    "vol2:77",
+    "vol2:10"
+   ],
+   "closed": "person"
+  },
+  {
+   "what": "a sibling of it",
+   "finalPath": "\\\\?\\D:\\인사이동 공지.docx",
+   "names": [
+    "\\\\?\\D:\\인사이동 공지.docx"
+   ],
+   "ids": [
+    "vol2:5"
+   ],
+   "closed": null
+  },
+  {
+   "what": "the deployment's folder",
+   "finalPath": "\\\\?\\C:\\Users\\kim\\Documents\\감사\\a.xlsx",
+   "names": [
+    "\\\\?\\C:\\Users\\kim\\Documents\\감사\\a.xlsx"
+   ],
+   "ids": null,
+   "closed": "deployment"
+  },
+  {
+   "what": "a hard link to a closed file",
+   "finalPath": "\\\\?\\D:\\공용\\a.xlsx",
+   "names": [
+    "D:\\공용\\a.xlsx",
+    "D:\\인사\\평가.xlsx"
+   ],
+   "ids": null,
+   "closed": "other-name"
+  },
+  {
+   "what": "a hard link whose names cannot be read",
+   "finalPath": "\\\\?\\D:\\공용\\a.xlsx",
+   "names": null,
+   "ids": null,
+   "closed": "other-name"
+  },
+  {
+   "what": "the closed folder on the share",
+   "finalPath": "\\\\?\\UNC\\files\\team\\급여\\12월.xlsx",
+   "names": [
+    "\\\\?\\UNC\\files\\team\\급여\\12월.xlsx"
+   ],
+   "ids": null,
+   "closed": "person"
+  },
+  {
+   "what": "the same share, another folder",
+   "finalPath": "\\\\?\\UNC\\FILES\\Team\\공지\\a.docx",
+   "names": [
+    "\\\\?\\UNC\\FILES\\Team\\공지\\a.docx"
+   ],
+   "ids": null,
+   "closed": null
+  },
+  {
+   "what": "another share, which may be the same place",
+   "finalPath": "\\\\?\\UNC\\files\\all\\a.xlsx",
+   "names": [
+    "\\\\?\\UNC\\files\\all\\a.xlsx"
+   ],
+   "ids": null,
+   "closed": "unsure"
+  },
+  {
+   "what": "another server's name, which may be the same place",
+   "finalPath": "\\\\?\\UNC\\files.example.com\\team\\급여\\12월.xlsx",
+   "names": [
+    "\\\\?\\UNC\\files.example.com\\team\\급여\\12월.xlsx"
+   ],
+   "ids": null,
+   "closed": "unsure"
+  },
+  {
+   "what": "a file the system names only by its device",
+   "finalPath": "\\\\?\\GLOBALROOT\\Device\\X\\a",
+   "names": [
+    "\\\\?\\GLOBALROOT\\Device\\X\\a"
+   ],
+   "ids": null,
+   "closed": "form"
+  },
+  {
+   "what": "this PC by a short form of its loopback address",
+   "finalPath": "\\\\?\\UNC\\127.1\\Users\\kim\\AppData\\a",
+   "names": [
+    "\\\\?\\UNC\\127.1\\Users\\kim\\AppData\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "this PC by its name with a trailing dot",
+   "finalPath": "\\\\?\\UNC\\PC-01.\\Users\\kim\\AppData\\a",
+   "names": [
+    "\\\\?\\UNC\\PC-01.\\Users\\kim\\AppData\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "this PC by its address as one number",
+   "finalPath": "\\\\?\\UNC\\3232235527\\Users\\kim\\AppData\\a",
+   "names": [
+    "\\\\?\\UNC\\3232235527\\Users\\kim\\AppData\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  },
+  {
+   "what": "this PC by an IPv6 address that holds its loopback one",
+   "finalPath": "\\\\?\\UNC\\0--ffff-7f00-1.ipv6-literal.net\\Users\\kim\\AppData\\a",
+   "names": [
+    "\\\\?\\UNC\\0--ffff-7f00-1.ipv6-literal.net\\Users\\kim\\AppData\\a"
+   ],
+   "ids": null,
+   "closed": "always"
+  }
+ ]
+}

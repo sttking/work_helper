@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 어느 head 를 쓰는지는 Version 의 node 설정이 가리킨다 — head 행의 켜짐 표시는 더 읽지 않는다 -->
+    <changeSet id="v3.0.11-drop-decision-head-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_decision_head" columnName="enabled"/>
+        </preConditions>
+        <dropColumn tableName="quvi_decision_head" columnName="enabled"/>
+    </changeSet>
+
+</databaseChangeLog>

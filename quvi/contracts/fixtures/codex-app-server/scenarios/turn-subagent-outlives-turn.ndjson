@@ -1,0 +1,42 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.179.0 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"start it and go on"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"start it and go on"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"start it and go on","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'start it and go on'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"start it and go on","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'start it and go on'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"c1","kind":"started","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"c1","kind":"started","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.started t1 task c1 't1' run"}
+{"notify":{"method":"turn/started","params":{"threadId":"th-a","turn":{"id":"ta","items":[],"status":"inProgress","error":null}}}}
+{"notify":{"method":"item/started","params":{"threadId":"th-a","turnId":"ta","item":{"type":"commandExecution","id":"cc1","command":"ls","cwd":"/work","status":"inProgress","commandActions":[],"aggregatedOutput":null,"exitCode":null,"startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"out":"item.started t1 toolCall cc1 commandExecution running parent=c1"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"completed","error":null}}}}
+{"out":"item.completed t1 toolCall cc1 commandExecution failed '{\"success\":false,\"error\":{\"code\":\"RESULT_UNKNOWN\",\"message\":\"The turn ended first; the result is unknown.\"}}' code=RESULT_UNKNOWN parent=c1"}
+{"out":"item.completed t1 task c1 't1' stopped"}
+{"out":"turn.completed t1 COMPLETED"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-a","turn":{"id":"ta","items":[],"status":"completed","error":null}}}}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"subagent-completed-ta","kind":"completed","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"subagent-completed-ta","kind":"completed","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"call":{"say":"again"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"again"}]}}}
+{"result":{"turn":{"id":"t2","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t2","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t2"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t2","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"c2","kind":"interacted","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t2","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"c2","kind":"interacted","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.started t2 task c2 't1' run"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t2","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"subagent-completed-ta2","kind":"completed","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t2","item":{"type":"subAgentActivity","model":null,"reasoningEffort":null,"id":"subagent-completed-ta2","kind":"completed","agentThreadId":"th-a","agentPath":"/root/t1","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t2 task c2 't1' ok"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t2","items":[],"status":"completed","error":null}}}}
+{"out":"turn.completed t2 COMPLETED"}

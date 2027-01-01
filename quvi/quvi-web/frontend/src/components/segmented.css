@@ -1,0 +1,126 @@
+/* 하나 고르기(짧은 값) — 기간 프리셋·창 길이처럼 한 칸의 값 몇 개를 한 덩어리로. 선택지는 링크든 button 이든 된다. */
+
+/* 버튼 여럿을 나란히 두면 각각 다른 일로 읽힌다 — 이것은 한 칸의 값이다. 높이는 `admin-filters` 가 내건
+   `--admin-filter-control-height` 를 읽어 조건 줄의 입력칸과 같은 띠에 선다. 고른 칸은 파랗게 칠하지 않고 한 겹 떠오른다. */
+.segmented {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  height: var(--admin-filter-control-height, 2.375rem);
+  background: var(--fill-hover);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+}
+
+.segmented__option {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 3px);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+
+.segmented__option:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.segmented__option:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.segmented__option:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 1px;
+}
+
+/* 활성은 `--active` 하나로만 말한다 — 두 클래스를 번갈아 달면 둘 다 없는/있는 상태가 생긴다. */
+.segmented__option--active,
+.segmented__option--active:hover {
+  background: var(--fill-surface);
+  color: var(--text-brand);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised), 0 0 0 1px var(--border-line);
+}
+
+/* 골라도 남는 것이 없는 칸 — 고를 수는 있어 막힌 칸(:disabled)과 달리 올리면 또렷해진다. */
+.segmented__option--faint:not(:hover, :focus-visible) {
+  opacity: 0.6;
+}
+
+/* 선택지 이름 뒤의 건수 — 모르는 동안은 기다림(–)을 적는다(0 과 「모름」은 다르다). 세 자리는 기다림일 때도 비워 둔다 —
+   건수가 와서 칩이 길어지면 줄 뒤의 조작이 밀려 누르려던 자리를 빗나간다. */
+.segmented__count {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: center;
+  margin-left: 0.3rem;
+  color: var(--text-tertiary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.segmented__count:empty {
+  display: none;
+}
+
+/* 선택지가 많아 좁은 폭에서 한 줄을 넘는 줄 — 옆으로 밀지 않고 다음 줄로 꺾는다. 밀어야 닿는 끝 칸은 있는 줄 모른다. */
+.segmented--wrap {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--admin-filter-control-height, 2.375rem);
+}
+
+.segmented--wrap .segmented__option {
+  min-height: calc(var(--admin-filter-control-height, 2.375rem) - 8px);
+}
+
+/* 조건 줄 밖의 작은 자리(요약 줄의 창 길이). */
+.segmented--sm {
+  height: 1.75rem;
+  padding: 2px;
+}
+
+.segmented--sm .segmented__option {
+  padding: 0 0.5rem;
+  font-size: var(--type-micro);
+}
+
+/* 아래 목록 전체를 갈아 끼우는 고름 — 놓인 자리의 폭을 다 쓰고 칸이 그 폭을 똑같이 나눈다. */
+.segmented--full {
+  display: flex;
+  height: auto;
+  padding: 4px;
+  background: var(--fill-surface);
+  border-radius: var(--radius-card);
+}
+
+.segmented--full .segmented__option {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.25rem;
+  font-size: var(--type-body);
+  color: var(--text-secondary);
+}
+
+.segmented--full .segmented__option--active,
+.segmented--full .segmented__option--active:hover {
+  background: var(--fill-selected);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+.segmented--full .segmented__count {
+  min-width: 2ch;
+  color: inherit;
+}

@@ -1,0 +1,20 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"refreshTurnCredentials","id":"r2","token":"qrt1.turn-a","toolsOff":["SearchWeb","delegate"]}}
+{"out":{"type":"refreshed","id":"r2","applied":true}}
+{"in":{"op":"say","id":"r3","text":"hello"}}
+{"out":{"type":"said","id":"r3","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"hello","joined":false}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"ok","usage":{}}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}
+{"expect":{"query":{"sessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","disallowedTools":["EnterPlanMode","ExitPlanMode","RemoteTrigger","SavePlugin","SendToProject","SendToProjectContext","PushNotification","CronCreate","CronDelete","CronList","ScheduleWakeup","WebSearch","WebFetch","Agent","Workflow"]}}}
+{"in":{"op":"refreshTurnCredentials","id":"r4","token":"qrt1.turn-b"}}
+{"out":{"type":"refreshed","id":"r4","applied":true}}
+{"in":{"op":"say","id":"r5","text":"and now?"}}
+{"out":{"type":"said","id":"r5","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t2"}}
+{"out":{"type":"item.completed","turnId":"t2","item":{"type":"userMessage","id":"u2","text":"and now?","joined":false}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"ok","usage":{}}}
+{"out":{"type":"turn.completed","turnId":"t2","status":"completed"}}
+{"expect":{"query":{"resume":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","disallowedTools":["EnterPlanMode","ExitPlanMode","RemoteTrigger","SavePlugin","SendToProject","SendToProjectContext","PushNotification","CronCreate","CronDelete","CronList","ScheduleWakeup"]}}}

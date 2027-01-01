@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람 확언 origin — 파일이 아니라 사람이 쓴 본문 자체가 정본인 origin.
+        도메인 의도·invariant 는 docs/spec/external_knowledge.md I36, 결정 서사는 ADR 0086 D2.
+
+        ⚠️ source_type 에 값을 더하지 않고 별도 칸을 두는 이유 — 두 컬럼의 독자가 다르다.
+        source_type 은 "정본이 어디 살고 그래서 다시 읽으러 갈 것인가"(custody)에 답하고, 그 컬럼을
+        읽는 코드는 전부 정비 스케줄러다(findBySourceTypeNot(UPLOAD) · isLiveMirror() · live-mirror
+        갱신 · 이동 재매칭). attested 는 "왜 근거가 되는가"(authority)에 답하고 충실성 검사가 읽는다.
+        SOURCE_ATTESTED 를 만들면 권위 종류를 하나 더할 때마다 정비 쪽 분기가 함께 바뀐다
+        (findBySourceTypeNotIn(UPLOAD, ATTESTED, ...) 로 목록이 자란다). 무인 점검의 토글 하나를
+        "언제 읽으러 가나" × "사람 없이 어디까지" 두 축으로 쪼갠 것(ADR 0072)과 같은 판별이다.
+
+        지금 조합은 셋뿐이다 — 확언은 항상 파일이 없어 custody 가 늘 UPLOAD 다. 직교성은 잠재적이고,
+        결정의 근거는 조합 수가 아니라 독자가 다르다는 것이다.
+
+        타입은 같은 테이블의 promoted 와 맞춘다(BOOLEAN — Liquibase 가 방언별로 번역한다).
+    -->
+
+    <changeSet id="v2.8.0-add-ek-origin-attested" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_origin" columnName="attested"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_origin">
+            <column name="attested" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

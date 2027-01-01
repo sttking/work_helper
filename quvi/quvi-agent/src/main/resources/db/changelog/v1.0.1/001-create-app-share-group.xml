@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Group 지정 공유(GROUPS)의 Group 한 줄 — 앱·Group 마다 하나, sort_order 는 고른 순서다. 받는 계정을 앱마다 한 줄씩 두는
+        quring_app_share_target 과 같은 모양이다: Group 을 지울 때 그 Group 을 고른 앱을 찾으려면 group_id 로 찾아야 해서 앱 줄의 열 하나에
+        담지 않는다. group_id 는 quring_group 을 가리키지만 FK 를 두지 않는다 — Group 을 지우면 앱이 이 줄을 지운다.
+    -->
+    <changeSet id="v1.0.1-create-quring-app-share-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_app_share_group"/></not>
+        </preConditions>
+        <createTable tableName="quring_app_share_group">
+            <column name="app_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_app_share_group"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.1-pk-quring-app-share-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_share_group"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_share_group" columnNames="app_id,group_id"
+                       constraintName="pk_quring_app_share_group"/>
+    </changeSet>
+    <!-- Group 을 지울 때 그 Group 을 고른 앱을 찾는다. -->
+    <changeSet id="v1.0.1-idx-quring-app-share-group-group-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_app_share_group_group_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_app_share_group_group_id" tableName="quring_app_share_group">
+            <column name="group_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

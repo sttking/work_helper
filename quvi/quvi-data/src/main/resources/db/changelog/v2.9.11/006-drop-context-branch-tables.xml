@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        오버레이 표를 걷는다 (ADR 0096 D2). 003 이 이 표들을 읽어 branch 값을 옮긴 뒤이므로 여기서
+        지워도 잃는 것이 없다 — 순서가 계약이다.
+
+        본문 정리가 먼저다: 표를 먼저 지우면 text_store 행을 찾을 키(오버레이 행의 id)를 잃는다.
+        참조무결성은 app 이 단독 소유하므로 저장소 연쇄 삭제에 기대지 않는다.
+
+        rollback 이 비어 있는 이유: 되돌리려면 표를 다시 만드는 것으로는 부족하고 그 안에 있던 값을
+        복원해야 하는데, 그 값은 이제 버전 행 안에 녹아 있어 어느 것이 오버레이에서 온 것인지 구별할
+        수 없다. 되돌리려면 백업에서 온다.
+    -->
+
+    <changeSet id="v2.9.11-delete-context-branch-text-store" author="claude">
+        <sql>
+            DELETE FROM quvi_text_store
+             WHERE entity_type IN ('PROMPT_BRANCH', 'AGENT_CUSTOM_CONTEXT_BRANCH')
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-table-quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_prompt_branch"/></preConditions>
+        <dropTable tableName="quvi_prompt_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-table-quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_tool_branch"/></preConditions>
+        <dropTable tableName="quvi_tool_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-table-quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_response_format_branch"/></preConditions>
+        <dropTable tableName="quvi_response_format_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-table-quvi_agent_custom_context_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_agent_custom_context_branch"/></preConditions>
+        <dropTable tableName="quvi_agent_custom_context_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-sequence-seq_quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_prompt_branch"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_prompt_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-sequence-seq_quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_tool_branch"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_tool_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-sequence-seq_quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_response_format_branch"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_response_format_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-sequence-seq_quvi_agent_custom_context_branch" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_agent_custom_context_branch"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_agent_custom_context_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

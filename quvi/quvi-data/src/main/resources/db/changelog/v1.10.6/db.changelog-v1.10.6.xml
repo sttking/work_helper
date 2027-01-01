@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v1.10.6/001-migrate-workflow-input-question-to-textstore.xml"/>
+    <include file="db/changelog/v1.10.6/002-migrate-session-question-to-textstore.xml"/>
+    <include file="db/changelog/v1.10.6/003-migrate-sqlbookmark-original-question-to-textstore.xml"/>
+    <include file="db/changelog/v1.10.6/004-migrate-sqltest-input-question-to-textstore.xml"/>
+    <include file="db/changelog/v1.10.6/005-migrate-testrunresult-input-question-to-textstore.xml"/>
+    <include file="db/changelog/v1.10.6/006-migrate-customreport-user-question-to-textstore.xml"/>
+</databaseChangeLog>

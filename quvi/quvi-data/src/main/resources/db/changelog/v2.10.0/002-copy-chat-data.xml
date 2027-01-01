@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옛 브라우저-계층 테이블에서 정본으로 복사. 옛 테이블은 지우지 않는다.
+
+        세 갈래를 각각 다른 장치로 건다:
+          · 옛 테이블이 없다(신규 설치)  → 아래 changeSet 마다 tableExists + MARK_RAN
+          · 두 번 삽입되지 않는다        → INSERT 안의 NOT EXISTS (키 기준)
+          · 옛 스키마가 너무 낡았다      → 아래 파일 레벨 HALT
+
+        컷오버 창: 이 복사는 quvi 기동 때 한 번 돈다. 그 순간 옛 브라우저 계층이 아직 떠서 옛
+        테이블에 쓰고 있으면 그 뒤 쓰기는 안 넘어온다. 옛 테이블을 남기므로 아래 NOT EXISTS 가
+        그대로 델타 복사 장치가 된다 — 필요하면 다음 버전에서 같은 INSERT 를 한 번 더 돌려 줍는다.
+
+        벤더 분기가 없다: 재조립 없이 행을 그대로 옮기므로 집계 함수가 안 쓰인다.
+    -->
+
+    <!--
+        트립와이어는 *없어야 할 것이 있는지* 로만 쓴다. session_message 가 살아 있으면 그 배포는
+        브라우저 계층의 rename(v1.0.7) 이전이라, 여기 tableExists(chat_message) 가 거짓이 되어
+        조용히 MARK_RAN 되고 데이터가 고아가 된다. 그래서 기동을 세운다.
+
+        반대로 "있어야 할 것이 있는지"(예: columnExists) 로 걸면 아무것도 없는 신규 설치가
+        전부 기동 불가가 된다 — 조건이 거짓이라 HALT 한다.
+
+        ⚠ 여기서 세우는 것은 최후의 수단이지 일상적인 안내가 아니다. 브라우저 계층은 더 이상
+        자기 스키마를 못 올린다(그쪽 Liquibase 가 없어졌다) — 세우면 개명을 손으로 도는 수밖에
+        없고, 그 SQL 은 docs/liquibase/web_quvi_v1.0.7_pg/ 에 있다. 그 값이 큰 만큼, 메울 수
+        있는 간극은 여기서 메운다 — 아래 신고 복사의 두 갈래가 그 예다.
+    -->
+    <preConditions onFail="HALT" onFailMessage="브라우저 계층 스키마가 너무 낡았다(session_message 존재). docs/liquibase/web_quvi_v1.0.7_pg/ 의 SQL 을 순서대로 한 번 적용한 뒤 다시 기동할 것.">
+        <not><tableExists tableName="session_message"/></not>
+    </preConditions>
+
+    <changeSet id="v2.10.0-copy-chat-message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="chat_message"/>
+        </preConditions>
+        <!--
+            created_at 은 옛 테이블에서 nullable 이었다(기본값이 채워 실제 NULL 은 없을 것으로 보지만,
+            여기서 터지면 원인을 찾기 어려운 자리라 COALESCE 로 막는다).
+        -->
+        <sql>
+            INSERT INTO quvi_chat_message (message_id, session_id, role, created_at)
+            SELECT m.message_id, m.session_id, m.role, COALESCE(m.created_at, CURRENT_TIMESTAMP)
+              FROM chat_message m
+             WHERE NOT EXISTS (
+                   SELECT 1 FROM quvi_chat_message q WHERE q.message_id = m.message_id)
+        </sql>
+    </changeSet>
+
+    <!--
+        신고만 두 갈래다 — 옛 표에 축 컬럼이 있느냐로 갈린다.
+
+        축(universe_id)은 브라우저 계층 v1.0.8 에서 붙었고 그 전 형상엔 domain_name 만 있다.
+        컬럼이 없는 배포에서 이 복사가 그 이름을 지목하면 기동이 깨지는데, 그 배포가 스스로
+        고칠 방법이 이제 없다 — 그래서 세우는 대신 <b>여기서 축을 지어 넣는다</b>.
+
+        짓는 규칙은 v1.0.8 의 백필과 같다: 신고 행의 user_id → quvi_setting.universe_id.
+        quvi_setting 은 user_id 가 UNIQUE 라 사용자당 축이 하나이므로 이 사상은 모호하지 않다.
+        domain_name 을 거치지 않는 이유도 같다 — 한 도메인이 축 여럿에 대응하는 배포에서
+        갈라진다. 설정이 없는 사용자의 신고는 축이 빈 채로 남는다(백필도 그랬다): 그 신고는
+        master 에게만 보인다.
+
+        quvi_setting 은 quvi 소유 표이고 이 파일보다 앞선 버전이 세운다 — 같은 기동의 앞쪽에서
+        이미 만들어져 있다.
+    -->
+    <changeSet id="v2.10.0-copy-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="chat_voc"/>
+                <columnExists tableName="chat_voc" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_chat_voc
+                   (voc_id, user_id, universe_id, workflow_id, session_id, registered_at, answered_at)
+            SELECT v.voc_id, v.user_id, v.universe_id, v.workflow_id, v.session_id,
+                   v.registered_at, v.answered_at
+              FROM chat_voc v
+             WHERE NOT EXISTS (
+                   SELECT 1 FROM quvi_chat_voc q WHERE q.voc_id = v.voc_id)
+        </sql>
+    </changeSet>
+
+    <!--
+        ⚠ 위 갈래와 배타다. 둘 다 tableExists(chat_voc) 를 요구하므로 옛 표가 없으면 둘 다
+        MARK_RAN 이고, 있으면 컬럼 유무가 정확히 하나를 고른다.
+    -->
+    <changeSet id="v2.10.0-copy-chat-voc-without-axis-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="chat_voc"/>
+                <not><columnExists tableName="chat_voc" columnName="universe_id"/></not>
+            </and>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_chat_voc
+                   (voc_id, user_id, universe_id, workflow_id, session_id, registered_at, answered_at)
+            SELECT v.voc_id, v.user_id,
+                   (SELECT s.universe_id FROM quvi_setting s WHERE s.user_id = v.user_id),
+                   v.workflow_id, v.session_id, v.registered_at, v.answered_at
+              FROM chat_voc v
+             WHERE NOT EXISTS (
+                   SELECT 1 FROM quvi_chat_voc q WHERE q.voc_id = v.voc_id)
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.10.0-copy-chat-user-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="chat_user_setting"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_chat_user_setting
+                   (setting_id, user_id, setting_key, setting_value, updated_at)
+            SELECT s.setting_id, s.user_id, s.setting_key, s.setting_value,
+                   COALESCE(s.updated_at, CURRENT_TIMESTAMP)
+              FROM chat_user_setting s
+             WHERE NOT EXISTS (
+                   SELECT 1 FROM quvi_chat_user_setting q WHERE q.setting_id = s.setting_id)
+        </sql>
+    </changeSet>
+
+    <!--
+        본문은 마지막이다 — FK 를 켠 배포에서 부모(발화 기록·VoC)가 먼저 있어야 한다.
+
+        entity_type 을 열거로 좁힌다. 'SESSION' 행은 옛 세션 테이블이 정본으로 흡수될 때
+        읽히고 지워지지 않은 잔여물이고, 그 enum 상수는 지금 아무도 안 쓴다 — 옮길 이유가 없다.
+    -->
+    <changeSet id="v2.10.0-copy-chat-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="chat_text_store"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_chat_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT t.entity_type, t.entity_id, t.field_name, t.seq, t.content
+              FROM chat_text_store t
+             WHERE t.entity_type IN ('MESSAGE', 'VOC')
+               AND NOT EXISTS (
+                   SELECT 1 FROM quvi_chat_text_store q
+                    WHERE q.entity_type = t.entity_type
+                      AND q.entity_id   = t.entity_id
+                      AND q.field_name  = t.field_name
+                      AND q.seq         = t.seq)
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,63 @@
+/* 인용 — 설명 속 [[이름]]·[[테이블.컬럼]]. 눌러서 그 자리로 간다. 판정(깨짐·가려짐·그어 둠)과 가리키는 종류는 modifier 다. */
+.cite {
+  cursor: pointer;
+  border-radius: var(--radius-chip);
+  padding: 0 1px;
+  font-style: normal;
+  color: var(--text-brand);
+  background: var(--fill-brand-weak);
+  text-decoration: none;
+}
+
+.cite:hover {
+  background: color-mix(in srgb, var(--fill-brand) 20%, transparent);
+}
+
+.cite--broken {
+  color: var(--text-danger);
+  background: var(--fill-danger-weak);
+  text-decoration: underline wavy var(--fill-danger);
+  text-underline-offset: 3px;
+}
+
+.cite--inactive {
+  color: var(--text-warning);
+  background: var(--fill-warning-weak);
+  text-decoration: underline dotted var(--fill-warning);
+  text-underline-offset: 3px;
+}
+
+.cite--join {
+  color: var(--text-category-purple);
+  background: var(--fill-category-purple);
+}
+
+.cite--join:hover {
+  background: color-mix(in srgb, var(--text-category-purple) 18%, var(--fill-category-purple));
+}
+
+.cite--expr {
+  color: var(--text-category-indigo);
+  background: var(--fill-category-indigo);
+}
+
+.cite--expr:hover {
+  background: color-mix(in srgb, var(--text-category-indigo) 18%, var(--fill-category-indigo));
+}
+
+/* Semantic Context 항목을 가리키는 인용 — Semantic Layer 노드가 아니라 글이라 다른 계열(보라 테두리)로 선다. */
+.cite--context {
+  color: var(--text-category-purple);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-category-purple) 35%, transparent);
+}
+
+.cite--context:hover {
+  background: var(--fill-category-purple);
+}
+
+/* 가리키는 것이 없다는 판정이 난 인용 — 눌러도 갈 곳이 없으니 그어 둔다. */
+.cite--struck {
+  text-decoration: line-through;
+  cursor: default;
+}

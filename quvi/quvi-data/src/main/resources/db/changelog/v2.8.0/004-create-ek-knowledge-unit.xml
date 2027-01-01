@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        지식 단위(clip) — 한 원본 안에서 사람이 그은, 페이지 하나를 독립적으로 떠받칠 수 있고 독립적으로
+        대체될 수 있는 단위. 도메인 의도·invariant 는 docs/spec/external_knowledge.md I38,
+        결정 서사는 ADR 0086 D5.
+
+        층이 하나 늘어나는 이유는 깊이가 아니라 입자다. 구성이 origin 통째로 맺어지면 원본의 일부만
+        기여하거나 일부만 밀린 경우를 적을 자리가 없어, 부분 기여와 부분 대체가 둘 다 "원본 전체"
+        진술로 뭉개진다.
+
+        경계는 사람이 긋는다 — 기계가 자를 좌표(offset·절 번호)를 두지 않는다. 임의 문서의 절을
+        가리킬 안정 좌표가 없고, 만들면 원본 개정마다 조용히 어긋난다.
+
+        body_hash: clip 는 원본에서 사람이 뽑은 발췌를 자기 본문으로 갖는다. 발췌가 원본에서 연속일
+        필요는 없다 — 여러 대목을 뽑아 하나의 명료한 단위로 만드는 것이 이 조작의 목적이다.
+        저장소는 origin 본문·digest body 와 같은 content-addressed blob(EkBlobStore)이다.
+        text_store 가 아닌 이유: 그쪽은 아직 blob 으로 안 옮겨진 옛 행의 fallback 경로이고,
+        clip 만 다른 저장소에 두면 읽기 경로가 하나 더 갈린다.
+
+        body_hash 가 null 이면 "원본 통째" 라 읽기가 origin 본문으로 떨어진다 — 쪼갤 이유가 아직
+        없는 원본이 그 상태이며, 이 층을 들이는 마이그레이션이 심는 상태이기도 하다.
+
+        origin_checksum: 발췌한 시점의 origin raw hash. 발췌는 사본이므로 원본이 개정되면 조용히
+        낡는다 — 이 칸이 그 어긋남(추출 drift)의 기준이고, 어긋나면 재발췌 후보로 뜬다.
+        고치는 것은 사람이다(발췌는 사람 조작). body_hash 가 null 이면 사본이 없어 의미가 없다.
+
+        scope: 원본의 어느 대목에서 뽑았나 — 사람이 읽는 산문 메모다. 기계가 검증하지 않는다.
+
+        FK 는 context="with-fk" 이고 onDelete 를 두지 않는다(NO ACTION) — 참조무결성·cascade 는
+        app 단독 소유이며, origin 회수 경로가 이 행을 명시 삭제한다.
+    -->
+
+    <changeSet id="v2.8.0-seq-ek-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_knowledge_unit"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_knowledge_unit" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.8.0-create-ek-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_knowledge_unit"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_knowledge_unit">
+            <column name="knowledge_unit_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_knowledge_unit">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 원본 없는 clip 는 없다 — 이 단위는 언제나 어느 원본 안에서 그어진 것이다 -->
+            <column name="origin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 발췌 본문 blob 의 sha256. null 이면 원본 통째 -->
+            <column name="body_hash" type="VARCHAR(64)"/>
+            <!-- 발췌 당시의 origin raw hash — 추출 drift 기준 -->
+            <column name="origin_checksum" type="VARCHAR(64)"/>
+            <!-- 원본의 어느 대목에서 뽑았나 (산문 메모) -->
+            <column name="scope" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.8.0-pk-ek-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_knowledge_unit"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_knowledge_unit" columnNames="knowledge_unit_id"
+                       constraintName="pk_quvi_ek_knowledge_unit"/>
+    </changeSet>
+
+    <!-- 도구 표면이 전부 이름 기반이다 — 도메인 안에서 이름이 곧 clip 를 지목하는 좌표다 -->
+    <changeSet id="v2.8.0-uq-ek-knowledge-unit-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_ek_knowledge_unit"
+                    constraintName="uq_quvi_ek_knowledge_unit_db_connection_id_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_ek_knowledge_unit"
+                             columnNames="db_connection_id,name"
+                             constraintName="uq_quvi_ek_knowledge_unit_db_connection_id_name"/>
+    </changeSet>
+
+    <!-- "이 원본의 단위들" 이 origin 쪽 조회의 전부다 (회수·추출 대조·쪼개기 목록) -->
+    <changeSet id="v2.8.0-idx-ek-knowledge-unit-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_ek_knowledge_unit_origin_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_knowledge_unit" indexName="idx_quvi_ek_knowledge_unit_origin_id">
+            <column name="origin_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.8.0-fk-ek-knowledge-unit-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_ek_knowledge_unit_origin_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_ek_knowledge_unit"
+                                 baseColumnNames="origin_id"
+                                 referencedTableName="quvi_ek_origin"
+                                 referencedColumnNames="origin_id"
+                                 constraintName="fk_quvi_ek_knowledge_unit_origin_id"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,14 @@
+# Mechanistic Attention Guidance for Agent Memory Refinement
+
+**Source** arXiv preprint · 2026-07-20 · [original](https://arxiv.org/abs/2607.17621) · Yechao Hong, Haiquan Qiu, Yaqing Wang, Quanming Yao (Tsinghua University)
+**Difficulty** L3 · **Verdict** CORE
+- **Source access**: abstract only — the methodology diagram, result table and limitations below are inferred from it, not read from the full text.
+
+## Abstract
+Existing self-evolving memory systems improve agent memory from **textual outputs** — task trajectories and reflections. The paper's diagnosis is that this text-based paradigm "rarely incorporates internal mechanistic signals, leaving how retrieved memory is actually utilized during task execution underexplored," which leads to **unreliable error attribution and hallucinated memory modifications**. The authors show that **retrieval-head attention provides a mechanistic signal for revealing segment-level memory utilization**: by aggregating attention over memory segments and decision steps, they construct a **context utilization matrix** that exposes recurring memory-use patterns and indicates corresponding refinement strategies. Building on this, they propose **AGMR (Attention-Guided Memory Refinement)**, which uses the utilization patterns revealed by attention to drive targeted **segment-level** memory updates: it corrects or enhances memory for failed executions, simplifies memory for successful executions, and **verifies each update through re-execution**. Experiments on interactive decision-making benchmarks show AGMR improves both task performance and memory efficiency over text-only memory-refinement baselines.
+
+## Progression
+- **prev** [Why Retrieval-Augmented Generation Fails: A Graph Perspective](260513_Paper_Why_Retrieval_Augmented_Generation_Fails_Graph_Perspective.md) · 260513 — mechanistic diagnosis promoted here to a supervision signal
+- **rival** [Metis: Bridging Text and Code Memory for Self-Evolving Agents](260623_Paper_Metis_Bridging_Text_And_Code_Memory_For_Self_Evolving_Agents.md) · 260623 — text-based self-evolving paradigm this paper names as limited
+- **rival** [From Memory to Skills: Evidence-Grounded Co-Evolution Governance for Long-Horizon LLM Agents](260718_Paper_From_Memory_To_Skills_Evidence_Grounded_Co_Evolution_Governance_Long_Horizon_LLM_Agents.md) · 260718 — text/evidence-level training-free promotion vs internal attention signal
+- **rival** [MemScope: Evolving Agent Memory Architectures through Localized Code Repair](261015_Paper_MemScope_Evolving_Agent_Memory_Architectures_Through_Localized_Code_Repair.md) · 261015 — both replace coarse text/score feedback with finer evidence for localized memory updates; AGMR reads retrieval-head attention (white-box) to edit memory content, MemScope reads traces, memory state and code to edit the architecture

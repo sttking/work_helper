@@ -1,0 +1,12 @@
+# Learning When to Reason for Text-to-SQL via SFT and DPO
+
+**Source** arXiv preprint · 2026-06-17 · [original](https://arxiv.org/abs/2607.22622) · Soohyuk Jang, Jiheum Yeom, Nohil Park, Sang Hun Kim, Yoonyoung Choi, Kiwook Bae, Sungroh Yoon — **Seoul National University** (Dept. of Electrical & Computer Engineering; AIIS/ASRI/INMC/ISRC/IPAI) and **Samsung Electronics AI Center** _(affiliations added 2026-08-01 from the paper; they are absent from the abs page only)_
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Recent Text-to-SQL methods lean heavily on reasoning-centric paradigms such as Chain-of-Thought (CoT), buying gains on complex benchmarks at a high inference-time cost. But a large fraction of real queries are simple lookups or aggregations that need no multi-step deduction, so forced reasoning is pure waste. The paper proposes **AutoThinkSQL**, which integrates an **auto-thinking mechanism into both Supervised Fine-Tuning (SFT) and Direct Preference Optimization (DPO)** for Text-to-SQL, letting the model dynamically **bypass** reasoning on simple queries while **invoking** deep CoT on complex ones. On Qwen3-Coder-30B-A3B the method beats the best counterpart baseline on both Spider and BIRD while cutting average output tokens by **24.6%** and **18.3%** and average latency by **17.1%** and **11.5%** against CoT-only generation. Further analysis indicates the model learns to align its reasoning decisions with query difficulty.
+
+## Progression
+- **prev** [Arctic Text2SQL: ExCoT for Execution-Guided Chain-of-Thought Optimization](250402_Arctic_Text2SQL_ExCoT.md) · 250402 — ExCoT established DPO over CoT for text-to-SQL; AutoThinkSQL adds the whether-to-reason decision to the same SFT+DPO recipe
+- **rival** [DecoSearch: Complexity-Aware Routing and Plan-Level Repair for Text-to-SQL](260616_Paper_DecoSearch_Complexity_Aware_Routing_And_Plan_Level_Repair_For_Text_To_SQL.md) · 260616 — external complexity judger vs gate internalized in the generator weights
+- **peer** [Rethinking Chain-of-Thought Supervision in Cross-Domain Text-to-SQL](260718_Paper_Rethinking_Chain_Of_Thought_Supervision_Cross_Domain_Text_To_SQL.md) · 260718 · [Knowing When to Stop: Predicting Execution-Consistency Convergence in Text-to-SQL](260704_Paper_Knowing_When_To_Stop_Predicting_Execution_Consistency_Convergence_Text_To_SQL.md) · 260704 · [Optimizing Small Language Models for NL2SQL via Chain-of-Thought Fine-Tuning](260324_Optimizing_SLMs_NL2SQL_CoT_Fine_Tuning.md) · 260324

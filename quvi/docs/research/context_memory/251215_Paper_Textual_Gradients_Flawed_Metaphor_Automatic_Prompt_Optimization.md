@@ -1,0 +1,17 @@
+# Textual Gradients are a Flawed Metaphor for Automatic Prompt Optimization
+
+**Source** arXiv preprint · 2025-12-15 · [original](https://arxiv.org/abs/2512.13598) · Daniel Melcer (Northeastern University), Qi Chen (AWS AI Labs; work during an Amazon internship), Wen-Hao Chiang, Shweta Garg, Pranav Garg, Christian Bock (all AWS AI Labs)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+A well-designed prompt boosts LLM performance, and automatic prompt optimization (APO) seeks to achieve this without a human. One of the leading techniques, the textual gradient family, introduced the analogy of gradient descent into text space. The authors investigate the actual behavior of these textual gradient methods through a large ablation study (4 research questions, ~$42.5K of inference) and case studies. Although these methods frequently bring performance improvements, the key finding is that **the gradient analogy does not accurately explain the actual behavior**. The evidence is a set of *predictions the gradient hypothesis makes and that fail*: the gradient-like multi-step (chain-rule) formulation does not reliably beat a one-step feedback variant; deliberately **incorrect** evaluation labels mostly do *not* degrade performance; and extended training shows **no overfitting** — training accuracy plateaus early and the optimizer fails to fit consistently wrong labels, which a real gradient descent would happily do. The authors position this as guidance for choosing among APO strategies rather than as a claim that APO does not work.
+
+> ⚠️ **Correction (2026-07-28)**: a previous version of this abstract asserted "severe overfitting is observed, with a validation-test gap reaching ~27-29%." That is **not in the paper** and inverts its finding — Figure 3 explicitly reports *no evidence of overfitting* across 100 iterations. The 27-29% figure could not be relocated in the source and appears to have been fabricated or imported from elsewhere; it has been removed rather than retained because it contradicts, rather than merely supplements, the source.
+
+## Progression
+- **prev** [Are Large Language Models Good Prompt Optimizers?](240203_Paper_Are_LLMs_Good_Prompt_Optimizers.md) · 240203
+- **prev** [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](250725_Paper_GEPA_Reflective_Prompt_Evolution_Outperform_RL.md) · 250725
+- **rival** [Reflective Context Learning: Studying the Optimization Primitives of Context Space](260403_Reflective_Context_Learning_Optimization_Primitives_Context_Space.md) · 260403 — Challenges the gradient analogy that RCL builds upon — if textual gradients are flawed, RCL's reflection=gradient may need reinterpretation
+- **peer** [TextReg: Mitigating Prompt Distributional Overfitting via Regularized Text-Space Optimization](260520_Paper_TextReg_Mitigating_Prompt_Distributional_Overfitting_Regularized_Text_Space.md) · 260520 · [When "Better" Prompts Hurt: Evaluation-Driven Iteration for LLM Applications](260129_Paper_When_Better_Prompts_Hurt_Evaluation_Driven_Iteration.md) · 260129 · 「When Gradients Collide: Failure Modes of Multi-Objective Prompt Optimization for LLM Judges」 · 260525 · [SPEAR: Code-Augmented Agentic Prompt Optimization](../agent_evaluation/260525_SPEAR_Code_Augmented_Agentic_Prompt_Optimization.md) · 260525
+- **see also** [SkillOpt: Agent Skills as Trainable Parameters](../agent_engineering/260630_Blog_SkillOpt_Agent_Skills_As_Trainable_Parameters.md) · 260630

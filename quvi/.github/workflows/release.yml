@@ -1,0 +1,593 @@
+name: Release (tag → draft Release + artifacts → publish)
+
+# v* 태그 push 시 릴리스 산출물을 빌드해 draft Release 에 첨부한다. 모든 빌드 잡이 끝나고
+# 체크리스트에 ⏳ 가 남지 않았으면 마지막 publish 잡이 publish 한다(Latest 는 건드리지 않는다).
+# 하나라도 실패했거나 ⏳ 가 남았으면 draft 로 남으니 확인 후 GitHub UI 에서 수동 publish 할 것.
+# 이미지 tar 는 docker save 원본 → 에어갭 환경에서 docker load 로 복원하며, compose 가 참조하는 ghcr 이름표를
+# 동봉해 load 후 즉시 동작한다. 같은 빌드를 레지스트리에도 :<tag> 로 push 한다 — 레지스트리로 받는 곳도
+# 브랜치 머리(latest·vX.Y)나 staging 이 돌린 바이트가 아니라 태그에서 다시 빌드한 이미지를 받아야 한다.
+# 배포 예시로 docker-compose.yml 과 자동 생성 env.example
+# (compose 의 ${VAR} 참조에서 추출 — 항상 compose 와 동기화)도 첨부한다. tar 를 내보내는 라인은
+# script/deploy/load.sh, jar 를 내보내는 라인은 script/deploy/run-jar.sh 를 매 태그 같이 첨부한다 —
+# 레지스트리 없이 받는 곳은 저장소에 닿지 못하므로 tar/jar 를 띄울 스크립트도 Release 에 있어야 한다.
+#
+# ── 라인마다 이 파일의 사본이 돈다 ────────────────────────────
+# 태그 트리거는 **태그가 가리키는 커밋의** 워크플로우 파일을 실행하므로 라인마다 사본을 들고
+# 있는 셈이고, 그 사본들이 갈라지면 산출물이 조용히 달라진다. 그래서 어떤 산출물을 내보내는지의
+# 차이는 .github/release-artifacts.env 한 곳에 둔다. web-quvi 의 산출물만 예외다 — main 에는 web_quvi 가
+# 없어 그 잡도 없고, web_quvi 를 내보내는 릴리스 라인은 제 사본에 그 잡을 그대로 갖고 있다.
+# 어느 라인의 태그인지는 guard-tag-line 이 quvi-data/pom.xml 로 검증한다 — on.push.tags 는 glob
+# 만 받고 표현식을 못 써서 트리거 자체로는 라인을 가를 수 없기 때문이다.
+#
+# ── 요소별 변경 감지(detect-changes) ─────────────────────────
+# 직전 v* 태그(같은 히스토리의 조상 태그, git describe) 대비 diff 로 각 산출물의
+# 소스가 바뀐 경우에만 해당 빌드 잡을 실행한다. 잡별 의존 경로:
+#   build-quvi-jar      ← quvi-data/**
+#   build-quvi-war      ← quvi-data/** + script/deploy/war.sh
+#   build-quvi-tar      ← quvi-data/** (배포 컨테이너 이미지 tar)
+# release.yml·release-artifacts.env·루트 .dockerignore 변경 또는 base 태그 부재(첫 태그) 시
+# 전체 빌드. 스킵된 요소의 산출물은 직전 태그 릴리스 것을 그대로 재사용하면 된다.
+#
+# ── SBOM(CycloneDX 1.6) ──────────────────────────────────────
+#   bom.quvi-<tag>.json ← quvi-data/pom.xml 변경 시 (build-quvi-jar 안에서 syft 로 fat jar 스캔)
+# 러너에 syft 가 있어야 한다(/usr/local/bin). 이 BOM 은 Java 만 담으므로 배포 이미지 1:1 인
+# docs/spec/bom/bom.quvi-gw.json(script/generate-sbom.sh 소관)과는 다른 물건이다.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: read   # GHCR pull: *-buildcache cache-from. 이미지 tar 잡만 write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # ── draft Release 선생성 ──────────────────────────────────
+  # 업로드 잡들이 동시에 Release 를 만들며 경합하지 않도록 먼저 하나 만들어 둔다.
+  # detect-changes 를 선행시켜 릴리스 본문 하단에 산출물 진행 상태 체크리스트를 붙인다
+  # (⏳ 빌드 중 / ⏭ 변경 없음 스킵). 각 빌드 잡이 업로드 후 자기 줄을 ✅ 로 바꾼다.
+  create-draft:
+    needs: detect-changes
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      # 배포 예시(compose + env)를 릴리스에 첨부한다. env.example 은 docker-compose.yml 이
+      # 참조하는 ${VAR} 목록에서 태그 시점에 자동 생성 — 수동 example 처럼 낡지 않는다.
+      - name: Generate compose + env example assets
+        if: needs.detect-changes.outputs.compose_assets == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const src = fs.readFileSync('docker-compose.yml', 'utf8');
+            // ${VAR} / ${VAR:-default} / ${VAR:?msg} — 기본값 없는 참조는 필수로 분류
+            const re = /\$\{([A-Z_0-9]+)(?::-([^}]*)|:\?([^}]*))?\}/g;
+            const seen = new Map();
+            for (const m of src.matchAll(re)) {
+              const [, name, def] = m;
+              if (!seen.has(name)) seen.set(name, def);
+            }
+            const req = [], opt = [];
+            for (const [name, def] of seen) {
+              if (def === undefined) req.push(`${name}=`);
+              else opt.push(`#${name}=${def}`);
+            }
+            const out = [
+              '# docker-compose.yml 이 참조하는 env 목록 — release 워크플로우가 태그 시점에 자동 생성',
+              '# (compose 와 항상 동기화). 값을 채워 .env 로 저장한 뒤:',
+              '#   ./load.sh <quvi-<tag>.tar 를 둔 디렉토리>   # 동봉된 load.sh — 실패로 끝나면 시작하지 말 것',
+              '#   IMAGE_TAG=<tag> docker compose up -d --pull never',
+              '# (--pull never: 레지스트리에 닿지 않는 곳에서 pull 을 허용하면 옛 이미지로 조용히 뜰 수 있다)',
+              '# (이미지 tar 에는 compose 가 참조하는 ghcr.io/daquv-core/* 태그가 같이 들어있다)',
+              '',
+              '# ── 필수 (compose 기본값 없음) ──',
+              ...req,
+              '',
+              '# ── 선택 (미설정 시 compose 기본값 사용 — 바꿀 때만 주석 해제) ──',
+              ...opt,
+              '',
+            ].join('\n');
+            fs.mkdirSync('release-assets', {recursive: true});
+            fs.writeFileSync('release-assets/env.example', out);
+            fs.copyFileSync('docker-compose.yml', 'release-assets/docker-compose.yml');
+            core.info(`env.example: 필수 ${req.length} + 선택 ${opt.length}`);
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+      # 산출물 첨부는 별도 스텝 — compose 를 안 내보내는 라인에서 없는 파일을 files 에 두면 실패한다
+      - name: Upload compose assets
+        if: needs.detect-changes.outputs.compose_assets == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: |
+            release-assets/docker-compose.yml
+            release-assets/env.example
+      - name: Upload load script (tar)
+        if: needs.detect-changes.outputs.serve_tar == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: script/deploy/load.sh
+      - name: Upload jar run script
+        if: needs.detect-changes.outputs.serve_jar == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: script/deploy/run-jar.sh
+      - name: Append artifact progress checklist to release notes
+        uses: actions/github-script@v7
+        env:
+          O_QUVI: ${{ needs.detect-changes.outputs.quvi }}
+          O_WAR: ${{ needs.detect-changes.outputs.war }}
+          O_IMAGE: ${{ needs.detect-changes.outputs.image_quvi }}
+          O_POM: ${{ needs.detect-changes.outputs.pom }}
+        with:
+          script: |
+            const fs = require('fs');
+            const tag = context.ref.replace('refs/tags/', '');
+            const {owner, repo} = context.repo;
+            const on = k => process.env[k] === 'true';
+            // 라인 매니페스트 — 여기서 꺼진 산출물은 체크리스트에 줄 자체를 만들지 않는다.
+            // ⏭("변경 없음") 로 적으면 이 라인이 영영 안 내보내는 것을 "이번엔 스킵"으로 오독하게 된다.
+            const manifest = Object.fromEntries(
+              fs.readFileSync('.github/release-artifacts.env', 'utf8').split('\n')
+                .map(l => l.replace(/#.*$/, '').trim()).filter(Boolean)
+                .map(l => l.split('=')).filter(kv => kv.length === 2)
+                .map(([k, v]) => [k.trim(), v.trim() === 'true']));
+            const line = (ship, gate, name) => !ship ? null
+              : gate ? `- ⏳ \`${name}\` — 빌드 중`
+                     : `- ⏭ \`${name}\` — 변경 없음(이전 릴리스 산출물 재사용)`;
+            const m = k => manifest[k] === true;
+            const rows = [
+              line(m('QUVI_JAR'), on('O_QUVI'), `quvi-${tag}.jar`),
+              line(m('QUVI_WAR'), on('O_WAR'), `quvi-${tag}.war`),
+              line(m('QUVI_TAR'), on('O_IMAGE'), `quvi-${tag}.tar`),
+              line(m('SBOM'), on('O_POM'), `bom.quvi-${tag}.json`),
+            ].filter(Boolean);
+            const footer = ['', '---', '### 📦 산출물 진행 상태', ...rows, '',
+              '> ⏳ 줄이 모두 ✅(업로드 완료) 로 바뀔 때까지 빌드가 진행 중입니다. 기다려 주세요.'].join('\n');
+            const rels = await github.paginate(github.rest.repos.listReleases, {owner, repo, per_page: 30});
+            const rel = rels.find(r => r.tag_name === tag && r.draft);
+            if (!rel) { core.setFailed(`draft release for ${tag} not found`); return; }
+            // 자동 생성 노트는 마지막 릴리스 이후 전체라 한도(GitHub body 125000자) 근처까지 찬다 — 체크리스트를 이어 붙이면 넘어
+            // 갈 수 있다. 체크리스트는 뒤 잡이 ⏳ 를 ✅ 로 바꾸는 자리라 잘리면 안 되므로, 모자랄 때 자르는 쪽은 자동 생성 노트다.
+            // 뒤 잡의 줄 갱신이 줄마다 몇 글자 늘리는 여유(MARGIN)를 남긴다.
+            const LIMIT = 125000, MARGIN = 2000;
+            const cut = '\n\n> … 변경 목록이 길어 여기서 잘렸습니다. 전체는 GitHub 비교 화면에서 확인하세요.';
+            let notes = rel.body || '';
+            if (notes.length + 1 + footer.length > LIMIT - MARGIN) {
+              notes = notes.slice(0, Math.max(0, LIMIT - MARGIN - footer.length - cut.length - 1)) + cut;
+              core.warning(`릴리스 노트가 한도에 닿아 자동 생성 목록을 ${notes.length}자로 잘랐다`);
+            }
+            await github.rest.repos.updateRelease({owner, repo, release_id: rel.id, tag_name: tag, body: notes + '\n' + footer});
+
+  # ── 태그 라인 검증 ────────────────────────────────────────
+  # 태그 접두는 quvi-data/pom.xml 이 정한다 — 개발 라인 X.Y.0-SNAPSHOT, release 라인 X.Y.Z.
+  # 다른 라인의 접두로 태그를 찍으면 여기서 멈춘다: 트리거가 'v*' 로 모든 라인에서 같기 때문에
+  # (on.push.tags 는 표현식을 못 받는다) v3.1 코드에 v3.0.x 를 찍는 사고를 문법으로는 못 막는다.
+  # draft 생성 전에 실패해야 잘못된 릴리스가 아예 안 생기므로 모든 잡보다 앞에 둔다.
+  guard-tag-line:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag prefix must match this line's pom version
+        run: |
+          # <parent> 블록의 version 을 먼저 걷어내야 project.version 이 첫 매치가 된다
+          POM=$(sed '/<parent>/,/<\/parent>/d' quvi-data/pom.xml | grep -m1 -oE '<version>[^<]+' | cut -c10-)
+          EXPECT=${POM%-SNAPSHOT}; EXPECT=${EXPECT%.*}        # 3.1.0-SNAPSHOT → 3.1
+          ACTUAL=${GITHUB_REF_NAME#v};  ACTUAL=${ACTUAL%.*}   # v3.1.0         → 3.1
+          if [ "$EXPECT" != "$ACTUAL" ]; then
+            echo "::error::태그 ${GITHUB_REF_NAME} 은 이 라인의 것이 아닙니다 (quvi-data/pom.xml=${POM} → v${EXPECT}.x 를 기대). 태그를 지우고 올바른 브랜치에 다시 찍으세요."
+            exit 1
+          fi
+          echo "OK: ${GITHUB_REF_NAME} ∈ v${EXPECT}.x (quvi-data/pom.xml=${POM})"
+
+  # ── 요소별 변경 감지 ──────────────────────────────────────
+  # 직전 v* 태그 대비 changed paths 로 잡별 실행 여부를 출력한다(파일 상단 주석 참조).
+  # .github/release-artifacts.env 로 이 라인에 없는 산출물을 최종적으로 걷어낸다.
+  detect-changes:
+    needs: guard-tag-line
+    runs-on: self-hosted
+    outputs:
+      quvi: ${{ steps.diff.outputs.quvi }}
+      war: ${{ steps.diff.outputs.war }}
+      image_quvi: ${{ steps.diff.outputs.image_quvi }}
+      pom: ${{ steps.diff.outputs.pom }}
+      compose_assets: ${{ steps.diff.outputs.compose_assets }}
+      serve_tar: ${{ steps.diff.outputs.serve_tar }}
+      serve_jar: ${{ steps.diff.outputs.serve_jar }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 직전 v* 태그 탐색(git describe) + diff 에 전체 히스토리 필요
+      - name: Diff against previous v* tag
+        id: diff
+        run: |
+          # 라인 매니페스트 — 이 라인이 어떤 산출물을 내보내는지. 아래 매니페스트 적용이 이 값을 본다.
+          . "$GITHUB_WORKSPACE/.github/release-artifacts.env"
+
+          # 현재 태그 커밋의 부모(^)부터 조상 방향으로 가장 가까운 v* 태그 = base.
+          # 다른 릴리스 라인의 태그는 조상이 아니므로 걸리지 않는다.
+          PREV=$(git describe --tags --match 'v[0-9]*' --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          if [ -z "$PREV" ]; then
+            # 첫 태그 — 비교 대상이 없으니 변경 감지를 전부 통과시킨다(매니페스트 게이트는 아래에서 그대로 적용).
+            echo "no previous v* tag → 변경 감지 전체 통과"
+            QUVI=true; WAR=true; IMAGE=true; POM=true
+          else
+            echo "base tag: $PREV"
+            CHANGED=$(git diff --name-only "$PREV" "$GITHUB_SHA")
+            echo "$CHANGED"
+            has() { echo "$CHANGED" | grep -qE "$1"; }
+
+            ALL=false
+            if has '^\.github/workflows/release\.yml$|^\.github/release-artifacts\.env$|^\.dockerignore$'; then ALL=true; fi
+            QUVI=false
+            if [ "$ALL" = true ] || has '^quvi-data/'; then QUVI=true; fi
+            WAR=$QUVI
+            if [ "$WAR" = false ] && has '^script/deploy/war\.sh$'; then WAR=true; fi
+            IMAGE=$QUVI
+            # SBOM 은 quvi-data/** 전체가 아니라 pom.xml 변경에만 반응한다 — parent(spring-boot-starter-parent)
+            # 와 명시 version 으로 의존성이 전부 고정돼 있어, pom 이 그대로면 dependency tree 가 재현된다.
+            # 자바 소스만 바뀐 태그에서 BOM 을 다시 뜨면 내용이 같은 파일이 릴리스마다 쌓인다.
+            POM=false
+            if [ "$ALL" = true ] || has '^quvi-data/pom\.xml$'; then POM=true; fi
+          fi
+
+          # ── 라인 매니페스트 적용 ────────────────────────────
+          # 이 라인이 내보내지 않는 산출물은 변경 여부와 무관하게 끈다.
+          [ "${QUVI_JAR:-false}"       = true ] || QUVI=false
+          [ "${QUVI_TAR:-false}"       = true ] || IMAGE=false
+          [ "${QUVI_WAR:-false}"       = true ] || WAR=false
+          [ "${SBOM:-false}"           = true ] || POM=false
+          COMPOSE="${COMPOSE_ASSETS:-false}"
+          # 띄우는 스크립트는 변경 감지가 아니라 매니페스트만 따른다 — tar/jar 가 스킵된 태그도
+          # 직전 릴리스 산출물을 재사용해 띄우므로, 스크립트는 그 태그의 Release 에도 있어야 한다.
+          SERVE_TAR=false; SERVE_JAR=false
+          if [ "${QUVI_TAR:-false}" = true ]; then SERVE_TAR=true; fi
+          if [ "${QUVI_JAR:-false}" = true ]; then SERVE_JAR=true; fi
+
+          {
+            echo "quvi=$QUVI"
+            echo "war=$WAR"
+            echo "image_quvi=$IMAGE"
+            echo "pom=$POM"
+            echo "compose_assets=$COMPOSE"
+            echo "serve_tar=$SERVE_TAR"
+            echo "serve_jar=$SERVE_JAR"
+          } >> "$GITHUB_OUTPUT"
+          echo "quvi=$QUVI war=$WAR image_quvi=$IMAGE pom=$POM compose_assets=$COMPOSE serve_tar=$SERVE_TAR serve_jar=$SERVE_JAR"
+
+  # ── quvi jar ─────────────────────────────────────────────
+  # 기존 deploy.yml 과 동일한 Docker 빌드(build 스테이지까지)에서 jar 만 추출.
+  # buildcache 를 공유하므로 브랜치 CI 직후 태깅 시 캐시 히트로 빠르게 끝난다.
+  build-quvi-jar:
+    needs: [create-draft, detect-changes]
+    if: needs.detect-changes.outputs.quvi == 'true'
+    runs-on: self-hosted
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build stamp
+        run: |
+          # The build info carries the tag, the commit and its time. Only the package stage reads these (the Dockerfile's ARGs sit right before it).
+          echo "STAMP_ARGS=--build-arg QUVI_RELEASE=$GITHUB_REF_NAME --build-arg QUVI_COMMIT=$(git rev-parse HEAD) --build-arg QUVI_COMMIT_TIME=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      # quvi-data/src 전체가 checkout 에 포함 — 별도 submodule init 불필요
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      - name: Build (jar stage only) & extract jar
+        run: |
+          docker buildx build \
+            --load \
+            --target build \
+            -f quvi-data/Dockerfile \
+            -t quvi-jar-extract:${{ github.sha }} \
+            $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG \
+            $STAMP_ARGS \
+            --cache-from "type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:${GITHUB_REF_NAME%.*}" \
+            --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:latest \
+            .
+          CID=$(docker create quvi-jar-extract:${{ github.sha }})
+          mkdir -p release-assets
+          docker cp "$CID:/build/app/target" ./jar-out
+          docker rm "$CID"
+          # classifier 산출물(sources/javadoc)이 생겨도 실행용 fat jar 만 선택 + 검증
+          JAR=$(ls jar-out/quvi-*.jar | grep -vE -- '-(javadoc|sources)\.jar$' | head -1)
+          unzip -p "$JAR" META-INF/MANIFEST.MF | grep -q 'Main-Class: org.springframework.boot.loader' \
+            || { echo "::error::$JAR 가 Spring Boot 실행 jar 가 아님"; exit 1; }
+          cp "$JAR" "release-assets/quvi-${{ github.ref_name }}.jar"
+          ls -lh release-assets/
+      # syft 는 fat jar 안 BOOT-INF/lib 의 중첩 jar 를 카탈로그하므로 transitive 까지 잡힌다.
+      # merge_sbom.py 를 거쳐 file 엔트리·com.daquv 자사 패키지를 걷어내고 기존 docs/spec/bom/*.json
+      # 과 같은 형상으로 맞춘다 — bom_to_xlsx.py 가 그대로 먹는다.
+      - name: Generate SBOM (quvi jar)
+        if: needs.detect-changes.outputs.pom == 'true'
+        run: |
+          command -v syft >/dev/null || { echo "::error::syft 미설치 (러너 /usr/local/bin)"; exit 1; }
+          RAW="$RUNNER_TEMP/bom.quvi.raw.json"
+          OUT="release-assets/bom.quvi-${{ github.ref_name }}.json"
+          syft "release-assets/quvi-${{ github.ref_name }}.jar" -o cyclonedx-json="$RAW" --quiet
+          # "QUVI GW" 는 배포 이미지 BOM(docs/spec/bom/bom.quvi-gw.json)의 고객사 라벨이라 쓰지 않는다
+          python3 script/merge_sbom.py -o "$OUT" --name "QUVI" "$RAW"
+          N=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["components"]))' "$OUT")
+          echo "components: $N"
+          # 0 건이면 syft 가 중첩 jar 를 못 읽은 것 — 빈 BOM 이 릴리스에 붙는 것보다 실패가 낫다
+          [ "$N" -gt 0 ] || { echo "::error::SBOM 컴포넌트 0건"; exit 1; }
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: release-assets/quvi-${{ github.ref_name }}.jar
+      - name: Upload SBOM
+        if: needs.detect-changes.outputs.pom == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: release-assets/bom.quvi-${{ github.ref_name }}.json
+      - name: Mark asset uploaded in release notes
+        uses: actions/github-script@v7
+        env:
+          # SBOM 은 pom 변경 시에만 산출되므로 그 때만 줄을 추가한다(미생성 시 빈 줄 → filter 로 탈락)
+          ASSET_LABELS: |
+            quvi-${{ github.ref_name }}.jar
+            ${{ needs.detect-changes.outputs.pom == 'true' && format('bom.quvi-{0}.json', github.ref_name) || '' }}
+        with:
+          script: |
+            const labels = process.env.ASSET_LABELS.split('\n').map(s => s.trim()).filter(Boolean);
+            const tag = context.ref.replace('refs/tags/', '');
+            const {owner, repo} = context.repo;
+            for (const label of labels) {
+              const pending = `⏳ \`${label}\``;
+              for (let i = 0; i < 6; i++) {
+                const rels = await github.paginate(github.rest.repos.listReleases, {owner, repo, per_page: 30});
+                const rel = rels.find(r => r.tag_name === tag && r.draft);
+                if (!rel || !rel.body || !rel.body.includes(pending)) break;
+                const idx = rel.body.indexOf(pending);
+                const eol = rel.body.indexOf('\n', idx);
+                const newBody = rel.body.slice(0, idx) + `✅ \`${label}\` — 업로드 완료` + (eol === -1 ? '' : rel.body.slice(eol));
+                await github.rest.repos.updateRelease({owner, repo, release_id: rel.id, tag_name: tag, body: newBody});
+                // 동시 PATCH 에 덮였을 수 있어 잠시 뒤 재확인 후 필요 시 재시도
+                await new Promise(r => setTimeout(r, 2000 + Math.floor(Math.random() * 4000)));
+              }
+            }
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rmi quvi-jar-extract:${{ github.sha }} 2>/dev/null || true
+          rm -rf jar-out release-assets
+
+  # ── quvi WAR (외장 WAS 배포용; script/deploy/war.sh quvi 타겟) ──────
+  # war.sh 가 quvi-data/pom.xml 을 WAR 형상으로 in-place 패치(마커 기반)
+  # 후 mvn package → *.war 산출, Query Guard 전용 OSS 제외(strip)·slf4j 위치 보정까지 하고 trap
+  # 으로 원본 복원한다. war.sh 가 python3 를 쓰므로 maven+python3 파생 이미지에서 실행.
+  # 러너 UID(--user)로 실행해 워크스페이스 root 소유 오염을 막고, mvn repo.local·user.home
+  # 을 컨테이너 /tmp 로 고정한다(--user UID 에 passwd 홈이 없어 user.home 이 ? 로 해석돼
+  # 워크스페이스에 ?/.m2 가 생기는 것 방지). Central 만 사용. 기본값: Query Guard strip(고객사 WAR).
+  # continue-on-error 라 WAR 실패가 다른 릴리스를 막지 않는다.
+  # WAR 는 하나다 — entry class 와 application.yml 은 commit 그대로이고, JNDI 커넥션 풀 이름은 사이트가
+  # WAS 설정의 spring.datasource.jndi-name 으로 고른다(빌드에 굽지 않는다).
+  # war.sh 는 HEAD 가 v* 태그이고 추적 파일에 변경이 없을 때만 빌드하며 전송은 하지 않는다 —
+  # 사이트로 옮기는 일과 런타임 env 는 이 repo 밖 소관.
+  build-quvi-war:
+    needs: [create-draft, detect-changes]
+    if: needs.detect-changes.outputs.war == 'true'
+    runs-on: self-hosted
+    continue-on-error: true
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build quvi WAR (war.sh, maven+python container)
+        run: |
+          # maven + python3 (war.sh 의 slf4j/Query Guard 후처리가 python3 사용) + git (war.sh 의 태그 확인)
+          printf 'FROM maven:3.10-eclipse-temurin-17\nRUN apt-get update && apt-get install -y --no-install-recommends python3 git && rm -rf /var/lib/apt/lists/*\n' \
+            | docker build -t quvi-maven-py -
+          # war.sh 의 빌드 설정 — 기본값(Query Guard strip)만 쓴다.
+          : > script/deploy/.env.ci
+          docker run --rm \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e MAVEN_ARGS="-Dmaven.repo.local=/tmp/m2repo -Duser.home=/tmp -Dquvi.release=$GITHUB_REF_NAME -Dquvi.commit=$(git rev-parse HEAD) -Dquvi.commitTime=$(git log -1 --format=%ct)" \
+            -v "$PWD:/repo" -w /repo \
+            quvi-maven-py \
+            bash script/deploy/war.sh ci quvi
+          mkdir -p release-assets
+          cp script/deploy/dist/war/quvi.war "release-assets/quvi-${{ github.ref_name }}.war"
+          ls -lh release-assets/
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: release-assets/quvi-${{ github.ref_name }}.war
+      - name: Mark asset uploaded in release notes
+        uses: actions/github-script@v7
+        env:
+          ASSET_LABEL: quvi-${{ github.ref_name }}.war
+        with:
+          script: |
+            const label = process.env.ASSET_LABEL;
+            const tag = context.ref.replace('refs/tags/', '');
+            const {owner, repo} = context.repo;
+            const pending = `⏳ \`${label}\``;
+            for (let i = 0; i < 6; i++) {
+              const rels = await github.paginate(github.rest.repos.listReleases, {owner, repo, per_page: 30});
+              const rel = rels.find(r => r.tag_name === tag && r.draft);
+              if (!rel || !rel.body || !rel.body.includes(pending)) return;
+              const idx = rel.body.indexOf(pending);
+              const eol = rel.body.indexOf('\n', idx);
+              const newBody = rel.body.slice(0, idx) + `✅ \`${label}\` — 업로드 완료` + (eol === -1 ? '' : rel.body.slice(eol));
+              await github.rest.repos.updateRelease({owner, repo, release_id: rel.id, tag_name: tag, body: newBody});
+              // 동시 PATCH 에 덮였을 수 있어 잠시 뒤 재확인 후 필요 시 재시도
+              await new Promise(r => setTimeout(r, 2000 + Math.floor(Math.random() * 4000)));
+            }
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rmi quvi-maven-py 2>/dev/null || true
+          rm -rf release-assets script/deploy/dist script/deploy/.env.ci quvi-data/target
+
+  # ── quvi Docker 이미지 tar ────────────────────────────────
+  # quvi-data/Dockerfile(단일 JVM 런타임)을 빌드해 docker save 로 quvi-<tag>.tar 산출 → draft
+  # Release 첨부. compose 가 참조하는 ghcr 이름표를 동봉해 load 후 즉시 동작한다.
+  # 같은 이미지를 ghcr.io/daquv-core/quvi-data:<tag> 와 옛 이름 ghcr.io/daquv-core/quvi:<tag> 둘 다로 push 해
+  # 레지스트리 채널도 태그를 받는다 — 고객사 compose·kite 프로필은 아직 옛 이름을 읽는다. tar 의 이름표는 옛 이름 그대로다.
+  # tar 업로드보다 먼저 push 한다 — push 가 실패하면 ⏳ 가 남아 Release 가 draft 로 멈춘다.
+  # login 은 buildcache pull(빌드 가속, cache-to 없음)과 :<tag> push 에 쓴다.
+  build-quvi-tar:
+    needs: [create-draft, detect-changes]
+    if: needs.detect-changes.outputs.image_quvi == 'true'
+    runs-on: self-hosted
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build stamp
+        run: |
+          # The build info carries the tag, the commit and its time. Only the package stage reads these (the Dockerfile's ARGs sit right before it).
+          echo "STAMP_ARGS=--build-arg QUVI_RELEASE=$GITHUB_REF_NAME --build-arg QUVI_COMMIT=$(git rev-parse HEAD) --build-arg QUVI_COMMIT_TIME=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      # quvi-data/src 전체가 checkout 에 포함 — 별도 submodule init 불필요
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      - name: Build runtime image & save tar
+        run: |
+          docker buildx build \
+            --load \
+            -f quvi-data/Dockerfile \
+            -t quvi:${{ github.ref_name }} \
+            $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG \
+            $STAMP_ARGS \
+            --cache-from "type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:${GITHUB_REF_NAME%.*}" \
+            --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:latest \
+            .
+          # compose 는 ghcr.io/daquv-core/quvi:<tag> 를 참조 — 이름표를 tar 에 동봉한다.
+          docker tag quvi:${{ github.ref_name }} ghcr.io/daquv-core/quvi:${{ github.ref_name }}
+          docker tag quvi:${{ github.ref_name }} ghcr.io/daquv-core/quvi-data:${{ github.ref_name }}
+          mkdir -p release-assets
+          docker save quvi:${{ github.ref_name }} ghcr.io/daquv-core/quvi:${{ github.ref_name }} \
+            -o release-assets/quvi-${{ github.ref_name }}.tar
+          ls -lh release-assets/
+      - name: Push the image under the tag
+        run: |
+          docker push -q ghcr.io/daquv-core/quvi-data:${{ github.ref_name }}
+          docker push -q ghcr.io/daquv-core/quvi:${{ github.ref_name }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: release-assets/quvi-${{ github.ref_name }}.tar
+      - name: Mark asset uploaded in release notes
+        uses: actions/github-script@v7
+        env:
+          ASSET_LABEL: quvi-${{ github.ref_name }}.tar
+        with:
+          script: |
+            const label = process.env.ASSET_LABEL;
+            const tag = context.ref.replace('refs/tags/', '');
+            const {owner, repo} = context.repo;
+            const pending = `⏳ \`${label}\``;
+            for (let i = 0; i < 6; i++) {
+              const rels = await github.paginate(github.rest.repos.listReleases, {owner, repo, per_page: 30});
+              const rel = rels.find(r => r.tag_name === tag && r.draft);
+              if (!rel || !rel.body || !rel.body.includes(pending)) return;
+              const idx = rel.body.indexOf(pending);
+              const eol = rel.body.indexOf('\n', idx);
+              const newBody = rel.body.slice(0, idx) + `✅ \`${label}\` — 업로드 완료` + (eol === -1 ? '' : rel.body.slice(eol));
+              await github.rest.repos.updateRelease({owner, repo, release_id: rel.id, tag_name: tag, body: newBody});
+              // 동시 PATCH 에 덮였을 수 있어 잠시 뒤 재확인 후 필요 시 재시도
+              await new Promise(r => setTimeout(r, 2000 + Math.floor(Math.random() * 4000)));
+            }
+      - name: Cleanup
+        if: always()
+        run: |
+          docker rmi quvi:${{ github.ref_name }} ghcr.io/daquv-core/quvi:${{ github.ref_name }} ghcr.io/daquv-core/quvi-data:${{ github.ref_name }} 2>/dev/null || true
+          rm -rf release-assets
+
+  # ── publish ──────────────────────────────────────────────
+  # 빌드 잡들은 draft 인 Release 만 찾아 파일을 붙이므로 publish 는 반드시 모두 끝난 뒤의 마지막 잡이어야 한다.
+  # WAR 는 continue-on-error 라 실패해도 needs 결과가 success 로 남는다 — 그래서 잡 결과가 아니라
+  # 체크리스트(각 빌드 잡이 업로드 뒤 ⏳ → ✅ 로 바꾼다)에 ⏳ 가 남았는지로 판정한다.
+  # Latest 는 지정하지 않는다: 라인이 여럿이라 옛 라인 패치 태그가 나중에 publish 되면 Latest 가 옮겨 간다.
+  # 변경 없음으로 skipped 된 빌드 잡이 needs 에 있으면 기본 조건으로는 이 잡도 skipped 된다 — 실패·취소만 막는다.
+  publish:
+    needs: [create-draft, build-quvi-jar, build-quvi-war, build-quvi-tar]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: self-hosted
+    permissions:
+      contents: write
+    steps:
+      - name: publish when no artifact is still pending
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '');
+            const {owner, repo} = context.repo;
+            const rels = await github.paginate(github.rest.repos.listReleases, {owner, repo, per_page: 30});
+            const rel = rels.find(r => r.tag_name === tag && r.draft);
+            if (!rel) { core.setFailed(`draft release for ${tag} not found`); return; }
+            const pending = (rel.body || '').split('\n').filter(l => l.includes('⏳ `'));
+            if (pending.length) {
+              core.setFailed(`${pending.length} artifact(s) not uploaded - the release stays a draft:\n${pending.join('\n')}`);
+              return;
+            }
+            await github.rest.repos.updateRelease({owner, repo, release_id: rel.id, tag_name: tag, draft: false, make_latest: 'false'});

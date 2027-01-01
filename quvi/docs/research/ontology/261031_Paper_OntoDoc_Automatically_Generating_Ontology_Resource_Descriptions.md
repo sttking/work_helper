@@ -1,0 +1,11 @@
+# OntoDoc: Automatically Generating Ontology Resource Descriptions
+
+**Source** arXiv preprint · 2026-10-31 · [original](https://arxiv.org/abs/2611.01276) · Juan Guajardo Gutierrez, Mike Tran, Nasim Shirvani Mahdavi, Chengkai Li (**University of Texas at Arlington**)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+Ontology terms often lack natural-language descriptions, which limits their reuse, and existing verbalizers are rule- or template-driven over strict schema axioms, so they convey little contextual meaning. OntoDoc is a multi-agent framework that generates a description for any IRI in a SPARQL endpoint or RDF file through four stages: a Database Context agent explores the knowledge graph via SPARQL to collect informative triples about the IRI; a Web Context agent retrieves and re-ranks background from Wikipedia and the open web; an Assumption Generation agent merges both into a structured, evidence-grounded list of intermediate assumptions; and a Description Generation agent writes the final description from those assumptions. It is evaluated on three knowledge graphs (biomedical, agricultural, cross-domain) with LLM scoring and 11 human annotators. OntoDoc matches or exceeds a naive LLM baseline and a template-based ontology verbalizer on accuracy, and clearly beats both on completeness: an average 12% improvement over the naive baseline across domains, and up to 2.8 points on a 5-point scale over the verbalizer.
+
+## Progression
+- **prev** [Natural Language Knowledge Graph Query Execution: Leveraging Controlled Semantics in the LLM Context Window](260913_Paper_Natural_Language_Knowledge_Graph_Query_Execution_Leveraging_Controlled_Semantics_In_The_LLM_Context_Window.md) · 260913 — NLKGQ needs vocabulary whose terms carry declared meaning and hand-writes a wrapper ontology over opaque ones; OntoDoc generates the missing term descriptions from the graph and the web
+- **prev** [How a Semantic View Should Be Built](260506_Blog_how_a_semantic_view_should_be_built_snowflake.md) · 260506 — Building the layer is evidence synthesis, not hand-authoring; OntoDoc applies that to ontology term descriptions, writing an evidence-grounded assumption list before the text

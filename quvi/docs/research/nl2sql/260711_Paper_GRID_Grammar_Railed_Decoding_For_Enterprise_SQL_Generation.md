@@ -1,0 +1,16 @@
+# GRID: Grammar-Railed Decoding for Enterprise SQL Generation
+
+**Source** arXiv preprint (cs.AI) · 2026-07-11 · [original](https://arxiv.org/abs/2607.11951) · Mohsen Arjmandi (**evolutionID GmbH**)
+**Difficulty** L3 · **Verdict** KEEP
+
+## Abstract
+
+Large language models can write SQL, but enterprise deployment demands more than plausible text: outputs must be syntactically valid, respect per-role and per-schema policy, carry **provable (not best-effort) guarantees**, not slow down as generations grow, and leave a compliance-grade record of every decision. GRID (Grammar-Railed Decoding) is a grammar-constrained decoding engine that keys exact next-token masks on **parser configurations** (lexer scan state × LALR(1) stack) rather than on token sequences, and uses the incrementally advanced LALR(1) parser itself as a **viable-prefix oracle**. LLM tokens are bridged to grammar terminals by a byte-level trie walk with a context-independent/context-dependent split that makes cache-key soundness hold by construction. Role-based access control is **compiled into the language**: role projections subset the grammar's productions and schema lexicons restrict identifier terminals, so forbidden verbs and identifiers are unreachable at mask level. Four guarantees — soundness, completeness, termination, and near-constant per-token cost — are each stated with explicit preconditions and paired with a test or benchmark. Rust kernels bring the per-token mask to a **3.6–6.7 µs median**, ahead of llguidance at p50/p90 on two tokenizers with zero false rejects.
+
+## Progression
+- **prev** [PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models](210910_PICARD_Constrained_Auto_Regressive_Decoding.md) · 210910 — established constrained-decoding valid-SQL guarantee GRID re-engineers
+- **prev** [Cross-Dialect Generalization Without Retraining: Benchmarks and Evaluation of Schema-Derived Constrained Decoding for MLIR](260514_Paper_Cross_Dialect_Generalization_Without_Retraining_Schema_Derived_Constrained_Decoding_For_MLIR.md) · 260514
+- **next** [Decode-Time Grammars: Constrained LLM Generation over a Refinement Order of Grammar Fragments](260720_Paper_Decode_Time_Grammars_Constrained_LLM_Generation_Over_A_Refinement_Order_Of_Grammar_Fragments.md) · 260720
+- **next** [Beam Search, Self-Consistency, and the Limits of Inference-Time Scaling for Grammar-Constrained Text-to-SQL in Small Language Models](260826_Paper_Beam_Search_Self_Consistency_And_The_Limits_Of_Inference_Time_Scaling_For_Grammar_Constrained_Text_To_SQL.md) · 260826 — reports the line ceiling from the accuracy side that GRID's +13 EX at 0.5B already located at the small end
+- **rival** [Policy-Conditioned Constrained Decoding for Column-Level Access Control in Text-to-SQL](260714_Paper_Policy_Conditioned_Constrained_Decoding_For_Column_Level_Access_Control_In_Text_To_SQL.md) · 260714 — NL-ConstrainedDecode: opposite verdicts on column-level CLS enforceability inside vs outside the context-free mask (contemporaneous, no mutual citation)
+- **rival** [How to ground Genie Agents in both structured data and documents without losing governance](260810_Blog_How_To_Ground_Genie_Agents_In_Both_Structured_Data_And_Documents_Without_Losing_Governance.md) · 260810 — Platform-layer governance vs decoder-layer railing

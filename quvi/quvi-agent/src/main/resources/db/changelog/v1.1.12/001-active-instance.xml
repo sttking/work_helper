@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.1.12-add-quring-instance-address" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_instance" columnName="address"/></not>
+        </preConditions>
+        <addColumn tableName="quring_instance">
+            <column name="address" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.1.12-create-quring-active-instance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_active_instance"/></not>
+        </preConditions>
+        <createTable tableName="quring_active_instance">
+            <column name="slot" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instance_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey tableName="quring_active_instance" columnNames="slot"
+                       constraintName="pk_quring_active_instance"/>
+    </changeSet>
+</databaseChangeLog>

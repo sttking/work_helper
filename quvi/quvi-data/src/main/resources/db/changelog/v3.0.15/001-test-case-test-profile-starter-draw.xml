@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test Case 가 가리키는 Test Profile 이름과 Starter Question 의 Gold 뽑기에서 뺐는가 — Test Case 행 하나에 딸린 짧은 값이고
+     없으면 기본값(가리키지 않음·뽑힘)이라 text_store 가 아니라 그 행의 컬럼이다(DL-I20). starter_draw 는 뺐을 때만 FALSE 이고 뽑히면
+     NULL 이다. 옛 text_store(SQL_TEST, testProfile·starterDraw) 칸은 기동 보정이 옮긴다(TestCaseOwnedColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.15-add-quvi_test_sql-test_profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="test_profile"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="test_profile" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_sql" columnName="test_profile"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.15-add-quvi_test_sql-starter_draw" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="starter_draw"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="starter_draw" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_sql" columnName="starter_draw"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

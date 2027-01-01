@@ -1,0 +1,16 @@
+# EviLink: Multi-Path Schema Linking with Uncertainty-Guided Evidence Acquisition for Large-Scale Text-to-SQL
+
+**Source** arXiv preprint · 2026-05-28 · [original](https://arxiv.org/abs/2605.29670) · Huawei Zheng, Sen Yang, Zhaorui Yang, Yuhui Zhang, Haozhe Feng, Haoxuan Li, Xuan Yi, Chao Hu, Defeng Xie, Chen Hou, Danqing Huang, Wei Chen, Yingcai Wu, Peng Chen, Dazhen Deng
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+Schema linking is a difficult and important stage of large-scale Text-to-SQL, where the system must identify a schema context that is compact yet sufficient from a large, ambiguous database.
+**Whereas [CORE-T(260119)](260119_CORE_T_Coherent_Retrieval_Of_Tables.md) improved single-path table-set selection by F1 +22.7pp via coherent table retrieval, EviLink redefines schema linking as uncertainty-aware inference over multiple plausible SQL paths, acquiring evidence only for path-dependent uncertain items, thereby achieving 90.15% field-level strict recall on Spider2-Snow.**
+Existing methods treat schema linking as a deterministic selection problem around a single SQL path, but a complex question may admit several valid realizations with different schema requirements. This paper reframes schema linking as uncertainty-aware schema-need inference over multiple plausible SQL paths — the system distinguishes required schema items from path-dependent uncertain items and acquires evidence only where needed. It implements this reframing as EviLink, combining multi-hypothesis schema grounding and uncertainty-guided evidence acquisition. In experiments on BIRD-Dev and Spider2-Snow, it improved the balance among schema completeness, schema relevance, and token cost, achieving 90.15% field-level strict recall and 123.30K tokens on average on Spider2-Snow, and improving downstream SQL generation under a fixed generator.
+
+## Progression
+- **prev** [CORE-T: Coherent Retrieval of Tables for Text-to-SQL](260119_CORE_T_Coherent_Retrieval_Of_Tables.md) · 260119
+- **next** [The Case for Text-to-SQL Friendly Logical Database Design](260602_The_Case_For_Text_To_SQL_Friendly_Logical_Database_Design.md) · 260602
+- **peer** [LinkAlign: Scalable Schema Linking for Real-World Large-Scale Multi-Database Text-to-SQL](250324_LinkAlign_Scalable_Schema_Linking_Real_World_Large_Scale_Multi_Database.md) · 250324 · [SQL-to-Schema Enhances Schema Linking in Text-to-SQL](240515_SQL_to_Schema_Enhances_Schema_Linking_Text_to_SQL.md) · 240515 · [EGREFINE: An Execution-Grounded Optimization Framework for Text-to-SQL Schema Refinement](260501_EGREFINE_Execution_Grounded_Optimization_Text_to_SQL_Schema_Refinement.md) · 260501 · [Database Context Compression for Text-to-SQL on Real-World Large Databases](260626_Paper_Database_Context_Compression_Text_To_SQL_Real_World_Large_Databases.md) · 260626 · [CHS-SQL: A Text-to-SQL approach based on Confidence-Guided Heuristic Search Schema Linking process](260617_Paper_CHS_SQL_Confidence_Guided_Heuristic_Search_Schema_Linking.md) · 260617
+- **see also** [Solid-SQL: Enhanced Schema-linking based In-context Learning for Robust Text-to-SQL](241217_Solid_SQL_Enhanced_Schema_Linking_ICL_Robust_Text_to_SQL.md) · 241217 · [AV-SQL: Decomposing Complex Text-to-SQL Queries with Agentic Views](260408_AV_SQL_Decomposing_Complex_Text_to_SQL_Agentic_Views.md) · 260408

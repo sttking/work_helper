@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.1.1-create-seq-pr-selected-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pr_selected_entry"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pr_selected_entry" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.1.1-create-pr-selected-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pr_selected_entry"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pr_selected_entry">
+            <column name="entry_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entry_key" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.1.1-pr-selected-entry-fk-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_pr_selected_entry_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pr_selected_entry" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_pr_selected_entry_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet id="v1.1.1-pr-selected-entry-idx-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pr_selected_entry_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pr_selected_entry_version" tableName="quvi_pr_selected_entry">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

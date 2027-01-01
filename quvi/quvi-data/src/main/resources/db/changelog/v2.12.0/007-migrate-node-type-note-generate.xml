@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        node 종류도 enum 이름이 문자열로 저장된다 — 개명과 같은 묶음에서 UPDATE 하지 않으면 그 배선을
+        읽을 때 알 수 없는 값이 되어 범위의 모델 선택이 통째로 기본값으로 떨어진다.
+
+        context_name 은 이 종류에서 가리키는 곳이 없는 잔여 값이지만(프롬프트는 이름으로 직접
+        resolve 된다) 화면에 그대로 보이므로 함께 옮긴다.
+    -->
+
+    <changeSet id="v2.12.0-migrate-node-type-note-generate" author="claude">
+        <update tableName="quvi_node_config">
+            <column name="node_type" value="NOTE_GENERATE"/>
+            <where>node_type = 'EK_DIGEST_GENERATE'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_node_config">
+                <column name="node_type" value="EK_DIGEST_GENERATE"/>
+                <where>node_type = 'NOTE_GENERATE'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-migrate-node-context-name-note" author="claude">
+        <update tableName="quvi_node_config">
+            <column name="context_name" value="note"/>
+            <where>node_type = 'NOTE_GENERATE' AND context_name IN ('ek_digest', 'ek_note')</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

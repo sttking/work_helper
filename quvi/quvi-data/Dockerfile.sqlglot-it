@@ -1,0 +1,34 @@
+## sqlglot-it 러너용 Dockerfile — Dockerfile.test 와 갈라진 이유는 **파이썬 하나**다.
+## (context: monorepo root)
+##
+## 공용 러너에 파이썬을 얹으면 그걸 쓰지 않는 두 스위트(dialect/liquibase)가 매번
+## 그 레이어를 받는다. 반대로 이 스위트는 붙을 서버가 없어 compose 에 러너 하나뿐이다 —
+## 대조 상대가 컨테이너가 아니라 같은 이미지 안의 프로세스다.
+
+FROM maven:3.10-eclipse-temurin-17
+
+# script/.venv 는 어디서든 uv 로 채운다(CLAUDE.md) — 이 이미지만 pip 로 풀면 오라클 의존성 해석이 갈린다.
+COPY --from=ghcr.io/astral-sh/uv:0.8.0 /uv /usr/local/bin/uv
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+# 1) quvi dependency resolution (cache layer)
+WORKDIR /quvi
+COPY quvi-data/pom.xml .
+RUN mvn dependency:resolve dependency:resolve-plugins -B
+
+# 2) 상류 오라클. **레포 레이아웃을 그대로 옮긴다** — 테스트가 cwd 옆의 script/ 로 파이썬 짝을
+#    찾으므로(SqlGlotDiffIntegrationTest.Oracle) 여기서만 경로가 달라지면 그 자리가 갈린다.
+#    소스보다 먼저 놓아 소스 수정이 이 venv 레이어를 무효화하지 않게 한다.
+COPY script/requirements.txt ./script/
+COPY script/sqlast_port ./script/sqlast_port
+RUN python3 -m venv script/.venv \
+    && uv pip install --no-cache --python script/.venv/bin/python -r script/requirements.txt
+
+# 3) quvi source copy
+COPY quvi-data/src ./src
+
+# Failsafe 러너 — **command 는 이 이미지가 정하지 않는다.** Dockerfile.test 와 같은 이유다
+# (기본 CMD 를 두면 태그가 없어졌을 때 "0건을 돌고 PASS" 가 된다).

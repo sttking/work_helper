@@ -1,0 +1,1 @@
+{ "status": "confirm", "confirmation": "app-tool-call.eyJqIjoiMiJ9.c2ln", "summary": ["Insert 3 rows into orders"], "asker": "server", "expiresIn": 600 }

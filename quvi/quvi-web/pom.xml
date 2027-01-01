@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>com.daquv</groupId>
+    <artifactId>quvi-web</artifactId>
+    <version>4.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>QUVI WEB</name>
+    <description>QUVI Web deployment unit</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- quvi·web_quvi 의 보안 점검 덮어쓰기 중 이 모듈의 classpath 에 실제로 오르는 것만 같은 값으로 가져온다
+             (jackson·tomcat·logback — 전부 starter-web 경유 전이). netty·log4j2·postgresql·grpc 는 이 모듈에 없다.
+             새 라이브러리를 들일 때 그 모듈의 pom 에 있는 같은 덮어쓰기를 함께 가져온다. -->
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <tomcat.version>10.1.60</tomcat.version>
+        <logback.version>1.5.35</logback.version>
+        <!-- true 면 프런트 빌드(npm)를 건너뛴다 — Dockerfile 은 프런트를 자기 스테이지에서 빌드해 dist 만 가져온다. -->
+        <frontend.skip>false</frontend.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>frontend/dist</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <!-- 앱 번들(저장소 루트 apps/)은 jar 의 apps/ 로 들어가고, 시작할 때 내용 해시로 주소를 얻는다. _probe 는 시험 전용이고
+                 _test/·package.json 은 앱 번들의 테스트라 jar 에 넣지 않는다. -->
+            <!-- 제품이 싣는 글꼴과 그 라이선스 글(OFL) — 보고서를 옮긴 앱의 번들은 글만 들 수 있어 호스트가 _fonts/ 로 낸다(ProductFonts). 화면 번들이 쓰는 그 파일이다. -->
+            <resource>
+                <directory>frontend/src/vendor/shared-css/vendor</directory>
+                <targetPath>apps-fonts</targetPath>
+                <includes>
+                    <include>pretendard/**</include>
+                    <include>jetbrains-mono/**</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>../apps</directory>
+                <targetPath>apps</targetPath>
+                <excludes>
+                    <exclude>_probe/**</exclude>
+                    <exclude>_test/**</exclude>
+                    <exclude>package.json</exclude>
+                </excludes>
+            </resource>
+        </resources>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+            <testResource>
+                <directory>../apps/_probe</directory>
+                <targetPath>apps/_probe</targetPath>
+            </testResource>
+        </testResources>
+        <plugins>
+            <!-- 화면 번들(frontend/dist)을 만들어 jar 의 static/ 으로 넣는다. dist 는 커밋하지 않는다. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <skip>${frontend.skip}</skip>
+                    <executable>npm</executable>
+                    <workingDirectory>${project.basedir}/frontend</workingDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>ci</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-build</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>build</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>npm-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>test</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.daquv.quviweb.QuringWebApplication</mainClass>
+                    <layout>JAR</layout>
+                </configuration>
+                <!-- repackage execution 을 여기 선언하지 말 것 — parent 가 id=repackage 로 이미 걸어둔다. -->
+            </plugin>
+        </plugins>
+    </build>
+</project>

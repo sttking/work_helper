@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        전역 행을 각 LayerVersion 으로 펼친다 (ADR 0096 D6).
+
+        SQL 한 방으로 안 되는 이유 셋: (1) 복제마다 시퀀스 채번이 필요한데 NEXTVAL 문법이 dialect
+        마다 갈린다(ADR 0004), (2) 본문이 text_store 에 4000자 조각으로 살아 행 복사만으로는 안
+        따라온다, (3) 살아 있는 branch 는 전역 행이 아니라 <b>전역 행 + 그 branch 오버레이</b>가
+        정답이라 단순 복사가 작업본을 지운다.
+
+        모든 main 커밋에 넣는 이유: active main 에만 넣으면 과거 커밋의 행이 0 건이 되고, 그 커밋으로
+        revert 하는 순간 새 main 이 prompt 없이 태어나 파이프라인이 선다. 과거 커밋에 들어가는 값은
+        이관 시점의 전역 행이다 — 그 시점의 진짜 값은 복원할 원본이 없다(알려진 잔여, ADR 0096 §5).
+
+        펼친 뒤 <b>원본 전역 행을 같은 changeset 안에서 지운다</b>. 이 릴리스의 코드는 이미 버전 축으로만
+        읽으므로 전역 행은 배포 순간부터 아무도 안 보는 사본이고, 복사와 삭제가 한 트랜잭션이라 복사가
+        실패하면 삭제도 함께 되돌아간다. 대상 버전이 하나도 없으면 지우지 않는다 — 그때 전역 행은
+        유일한 사본이다.
+    -->
+
+    <changeSet id="v2.9.11-move-context-onto-version-axis" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_prompt_main" columnName="version_id"/>
+                <columnExists tableName="quvi_tool_main" columnName="version_id"/>
+                <columnExists tableName="quvi_response_format_main" columnName="version_id"/>
+                <columnExists tableName="quvi_agent_custom_context" columnName="version_id"/>
+            </and>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.ContextVersionAxisBackfillMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

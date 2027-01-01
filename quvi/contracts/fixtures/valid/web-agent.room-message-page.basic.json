@@ -1,0 +1,85 @@
+{
+  "messages": [
+    {
+      "id": "w-1",
+      "type": "event",
+      "authorId": "user1",
+      "authorName": "Lee",
+      "mine": true,
+      "at": 1782950400000,
+      "event": "invited",
+      "people": [
+        {
+          "id": "user2",
+          "name": "Kim"
+        }
+      ]
+    },
+    {
+      "id": "m-1",
+      "type": "message",
+      "authorId": "user1",
+      "authorName": "Lee",
+      "mine": true,
+      "text": "Here is the plan.",
+      "at": 1782950400001,
+      "editedAt": 1782950400009,
+      "unreadBy": 1,
+      "files": [
+        {
+          "id": "f-1",
+          "name": "plan.html",
+          "size": 2048
+        }
+      ]
+    },
+    {
+      "id": "m-2",
+      "type": "message",
+      "authorId": "user2",
+      "authorName": "Kim",
+      "mine": false,
+      "text": "",
+      "at": 1782950400002,
+      "recalled": true
+    },
+    {
+      "id": "a-1",
+      "type": "agent",
+      "authorName": "Quring",
+      "text": "Three tables.",
+      "at": 1782950400003,
+      "workflowId": "turn-1",
+      "onlyYou": true
+    },
+    {
+      "id": "m-3",
+      "type": "message",
+      "authorId": "user2",
+      "authorName": "Kim",
+      "mine": false,
+      "text": "Looks good.",
+      "at": 1782950400004,
+      "replyTo": {
+        "id": "m-1",
+        "authorName": "Lee",
+        "text": "Here is the plan.",
+        "files": 1
+      }
+    },
+    {
+      "id": "m-4",
+      "type": "message",
+      "authorId": "user1",
+      "authorName": "Lee",
+      "mine": true,
+      "text": "Never mind.",
+      "at": 1782950400005,
+      "replyTo": {
+        "id": "m-2",
+        "gone": true
+      }
+    }
+  ],
+  "before": 4
+}

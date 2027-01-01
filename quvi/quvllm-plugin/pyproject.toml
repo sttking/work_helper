@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quvllm-plugin"
+dynamic = ["version"]
+description = "vLLM logits processor that down-weights SQL literal values outside a column's collected value set (quvi#5560)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+dependencies = []
+
+[project.optional-dependencies]
+# vLLM and torch come from the serving venv; pinning them here would fight the venv's own pins.
+dev = ["pytest>=8"]
+
+# No [project.entry-points."vllm.logits_processors"] on purpose: vLLM loads every processor in that
+# group for every model in the venv, so installing the package would silently change serving.
+# Load it explicitly with `--logits_processors quvllm.processor:ValuePenaltyLogitsProcessor`.
+
+[tool.hatch.version]
+path = "src/quvllm/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quvllm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

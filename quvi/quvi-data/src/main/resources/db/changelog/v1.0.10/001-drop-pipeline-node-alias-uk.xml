@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.10-001" author="daquv">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_pipeline_node" constraintName="uq_pipeline_node_alias"/>
+        </preConditions>
+        <comment>PipelineNode deactivate+insert 패턴 적용을 위해 unique constraint 제거.
+            동일 (pipeline_id, node_alias) 조합으로 DEACTIVE 이력 다수 + ACTIVE 1개 허용.</comment>
+        <dropUniqueConstraint tableName="quvi_pipeline_node"
+                             constraintName="uq_pipeline_node_alias"/>
+    </changeSet>
+
+</databaseChangeLog>

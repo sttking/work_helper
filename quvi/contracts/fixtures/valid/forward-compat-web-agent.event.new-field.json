@@ -1,0 +1,8 @@
+{
+  "seq": 1,
+  "type": "workflow.started",
+  "workflowId": "t1",
+  "trigger": "person",
+  "at": 1790000000000,
+  "tag": "x"
+}

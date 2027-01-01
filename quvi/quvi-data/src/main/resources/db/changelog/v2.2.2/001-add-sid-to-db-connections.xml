@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Oracle SID(옵셔널) 접속 지원용 컬럼.
+        nullable / default 없음 — null 이면 기존 Service Name(database_name) 접속 유지(하위호환).
+        Oracle URL 빌더가 sid non-blank 이면 `jdbc:oracle:thin:@host:port:sid`,
+        아니면 `jdbc:oracle:thin:@host:port/service` 로 분기한다.
+        vendor-neutral: 모든 DBMS 공통 VARCHAR(255) ADD COLUMN.
+    -->
+    <changeSet id="v2.2.2-add-sid-to-db-connections" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="sid"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="sid" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

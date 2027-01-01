@@ -1,0 +1,12 @@
+# Authorization Propagation in Agent2Agent Systems: An Experimental Security Evaluation of Multi-Hop Delegation
+
+**Source** arXiv preprint · 2026-11-04 · [original](https://arxiv.org/abs/2611.07050) · Gabriele Donno, Kashif Mehmood, Katina Kralevska (NTNU, Norway)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+In a delegated Agent2Agent (A2A) workflow the agent sending a request differs from the principal the authority came from, so a downstream agent must verify both the current caller and the authority inherited through earlier hops. The paper evaluates a layered downstream-verification prototype in a synthetic four-party healthcare reimbursement workflow (client, patient agent, hospital agent, insurance agent). Four incremental configurations are compared: C0 baseline, C1 Secure Passport CallerContext, C2 transitive authorization evidence (HMAC-protected, with delegation path, validity window and its own replay nonce), and C3 per-hop Ed25519-signed requests with an independent request replay state. Of 15 adversarial conditions, 14 are rejected at their intended layer; the accepted one is an isolated path test in which a widened scope still passes, because the path verifier checks only the participant sequence and destination and does not require scope attenuation. A separate experiment gives the hospital agent both its own signing key and the shared HMAC key: it raises a EUR 120 maximum amount to EUR 9000, recomputes the evidence, and the request passes every check, since a valid HMAC shows key membership, not an unchanged origin authority. In the fixed-depth local benchmark (400 benign and 500 repeated adversarial runs), the full C3 configuration has a median security-processing latency of 5.11 ms (baseline 0.0195 ms) and a 3.87 kB payload (baseline 513 B), excluding network and distributed-system overhead.
+
+## Progression
+- **next** [AuTHENA: Verifiable Identity, Delegation, and Mandates for Autonomous AI Agents](261212_Paper_AuTHENA_Verifiable_Identity_Delegation_And_Mandates_For_Autonomous_AI_Agents.md) · 261212 — a shared-key intermediary widened a limit undetected; user-signed scopes and verifier-held cumulative limits leave no key that can widen them
+- **see also** [Agent Identity Protocol (AIP): Decentralized Identity and Delegation for AI Agents](260610_Blog_Agent_Identity_Protocol_AIP_Decentralized_Identity_and_Delegation_for_AI_Agents.md) · 260610

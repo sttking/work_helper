@@ -1,0 +1,38 @@
+/* The tray's menu (main/trayMenu.ts), in the console's tokens. The page is transparent and as high as the menu can become: only the
+   card is drawn, with room around it for the shadow (SHADOW in core/trayMenu.ts). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { display: flex; flex-direction: column; padding: 16px; font-family: var(--font-body); font-size: var(--type-label); line-height: var(--type-leading-ui);
+  color: var(--text-primary); user-select: none; cursor: default; }
+body.up { justify-content: flex-end; }
+[hidden] { display: none !important; }
+.card { display: flex; flex-direction: column; min-height: 0; background: var(--fill-surface); border: 1px solid var(--border-line);
+  border-radius: var(--radius-card); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16); overflow: hidden; }
+.head { display: flex; align-items: center; gap: 8px; flex: none; padding: 11px 14px 9px; border-bottom: 1px solid var(--border-line); font-weight: 600; }
+.head img { width: 20px; height: 20px; border-radius: var(--radius-chip); }
+.head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu { min-height: 0; overflow-y: auto; padding: 5px; outline: 0; scrollbar-width: thin; scrollbar-color: var(--border-line) transparent; }
+
+.row { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 5px 9px; border-radius: var(--radius-control); outline: 0; }
+.row:focus { background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+.row:focus-visible { outline: 2px solid var(--fill-brand); outline-offset: -2px; }
+.row[aria-disabled="true"] { color: var(--text-tertiary); }
+.row > .words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--text-secondary); }
+.row[aria-disabled="true"] svg { color: inherit; }
+.row > .mark { flex: none; width: 16px; height: 16px; }
+.row > .chevron { width: 14px; height: 14px; transition: transform 0.12s ease; }
+.row[aria-expanded="true"] > .chevron { transform: rotate(180deg); }
+.row.update, .row.update svg { color: var(--text-brand, var(--fill-brand)); }
+.row.update { font-weight: 600; }
+.row.stop svg { color: var(--text-danger); }
+/* What a row opens stands under it, a step in. */
+.group { margin: 0 0 4px 17px; padding-left: 8px; border-left: 1px solid var(--border-line); }
+.group .row { min-height: 28px; padding: 3px 9px; font-size: var(--type-caption); }
+.line { height: 1px; margin: 5px 9px; background: var(--border-line); }
+
+@media (forced-colors: active) {
+  .row:focus { outline: 2px solid Highlight; outline-offset: -2px; }
+  .row[aria-disabled="true"] { color: GrayText; }
+}
+@media (prefers-reduced-motion: reduce) { .row > .chevron { transition: none; } }

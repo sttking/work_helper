@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 조회 목적을 언제 받는가(Universe 설정), 산출물도 조회로 세는가(Universe 설정), 선언 없이 받은 질문의 표시(turn 행), 질문이 아닌
+     조회(ExecuteSql·결과 파일)의 기록. 설정은 Universe 행에 딸린 짧은 값이라 그 행의 컬럼이다(DL-I20 3행) — 둘 다 null 이면 지금의
+     모양(로그인 때 한 번, 산출물은 세지 않음)이다. 조회 기록은 쌓이기만 하는 자기 표이고 참조 무결성은 app 이 지킨다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.1.4-add-quvi_universe_config-inquiry_purpose_timing" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="inquiry_purpose_timing"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="inquiry_purpose_timing" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_timing"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.1.4-add-quvi_universe_config-inquiry_purpose_count_outputs" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="inquiry_purpose_count_outputs"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="inquiry_purpose_count_outputs" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_count_outputs"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.1.4-add-quvi_workflow-inquiry_purpose_undeclared" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="inquiry_purpose_undeclared"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="inquiry_purpose_undeclared" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="inquiry_purpose_undeclared"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.1.4-idx-quvi-workflow-user-id-inquiry-purpose-undeclared" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_workflow_user_id_inquiry_purpose_undeclared"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_workflow_user_id_inquiry_purpose_undeclared" tableName="quvi_workflow">
+            <column name="user_id"/>
+            <column name="inquiry_purpose_undeclared"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.1.4-create-seq-quvi-inquiry-purpose-inquiry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_inquiry_purpose_inquiry"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_inquiry_purpose_inquiry" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.1.4-create-quvi-inquiry-purpose-inquiry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_inquiry_purpose_inquiry"/></not>
+        </preConditions>
+        <createTable tableName="quvi_inquiry_purpose_inquiry">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="kind" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="workflow_id" type="VARCHAR(255)"/>
+            <column name="result_index" type="INT"/>
+            <column name="file_format" type="VARCHAR(10)"/>
+            <column name="choice_id" type="BIGINT"/>
+            <column name="occurred_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="channel" type="VARCHAR(30)"/>
+            <column name="client_ip" type="VARCHAR(45)"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_inquiry_purpose_inquiry" columnNames="id" constraintName="pk_quvi_inquiry_purpose_inquiry"/>
+    </changeSet>
+
+    <changeSet id="v3.1.4-idx-quvi-inquiry-purpose-inquiry-universe-id-occurred-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_inquiry_purpose_inquiry_universe_id_occurred_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_inquiry_purpose_inquiry_universe_id_occurred_at" tableName="quvi_inquiry_purpose_inquiry">
+            <column name="universe_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.1.4-idx-quvi-inquiry-purpose-inquiry-user-id-choice-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_inquiry_purpose_inquiry_user_id_choice_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_inquiry_purpose_inquiry_user_id_choice_id" tableName="quvi_inquiry_purpose_inquiry">
+            <column name="user_id"/>
+            <column name="choice_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.1.4-idx-quvi-inquiry-purpose-inquiry-choice-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_inquiry_purpose_inquiry_choice_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_inquiry_purpose_inquiry_choice_id" tableName="quvi_inquiry_purpose_inquiry">
+            <column name="choice_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

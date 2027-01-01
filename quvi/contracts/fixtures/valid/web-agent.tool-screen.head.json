@@ -1,0 +1,8 @@
+{
+  "server": "erp",
+  "tool": "ListOrders",
+  "version": 3,
+  "input": {
+    "region": "west"
+  }
+}

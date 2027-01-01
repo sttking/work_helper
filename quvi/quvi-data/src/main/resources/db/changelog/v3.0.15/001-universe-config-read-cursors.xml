@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Universe 마다 Detection 읽기와 Prospector 가 어디까지 훑었는지를 text_store 에서 Universe 설정 행의 컬럼으로 옮긴다.
+        둘 다 시각 하나이고 같은 키로만 읽는다. 비어 있으면 아직 한 번도 훑지 않은 것이다.
+        옛 text_store 칸(ANOMALY_WATCH "auditCursor", PROSPECTOR "cursor")은 기동 변환(ReadCursorColumnsMigration)이 한 번 옮긴다.
+    -->
+
+    <changeSet id="v3.0.15-add-universe-config-detection-cursor-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="detection_cursor_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="detection_cursor_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="detection_cursor_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.15-add-universe-config-prospector-cursor-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="prospector_cursor_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="prospector_cursor_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="prospector_cursor_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

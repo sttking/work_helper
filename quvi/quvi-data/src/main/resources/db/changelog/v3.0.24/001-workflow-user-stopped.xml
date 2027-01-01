@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 사용자가 멈춘 turn 이라는 표시 — turn 행 하나에 딸린 값 하나이고 없으면 기본값(멈추지 않음)이라 text_store 가 아니라 그 행의
+     컬럼이다(DL-I20). 사용자가 멈췄을 때만 TRUE 이고 아니면 NULL 이다. 옛 text_store(WORKFLOW, userStopped) 칸은 기동 보정이
+     옮긴다(WorkflowUserStoppedColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.24-add-quvi_workflow-user_stopped" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="user_stopped"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="user_stopped" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="user_stopped"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

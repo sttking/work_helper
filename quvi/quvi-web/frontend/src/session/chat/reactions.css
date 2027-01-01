@@ -1,0 +1,83 @@
+.ctx-menu-reactions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid var(--border-line);
+  margin-bottom: 4px;
+}
+
+.ctx-menu-reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.ctx-menu-reaction-btn:hover {
+  background: var(--fill-hover);
+  transform: scale(1.12);
+}
+
+.ctx-menu-reaction-btn:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 1px;
+}
+
+.msg-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.msg-reactions.is-right {
+  justify-content: flex-end;
+}
+
+.msg-reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--fill-surface-alt);
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.12s ease, filter 0.12s ease;
+}
+
+.msg-reaction-chip:hover:not(:disabled) {
+  background: var(--fill-hover);
+  filter: brightness(0.94);
+}
+
+.msg-reaction-chip:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 1px;
+}
+
+.msg-reaction-chip:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.msg-reaction-emoji {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.msg-reaction-count {
+  font-variant-numeric: tabular-nums;
+}

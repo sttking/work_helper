@@ -1,0 +1,21 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+local/.env.local
+front/.env
+front/.env_key
+
+# 로컬 실행 데이터
+local/data/
+
+# knowledge-mcp: venv 와 clone 받은 저장소들(각자 자기 git 이 있다)
+knowledge-mcp/.venv/
+knowledge-mcp/repos/
+__pycache__/
+
+# 빌드 산출물
+quvi/**/target/
+quvi/quvi-web/frontend/dist/
+**/node_modules/
+*.log

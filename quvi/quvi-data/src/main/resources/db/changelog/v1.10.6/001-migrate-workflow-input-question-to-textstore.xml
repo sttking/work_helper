@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_workflow.input_question (VARCHAR(4000)) → quvi_text_store 마이그레이션.
+
+        배경: input_question 은 사용자 발화 / agent 입력을 그대로 담는데, 4000 byte 를 넘는
+        입력(예: tool-seed YAML 전문 붙여넣기)이 들어오면 workflow row INSERT 자체가
+        "value too long for type character varying(4000)" 로 깨져 agent turn 전체가 실패했다.
+        CLAUDE.md 의 long-text 정책(엔티티에 긴 텍스트 컬럼 직접 매핑 금지, quvi_text_store +
+        TextStoreService 로 분할 저장)에 맞춰 컬럼을 text_store 로 이전한다.
+
+        이전 후:
+          - 쓰기: WorkflowService.initializeWorkflow → textStoreService.write(WORKFLOW, ...)
+          - 읽기: TextStoreService.read / readBatch (quvi novelty 검수, web_quvi history)
+          - 정리: WorkflowDataCleanupScheduler 가 본 테이블 삭제 전 text_store 도 삭제
+
+        멱등: 두 changeSet 모두 columnExists precondition (MARK_RAN). backfill 은 NOT EXISTS
+        가드로 재실행 시 PK(entity_type, entity_id, field_name, seq) 충돌 방지.
+    -->
+
+    <!-- 1. 기존 input_question 값을 text_store 로 backfill (컬럼 drop 전).
+         기존 값은 VARCHAR(4000) 컬럼에 들어있던 것이므로 text_store content(VARCHAR(4000)) 한
+         chunk(seq=0)에 그대로 들어간다 — source/target 컬럼 용량 의미가 동일(PG char, Oracle byte).
+
+         predicate 는 IS NOT NULL 만 — dialect-neutral. (input_question 은 upstream @NotBlank 라
+         빈 문자열은 사실상 없고, Oracle 은 '' 를 NULL 로 취급하므로 IS NOT NULL 이 빈 값도 거른다.
+         `<> ''` 를 쓰면 Oracle 에서 모든 행의 비교가 UNKNOWN 이 되어 backfill 이 전부 누락된다.)
+
+         validCheckSum=ANY: 이 changeset 은 dev 에 먼저 적용된 뒤 위 predicate 가 수정되어
+         checksum 이 바뀌었다. run-once backfill 이므로 재검증을 느슨하게 둔다. -->
+    <changeSet id="v1.10.6-backfill-workflow-input-question-to-text-store" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_workflow" columnName="input_question"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'WORKFLOW', w.workflow_id, 'inputQuestion', 0, w.input_question
+            FROM quvi_workflow w
+            WHERE w.input_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'WORKFLOW'
+                    AND ts.entity_id = w.workflow_id
+                    AND ts.field_name = 'inputQuestion'
+              )
+        </sql>
+    </changeSet>
+
+    <!-- 2. input_question 컬럼 제거. -->
+    <changeSet id="v1.10.6-drop-workflow-input-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_workflow" columnName="input_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_workflow" columnName="input_question"/>
+    </changeSet>
+
+</databaseChangeLog>

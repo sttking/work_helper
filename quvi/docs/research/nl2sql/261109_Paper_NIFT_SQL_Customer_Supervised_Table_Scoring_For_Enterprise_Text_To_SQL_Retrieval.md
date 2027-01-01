@@ -1,0 +1,8 @@
+# NIFT-SQL: Customer-Supervised Table Scoring for Enterprise Text-to-SQL Retrieval
+
+**Source** arXiv preprint · 2026-11-09 · [original](https://arxiv.org/abs/2611.12731) · Arjun Rao, Nishant Gopinath (SAP)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+Enterprise text-to-SQL must first find every table a question needs among hundreds of cryptic tables, often from names and declared keys alone. NIFT-SQL trains per customer on its verified example questions. Hybrid search over a per-customer fine-tuned retriever is fused with a fine-tuned 560M cross-encoder that scores every table for *necessity*: whether the gold SQL uses it, join-only tables included. The fusion is a logistic regression fitted on held-out questions. The metric is complete@K, the share of questions whose entire reference table set lands in the top K. On BEAVER, LiveSQLBench and LiveSQLBench-Large (244 to 971 tables), complete@15 is 69.2/89.5/85.6%, against 30.4/41.0/21.8% for hybrid search and 61.1/81.7/70.4% for the same retriever fine-tuned on the same labels. Without fine-tuning, the cross-encoder is about 21 points lower. A zero-shot Qwen3-Reranker-8B, routed by database, shows no resolved difference on two collections. Adding its scores gives a high-accuracy mode (72.4/92.5/88.6%). Caveats the authors give: coverage only, not SQL accuracy; effectively two customer environments (42 BEAVER test questions per seed); the method evolved with the results; and on a newer BEAVER release the lead over the label-matched retriever holds only at top 8 on synthetic questions, and the retriever wins at top 15 on real questions because the scorer transfers poorly from synthetic training data.

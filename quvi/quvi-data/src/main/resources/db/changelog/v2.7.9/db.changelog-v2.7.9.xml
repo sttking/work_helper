@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        agent custom context 의 DB 표면 전부가 이 버전 하나에 있다 — 개명, scope 축, 브랜치
+        오버레이 테이블. 되돌릴 때 지울 곳이 한 군데여야 해서 흩어놓지 않았다.
+
+        ⚠️ 나열 순서가 곧 실행 순서이고 여기서는 의미가 있다: 001 이 테이블을 개명하고, 002·003 은
+        새 이름으로 적혀 있다. 001 을 뒤로 옮기면 002 가 없는 테이블에 컬럼을 더한다.
+    -->
+    <include file="db/changelog/v2.7.9/001-rename-agent-context-to-agent-custom-context.xml"/>
+    <include file="db/changelog/v2.7.9/002-add-agent-custom-context-scope.xml"/>
+    <include file="db/changelog/v2.7.9/003-create-agent-custom-context-branch.xml"/>
+</databaseChangeLog>

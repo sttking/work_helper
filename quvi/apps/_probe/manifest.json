@@ -1,0 +1,10 @@
+{
+  "id": "_probe",
+  "name": "Probe",
+  "icon": "bug",
+  "rail": "main",
+  "needs": null,
+  "tools": {
+    "quvi-data": ["ListTables", "EditContext"]
+  }
+}

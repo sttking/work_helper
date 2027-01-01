@@ -1,0 +1,9 @@
+# Copy-on-Write Scoring: Application-Specific Agent Evaluations
+
+**Source** arXiv preprint · 2026-07-15 · [original](https://arxiv.org/abs/2607.14336) · Joanna Roy, Sven Hoelzel (affiliations not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Trustworthy deployment of LLM agents in software systems requires evaluating them on **application-specific workflows**, with enough granularity to **localize where they succeed and fail**. Existing mechanisms fail on both counts: **benchmarks have low construct validity** for application-specific workflows and environments, and **replica evaluation environments are expensive and prone to drift**. **Copy-on-Write (CoW) Scoring** evaluates agent operations **directly within the application environment**, using a **PostgreSQL-level copy-on-write mechanism to isolate agent writes**. It produces **session- and operation-level scores** showing where an agent's **database write operations** succeed and fail in a given application environment, enabling inexpensive evaluation and iteration on **agent harnesses and tool surfaces**. Demonstrated on **Plane**, an open-source project-management platform, where the analysis **surfaced specific issues in the tool surface** and corresponding fixes produced **measurable improvements on affected models**. **In the collection this executes rather than reviews: instead of assessing production trajectories post-hoc with no execution environment, CoW runs agent operations inside the real application with writes isolated, so failures are observed rather than judged from a transcript.**
+
+## Progression

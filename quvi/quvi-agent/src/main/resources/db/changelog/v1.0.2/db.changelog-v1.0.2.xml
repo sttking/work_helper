@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 데스크톱 앱이 quring 에 붙는 길(quvi#11454)이 쓰는 표 — 대화가 PC 경유 네트워크를 켰는지. -->
+    <include file="db/changelog/v1.0.2/001-create-session-pc-net.xml"/>
+    <include file="db/changelog/v1.0.2/002-create-pc-call.xml"/>
+</databaseChangeLog>

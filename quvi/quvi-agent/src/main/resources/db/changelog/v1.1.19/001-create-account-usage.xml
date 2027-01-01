@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        오케스트레이터 계정의 사용 창 하나를 5분마다 접은 이력. used_percent 는 그 5분의 가장 큰 값이고, 읽지 못한 5분은 줄이 없다.
+        window_nm 의 값은 앱이 정한다. 계정을 지워도 줄은 남는다.
+    -->
+    <changeSet id="v1.1.19-create-quring-account-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_account_usage"/></not>
+        </preConditions>
+        <createTable tableName="quring_account_usage">
+            <column name="orchestrator" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="account_nm" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="window_nm" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bucket_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="used_percent" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reset_at" type="TIMESTAMP"/>
+            <column name="read_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_account_usage"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.19-pk-quring-account-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_account_usage"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_account_usage"
+                       columnNames="orchestrator, account_nm, window_nm, bucket_start"
+                       constraintName="pk_quring_account_usage"/>
+    </changeSet>
+    <!-- 기간으로 읽고 보관 기간이 지난 줄을 지운다. -->
+    <changeSet id="v1.1.19-idx-quring-account-usage-bucket-start" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_account_usage_bucket_start"/></not>
+        </preConditions>
+        <createIndex tableName="quring_account_usage" indexName="idx_quring_account_usage_bucket_start">
+            <column name="bucket_start"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

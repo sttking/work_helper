@@ -1,0 +1,1971 @@
+/* Trace — 목록(머리 줄·요약·조건·좁은 폭의 접기)과 Session 상세(말풍선). web_quvi css/pages/trace.css 가운데 이 두 화면이 쓰는 규칙만
+ * 옮기고(발화 상세의 `.hd-*`·아코디언은 아래 따로 선 묶음이다), web_quvi 의 변수를 토큰으로 바꿨다 — `--editor-text-muted`·`--text-muted`→
+ * `--text-tertiary`, `--editor-text`→`--text-primary`, `--editor-border`·`--border-color`→`--border-line`, `--editor-sidebar-bg`·
+ * `--editor-bg-subtle`→`--fill-surface-alt`, `--editor-hover-bg`→`--fill-hover`, `--bg-primary`→`--fill-surface`, `--daquv-blue`→
+ * `--border-brand`, 초록 선(#10b981)→`--fill-success`, `--color-red-500-tint`→`--fill-danger-weak`, `--color-danger`(선)→`--fill-danger`,
+ * 붉은 글(#dc2626)→`--text-danger`, 호박 글(#b45309)→`--text-warning`, `--radius-md`→`--radius-control`, `--font-size-xs`→
+ * `--type-caption`, `--font-size-sm`→`--type-body`. 간격·크기·굵기는 값으로.
+ *
+ * 클래스 이름의 `history-`·`hl-` 는 옛 화면 이름에서 온 것이다 — web_quvi 와 같은 이름이어야 한다. */
+
+/* VOC 배지 — 사용자가 이 답에 신고를 남겼다. 실패 판정은 아니지만 "다시 볼 이유" 라 붉은 점이다. 글자는 칠하지 않는다: `--error` 와 한
+   칸에 서면 무엇이 실패인지 가려야 한다(web_quvi components/status-badge.css 의 Trace 몫). */
+.status-badge--voc::before {
+    background-color: var(--fill-danger);
+}
+
+/* Session detail — message timeline */
+.history-session-detail .voc-detail-section { margin-bottom: 1.5rem;
+}
+
+.history-session-detail .voc-detail-meta {
+    display: grid; grid-template-columns: 8rem 1fr; gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem; border: 1px solid var(--border-line); border-radius: 0.5rem;
+}
+
+.history-session-detail .voc-detail-meta-row { display: contents;
+}
+
+.history-session-detail .voc-detail-meta-label { font-weight: 600; color: var(--text-tertiary);
+}
+
+.history-session-detail .voc-detail-meta-value { word-break: break-all;
+}
+
+.history-message-list {
+    display: flex; flex-direction: column; gap: 0.75rem;
+    padding: 0.5rem; max-height: 60vh; overflow-y: auto;
+}
+
+.history-message-item {
+    padding: 0.75rem 1rem; border-radius: 0.5rem;
+    border: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+}
+
+.history-message-item.history-message--user { border-left: 4px solid var(--border-brand);
+}
+
+.history-message-item.history-message--assistant { border-left: 4px solid var(--fill-success);
+}
+
+.history-message-meta {
+    display: flex; gap: 0.75rem; align-items: baseline;
+    font-size: 0.75rem; color: var(--text-tertiary);
+    margin-bottom: 0.35rem;
+}
+
+.history-message-role { font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+}
+
+.history-message-time { color: var(--text-tertiary);
+}
+
+.history-message-text {
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+    font-family: inherit; font-size: 0.875rem; line-height: 1.5;
+}
+
+/* Session list & detail — row click cursor */
+.history-session-list .hl-row,
+.history-session-detail .hl-row { cursor: pointer;
+}
+
+.history-session-list .hl-row:hover td,
+.history-session-detail .hl-row:hover td { background: var(--fill-hover);
+}
+
+/* 부모 밑에 붙은 하위 발화 */
+.history-session-list .hl-row--child td { background: var(--fill-surface-alt); }
+.history-session-list .hl-child-mark { margin-right: .4rem; color: var(--text-tertiary); }
+
+/* 오류 발화 — 행 전체가 옅은 붉은 바탕, 첫 칸에 왼쪽 선. 손 올림(.hl-row:hover td)이 더 구체적이라 올리면 손 올림 색이 이긴다. */
+.history-session-list .hl-row--error td { background: var(--fill-danger-weak); }
+.history-session-list .hl-row--error td:first-child { box-shadow: inset 3px 0 var(--fill-danger); }
+
+/* 시작 칸의 소요 시간 — 시각 뒤에 흐리게 붙는다. */
+.history-session-list .trace-list__mute { color: var(--text-tertiary); }
+
+/* ─── 머리 줄: 왼쪽 = 무엇을 볼지(탭), 오른쪽 = 지금 상황(최근 창의 요약) ─── */
+.trace-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+/* 날짜 range — 'Y-m-dTH:i'(16자) 칸. 기본 폭이 내용보다 넓어 width 로 직접 고정한다(min-width 만으론 floor 라 그대로 넓다). */
+.trace-range {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.admin-filters .trace-range .admin-filter-input {
+    width: 9.5rem;
+    min-width: 0;
+}
+
+/* [조건 더하기] 판 — 드물게 쓰는 칸들. 칸은 판 폭을 다 쓴다('사용자 질문(Chat·API·MCP)' 이 잘리지 않는 폭). */
+.trace-more__panel {
+    width: 18rem;
+    max-width: calc(100vw - 2rem);
+    gap: 0.625rem;
+    padding: 0.75rem;
+}
+
+.trace-more__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.admin-filters .trace-more__field .admin-filter-input {
+    width: 100%;
+    min-width: 0;
+}
+
+.trace-more__panel > .toggle {
+    justify-content: space-between;
+    padding: 0.25rem 0;
+}
+
+.trace-more__set {
+    align-self: flex-end;
+}
+
+/* 좁은 폭에서는 단추가 줄 어디로든 꺾인다 — 판을 단추가 아니라 줄에 맞춰 편다. */
+@media (max-width: 768px) {
+    #traceFilters > .admin-filters__row { position: relative; }
+    .trace-more { position: static; }
+    .trace-more__panel { left: 0; right: 0; width: auto; }
+}
+
+/* 걸린 조건 — 하나씩 푸는 칩 줄. 걸린 것이 없으면 줄도 없다. */
+.trace-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    font-size: var(--type-label);
+}
+
+.trace-chips__label { color: var(--text-tertiary); }
+
+.trace-chips__clear {
+    color: var(--text-secondary);
+    text-decoration: underline;
+}
+
+.trace-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.trace-chip__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.trace-chip__x {
+    padding: 0 0.25rem;
+    color: inherit;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.trace-chip__x:focus-visible {
+    outline: 2px solid var(--border-brand);
+    border-radius: var(--radius-chip);
+}
+
+.trace-range__sep {
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+
+/* ─── 목록 위 요약 (시간 창 · 건수) — 머리 줄의 오른쪽에 눕는다 ─── */
+.trace-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.375rem 0.875rem;
+    margin-left: auto;
+}
+
+.trace-summary__windows {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 셋 중 하나가 아닌 창도 같은 줄의 선택지로 — 프리셋 묶음과 같은 높이. */
+.trace-summary__since {
+    width: 52px;
+    height: 1.75rem;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    background: var(--fill-surface);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: center;
+}
+
+.trace-summary__set {
+    height: 1.75rem;
+}
+
+.trace-summary__counts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.trace-summary__label {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* 발화가 없는 창 — 0 error 와 다른 사실이라 숫자 자리에 서지 않는다. */
+.trace-summary__idle {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+
+.trace-summary__metric {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    text-decoration: none;
+}
+
+.trace-summary__metric b {
+    margin-right: 2px;
+    font-size: var(--type-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.trace-summary__metric:hover {
+    text-decoration: underline;
+}
+
+/* 0 은 정상이다 — 숨기지도 않고 강조하지도 않는다. 자리를 지켜야 "확인했고 0" 이 된다. */
+.trace-metric--quiet b {
+    color: var(--text-tertiary);
+    font-weight: 400;
+}
+
+/* 볼 것이 생겼을 때만 색이 붙는다. 점은 색을 못 보는 눈에도 남는 표식이다. */
+.trace-metric--alert b {
+    color: var(--text-danger);
+}
+
+.trace-metric--alert b::before {
+    content: "\25CF";
+    margin-right: 4px;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.trace-metric--warn b {
+    color: var(--text-warning);
+}
+
+/* ─── 목록의 재검토 표식 ───
+   앵커에 같이 붙는 `.admin-table td.row-link-cell > .row-link`(block·nowrap)보다 구체적이어야 한다 — 지면 gap 이 죽고, 배지가 0px 로
+   붙는다. 칸을 넘는 배지는 잘리지 않고 다음 줄로 간다(맨 끝의 VOC 가 먼저 숨던 자리). 배지 사이(12px)는 점-글자 사이(6px)보다 넓어야
+   점이 자기 낱말에 붙어 읽힌다. */
+.admin-table td.row-link-cell > .row-link.trace-signals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    white-space: normal;
+}
+
+/* ─── 목록의 좁은 폭 ───
+   표가 그대로 서면 화면의 두세 배라 오류를 알리는 상태·신호 칸이 옆으로 밀어야 보이는 자리에 선다. 좁은 폭에서는 몇 칸을 접어 그 값을
+   질문 아래 작은 줄로 보인다 — Workflow 는 사용자 ID·종류, Session 은 Universe·시작·종료·소요 시간. 기준이 1100px 인 것은 레일이 선
+   채라 판이 뷰포트보다 300px 남짓 좁기 때문이다 — 그 아래에서 칸을 다 세우면 질문이 몇 글자로 눌려 행이 서로 같아 보이고, 시작·소요
+   칸은 판 오른쪽 밖으로 밀려 잘린다.
+   칸 폭은 머리 칸이 정한다(table-layout: fixed) — display:none 인 칸은 그 계산에서 빠진다. 폭을 안 준 칸끼리 남은 폭을 똑같이 나누므로
+   질문 칸 말고 폭 없는 칸을 남기면 질문이 그만큼 줄어든다. */
+.trace-row-meta {
+    display: none;
+}
+@media (max-width: 1099px) {
+    .trace-table {
+        table-layout: fixed;
+    }
+    .trace-table .trace-fold {
+        display: none;
+    }
+    .trace-table th:first-child { width: 4.5rem; }
+    .trace-table--workflow th:last-child { width: 5.5rem; }
+    .trace-table--workflow th:nth-last-child(2),
+    .trace-table--session th:last-child { width: 5.5rem; }
+    .trace-table th,
+    .trace-table th > .admin-table__sort,
+    .admin-table.trace-table td.row-link-cell > .row-link {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    /* 맨 끝 머리(시작 · 소요 시간)는 칸 폭보다 길다 — 한 줄로 두면 글자가 칸 밖으로 넘쳐 표가 옆으로 밀린다. 정렬 손잡이
+       (.admin-table__sort)가 nowrap 을 따로 걸어 th 에만 달아서는 풀리지 않는다. keep-all 이 없으면 한글은 음절 사이에서 꺾인다. */
+    .trace-table--workflow th:last-child,
+    .trace-table--workflow th:last-child > .admin-table__sort {
+        white-space: normal;
+        word-break: keep-all;
+    }
+    /* Workflow 의 질문은 두 줄까지 — 시작·소요 칸이 이미 세 줄이라 행 높이는 늘지 않는다. 앵커에 걸면 아래 작은 줄까지 같이 잘리므로
+       질문만 감싼 span 에 단다. */
+    .trace-table--workflow .trace-row-question {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .trace-row-meta {
+        display: block;
+        margin-top: 2px;
+        white-space: normal;
+        font-size: var(--type-caption);
+        color: var(--text-tertiary);
+    }
+    .trace-row-meta > span + span::before {
+        content: ' · ';
+    }
+    .trace-row-meta > .trace-row-meta__end::before {
+        content: ' → ';
+    }
+    /* Workflow 의 시작·소요 칸 — 한 줄이면 시각 앞부분에서 잘려 소요 시간이 안 보인다. 시각은 줄을 넘기고 소요 시간은 아랫줄. */
+    .admin-table.trace-table--workflow td.row-link-cell:last-child > .row-link {
+        white-space: normal;
+    }
+    .trace-table--workflow td:last-child .trace-list__mute {
+        display: block;
+    }
+    /* 신호 배지는 nowrap 이라 칸(900px 아래 5.5rem)보다 길면 칸 밖으로 넘친다. 배지를 감싸 '실행 안 됨:' 은 점 옆에 남고 Node 이름
+       (__clip)이 다음 줄로 간다. __clip 은 너비를 0 까지 줄이는 자리라 같은 줄에 두면 이름이 말줄임표도 없이 사라지고, 그래서 줄을
+       바꾼 뒤에도 말줄임 대신 줄바꿈으로 이름을 다 보인다. */
+    .trace-table .trace-signals > .status-badge {
+        flex-wrap: wrap;
+        align-items: baseline;
+        white-space: normal;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+    .trace-table .trace-signals > .status-badge > .status-badge__clip {
+        max-width: 100%;
+        overflow: visible;
+        white-space: normal;
+    }
+}
+/* 접힌 꼴의 좁은 노트북 폭 — 폰 폭의 칸 폭 그대로면 신호 배지가 칸에서 잘리고 시각이 세 줄로 꺾인다. 판이 600px 남짓 되는 900px
+   부터는 질문에 남는 폭이 넉넉해 배지·시각·사용자 ID 가 한 줄에 들 만큼 준다 — 그 아래에서 이 폭을 주면 질문이 다시 몇 글자로 눌린다. */
+@media (min-width: 900px) and (max-width: 1099px) {
+    .trace-table--session th:first-child { width: 8rem; }
+    .trace-table--workflow th:last-child,
+    .trace-table--workflow th:nth-last-child(2) { width: 9rem; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+ * 발화 상세(trace/trace-detail.js) — web_quvi pages/trace.css 의 `.hd-*`·아코디언 규칙. 위 머리의 토큰 짝에 더해: `--editor-bg`→
+ * `--fill-surface`, `--editor-selected-bg`→`--fill-selected`, `--editor-gutter-bg`→`--fill-surface-alt`, 점·막대의 `--color-danger`→
+ * `--fill-danger`(글자는 `--text-danger`), `--color-success`→`--fill-success`, `--color-amber-600`→`--text-warning`, 파란 글·선의
+ * `--daquv-blue`→`--text-brand`·`--border-brand`, `--radius-base`→`--radius-chip`, `--spacing-2/3/4`→0.5/0.75/1rem, 호박 칠(#f59e0b)→
+ * `--fill-warning`, 슬레이트(#64748b)→`--fill-strong`, 흰 글→`--text-inverse`, 붉은 글(#b91c1c)→`--text-danger`, 옅은 파랑 바탕→
+ * `--fill-brand-weak`, 옅은 회색 바탕(rgba 127)→`--fill-surface-alt`, LLM 보라(#6366f1·#a5b4fc)→`--text-category-indigo`·
+ * `--fill-category-indigo`. web_quvi 의 `.editor-dark-mode` 짝은 토큰이 테마마다 값을 가져 빠졌다. JSON 나무와 칠한 SQL 의 글자 색은
+ * 가져온 코드 테마라 css/sql-theme.css 에 있다.
+ * ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* 템플릿의 Tailwind 묶음(flex·flex-col·h-full·hidden·gap-2)이 앱에는 없다 — 이 화면이 쓰는 몫만. */
+#history-workflow-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.hd-view .hidden {
+    display: none;
+}
+
+.hd-header > .button {
+    gap: 0.5rem;
+}
+
+/* Accordion Panel Toggle */
+.accordion-panel-toggle {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border: none;
+    cursor: pointer;
+    border-radius: 0.5rem 0.5rem 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 200ms;
+}
+
+/* ─── History Detail: JSON Viewer ─── */
+.hd-json-viewer {
+    background-color: var(--fill-surface);
+    border-top: 1px solid var(--border-line);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    max-height: 24rem;
+    overflow: auto;
+    /* 긴 문자열 값(prompt·SQL)이 옆으로 밀리지 않게 접는다 — 들여쓰기는 공백이라 남는다. */
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* JSON 나무(json-tree.js) — 펼침 단추는 줄 왼쪽 여백에 서서 단추 없는 줄과 글자 시작이 맞는다. */
+.hd-jt__line {
+    position: relative;
+    padding-left: 1.25em;
+}
+
+.hd-jt__body {
+    padding-left: 1.25em;
+}
+
+.hd-jt__toggle {
+    position: absolute;
+    left: 0;
+    width: 1.25em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-tertiary);
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+}
+
+.hd-jt__toggle[aria-expanded="true"] {
+    transform: rotate(90deg);
+}
+
+.hd-jt__count {
+    color: var(--text-tertiary);
+}
+
+.hd-jt__more {
+    margin-left: 0.5em;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-brand);
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+}
+
+.hd-jt__more:hover {
+    text-decoration: underline;
+}
+
+/* ─── History Detail: Prompt/Output Viewer ─── */
+.hd-prompt-viewer {
+    background-color: var(--fill-surface);
+    border-top: 1px solid var(--border-line);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.65;
+    max-height: 30rem;
+    overflow-y: auto;
+}
+
+.hd-pv-line {
+    min-height: 1.2em;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 비어 있는 prompt — web_quvi 는 이 색을 inline style 로 달았다. */
+.hd-pv-empty {
+    color: var(--text-tertiary);
+}
+
+/* XML tags */
+.hd-pv-xml-tag {
+    color: var(--text-danger);
+}
+
+/* Markdown headers */
+.hd-pv-md-header {
+    color: var(--text-brand);
+    font-weight: 700;
+}
+
+/* Template variables */
+.hd-pv-variable {
+    color: var(--text-warning);
+    background: var(--fill-warning-weak);
+    border-radius: 2px;
+    padding: 0 2px;
+}
+
+/* Code blocks */
+.hd-pv-code-block {
+    position: relative;
+    margin: 0.4rem 0;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-chip);
+    overflow: hidden;
+}
+
+.hd-pv-code-block pre {
+    margin: 0;
+    padding: 0.75rem;
+    background-color: var(--fill-surface-alt);
+    overflow-x: auto;
+}
+
+.hd-pv-code-block code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+}
+
+.hd-pv-code-lang {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.65rem;
+    color: var(--text-tertiary);
+    background: var(--fill-surface-alt);
+    border-bottom-left-radius: var(--radius-chip);
+    border-left: 1px solid var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+}
+
+/* ─── Prompt Viewer: Section & Role Tags ─── */
+.hd-pv-section-tag {
+    display: block;
+    background-color: var(--fill-brand-weak);
+    color: var(--text-brand);
+    font-weight: 700;
+    padding: 0.25rem 0.5rem;
+    margin: 0.5rem 0 0.25rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+}
+
+.hd-pv-role-tag {
+    display: inline-block;
+    background-color: var(--fill-success-weak);
+    color: var(--text-success);
+    font-weight: 600;
+    padding: 0.125rem 0.375rem;
+    margin-top: 0.25rem;
+    border-radius: 3px;
+    border: 1px solid var(--fill-category-green);
+}
+
+/* ─── History Detail: Layout ─── */
+.hd-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--fill-surface);
+    /* 소요 시간 색 — 요약 줄 견본·워터폴 막대·종류 배지가 함께 쓴다. */
+    --hd-llm: var(--text-category-indigo);
+    --hd-llm-soft: var(--fill-category-indigo);
+    --hd-sql: var(--fill-success);
+    --hd-app: var(--fill-warning);
+}
+
+/* 질문이 길면 오른쪽 묶음(시각·ID·칩·상태)이 둘째 줄로 내려간다 — 한 줄에 두면 상태 배지가 판 밖으로 밀려난다. */
+.hd-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.hd-header__meta {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hd-title {
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.hd-title__id {
+    font-size: 0.875rem;
+    color: var(--text-tertiary);
+    font-weight: normal;
+    font-family: var(--font-mono);
+}
+
+.hd-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+.hd-empty {
+    text-align: center;
+    padding: 1rem;
+    color: var(--text-tertiary);
+}
+
+.hd-accordion-icon {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s;
+}
+
+.hd-spawn { display: flex; flex-direction: column; gap: .25rem; margin: .5rem 0 .75rem; font-size: .8125rem; }
+.hd-spawn__title { color: var(--text-tertiary); }
+.hd-spawn__child { display: flex; gap: .5rem; align-items: center; text-decoration: none; color: inherit; }
+.hd-spawn__q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ─── History Detail: 그 발화가 내놓은 것 (질문·답변·문장·표) ─── */
+.hd-answer {
+    margin-bottom: 0.75rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    background: var(--fill-surface-alt);
+}
+
+.hd-answer__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 8px;
+}
+
+.hd-answer__caption {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.hd-answer__hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+.hd-answer__qa {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.hd-answer__row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+
+/* 질문과 답변을 같은 들여쓰기에 세우려고 고정폭 — 한 글자라 값이 늘지 않는다. */
+.hd-answer__label {
+    flex: 0 0 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+}
+
+.hd-answer__body {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 질문·답변과 달리 조립된 줄(링크·꼬리말)이 서는 칸 — 마크업 들여쓰기가 글자 앞 공백으로 나오지 않게 pre-wrap 을 끈다. */
+.hd-answer__body--inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    white-space: normal;
+}
+
+/* markdown 으로 그린 답 — 채팅이 그린 표·목록과 같은 모양으로 읽힌다. 넓은 표는 이 칸 안에서 가로로 민다. */
+.hd-answer__md {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: normal;
+}
+
+.hd-answer__md > :first-child { margin-top: 0; }
+.hd-answer__md > :last-child { margin-bottom: 0; }
+.hd-answer__md p { margin: 0 0 0.5rem; }
+.hd-answer__md h1,
+.hd-answer__md h2,
+.hd-answer__md h3,
+.hd-answer__md h4 { margin: 0.75rem 0 0.25rem; font-size: 13px; font-weight: 600; }
+.hd-answer__md ul,
+.hd-answer__md ol { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+/* reset 이 ul·ol 의 표식을 지운다 — 채팅 답과 같게 되살리지 않으면 목록이 들여쓴 문단으로 읽힌다. */
+.hd-answer__md ul { list-style: disc; }
+.hd-answer__md ol { list-style: decimal; }
+.hd-answer__md ul ul { list-style: circle; }
+.hd-answer__md code { font-family: var(--font-mono); font-size: 12px; }
+.hd-answer__md pre {
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    overflow-x: auto;
+    border-radius: var(--radius-control);
+    background: var(--fill-surface-alt);
+}
+.hd-answer__md table { border-collapse: collapse; margin: 0 0 0.5rem; }
+.hd-answer__md th,
+.hd-answer__md td { padding: 0.125rem 0.5rem; border: 1px solid var(--border-line); }
+
+/* 그린 답 ↔ 원문 — 답 줄 오른쪽 끝에 선다. 누른 동안은 원문을 보고 있다는 표시. */
+.hd-answer__source-toggle {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.hd-answer__source-toggle[aria-pressed="true"] {
+    border-color: var(--border-brand);
+    color: var(--text-brand);
+}
+
+/* 요소를 골라 보낸 수정 지시 — 칩 줄·원문·친 말이 쌓인다. pre-wrap 은 친 말 칸에만 둔다. */
+.hd-answer__body--stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    white-space: normal;
+}
+
+.hd-answer__text {
+    white-space: pre-wrap;
+}
+
+/* 수정 지시가 고른 요소 — 번호·종류·이름. */
+.hd-target-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hd-target-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    padding: 3px 8px 3px 5px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    background: var(--fill-surface);
+    font-size: 11px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.hd-target-chip[aria-expanded="true"] {
+    border-color: var(--fill-warning);
+}
+
+.hd-target-chip__num {
+    flex-shrink: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background-color: var(--fill-warning);
+    color: var(--text-inverse);
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
+
+.hd-target-chip__kind {
+    flex-shrink: 0;
+    color: var(--text-tertiary);
+    font-weight: 600;
+}
+
+.hd-target-chip__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 실행됐는데 빈 표 — 가장 조용한 오답이라 눈에 걸리게 둔다. */
+.hd-answer__norows {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--fill-warning);
+    background: var(--fill-surface);
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-answer__norows--error {
+    border-left-color: var(--fill-danger);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 결과를 안 남긴 턴의 답변 자리 — 답이 아니라 그 사실을 말하는 줄이라 흐리게. */
+.hd-answer__body--none {
+    color: var(--text-tertiary);
+}
+
+/* 어느 시도 행에도 못 붙은 결과 — 질문·답변 아래 한 묶음. */
+.hd-answer__loose {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-line);
+}
+
+/* 한 turn 이 실행한 SQL 하나 — 여럿이면 사이에 선을 둔다. */
+.hd-answer__item + .hd-answer__item {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-line);
+}
+
+.hd-answer .result-preview__table-wrapper {
+    margin-top: 8px;
+}
+
+/* NULL 과 빈 문자열은 다른 답이다 — 표에서 구별되게. */
+.hd-null {
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+
+/* ─── History Detail: 소요시간 요약 (한 줄) ─── */
+.hd-profile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+    margin-bottom: 0.5rem;
+    padding: 6px 10px;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    background: var(--fill-surface-alt);
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-profile__total {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.hd-profile__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.hd-profile__item b {
+    color: var(--text-primary);
+}
+
+.hd-profile__swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.hd-profile__swatch--llm { background: var(--hd-llm); }
+.hd-profile__swatch--sql { background: var(--hd-sql); }
+.hd-profile__swatch--app { background: var(--hd-app); }
+
+/* 요약 줄 안에 들어가는 아코디언 토글 — 기본형은 width:100% 라 flex 줄을 통째로 밀어낸다. 폭·여백만 덮어쓴다. */
+.accordion-panel-toggle--inline {
+    width: auto;
+    margin-left: auto;
+    gap: 0.25rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    background-color: var(--fill-hover);
+    color: var(--text-tertiary);
+}
+
+.accordion-panel-toggle--inline:hover {
+    background-color: var(--border-line);
+}
+
+.accordion-panel-toggle--inline .hd-accordion-icon {
+    width: 12px;
+    height: 12px;
+}
+
+/* ─── History Detail: 상세 아코디언 패널 (앱 내부 구간) ─── */
+/* 펼치면 바로 아래가 연달아 붙어 경계가 사라진다 — 자기 카드(테두리 + 좌측 띠)를 줘서 어디까지가 상세인지 눈에 박히게 한다. */
+.hd-detail {
+    margin-bottom: 1rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border-line);
+    border-left: 3px solid var(--fill-strong);
+    border-radius: 6px;
+    background: var(--fill-surface-alt);
+}
+
+.hd-detail__section + .hd-detail__section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-line);
+}
+
+.hd-detail__caption {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border-line);
+}
+
+.hd-detail__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.hd-detail__table th,
+.hd-detail__table td {
+    text-align: left;
+    padding: 3px 8px 3px 0;
+    color: var(--text-tertiary);
+}
+
+.hd-detail__table th {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.hd-detail__table td:not(:first-child) {
+    font-family: var(--font-mono);
+    text-align: right;
+    width: 80px;
+}
+
+.hd-attempt__error {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-danger);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* 시도 SQL 원문. 긴 문장은 가로 스크롤 대신 접어 보여준다 — 옆으로 밀리면 상세 카드 전체가 그만큼 넓어져 timeline 이 잘린다. 칠한 뒤의
+   글자 색은 코드 테마(css/sql-theme.css)다. */
+.hd-sql-block {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-line);
+    border-radius: 4px;
+    background: var(--fill-surface);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    max-height: 16rem;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ─── History Detail: Retrieval record (retrieval-record.js) ─── */
+.hd-retrieval {
+    margin-top: 0.25rem;
+}
+
+.hd-retrieval .kv-list + .kv-list__title,
+.hd-retrieval .kv-list__title + .admin-table-wrapper {
+    margin-top: 1.1rem;
+}
+
+/* 호출 행과 그 아래 '실린 것' 줄은 한 tbody 로 묶인 한 호출이다 — 둘 사이 줄선을 지우고 hover 도 함께 받는다. */
+.hd-retrieval .admin-table tbody.hd-retrieval__call > tr:first-child > td {
+    border-bottom: 0;
+}
+
+.hd-retrieval .admin-table tbody.hd-retrieval__call:hover > tr {
+    background-color: var(--fill-hover);
+}
+
+.hd-retrieval .admin-table tr.hd-retrieval__delivered > td {
+    padding-top: 0;
+    max-width: none;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.hd-retrieval__delivered-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.hd-retrieval__delivered-label {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.hd-retrieval__muted {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.hd-retrieval__replay-head {
+    margin-top: 1rem;
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.hd-retrieval__verdict {
+    margin: 0.375rem 0;
+}
+
+.hd-retrieval__ranks {
+    border: 1px solid var(--border-line);
+    border-radius: 0.5rem;
+    font-size: var(--type-body);
+}
+
+.hd-retrieval__rank-row {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-top: 1px solid var(--border-line);
+}
+
+.hd-retrieval__rank-row:first-child {
+    border-top: 0;
+}
+
+.hd-retrieval__rank {
+    flex: 0 0 2.5rem;
+    color: var(--text-tertiary);
+}
+
+.hd-retrieval__cut {
+    padding: 0.25rem 0.75rem;
+    border-top: 1px dashed var(--border-line);
+    font-size: var(--type-caption);
+    text-align: center;
+    color: var(--text-tertiary);
+}
+
+/* ─── History Detail: 제목 · 요약 · 탭 ─── */
+/* 줄 기준 폭 — 이보다 좁아지면 오른쪽 묶음이 다음 줄로 내려가 제목이 첫 줄을 다 쓴다. */
+.hd-title {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+
+.hd-title__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+button.hd-title__id {
+    white-space: nowrap;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: copy;
+}
+
+/* 상세 판은 실행 기록이 남는 높이를 다 쓴다 — 폭포수와 상세가 각자 스크롤한다. */
+.hd-content--tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.hd-summary .hd-profile {
+    margin-bottom: 0;
+}
+
+.hd-summary .hd-detail {
+    margin: 0.5rem 0 0;
+}
+
+.hd-fail {
+    gap: 0.75rem;
+}
+
+.hd-fail__error {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.hd-runpanel {
+    flex: 1;
+    min-height: 0;
+}
+
+/* ─── History Detail: 실행 기록 (왼쪽 폭포수 · 오른쪽 상세) ─── */
+.hd-run {
+    display: grid;
+    grid-template-columns: minmax(30rem, 1.15fr) minmax(24rem, 1fr);
+    height: calc(100vh - 17rem);
+    min-height: 32rem;
+    border: 1px solid var(--border-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--fill-surface);
+}
+
+.hd-wf {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--border-line);
+}
+
+.hd-wf__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-line);
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-wf__opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+
+.hd-wf__muted {
+    color: var(--text-tertiary);
+    opacity: 0.8;
+}
+
+.hd-wf__axis,
+.hd-wf__row {
+    display: grid;
+    grid-template-columns: 15rem 1fr 4.5rem 4.5rem;
+    align-items: center;
+    column-gap: 0.5rem;
+}
+
+.hd-wf__axis {
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: 10px;
+    color: var(--text-tertiary);
+}
+
+.hd-wf__ticks {
+    position: relative;
+    height: 12px;
+}
+
+.hd-wf__ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.hd-wf__ticks span:first-child {
+    transform: none;
+}
+
+.hd-wf__list {
+    flex: 1;
+    overflow: auto;
+}
+
+.hd-wf__row {
+    height: 32px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border-line);
+    font-size: 12px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.hd-wf__row:hover {
+    background: var(--fill-hover);
+}
+
+.hd-wf__row:focus-visible {
+    outline: 2px solid var(--border-brand);
+    outline-offset: -2px;
+}
+
+.hd-wf__row--selected,
+.hd-wf__row--selected:hover {
+    background: var(--fill-selected);
+    box-shadow: inset 3px 0 0 var(--border-brand);
+}
+
+.hd-wf__row--err .hd-wf__nm {
+    color: var(--text-danger);
+}
+
+/* turn 의 기록은 실행이 아니다 — 켜야 보인다. */
+.hd-wf:not(.hd-wf--records) .hd-wf__row--record,
+.hd-wf:not(.hd-wf--records) .hd-wf__group--records {
+    display: none;
+}
+
+/* turn 이 답한 뒤 그 turn 을 읽은 호출 — 종료 선 아래에 단계 줄과 같은 줄로 선다. 시작 오프셋 글자만 있고 막대는 없다. */
+.hd-wf__end {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 4px 12px;
+    border-top: 1px dashed var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.hd-spawn__meta {
+    flex: none;
+    color: var(--text-tertiary);
+}
+
+/* 폭포수 안에서 펼친 하위 발화 — 부모 줄 밑에 들여 쓴다. 요약 줄이라 누르는 모양을 내지 않는다. */
+.hd-wf__sub[hidden] {
+    display: none;
+}
+
+.hd-wf__sub {
+    background: var(--fill-surface-alt);
+    box-shadow: inset 3px 0 0 var(--border-line);
+}
+
+.hd-wf__subhead {
+    display: flex;
+    gap: 6px;
+    padding: 4px 12px 4px 24px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-line);
+}
+
+.hd-wf__subq {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hd-wf__row--sub {
+    cursor: default;
+    padding-left: 24px;
+}
+
+.hd-wf__row--sub:hover {
+    background: none;
+}
+
+.hd-wf__expand {
+    flex: none;
+    padding: 0 6px;
+    border: 1px solid var(--border-line);
+    border-radius: 10px;
+    background: none;
+    font-size: 10px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+}
+
+.hd-wf__name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.hd-wf__nm {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+}
+
+.hd-wf__ds {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-tertiary);
+}
+
+.hd-wf__dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-tertiary);
+}
+
+.hd-wf__dot--ok { background: var(--fill-success); }
+.hd-wf__dot--err { background: var(--fill-danger); }
+
+.hd-wf__track {
+    position: relative;
+    height: 100%;
+}
+
+/* 기록 시각은 막대 칸에 선다 — 날짜가 붙은 날에도 한 줄로, 줄 높이에 맞춰 가운데에. 막대 칸보다 길면 자르지 않고 오른쪽의 빈 소요
+   시간·토큰 칸으로 넘긴다(기록 줄은 그 두 칸이 늘 비어 있다). absolute 라 칸의 최소 폭을 늘리지 않는다. */
+.hd-wf__at {
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: 32px;
+    white-space: nowrap;
+}
+
+.hd-wf__bar {
+    position: absolute;
+    top: 11px;
+    height: 10px;
+    border-radius: 3px;
+    min-width: 2px;
+}
+
+/* 막대 색은 요약 줄의 견본과 같다 — LLM·SQL 을 같은 색으로 읽는다. */
+.hd-wf__bar--node,
+.hd-wf__bar--record { background: var(--border-line); }
+.hd-wf__bar--llm { background: var(--hd-llm); }
+/* 응답 오류로 버리고 다시 부른 LLM 호출 — 같은 보라를 빗금으로 흐린다. */
+.hd-wf__bar--llm-discarded { background: repeating-linear-gradient(135deg, var(--hd-llm-soft) 0 3px, var(--hd-llm) 3px 6px); }
+.hd-wf__bar--sql { background: var(--hd-sql); }
+.hd-wf__bar--err { background: var(--fill-danger); }
+
+.hd-wf__num {
+    text-align: right;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hd-wf__group {
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+.hd-wf__skips {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-wf__skips code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-primary);
+}
+
+/* 종류 표지 — N(node) · SQL · R(기록). */
+.hd-kind {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-inverse);
+    background: var(--fill-strong);
+}
+
+.hd-kind--sql { background: var(--hd-sql); }
+.hd-kind--record { background: var(--text-tertiary); }
+
+.hd-dt {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.hd-dt__pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.hd-dt__head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-line);
+}
+
+.hd-dt__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.hd-dt__name {
+    font-family: var(--font-mono);
+}
+
+.hd-dt__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-dt__meta b {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.hd-dt__tabs {
+    padding: 8px 16px 0;
+}
+
+/* Node 상태 — 다음 node 로 넘긴 값 전부라 개발자가 아니면 거의 안 연다. 맨 끝에 흐리게 선다. */
+.hd-dt__tab--dev {
+    margin-left: auto;
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+
+.hd-dt__body {
+    flex: 1;
+    overflow: auto;
+    padding: 12px 16px;
+}
+
+.hd-dt__body .hd-sql-block {
+    max-height: none;
+}
+
+.hd-dt__err {
+    color: var(--text-danger);
+}
+
+/* 원문 JSON 위의 한 줄 — 그 기록이 무엇인지. */
+.hd-dt__lead {
+    margin: 0 0 0.75rem;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* 기록의 읽기 좋은 모양이 원문 JSON 위에 선다. */
+.hd-dt__body .hd-retrieval {
+    margin-bottom: 0.75rem;
+}
+
+/* SQL 시도 판 안의 결과 표 — SQL 블록 아래 이어진다. */
+.hd-dt__result {
+    margin-top: 12px;
+}
+
+.hd-dt__result .result-preview__table-wrapper {
+    margin-top: 8px;
+}
+
+/* 응답 오류로 다시 부른 회차의 시도 고르기 — 프롬프트·출력 탭 맨 위. */
+.hd-dt__calls {
+    margin-bottom: 8px;
+}
+
+/* node 판 SQL 탭 — 시도마다 머리 한 줄 뒤에 SQL·결과가 선다. */
+.hd-dt__attempt + .hd-dt__attempt {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-line);
+}
+
+.hd-dt__attempt-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-dt__attempt-name {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ─── History Detail: Generation 필드별 보기 (hd-pf = prompt field) ─── */
+.hd-pf__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.hd-pf__toolbar-note {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* 필드별 보기를 못 받았을 때의 한 줄 — web_quvi 는 이 모양을 inline style 과 붉은 글 클래스로 달았다. */
+.hd-pf__failed {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--text-danger);
+}
+
+.hd-pf__jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.hd-pf__jump:empty {
+    display: none;
+}
+
+.hd-pf {
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    margin: 0 0 10px;
+}
+
+.hd-pf > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+
+.hd-pf > summary::-webkit-details-marker {
+    display: none;
+}
+
+.hd-pf > summary::before {
+    content: "\25B8";
+    width: 10px;
+    color: var(--text-tertiary);
+}
+
+.hd-pf[open] > summary::before {
+    content: "\25BE";
+}
+
+.hd-pf__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-pf__body {
+    border-top: 1px solid var(--border-line);
+}
+
+.hd-pf--nested {
+    margin: 6px 12px;
+}
+
+.hd-pf__viewer {
+    max-height: 14rem;
+}
+
+.hd-pf__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+}
+
+.hd-pf__note {
+    padding: 0 12px 6px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.hd-pf-msg {
+    padding: 8px 12px;
+    border-bottom: 1px dashed var(--border-line);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+
+.hd-pf-msg:last-child {
+    border-bottom: 0;
+}
+
+.hd-pf-msg__idx {
+    margin-right: 6px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+/* 직전 호출에 없던 메시지 — 호출마다 바뀌는 부분이라 눈에 띄게 한다. */
+.hd-pf-msg--new {
+    background: var(--fill-brand-weak);
+    box-shadow: inset 3px 0 0 var(--border-brand);
+}
+
+.hd-pf-fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px dashed var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+/* ─── History Detail: 출력 읽기 (hd-po = output) ─── */
+.hd-po__verdict {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--type-label);
+}
+
+.hd-po__verdict-text {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.hd-po__switch {
+    margin-left: auto;
+}
+
+.hd-po__thinking {
+    margin: 0 0 10px;
+    padding: 6px 12px;
+    border: 1px dashed var(--border-line);
+    border-radius: 6px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.hd-po__thinking > summary {
+    cursor: pointer;
+}
+
+.hd-po__thinking > .hd-po__text {
+    margin-top: 6px;
+}
+
+.hd-po__card {
+    margin: 0 0 10px;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.hd-po__card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+}
+
+.hd-po__card-name {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: var(--type-label);
+}
+
+.hd-po__kv {
+    display: grid;
+    grid-template-columns: minmax(5rem, max-content) 1fr;
+    margin: 0;
+    font-size: var(--type-caption);
+}
+
+.hd-po__kv > dt,
+.hd-po__kv > dd {
+    margin: 0;
+    padding: 6px 12px;
+    border-top: 1px solid var(--border-line);
+    min-width: 0;
+}
+
+.hd-po__kv > dt:first-of-type,
+.hd-po__kv > dt:first-of-type + dd {
+    border-top: 0;
+}
+
+.hd-po__kv > dt {
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+}
+
+.hd-po__kv .hd-sql-block {
+    max-height: none;
+}
+
+.hd-po__plain {
+    padding: 8px 12px;
+    font-size: var(--type-caption);
+}
+
+.hd-po__text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-primary);
+}
+
+.hd-po__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.hd-po__json {
+    margin: 0;
+    font-family: var(--font-mono);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.hd-po__none {
+    padding: 6px 12px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.hd-po__table {
+    border-collapse: collapse;
+}
+
+.hd-po__table th,
+.hd-po__table td {
+    padding: 3px 10px;
+    border: 1px solid var(--border-line);
+    text-align: left;
+}
+
+.hd-po__table th {
+    font-weight: 600;
+}
+
+/* ─── 발화 상세가 쓰는 공용 부품 가운데 앱에 없던 것 — web_quvi components/{kv-list,result-preview,code-copy,status-badge}.css 의 몫 ─── */
+
+/* Key/value rows — 읽기 전용 명세 목록(검색·조립 기록의 요약). */
+.kv-list {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--type-body);
+}
+
+.kv-list__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    font-size: var(--type-caption);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.kv-list + .kv-list__title,
+.kv-list__title + .kv-list__title { margin-top: 1.1rem; }
+
+.kv-list__row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--border-line);
+}
+
+.kv-list__row:first-child { border-top: 0; }
+
+.kv-list__key {
+    flex: 0 0 9rem;
+    color: var(--text-secondary);
+}
+
+.kv-list__value {
+    flex: 1;
+    min-width: 0;
+    /* 공백 없는 긴 주소·경로가 카드 밖으로 나가 끝이 안 보이지 않게 아무 데서나 꺾는다. */
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+}
+
+/* 결과 표 미리보기 — 값을 칸마다 맞춰 읽는 표라 칸 선을 남긴다. */
+.result-preview__table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-chip);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.result-preview__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.result-preview__table th,
+.result-preview__table td {
+    padding: 0.25rem 0.625rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-line);
+    border-right: 1px solid var(--border-line);
+}
+
+.result-preview__table th {
+    background-color: var(--fill-surface-alt);
+    font-weight: 500;
+    color: var(--text-tertiary);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.result-preview__table td {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 가져다 붙여 쓰는 코드 상자 위의 [언어 · 복사] 머리줄 — 머리줄은 shared/code-copy.js 가 `pre[data-copyable]` 바로 앞에 끼운다. */
+.code-copy-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding: 2px 4px 2px 10px;
+    border: 1px solid var(--border-line);
+    border-bottom: 0;
+    border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+    background: var(--fill-surface-alt);
+    font-size: 11px;
+    color: var(--text-secondary);
+    user-select: none;
+}
+
+/* 상자가 감춰지면 머리줄도 — 머리줄만 남으면 빈 상자의 뚜껑이 선다. */
+.code-copy-bar:has(+ [hidden]) {
+    display: none;
+}
+
+/* 머리줄과 상자가 한 덩어리로 보이게. */
+.code-copy-bar + pre {
+    margin-top: 0;
+    border: 1px solid var(--border-line);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.code-copy-bar__lang {
+    font-family: var(--font-mono);
+}
+
+.code-copy-bar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.code-copy-bar__btn:hover {
+    color: var(--text-primary);
+    background: var(--fill-surface);
+}
+
+.code-copy-bar__btn--done,
+.code-copy-bar__btn--done:hover {
+    color: var(--text-success);
+    background: transparent;
+}
+
+/* 분류 배지(Document Index·적재) — 파랑은 판정 색이 아니다. */
+.status-badge--info::before {
+    background-color: var(--fill-brand);
+}

@@ -1,0 +1,989 @@
+Derya, thank you so much for being here.
+Thank you. I'm very excited.
+Likewise.
+Very psyched to have you,
+because you're obviously a very unique kind of  builder.
+Quite unlike the builders
+we usually talk to.
+You have a medical background,
+but you also work in,
+you know, bioscience, bioengineering,
+and you're pushing into AI
+in a way that, like most builders
+don't, coming at it with this real depth
+that you have in so many topics, like
+from biology to cancer to immunology.
+So very excited to dive in.
+Thank you.
+Thank you very much.
+Maybe the first question,
+like if you if we rewind, like,
+when did you first realize that biology
+and science were going to need AI?
+Yeah, I think that was, right
+after I graduated from medical school.
+When I realized the complexity
+of the biological system.
+In fact, after I graduated,
+I went into biomedical research
+because I really wanted to understand
+the biology and I so that,
+you know, at the time, well,
+we couldn't treat a lot of diseases.
+And because of the complexity
+and then more I went into the research
+aspect of it, the more I realized, oh
+my God this is incredible.
+How are we going to solve this?
+There are trillions of different parts
+and biological systems and made billions
+of reactions that are happening
+and it just seemed so overwhelming.
+And that's when I got interested in AI,
+artificial intelligence, early 90s.
+Then I realized, maybe someday, you know,
+we could actually build models using AI.
+And I got very interested in,
+trying to code with AI during the 90s and
+and of course, you know, fast forward
+with deep learning revolution.
+Then I was so excited
+because for the first time,
+I could see that deep learning is able
+to
+process this massive amount of information in a sort of a parallel fashion.
+And of course, AlphaFold
+and then ChatGPT.
+Yeah.
+but the first moment was
+when I finished my medical school.
+Amazing.
+I And since that moment of launching ChatGPT,
+it feels like you very much
+being in our community, right?
+We've been testing models.
+I remember you doing some work with o1-preview.
+Yes.
+When we had the very first, like,
+reasoning models.
+Like what was the first, like, reaction
+when you started to have your hands on that?
+I still remember this was September 2024.
+Actually, OpenAI approached me,
+I guess because I was,
+very active on X
+and that I would Twitter in the old days,
+you know, talking about the AI,
+you know, how this was going to change
+humanity.
+You know, at the time
+there were a lot of skeptical people
+and I think there still are.
+But, you know, I truly believed in it.
+And I went all-in in AI and
+I guess, OpenAI was interested for me to try.
+I guess that the first reasoning model
+and I still remember it,
+when I gave it a very complex
+question on immunology in my topic.
+But the question, actually,
+I even remember the prompt,
+and I'm very interested in games, 
+video games.
+So I like to sort of cross
+virtualize games to, to science.
+And one of the games that I would play
+is, you know, this
+sort of like a survival game
+when you're in a, in an island
+and, you know, you're fighting.
+I won't give the names of the companies,
+but you understand the type of games.
+And so it's kind of a battle royale games.
+And, you know, in a way,
+the immune system is kind of
+like a battle royale for against tumors.
+And I said, you know, think of,
+how would,
+if you just imagine battle royale games and immune system,
+how would you develop, a scenario
+where the immune cells
+would fight against cancer?
+It's a completely different field.
+And in fact, we actually did experiments
+related to that later on.
+And o1-preview just gave me this
+response that almost made me emotional.
+I was like, oh my God.
+Before that, you know, GPT 5.40 you know, it wouldn't
+it wouldn't really give you that kind of a
+deep, insightful, response.
+And, yeah,
+I still remember that day that was,
+you know, special.
+Incredible.
+Was that the moment you would say
+what you thought
+Okay, like, AI is now inevitable for science?
+Absolutely.
+I mean, even before that,
+you know, especially after 4
+GPT 4 came out,
+you know, it was extremely useful.
+I would tell my colleagues,
+because there's so much information,
+especially in biology,
+you can't really keep up with it.
+And, you know, for searching literature
+and really synthesizing, the knowledge,
+of course, you know, doing mundane things
+like writing your letters.
+You know,
+I read a lot of letters of recommendation
+and things that we used to take an hour
+would take five minutes.
+But, it wasn't at the point
+where you could fully trust it
+or ask questions like, so what would be
+the outcome of an experiment for example?
+And I think o1-preview
+was that moment where I realized
+when it starts to reason,
+then you get, things that's going to
+be extremely relevant for science.
+So of course, after that we had the pro
+version and o3, which got better.
+And now we have unbelievable
+models alone and that, you know,
+mentioned about my current experience
+and which is getting better and better.
+Yeah. I mean, like, maybe speaking of the current moment,
+like, fast forward to today.
+I read a couple months ago your tweets,
+about your new routine were like,
+you're going to start your days
+now with first the morning coffee.
+But second kind of Codex
+has to be doing something for you.
+Yes.
+So I can call myself a Codex addict.
+I'm definitely a certified one.
+Yeah. So the first thing in the morning
+when I wake up because
+what for Codex enabled is, you know,
+there's all these ideas
+that, you know,
+whether you want to make a simulation,
+whether you want to make a certain app
+or you want to make a game or whatever it is.
+You know, in the past,
+you had to know how to code.
+Even if you knew how to code,
+it would take you weeks or months to do it.
+But now, I mean, I get a lot of ideas and the moment I wake up, get my coffee, say, okay, I gotta try this idea.
+You know, how is it going to work out.
+And sometimes, actually, Codex
+is working overnight,
+so I want to see what the
+what the results are.
+And I haven't slept that much in the last couple of months
+because of that.
+Fascinating.
+So, yeah.
+I love Codex.
+And I'm curious, like,
+for someone like you that has so much,
+like, real depth in like, immunology, oncology, cancer, T-cells, like,
+how do you approach, like, using Codex
+to bring these worlds together?
+And in a way
+that's also useful to your day to day?
+Yeah.
+Yeah. I can, even show specific examples.
+I've been, trying to build,
+you know, some apps
+that are not very complex, but
+extremely useful for day to day bases.
+I have a bunch of examples of that.
+But then also we, we are very much
+dependent on software for analysis.
+As I said, the biology is very complex.
+Whether there's genetics, immunology,
+we, for example,
+do a lot of analysis called flow cytometry.
+Basically, this is like our window to the
+world of cells, mainly immune cells.
+But you can analyze any cells.
+So we have these machines,
+there's a big laser.
+We label the cells
+with particular markers,
+fluorescent markers, because there's like
+hundreds of different types of cells.
+So how do you know, what type of cells
+there are in your blood in your tissues.
+So we label them,
+we pass them through this laser.
+And the laser, you know, analyzes
+thousands of cells
+and then creates, some sort of a data,
+that will tell me this is an immune cell
+that can fight against cancer.
+This one can cause auto immunity
+or whatever the function is.
+But we have to take that data
+and put it into specialized software.
+Take all that thousands or sometimes
+hundreds of thousands of data points,
+individual cells and the software will make that into graphs
+and then so you can say, okay, give me
+the percentage of these cells there
+and how did they link to that and so on.
+So this is very sophisticated software,
+which we've been using
+for the last couple of decades.
+And you know, one day
+I said, why not make one for myself?
+It was a crazy idea because it's very complex.
+In fact, I failed a lot.
+I tried to make some things work.
+But since 5.5, now I have a completely
+working, version of this.
+That's amazing.
+I would love to see it if you have
+Yeah.
+on your laptop to show me.
+I can show you some of these examples.
+So, start with this.
+And I have different versions of this
+but I'll show you one of these applications.
+So basically, I already uploaded a file
+and you can see that these are
+actually each of these dots is a single cell.
+And these are the fluorescent
+molecule colors, if you like.
+So whatever the antibody,
+it has that first molecule,
+it will label that particular cell type.
+And actually I can choose here.
+Okay.
+Well, change me because you can see these are
+all of these are different
+antibodies that are labeled different.
+It's very complex
+because there's 20 different molecules
+and each of them binding to a receptor.
+And their combination will
+define, will give you
+a particular subset of cells that will
+we defined by those markers alone.
+For example, my favorite cells are these T cells
+that have, what we call the CD4 molecule.
+And some of them have
+what's called the CD8 molecule.
+The ones that have CD8
+or are killer cells.
+They will go and kill the lymphocytes.
+And so I can, put gates here and I can
+say, okay, well, you know, what's the,
+what's the percentage of cells
+that are CD8 positive or CD4 positive?
+So it will create all kinds of statistic
+analysis.
+But, you know, this is actually, really,
+complex software because I can change
+the contour, plots, the graphics, it's
+a different kind of representation.
+Remember, there's like 100,000 events here
+and it's doing so fast,
+which is incredible
+because I didn't think that
+it would be optimized this way.
+And you built all of this with Codex?
+100% with Codex. Yeah.
+Incredible.
+I mean, it took me a while because,
+you know, some things wouldn't work but
+especially with 5.5, I would say,
+okay, well, I can’t see the graphs
+very well and, you know, fix that
+and write me a prompt for that.
+And it would just go and work and work and you know.
+So I made this little app,
+which basically, you can actually
+choose the cell type you want.
+Okay. So I say I want a naive T cell,
+and it will show me
+all the markers
+that I can potentially choose.
+And in fact, it will even show me, for example, you know, the ones that are more relevant for that cell type 
+versus the other one.
+this becomes extremely useful
+for developing these, what we call panels.
+I'm looking for the central memory
+naive cell and a T cell and TH17 cells.
+Okay.
+If I choose these markers then
+I can go back and do my flow analysis.
+That's amazing.
+I mean, like you’re obviously an engineer
+by training but, like,
+you would have taken you, I'm sure,
+like weeks of work, if not months of work
+to even do, build this abstract.
+So I'm not a software engineer.
+I'm a biomedical engineer.
+Sure.
+So I can't really
+write, I could probably write a snake game
+if I worked months.
+To make these apps would be kind of like a dream.
+So, I mean, I make these, like, little
+kind of apps that
+help on a daily basis.
+That's pretty incredible.
+And on T cells, like, tell me more.
+Have you, like, tried to play with more models to kind of help in your day to day work using Codex
+or even things like ImageGen?
+Yeah. So one of the things that I'm
+very passionate about and I think
+when I say AI is going to make tremendous impact on especially biology, 
+is to be able to simulate biological systems because they're so complex.
+For example, if you're building
+an airplane, right, you don't just say,
+okay, if I put these parts together,
+I hope that I'm going to have an airplane.
+You do a simulation, right?
+So how is it going to be a
+or the aerodynamic and all that stuff?
+For, for any kind of complex things.
+But for biology, we don't have that
+because there's so many parts.
+And my goal is that at some point
+we'll be able to build what's called virtual cells.
+We will be able to mimic a complete immune cell,
+by AI and eventually tissues
+and eventually
+what I call the digital twin,
+like a complete human being.
+We're going to need a lot more compute.
+So you guys better invest developing that.
+Point taken.
+But, you know, just to start, I began
+with an app like this.
+This is basically one receptor.
+It's called the T cell receptor
+that's on the top
+of these immune cells,
+the T cells that I just showed you.
+And it's the main receptor,
+but is one receptor is extremely complex.
+Depending on the affinity of the molecules it sees,
+depending on the other signals it sees,
+that’s the decider. That will decide sometimes
+whether you're going to live or die.
+Because the strength of the signal could
+mean that you get autoimmune disease.
+It could mean that
+you can clear the tumors.
+It could mean that you kill
+the virally infected cells
+or it could mean it will cause
+too much damage and kill you.
+So, the decision point is there
+and there is very complex events
+that happen underneath that receptors,
+huge signaling pathways.
+And so I built this just to be able to simulate, 
+for example, if I have only the T cell receptor.
+And then, you know,
+if the ligand is a certain quality
+and the dose is this much,
+I can actually control all of that here.
+And then I can say, okay, run me
+a simulation based on that.
+It will run me a simulation.
+Wow.
+It will tell me what molecules are going to get activated,
+which ones will not get activated and it will even show me
+the phosphorylation patterns of what's
+called the transcription factors.
+And I can say, okay, well,
+what if I just put pressure.
+There’s an inhibitory molecule and then I choose
+a different signal, what would happen?
+And then it will show me.
+Okay, well,
+okay. This pathway stopped now.
+So you're going to get a different type
+of events.
+So basically you can just expand this.
+You can say, okay,
+what if I just put a small molecule
+that will inhibit this molecule,
+what will be the output?
+Right.
+And then what
+if I just add more receptors to here?
+And how are they going to interact
+with each other?
+I love that because it's not even just like visualizing data sets or like searching in data sets.
+This is like a complete like application
+that you build to, like identify the inputs
+and outputs in the browser of every like
+particular like cell and scenario.
+Incredible.
+Yeah.
+I mean, we see so many builders
+who are obviously like using tools
+like Codex and GPT 5.5 to build like
+websites, web applications, mobile apps.
+But this is like so intricate
+and so advanced.
+For the biology.
+Yeah.
+I'm that's why
+I wake up early after coffee.
+I say, okay.
+So I'm going to add this to,
+to this simulator, see what happens.
+And so and then the other thing,
+which was kind of a fun thing to do,
+because after Image 2.0 came out,
+I just fell in love with it, you know,
+I can make extremely complex images.
+For example, this image,
+I think I shared it on X as well.
+This was about 
+an immune atlas that was published
+in this journal called
+Nature it’s top journal in the world.
+And so I basically asked image to said,
+you know, create me
+a cover page of Nature
+just for fun based on this atlas.
+And it made this unbelievable image
+where you can see all these immune cells
+are the ones that I've actually worked
+for the past 30 years.
+So like, oh my God, you know,
+this is so detailed and so beautiful.
+And then I said, what if I just
+take that image and put it into Codex
+and tell it to sort of
+make it live in an interactive website.
+And that's what I did.
+And then Codex just came up
+with these beautiful animations
+and how these cells are interacting
+with each other.
+I can click on them.
+It shows me what you know.
+This is a memory cell.
+This is an effector cell.
+It gives me all kinds of information
+about them.
+You know, if I block it, for example, this molecule, PD-1, is very important in cancer therapy.
+If you block this molecule, you can cure a lot of cancers called checkpoint inhibitor.
+And you know, this was a totally a fun thing to do.
+But then I realized, wow,
+I can even change, for example,
+based on your age,
+how your immune cells are going to behave.
+This is like a mini simulator here.
+It all started with just one image.
+Just this one image. And GPT managed to generate it.
+Exactly. And I didn't say, okay, do this
+or do that.
+I said,
+I want you to understand this image
+and create an interactive
+simulator website.
+That's all I did.
+And Codex just built this for me.
+Amazing.
+Yeah.
+It's also such a great tool
+for education as well. Right.
+Because if you want to learn into, like, dig into any topic,
+learn about that topic.
+Yeah.
+You can generate image
+but also just generate like simulators.
+Exactly.
+For that topic, it is pretty incredible.
+Sounds like you're building
+so many apps like thank you fro sharing.
+This is like a window into your work
+and how you think and how you use Codex
+ in a way that, like, I have not used Codex to build these apps so far.
+So this is fascinating for me.
+Let me just show one more, one more app, which I think is very useful as a biomedical engineer.
+What we want to do is
+we want to manipulate the cells.
+In a way the cells are kind of like
+programed code software.
+And I'm hoping that one day we'll have
+a Codex for biology where we can
+we can totally program the cells.
+In fact, we started doing that,
+with these technologies
+to genetically edit cells.
+I actually, 
+developed some of that 25 years ago.
+30 years ago.
+And now we have this thing called CRISPR.
+I'm sure a lot of people have heard of it.
+Basically, CRISPR is
+you can target any gene, you can change
+fixed mutations, you can delete the gene,
+you can overexpress it.
+It's like a genome engineering.
+But the problem is that again,
+this is very complex.
+So you have a gene
+that's let's say 2000 words nucleotides.
+Where are you going to target?
+Right.
+So you have to have
+some sort of a computation
+to say that that's going to be specific.
+It's going to do this effect or not.
+And there are some tools.
+Like then I said, well, I want my own,
+you know, so that I can
+so I built this application where
+you can actually choose any gene you want.
+So let's say this is a CD4 gene,
+which is I mentioned about that
+on the surface of T cells.
+It immediately
+pulls the sequence from the database.
+So thats the DNA of the CD4?
+Yeah, exactly.
+And then it gives me
+all the potential targets.
+So these are 20, 22 nucleotide, regions.
+But it's a very big, big gene.
+And then it ranks them. Says, okay, well,
+you should probably choose this one because it's good.
+And I can just say, okay, add
+that there, add that there
+and then I can copy it
+and then give it to an online company.
+And they will synthesize that and send it to me and I will engineer
+and do the experiment.
+I can visualize that.
+It shows me all the regions
+where, these are being targeted.
+so there are some features here that are
+not present in other applications.
+That's the beauty.
+For example, I said, okay,
+can you create a library for me?
+So what if I have, you know,
+multiple genes
+and I want many different CRISPR targets.
+So I built this, version
+where I can just write the genes name here
+and all I do
+is just click on design library.
+It will make, different CRISPR  molecules
+for me.
+That's amazing. And this is a native app
+that we're looking at?
+On your Mac, right?
+This is a native Mac OS app
+that's built with Swift and actually
+I'm going to make an iPad version too, so that's
+That’s really cool.
+Well, thank you so much for sharing that.
+This is incredible to see the behind
+the scenes of your work.
+Yeah.
+Now you understand why after coffee I
+I totally understand the routine now.
+It makes so much more sense to me.
+One thing that you mentioned earlier
+that I'd love to double click on
+is this idea of like a digital twin,
+right?
+And as you have like your vantage point
+in like immunology, cancer, biology.
+When do you think this idea
+of a digital twin becomes viable?
+First of all, why digital twin
+and why we need AI?
+The reason we need the digital twin
+and when I say digital twin, I mean,
+a person's complete biological system.
+So our biology is
+not just what you measure outside.
+As I showed you, there's the immune
+system, there's our metabolites.
+There's our trillions of bacteria
+in our gut and hormones and so on.
+So it's very, very complex system.
+And of course there's your genetics and your genetics and your environment decide
+pretty much everything whether you're going to get sick or when are you going to get sick.
+Whether you're going to respond to a given treatment.
+Can we predict before the disease happens?
+And it has to be very personalized.
+In fact, you have to treat the patient not the disease
+but because the biology is so complex.
+We have been giving the same drug with the same disease to millions of people.
+For example, statins are used by millions of people but
+it only affects a small portion of them.
+So can we come to a point where
+AI can completely simulate the biology
+and your biology with your genome,
+with your metabolites,
+with your proteins, your immune system.
+And if you can get that point,
+then we can start to ask this question.
+What if I make this change in my health?
+Or what if I give them this drug?
+Or maybe, 
+I will basically order a treatment
+just for you based on your biology,
+what the AI is going to tell us.
+And so we're getting to a point
+of complete personalization
+where the drugs will have
+nearly 100% effect with 0% side effect.
+And that means that the clinical trials
+that we do are going to be accelerated
+from 5 to 10 years
+to maybe 5, 10 days.
+Literally, AI is going to do
+the clinical trial for you.
+And that's the incredible acceleration
+because when I say
+in the next decade or so,
+we're going to treat all of the diseases.
+Eventually, within 15 years,
+when reverse aging and people
+will be able to live hundreds of years,
+people say, well, that sounds crazy.
+That's science fiction.
+You know, it took us 50 years, for cancer
+just to be able to treat a little bit.
+What they don't calculate is that AI is
+advancing exponentially.
+And this is also assuming that the compute
+is going to greatly increase
+because even the current
+available compute
+if you put all of the compute in the world, it’s not enough to simulate biological systems.
+There are trillions of components.
+So if we get to that point, which
+I believe we'll be able to do in the next
+5, 10 years and we'll have the superintelligence then.
+Then basically we simulate
+this digital twin with AI and then we
+we do an experiment, not on humans
+but with AI for your biology.
+And that will change medicine.
+That will change everything.
+So if we take the example, for instance,
+of like a cancer patient, say,
+and if we had the digital twin,
+what could a doctor do differently versus
+what they do today?
+We did just basically try different
+hypotheses
+and experiments on that digital twin
+and see how that reacts.
+And that's how we treat the stable group
+and the treatment group almost?
+Exactly.
+Actually, cancer and oncology is as close as we
+we are today for personalization because
+even the same cancer type
+have many different mutations.
+And so you probably if you were
+a lung cancer patient, the first thing
+your doctor, oncologist, would do
+is to sequence the genes that are mutated
+because depending on which genes mutated,
+you have a different drug for that.
+For example, 1% of lung cancers can use a particular drug and
+that drug is very effective in that 1%,
+but it's not effective at the 99%.
+So these are smart drugs
+that companies are developing.
+So we can come to a point
+where we can literally create a drug
+for all the mutations that you have.
+In fact, there was a case from Australia, 
+this computer scientists
+using ChatGPT and Grok, you know,
+created an RNA vaccine for the dog.
+Right. Yes, yes.
+so that's as personalized as you can get
+because it was that RNA
+vaccine was created
+just for those cancers’ mutations.
+And there's a lot of trials going on with that.
+So I think it will change completely
+because, as I said, based on
+not only your genes and mutations
+but your immune system.
+For example, the immune system is extremely effective in killing cancer cells.
+And this has been a revolution,
+what we call immunotherapy.
+But it doesn't work in everybody.
+Why is that?
+Why is some people's immune cells able
+to recognize the cancer and kill,
+but others don't?
+Some of them become exhausted and whatnot.
+So if you could figure that out and of course
+there are also side effects
+because immune system is very dangerous.
+If you activate it too much,
+you can actually cause a lot of harm.
+I'm curious, like you seem so AI pilled and so Codex pilled, while also being, like, an MD.
+Like, what are the people around you thinking about AI?
+Like, do you try to get them also, like, to adopt these tools as fast as you are?
+Yeah, I tried very hard and I think they think that I'm totally crazy.
+Although I think nowadays
+they're starting to see
+the potential.
+And I've been saying this for,
+since GPT 3.5 came out.
+I think people are very hesitant
+and I can understand that
+because this is something so new
+that human mind is not able to comprehend
+this exponential advance.
+For example, people use GPT 4.0 a year and a half ago, which is like ages in AI world.
+And say, well, you know, it was hallucinating too much.
+It didn't really answer to me very well.
+In fact, even, the difference between GPT 5.4 and 5.5 is day and night.
+If you constantly experiment and then assume that it's going to get better and better.
+I trust AI models,
+even for things
+that I've been working on for 30 years
+because recently, GPT 5.5 Pro
+model gave me this report
+that I almost cried, I said,
+how is this possible?
+I remember seeing your post online about that experience.
+Exactly.
+Because that latest model
+crossed the threshold.
+Of course, GPT 5 and Pro and 5.4,
+they were fantastic
+understanding the knowledge and
+the patterns and putting them together.
+But what 5.5 did was
+almost as if it had the same experience
+that I had working in the lab
+for 30 years because there are certain
+things that are intuition.
+You just know
+it's not out there in the literature.
+You feel that,
+for example, I would bet with my students,
+I say, do this experiment.
+I'll bet you it's going to work this way.
+And they would bet sometimes
+and they would lose 100% of the time.
+Because, you know,
+I just know that it's going to work.
+You’ve had so many reps that it’s just your intuition.
+Somehow you have that intuition.
+And that's what I felt with 5.5
+that it
+it predicted the outcome of an experiment,
+very complex experiment
+we had done, at 100% level, which was incredible.
+And I'm curious, like,
+if we continue on this rate of progress
+that you are experiencing on your side,
+what do you imagine, like your day to day
+looking like in a few years from now?
+Like, what will be like unmistakably different for people
+like yourself and researchers around you in this world of biology?
+Well, again,
+you know, some of the things I say
+may sound very radical but
+fortunately for me
+but maybe, unfortunately,
+those who don't believe in this
+is that there's going to be a complete
+fundamental shift.
+In fact, I call this science 2.0 or 3.0.
+The way we do
+science is going to completely change.
+The days where we would, for example,
+come up with an idea,
+plan for experiments for weeks
+and then analyze them for months, those days are over.
+We have to and
+students or other scientists have to realize that we are in a very accelerated timescale,
+that the way we do science
+is going to be a bunch of AI agents
+that will come up with the hypothesis and they're already able to come up with hypotheses because, again,
+the number of things you can come up with
+are almost endless.
+You know, how do you know
+that hypothesis better than that one?
+Then, you know, you get the best ideas.
+Then, it will simulate the experiments for you.
+Because, again,
+I can do a thousand experiments
+but which ones going to work?
+I don't know that.
+If it could drive me to a point, says,
+okay, this type experiment
+likely to work more because of this
+in this, then I can just focus on that.
+The chances of that experiment
+working is going to increase tremendously.
+And the data I get,
+I have almost instant response.
+I'll give it to other AI agents
+and they will immediately
+analyze
+and feed it back to the to the master.
+And that master is going to make a new
+hypothesis and plan for a new experiment.
+So I guess my role is going to be just
+telling the agents, go figure this out.
+This is the direction you should go.
+I want to cure lung cancer and work on that.
+Go explore.
+Exactly.
+And then, you know,
+somebody still has to do the experiment.
+But then I think the labs
+are going to get automated.
+This is already happening.
+And so there's going to be a bunch of
+robots doing lots of, lots of, experiments.
+When people say, well, you know, 
+but will I still have a job or whatnot?
+You know, there's something called Jevons paradox.
+If we are able to do so much,
+then we will be able to do so much more,
+especially in biology.
+As I said, you know,
+we can get to a point of bioengineering,
+but we only know, like 10% of biology.
+Imagine how much more,
+how fast we can learn.
+And then once we have that power,
+like I'm building apps now,
+then I'll be able to build new cell
+types, new tissues.
+So there will be
+maybe thousands of bioengineers,
+you know, in front of their computers,
+simulating and building.
+So, but this is going
+to fundamentally change not just biology,
+I think every field physics
+and material sciences
+and chemistry,
+already for drug discovery.
+You can do it in a matter of hours what took years to do.
+And doing clinical trials for doctors treating patients,
+all of that stack
+is going to change and accelerate.
+And speaking of these other fields,
+actually, for people
+who are not in science like you are,
+but maybe like in different fields,
+what would you advise them
+about your journey?
+Like you've been at this for a long,
+long time and like, you know, thinking
+about AI and having this curiosity
+to build with the AI every step of the way,
+what would you like to advise them
+in terms of how do you have to rethink
+their own field and their own work?
+Yeah. So I have one advantage.
+My my job, my work, my life
+depends on constantly doing experiments.
+And this is very painful
+because especially in biology,
+95 to 98% of the experiments
+you do fail.
+So I'm very used to failure.
+That's why it's called experiment.
+You say, okay, well try this, try that.
+And you develop a certain resilience
+and agency and curiosity just to try.
+And that's how I was so excited about Codex.
+And I have to, of course, I showed you the things that worked
+but there were a lot of failures
+before that.
+Many apps that I did didn't work
+very well.
+Didn't come out very well.
+But you don't, you shouldn't give up.
+And my advice to people
+would be in the age of AI,
+really agency and curiosity
+are the only things that matter.
+You don't be scared.
+Constantly try, constantly experiment with AI.
+You know, say,
+what if I can do it this way,
+you know, because you can now ask that
+what if question.
+Before it was just too expensive to ask that.
+Let’s say you have a
+a website for your company.
+You know,
+you probably spent thousands of dollars
+to have it made
+and then it wasn't perfect.
+But you say, okay, well,
+you know, it's good enough.
+I don't want to touch it.
+Now you can say, what if I can just
+change this and make it this way?
+Just a matter of minutes you have a new website or a new product
+that you can design
+and then 3D printed, for example.
+I think everything this can be applied
+but then you have to have the courage
+to experiment because the cost of experimentation is so low.
+Why shouldn't you do that?
+Yeah.
+These are very simple daily things
+but I think you can really extend that
+to pretty much anything in your life.
+You just have to embrace it and look at
+AI is something incredibly positive.
+And I see a lot of negativity.
+AI is going to do this.
+AI is going to do that.
+I believe just the opposite.
+It's going to really enhance us to a golden age.
+And I'm really super excited about it.
+And I think, you know, AI researchers
+are for me are all heroes, by the way.
+Because this is going to be
+the greatest transformation of humanity.
+And I'm super excited for the future.
+Thank you so, so much, Derya.
+It feels like it's amazing, you know, way to close the conversation.
+Very positive.
+And we can't wait to see what are you going to do next.
+And how are you going to push Codex
+and these frontier models to, like,
+bring all of these worlds together and work on this, like, digital twin idea.
+Absolutely.
+Happy to come back for another episode.
+We'd love to have you back in a few months
+to see how much progress you've made.
+Until then, enjoy your time in California.
+Thank you.
+Thank you so much.
+Thank you Deyra.
+This was a lot of fun.

@@ -1,0 +1,14 @@
+# Auditing and Repairing LLM-as-Judge Failures in a Production Text-to-SQL Pipeline
+
+**Source** arXiv preprint · 2026-09-09 · [original](https://arxiv.org/abs/2609.30290) · Haowei Liu, Yi Fang (Santa Clara University), Hsin-Tai Wu (Independent Researcher)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+SynCA is an industrial pipeline that builds a synthetic text-to-SQL benchmark over a proprietary 604,146-row database. It runs question generation, multi-model SQL consensus and debate, then a final LLM-as-judge for SQL faithfulness. Its output gates an internal analyst tool and a fine-tuning corpus. The deployed gpt-4o-mini judge had never been checked against humans. Against two-author gold it reaches Cohen's κ = 0.04 on a disagreement-enriched set and κ = 0.42 on a uniform-random spot-check, and it over-flags 77.1% of human-FAITHFUL cases in the enriched set. The authors trace most over-flags to one mechanism, GRADE-HALLUCINATION: the judge sees values such as 'E', 'z' or 'None' in the result preview, recalls a canonical {A, B, C, D} set, and rejects SQL for including "invalid grades" the question never asked to exclude. Prompt fixes help only partly (dropping the preview lifts κ to 0.37). A self-hosted Qwen3.6-27B judge reaches κ = 0.72, level with Claude Opus 4.7 (0.71) at about 1/300 the per-call cost, though the n = 96 head-to-head is underpowered. Ensembling is not free: pairing the weak judge with a stronger one lowers agreement, while three strong judges under unanimity routing reach κ = 0.79 at 89.7% auto-coverage. Run out-of-domain, the same audit recipe flags 25.5% of BIRD-financial's expert-written gold SQL as candidate gold issues. Schema enrichment helps opaque-coded schemas (BIRD) but hurts English-named ones (Spider). The repair is deployed. The study covers a single English telecom deployment on SQLite, with gold annotated by the authors.
+
+## Progression
+- **prev** [ELT-Bench-Verified: Benchmark Quality Issues Underestimate AI Agent Capabilities](260331_ELT_Bench_Verified_Benchmark_Quality_Issues_Underestimate_AI_Agent_Capabilities.md) · 260331 — NL-2 repair procedure: LLM auditor + human corrector -> auditing the deployed judge itself against human gold
+- **prev** [Pervasive Annotation Errors Break Text-to-SQL Benchmarks and Leaderboards](260118_Paper_Pervasive_Annotation_Errors_Break_Text_To_SQL_Benchmarks_And_Leaderboards.md) · 260118 — NL-2 origin: annotation error rates; same audit recipe flags 25.5% of BIRD-financial gold SQL
+- **prev** [ROSE: An Intent-Centered Evaluation Metric for NL2SQL](260414_ROSE_Intent_Centered_Evaluation_Metric_NL2SQL.md) · 260414 — NL-15 bridge: judge-vs-expert kappa for a reference-free SQL judge
+- **see also** [SALUS: Automated Auditing of NL-to-SQL Benchmarks through Weak Supervision of Multi-Agent Output](261004_Paper_SALUS_Automated_Auditing_Of_NL_To_SQL_Benchmarks_Through_Weak_Supervision_Of_Multi_Agent_Output.md) · 261004

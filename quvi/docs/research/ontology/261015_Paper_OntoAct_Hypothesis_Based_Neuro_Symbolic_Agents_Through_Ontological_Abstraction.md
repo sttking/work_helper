@@ -1,0 +1,17 @@
+# OntoAct: Hypothesis-Based Neuro-Symbolic Agents through Ontological Abstraction
+
+**Source** arXiv preprint · 2026-10-15 · [original](https://arxiv.org/abs/2610.21983) · Donghyeok Lee, Bong Gyun Kang, Junyong Ahn, Sungroh Yoon
+**Difficulty** L3 · **Verdict** KEEP
+**Source access** arXiv abstract page only; the full paper was not read, so method details and results beyond the abstract are unverified.
+
+## Abstract
+
+OntoAct is a hypothesis-based neuro-symbolic framework that turns individual experiences into axioms over entity types, relations and conditions, so the underlying patterns can be reused across situations. An LLM uses this world knowledge to propose hypotheses and actions, while a symbolic verifier checks their supporting conditions against current observations. Verification surfaces missing evidence, and new observations and intervention outcomes update hypothesis assessments and guide the next actions. The authors also introduce Tacit-FLE, a benchmark on the Factorio Learning Environment for diagnosing and repairing hidden faults in existing factories from inherited operational records; evidence is spread across a synthetic maintenance corpus, and an executed repair may leave the fault unresolved, forcing the agent to reassess its diagnosis. Across Tacit-FLE, Mars and ALFWorld, OntoAct reports leading task performance with efficient interaction and inference.
+
+## Progression
+
+OntoAct sits on the interaction-driven line where an ontology is learned by acting rather than read from static material. [「OPINE-World」(260701)](260701_Paper_OPINE_World_Programmatic_World_Modeling_Ontology_Error_Prioritized_Interactive_Exploration.md) opened it with a programmatic world model refined against observed transitions, and [「EvoOntology」(260914)](260914_Paper_EvoOntology_A_Self_Evolving_Ontology_Layer_For_Data_Agents.md) moved the signal to the agent's own trajectory history, accepting an ontology edit only when a validation run clears it. OntoAct keeps the experience source but changes what is stored and what checks it: individual experiences become reusable axioms over entity types, relations and conditions, and the check is a symbolic verifier that tests a hypothesis's supporting conditions against current observations and reports the evidence that is missing. Its evidence is the abstract alone and its own Tacit-FLE benchmark, so it is a position on this line more than a measured advance over the earlier members.
+
+- **prev** [OPINE-World: Programmatic World Modeling with Ontology-error-Prioritized Interactive Exploration](260701_Paper_OPINE_World_Programmatic_World_Modeling_Ontology_Error_Prioritized_Interactive_Exploration.md) · 260701 — OPINE-World induces its object-centric world model by acting and steers exploration by ontology error; OntoAct induces axioms over entity types, relations and conditions from experience and lets a symbolic verifier check each hypothesis's supporting conditions
+- **prev** [EvoOntology: A Self-Evolving Ontology Layer for Data Agents](260914_Paper_EvoOntology_A_Self_Evolving_Ontology_Layer_For_Data_Agents.md) · 260914 — EvoOntology evolves a served ontology from the agent's trajectory failures through typed edits gated by a paired validation run; OntoAct abstracts experience into reusable axioms and gates each hypothesis on a symbolic check of its conditions against current observations
+- **peer** [AgentOnto: Ontology-Guided LLM Agents for Enterprise Data Analytics](261016_Paper_AgentOnto_Ontology_Guided_LLM_Agents_For_Enterprise_Data_Analytics.md) · 261016

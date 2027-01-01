@@ -1,0 +1,13 @@
+# Toward Reliable Context Compression for Long-Horizon Agents: An Empirical Study of Execution Instability
+
+**Source** arXiv preprint · 2026-08-06 · [original](https://arxiv.org/abs/2608.06503) · Guanghui Min, Liang Wu, Mayank Darbari, Chen Chen, Liangjie Hong (affiliations not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read; 31 pages, 6 figures). The instability measurements, the preference-collection procedure, the prompt-optimization loop, and the AppWorld baselines are reconstructed from the abstract and are **unverified**; the abstract itself labels the work a *preliminary* empirical study with *initial* results.
+
+## Abstract
+
+**Recurrent context compression** — repeatedly compacting an agent's history so context does not grow without bound — is standard practice in long-horizon agents, but its behavioral effects are poorly understood. This preliminary empirical study shows that compression **weakens the influence of recent interactions**, and that the observable consequence is behavioral rather than merely informational: **more blocked actions, more repeated exploration, and higher variance across runs**. Motivated by those observations the authors introduce **TRACE**, a verifier-guided framework that evaluates **individual compaction events** by running **paired closed-loop continuations from the same environment state** — one continuing from the compacted context, one from the uncompacted — and uses the resulting **summary preferences** to optimize a **natural-language compression prompt**, keeping all models frozen. Initial results on **AppWorld** show improvements over existing compression baselines in task performance, multi-run reliability, and context–execution efficiency. The authors frame **boundary-local evaluation** — judging compression at the compaction boundary rather than at the episode outcome — as the promising direction.
+
+## Progression
+- **prev** [Control Under Compression: Reliability Frontiers for Tool-Using Agents](260802_Paper_Control_Under_Compression_Reliability_Frontiers_For_Tool_Using_Agents.md) · 260802 — single-pass compression frontier; this makes recurrence rather than budget the variable
+- **peer** [Verifiable Memory: Learning Unified Memory Management with Local and Global Verifiers for Large Language Model Agents](260804_Paper_Verifiable_Memory_Learning_Unified_Memory_Management_With_Local_And_Global_Verifiers.md) · 260804 · [What Does Context Compression Cost an Agent? Interaction Costs Unrevealed by Task-Completion Metrics](260817_Paper_What_Does_Context_Compression_Cost_An_Agent_Interaction_Costs_Unrevealed_By_Task_Completion_Metrics.md) · 260817

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 시험의 체인 — quvi-data 가 먼저 자기 표(사람·custom context·2차 인증·로그인 세션·화면 설정)를 만든 DB 위에 agent 의 체인을 적용한다(배포의 순서). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/quvi-people.xml"/>
+    <include file="db/quvi-settings.xml"/>
+    <include file="db/quvi-custom-context.xml"/>
+    <include file="db/quvi-sign-in.xml"/>
+    <include file="db/quvi-conversation-trigger.xml"/>
+    <include file="db/quvi-reports.xml"/>
+    <include file="db/quvi-conversations.xml"/>
+    <include file="db/quvi-sequences.xml"/>
+    <include file="db/changelog/db.changelog-master.xml"/>
+</databaseChangeLog>

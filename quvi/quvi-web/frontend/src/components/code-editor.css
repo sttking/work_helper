@@ -1,0 +1,71 @@
+/* 코드 에디터(Monaco) — web_quvi code-editor.css. 높이는 화면이 준다(`height` 또는 부모를 채운다). */
+
+.code-editor__wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+/* Editor container for virtual editor */
+.editor-container-dark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-container-dark__wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border-line);
+  background-color: var(--fill-surface);
+}
+
+/* SQL 자동완성 편집기 */
+.sql-input {
+  width: 100%;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+
+.sql-input:focus-within {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 2px var(--border-brand-weak);
+}
+
+/* 폼의 코드 칸 — 테두리는 입력칸과 같은 선을 쓴다. */
+.code-field {
+  width: 100%;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+
+.code-field:focus-within {
+  border-color: var(--border-brand);
+}
+
+/* 편집기로 바꾼 원래 textarea — 값을 되받는 그릇이자 focus 손잡이라 지우지 않고 보이지 않게만 둔다. */
+.code-field__source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Monaco 를 못 띄웠을 때 같은 자리에 서는 맨 textarea */
+.code-field__fallback {
+  width: 100%;
+  height: 100%;
+  resize: none;
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,11 @@
+{
+  "type": "notice",
+  "id": "said-1a2b3c4d",
+  "level": "info",
+  "code": "agent.said",
+  "text": "Kim replied: Tuesday works.",
+  "source": "Mail to Kim",
+  "detail": "Kim replied: Tuesday works.",
+  "at": 1785000100000,
+  "sessionId": "01J-mail"
+}

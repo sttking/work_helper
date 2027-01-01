@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SL 행 정체성 이관 4/4 — SL 시퀀스의 increment 를 50 에서 1 로 되돌린다.
+
+        v1.7.4/v1.7.5 의 allocationSize=50 은 <b>버전 복사의 행당 nextval 왕복을 1/50 로 줄이려는</b>
+        것이었다. 003 이후 복사는 INSERT ... SELECT 라 id 를 한 건도 발급하지 않으므로 그 부하가
+        존재하지 않는다 — 50 은 잘못된 구조 안의 국소 최적해였고 전제가 사라졌다.
+
+        되돌리는 이유는 성능이 아니라 <b>비표준이라는 지적</b>이다. 50 씩 건너뛰는 시퀀스는 DB 를 직접
+        보는 고객사 DBA 에게 "id 에 구멍이 뚫린다" 로 보인다. 남는 이득이 없으므로 갚는다.
+
+        ⚠️ 엔티티의 @SequenceGenerator(allocationSize) 와 <b>반드시 함께</b> 움직인다. 한쪽만 바꾸면
+        Hibernate 6 가 부팅 시 "The increment size ... in the entity mapping while the associated
+        database sequence increment size is ..." 로 SessionFactory 생성에 실패한다.
+
+        Liquibase alterSequence incrementBy 는 H2(PG-compat) 검증에서 거부되므로 ANSI 호환 sql 로
+        쓴다 (v1.7.5 와 같은 이유·같은 형태).
+    -->
+
+    <changeSet id="v2.11.7-alter-seq-quvi-semantic-model-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_model"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_model INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-semantic-element-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_element"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_element INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-semantic-expression-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_expression"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_expression INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-semantic-join-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_join"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_join INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-semantic-rls-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_rls"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_rls INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-analytic-ref-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analytic_ref"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analytic_ref INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-analysis-context-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_context"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_context INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-analysis-context-measure-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_context_measure"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_context_measure INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-analysis-ctx-anchor-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_ctx_anchor"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_ctx_anchor INCREMENT BY 1</sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-alter-seq-quvi-analysis-axis-incr1" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_axis"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_axis INCREMENT BY 1</sql>
+    </changeSet>
+
+</databaseChangeLog>

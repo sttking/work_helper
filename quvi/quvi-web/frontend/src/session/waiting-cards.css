@@ -1,0 +1,79 @@
+/* 입력창 바로 위에 서는, 사람을 기다리는 카드의 줄. 아래 끝이 입력창에 붙어 있어 카드의 키가 달라도 띠와 단추의 자리가 같다. */
+.waiting { flex: 0 1 auto; display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; max-height: 50%; width: calc(100% - 2 * var(--chat-gutter)); max-width: var(--chat-column-max); margin: 0 auto 8px; border: 1px solid var(--border-brand); border-radius: var(--radius-card); background: var(--fill-surface); box-shadow: var(--shadow-raised); overflow: hidden; outline: none; }
+.waiting[data-folded='true'] { flex-shrink: 0; }
+.waiting__body { flex: 0 1 auto; min-height: 0; padding: 12px 14px 0; overflow-y: auto; overscroll-behavior: contain; }
+.waiting__card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-bottom: 12px; }
+.waiting__body[hidden], .waiting__card[hidden] { display: none; }
+.waiting .cv-confirm { max-width: 100%; }
+/* 화면을 보고 고르는 카드는 절반으로는 화면과 단추가 함께 들지 않는다. */
+.waiting:has(.cv-confirm-preview) { max-height: 92%; }
+/* 긴 카드를 읽는 동안에도 단추가 보인다 — 실행만 보이고 거절은 내려가야 있으면 실행으로 기운다. */
+.waiting .cv-confirm-acts, .waiting .cv-confirm-foot { position: sticky; z-index: 1; background: var(--fill-surface-alt); }
+.waiting .cv-confirm-acts { bottom: 2rem; padding-top: 8px; }
+/* 거절과 시한의 줄이 실행 줄에 겹쳐 서서, 준비된 단추의 테두리 아래쪽을 제 바탕으로 덮는다. */
+.waiting .cv-confirm-acts:has([data-ready]) { z-index: 2; }
+/* 거절의 줄은 긴 카드에서 구르는 칸의 맨 아래에 붙는다 — 그 아래로 나가는 테두리는 잘리므로 줄 안에 드는 크기로 두른다. */
+.waiting .cv-confirm-foot [data-ready] { outline-width: 3px; outline-offset: 0; animation-name: waiting-ready; }
+@keyframes waiting-ready { to { outline-offset: 2px; } }
+/* 굴려 보일 때 테두리까지 보인다. */
+.waiting [data-ready] { scroll-margin: 14px; }
+/* 화면과 함께 서는 보기는 화면을 보는 동안 늘 보인다. */
+.waiting .cv-confirm:has(.cv-confirm-preview) .cv-confirm-answers { position: sticky; bottom: 2rem; z-index: 1; margin: 0; padding: 8px 0; background: var(--fill-surface-alt); }
+/* 답이 곧 단추인 카드에는 실행 줄이 없어, 맨 아래 답이 거절의 줄에 바로 닿는다. */
+.waiting .cv-confirm .cv-confirm-answers:has([data-ready]) { z-index: 2; }
+.waiting .cv-confirm[data-wide] :is(.cv-confirm-acts, .cv-confirm-foot, .cv-confirm-answers) { background: var(--fill-surface); }
+.waiting .cv-confirm-foot { bottom: 0; flex-direction: row; justify-content: center; gap: 12px; box-sizing: border-box; height: 2rem; margin: -12px 0; }/* 낮은 화면(자판이 올라온 휴대폰)에서는 붙은 단추가 읽을 자리를 다 가져간다 — 내용을 지나야 단추가 나온다. */
+@media (max-height: 640px) {
+  .waiting .cv-confirm-acts, .waiting .cv-confirm-foot { position: static; }
+  .waiting .cv-confirm:not([data-wide]):has(.cv-confirm-preview) .cv-confirm-answers { position: static; }
+}
+.waiting[data-dim='true'] .waiting__body { opacity: 0.6; }
+.waiting__body { transition: opacity 120ms; }
+
+.waiting__bar { flex: none; display: flex; align-items: center; gap: 4px; min-height: 2.25rem; padding: 0 8px 0 0; border-top: 1px solid var(--border-line); background: var(--fill-brand-weak); font-size: var(--type-label); }
+.waiting[data-folded='true'] .waiting__bar { border-top: none; }
+.waiting__fold { all: unset; box-sizing: border-box; flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 2.25rem; padding: 0 14px; color: var(--text-brand); cursor: pointer; }
+.waiting__fold:focus-visible { outline: 2px solid var(--border-brand); outline-offset: -2px; border-radius: var(--radius-control); }
+.waiting__fold svg { flex: none; width: 0.875rem; height: 0.875rem; }
+.waiting__fold b { flex: none; }
+.waiting__peek { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+.waiting__hint { flex: none; margin-left: auto; color: var(--text-secondary); font-size: var(--type-caption); }
+.waiting__at { flex: none; min-width: 3em; text-align: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+.waiting__head { display: flex; align-items: flex-start; gap: 6px; min-width: 0; font-size: var(--type-label); }
+.waiting__head svg { flex: none; width: 0.875rem; height: 0.875rem; margin-top: 3px; color: var(--text-secondary); }
+.waiting__about { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: 600; }
+.waiting__kind { font-weight: 500; color: var(--text-secondary); }
+.waiting__asked { min-width: 0; overflow-wrap: anywhere; font-size: var(--type-label); color: var(--text-secondary); }
+.waiting__decision { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.waiting__decision p { margin: 0; white-space: pre-wrap; }
+.waiting__asked b { color: var(--text-primary); }
+.waiting__asked p { margin: 4px 0 0; white-space: pre-wrap; }
+.waiting__pass { align-self: flex-start; }
+.waiting__go { flex: none; color: var(--text-secondary); text-decoration: none; }
+.waiting__go:hover { color: var(--text-primary); text-decoration: underline; }
+.waiting__go:focus-visible { outline: 2px solid var(--border-brand); outline-offset: 2px; }
+@media (max-width: 767px) {
+  /* 입력창이 화면의 더 큰 몫을 차지해, 절반을 쓰면 대화가 몇 줄만 남는다. */
+  .waiting { max-height: 40%; }
+  .waiting:has(.cv-confirm-preview) { max-height: 92%; }
+  /* 결과 패널 아래의 띠는 키가 내용을 따라 자라 % 를 재지 못한다. */
+  .cv[data-chat-docked='true'] .waiting { max-height: 30dvh; }
+  /* 접힌 줄이 말할 것은 띠가 이미 말한다(chat-dock__waiting) — 패널이 화면의 절반을 지킨다. */
+  .cv[data-chat-docked='true'] .waiting[data-folded='true'] { display: none; }
+  .waiting__go { padding: 4px 0; }
+  .waiting__body { padding: 10px 10px 0; }
+  .waiting .cv-confirm { padding: 12px; }
+}
+
+/* 기본 채팅에서 결정한 다른 대화의 카드 — 무엇을 물었고 무엇이라 답했는지. */
+.card-answered { box-sizing: border-box; width: 100%; max-width: 440px; border: 1px solid var(--border-line); border-radius: var(--radius-card); font-size: var(--type-label); }
+.card-answered > summary { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; padding: 8px 14px; cursor: pointer; list-style: none; }
+.card-answered > summary::-webkit-details-marker { display: none; }
+.card-answered > summary:focus-visible { outline: 2px solid var(--border-brand); outline-offset: 2px; border-radius: var(--radius-card); }
+.card-answered > summary svg { flex: none; width: 0.875rem; height: 0.875rem; color: var(--text-secondary); }
+.card-answered__about { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.card-answered__answer { flex: none; order: 1; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-answered__what { order: 2; flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-answered[open] { padding-bottom: 12px; }
+.card-answered[open] > :not(summary) { margin: 0 14px 8px; width: auto; }

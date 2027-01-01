@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_session.session_question (VARCHAR(4000)) → quvi_text_store 마이그레이션.
+        001 (workflow.input_question) 과 동일 성격 — 사용자 첫 발화가 4000 byte 를 넘으면 신규
+        세션 INSERT 가 깨지는 문제를 해소한다. text_store entity_type=SESSION, field="sessionQuestion".
+        predicate 는 IS NOT NULL 만 (dialect-neutral; Oracle '' = NULL). NOT EXISTS 로 재실행 멱등.
+    -->
+
+    <changeSet id="v1.10.6-backfill-session-question-to-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_session" columnName="session_question"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'SESSION', s.session_id, 'sessionQuestion', 0, s.session_question
+            FROM quvi_session s
+            WHERE s.session_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'SESSION'
+                    AND ts.entity_id = s.session_id
+                    AND ts.field_name = 'sessionQuestion'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.6-drop-session-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_session" columnName="session_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_session" columnName="session_question"/>
+    </changeSet>
+
+</databaseChangeLog>

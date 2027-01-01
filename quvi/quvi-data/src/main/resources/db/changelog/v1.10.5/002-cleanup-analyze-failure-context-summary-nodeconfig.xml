@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        analyzeFailure 자동 진단 + context_summary 노드 제거에 따른 quvi_node_config 정리.
+
+        배경: runTest 자동 진단(analyzeFailure) 폐기와 BOT pipeline 의 context_summary 단계
+        제거로 node_type='ANALYZE_FAILURE' / 'CONTEXT_SUMMARY' NodeConfig 를 읽는 코드가 사라짐.
+        DefaultNodeConfigSeeder 는 PipelineNodeType.values() 기준으로만 seed 하므로 enum 에서
+        값을 빼면 더는 생성되지 않지만, 과거에 시드/마이그레이션된 잔존 행은 남는다.
+
+        이 행을 지워야 PipelineNodeType enum 에서 두 값을 제거할 수 있다 — NodeConfig.nodeType 은
+        @Enumerated(STRING) 컬럼이라 행이 남은 채 enum 값을 지우면 findBySettingId 로드 시
+        역직렬화 예외(No enum constant)가 난다. (enum 값 제거는 동시 deploy 코드 변경.)
+        v1.10.5/001 (SL_MANAGER) 과 동일 성격의 '제거된 BOT 노드' 정리.
+
+        멱등: 대상 행이 없어도 무해.
+    -->
+
+    <changeSet id="v1.10.5-cleanup-node_config-analyze_failure-context_summary" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_node_config WHERE node_type IN ('ANALYZE_FAILURE', 'CONTEXT_SUMMARY')</sql>
+    </changeSet>
+
+</databaseChangeLog>

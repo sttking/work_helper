@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        야자(yaja) 사이클 conn별 오버라이드 8 컬럼.
+        모두 nullable / default 없음 — null = application.yml 글로벌 fallback.
+        BOOLEAN 은 BooleanIntegerConverter 와 일관성 위해 INT(1) 매핑 (use_cte 패턴 동일).
+        VARCHAR(5) 는 "HH:MM" 문자열 (yml 패턴, vendor-neutral).
+    -->
+
+    <changeSet id="v2.0.0-add-yaja-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_enabled"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_enabled" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-start-time" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_start_time"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_start_time" type="VARCHAR(5)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-end-time" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_end_time"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_end_time" type="VARCHAR(5)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-execute-timeout-seconds" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_execute_timeout_seconds"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_execute_timeout_seconds" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-explain-gate-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_explain_gate_enabled"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_explain_gate_enabled" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-gate-mode" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_gate_mode"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_gate_mode" type="VARCHAR(16)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-explain-timeout-seconds" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_explain_timeout_seconds"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_explain_timeout_seconds" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.0-add-yaja-max-per-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_max_per_entry"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_max_per_entry" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

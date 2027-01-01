@@ -1,0 +1,21 @@
+{
+  "type": "voiceTalk",
+  "id": "voice-5f0c2a7e-8f8d-4c39-9d0b-1f6f7a2b3c4d",
+  "lines": [
+    {
+      "by": "person",
+      "text": "What changed in May?",
+      "at": 1785000100000
+    },
+    {
+      "by": "voice",
+      "text": "Orders rose by a tenth.",
+      "at": 1785000102000
+    }
+  ],
+  "author": {
+    "kind": "person",
+    "id": "person:ada",
+    "name": "Ada"
+  }
+}

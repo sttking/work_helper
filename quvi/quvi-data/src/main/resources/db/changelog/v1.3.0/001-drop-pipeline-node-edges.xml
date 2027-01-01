@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.3.0-pipeline-node-drop-edges" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="edges"/>
+        </preConditions>
+        <comment>quvi_pipeline_node에서 레거시 edges JSON 컬럼 제거 (DAG 표현은 quvi_pipeline_edge 테이블이 담당)</comment>
+        <dropColumn tableName="quvi_pipeline_node" columnName="edges"/>
+    </changeSet>
+
+</databaseChangeLog>

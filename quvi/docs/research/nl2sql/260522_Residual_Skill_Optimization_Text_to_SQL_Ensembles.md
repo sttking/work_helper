@@ -1,0 +1,14 @@
+# Residual Skill Optimization for Text-to-SQL Ensembles
+
+**Source** arXiv preprint · 2026-05-22 · [original](https://arxiv.org/abs/2605.21792) · Jiongli Zhu, Haoquan Guan, Parjanya Prajakta Prashant, Nikki Lijing Kuang, Seyedeh Baharan Khatami, Canwen Xu, Xiaodong Yu, Yingyu Lin, Zhewei Yao, Yuxiong He, Babak Salimi (affiliations not disclosed on arXiv page)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Text-to-SQL ensembles extract multiple candidates and select one of them to raise accuracy over single generation, but their ceiling is bound by Pass@K — the probability that at least one of K candidates is correct. Because existing methods produce diversity via heuristics such as stochastic decoding or prompt variants, the candidate set is filled with mutually correlated failures. The existing NL-8 ensemble line — the multi-path generator + DPO selector of [CHASE-SQL (241002)](241002_CHASE_SQL_Multi_Path_Reasoning_Preference_Selection.md), the SLM critique of [MSc-SQL (241016)](241016_MSc_SQL_Multi_Sample_Critiquing_Small_Language_Models_Text_to_SQL.md), the corrective self-consistency of [CSC-SQL (250513)](250513_CSC_SQL_Corrective_Self_Consistency_Via_RL.md), and the dual-paradigm cross-validation of [DPC (260416)](260416_DPC_Training_Free_Text_to_SQL_Candidate_Selection.md) — all focused on selecting better from an *independently* generated candidate pool, whereas this paper branches off by making redundancy removal at the generation stage, rather than selection, the learning objective. This paper presents **DivSkill-SQL**, a **residual skill optimization framework** that builds a complementary agentic Text-to-SQL ensemble without model fine-tuning. Each new skill is optimized only on *examples that the current ensemble fails*, which is provable in that it directly targets marginal contribution to Pass@K. On Spider2-Lite it raises selected accuracy by up to +11.1 points on Snowflake and +8.3 points on BigQuery, showing consistent gains on both base models Opus-4.6 / GPT-5.4.
+
+## Progression
+- **prev** [CHASE-SQL: Multi-Path Reasoning and Preference Optimized Candidate Selection in Text-to-SQL](241002_CHASE_SQL_Multi_Path_Reasoning_Preference_Selection.md) · 241002
+- **prev** [MSc-SQL: Multi-Sample Critiquing Small Language Models For Text-To-SQL Translation](241016_MSc_SQL_Multi_Sample_Critiquing_Small_Language_Models_Text_to_SQL.md) · 241016
+- **prev** [CSC-SQL: Corrective Self-Consistency in Text-to-SQL via RL](250513_CSC_SQL_Corrective_Self_Consistency_Via_RL.md) · 250513
+- **prev** [DPC: Training-Free Text-to-SQL Candidate Selection via Dual-Paradigm Consistency](260416_DPC_Training_Free_Text_to_SQL_Candidate_Selection.md) · 260416
+- **prev** [Data-aware candidate selection in NL2SQL translation via small separating instances](260512_Paper_Data_Aware_Candidate_Selection_NL2SQL_Small_Separating_Instances.md) · 260512

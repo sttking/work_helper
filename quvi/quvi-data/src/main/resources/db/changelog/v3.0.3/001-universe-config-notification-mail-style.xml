@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Notification 메일의 표·글 모양(메일 서식)을 Universe 설정 행에 JSON 한 칸으로 둔다.
+
+        표·열 이름 칸·칸·글·표 제목 다섯 자리에 inline CSS 선언을 적고, 자리는 늘 수 있다(칸별·호출별 서식).
+        자리마다 컬럼을 내면 자리를 더할 때마다 changeset 이 하나씩 나므로 chat_surface_floors·allowed_llm_models 와
+        같이 VARCHAR(4000) 한 칸에 JSON 을 담는다. 값은 짧은 CSS 선언 몇 개라 긴 글이 아니다.
+
+        모양: {"table":"…","header":"…","cell":"…","text":"…","title":"…"} — 적은 자리만 담는다.
+        칸이 비면 기본 서식이다.
+    -->
+
+    <changeSet id="v3.0.3-add-universe-config-notification-mail-style" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="notification_mail_style"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="notification_mail_style" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="notification_mail_style"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

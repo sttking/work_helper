@@ -1,0 +1,13 @@
+# When Not to Imitate: Boundary-Aware Skill Memory for Reliable Tool-Use LLM Agents
+
+**Source** EMNLP 2026 Findings · 2026-08-23 · [original](https://arxiv.org/abs/2608.22339) · Zihan Lin, Zhenyu Chen, Jiawen Wei, Xiaohan Wang, Jie Cao, Jiajun Chai, Wei Lin, Guojun Yin, Ran He (affiliations not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** CORE
+- **Source access**: arXiv abstract page only (no PDF read). How the four boundary fields are authored (LLM-generated, mined from failures, or hand-written), the probe analysis's construction, the retrieval mechanism, and the per-benchmark ablations are reconstructed from the abstract and are **unverified**.
+
+## Abstract
+
+Extracting skills from past successes is central to agent self-evolution, and the prevailing paradigm rests on an assumption: equipping an LLM with skill memories distilled from successful trajectories **monotonically improves** it. Probe analyses in this paper show otherwise — distilling skills from successes alone traps the model in a **Skill Imitation Trap**. On tasks that *resemble* past successes but require **different tools**, retrieving more skills **paradoxically increases the model's confidence in wrong tool calls**: procedure skills raise the **wrong-tool margin by 47%** over a memory-free baseline. **Boundary-Aware Skill Memory (BASM)** augments each skill with explicit **boundary fields** — **applicability conditions, risk cues, avoidance rules, and recovery notes** — which convert a retrieved skill from an unconditional action template into **state-conditioned guidance**: the agent applies the skill when its conditions hold, **suppresses inapplicable tool calls** when they do not, and issues **targeted repairs** when execution fails. Across three benchmarks and four model scales, BASM improves task success by up to **23.8% on AppWorld**, accuracy by up to **5.0% on BFCL**, and reduces attack success rate by **4.6% on AgentDojo**, while cutting average AppWorld steps by up to **6.6%** against the memory-free baseline.
+
+## Progression
+- **rival** [Library Drift: Diagnosing and Fixing a Silent Failure Mode in Self-Evolving LLM Skill Libraries](260520_Paper_Library_Drift_Diagnosing_Fixing_Silent_Failure_Mode_Self_Evolving_LLM_Skill_Libraries.md) · 260520 — bank-level retirement vs. per-instance applicability and abstention
+- **peer** [BAR-SQL: Boundary-Aware NL2SQL](../nl2sql/260115_BAR_SQL_Boundary_Aware_NL2SQL.md) · 260115 · [MIRA: Evidence-Verified Repair Memory for Text-to-SQL Correction](../nl2sql/260807_Paper_MIRA_Evidence_Verified_Repair_Memory_For_Text_To_SQL_Correction.md) · 260807

@@ -1,0 +1,33 @@
+/* 앱의 아이콘 — 옅은 색 네모 위의 선 그림. 색은 분류 칩과 같은 토큰이다(초록만 선이 읽히게 한 단계 진한 글자색). 아이콘이 없는 앱은 회색 네모에 이름의 첫 글자다. */
+.app-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-control);
+  /* 레일의 바탕이 --fill-surface-alt 라 그 색이면 네모가 사라진다. */
+  background: color-mix(in srgb, var(--text-secondary) 13%, transparent);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* svg 의 크기를 정하는 자리(레일의 줄)에 서도 네모에 맞는다. */
+.app-icon > svg:only-child {
+  width: 62%;
+  height: 62%;
+}
+
+.app-icon--sm { width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; }
+.app-icon--sm > svg:only-child { width: 70%; height: 70%; }
+.app-icon--md { width: 2rem; height: 2rem; font-size: var(--type-body); }
+.app-icon--lg { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-card); font-size: var(--type-heading); }
+
+.app-icon--blue { background: var(--fill-category-blue); color: var(--text-category-blue); }
+.app-icon--green { background: var(--fill-category-green); color: var(--text-success); }
+.app-icon--red { background: var(--fill-category-red); color: var(--text-category-red); }
+.app-icon--amber { background: var(--fill-category-amber); color: var(--text-category-amber); }
+.app-icon--purple { background: var(--fill-category-purple); color: var(--text-category-purple); }
+.app-icon--indigo { background: var(--fill-category-indigo); color: var(--text-category-indigo); }

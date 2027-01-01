@@ -1,0 +1,6 @@
+# Available tables and JOIN relationships
+tables are the tables you can choose from; joins are the JOIN clauses you can use between them.
+{table_list}
+
+# User question
+{user_question}

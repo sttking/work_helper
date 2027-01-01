@@ -1,0 +1,2288 @@
+[Music]
+so thank you everyone we have uh a very
+full room today um so we'll get started
+with the repo here in a second there is
+a QR code here and then in a couple
+other slides that all link to the same
+place we'll be using a uh python
+notebook um we'll be doing graph rag
+with some real data using Neo forj so
+it'll be myself um I'm Zach and then we
+have Andreas or ABK in the back who will
+be helping and then we have Michael
+hunger um somewhere else in the room who
+can help um answer questions um and and
+toage as well hello toage um back there
+in the base who can help answer
+questions as well as we go through um so
+um this is an interactive section
+session we have only two hours so we're
+asking to save the big questions to the
+end but basically we'll be popping back
+and forth between the slides um and then
+between Hands-On work inside of a
+notebook um so if you do get stuck with
+anything raise your hand um we'll come
+over and try to help you through and try
+to stick to our schedule as well with
+around 10 to 15 minutes um per each
+section and there's about five sections
+for us to walk through so before we
+start there's two things we want to do
+if you haven't done them already the
+first thing is we want to want to create
+a blank neop forj graph data science
+sandbox this is going to be at sandbox.
+nefor j.com so basically what you're
+going to do if I go ahead and click this
+link um you might have to create an
+account really quickly on this page um
+and then you're going to click for data
+science here and then it's going to be
+this if you can
+see um this blank graph data science
+thing here so you're going to click on
+that blank sandbox graph data science um
+and then you're that will create an
+instance for you um and it should come
+up with username and password that
+you're going to use inside of the
+notebook so this will be the database
+that we'll use throughout the
+course um the next thing that you're
+going to do is go to the notebook um so
+the notebook is going to be in this link
+um and also by the way this QR code so
+I'll go back to that in just a second if
+you missed it um but before that I just
+want to show you this GitHub repository
+um and it's gen work shop is The
+Notebook so what you're going to want to
+do is you're going to want to go to this
+notebook and then you're going to want
+to click opening collab um this will
+require a Google account if you don't
+have a Google account um you can use VSS
+code or you can run it locally that's
+fine um but then when you go in if you
+are using Google collab um the
+internet's a little bit slow so it might
+take a while um for it to load here um
+hopefully once everyone's get settled it
+will go a little bit faster um but
+basically what will happen is you just
+want to go to the top menu um and you're
+basically going to go like file um and
+you're going to save a copy and drive um
+just so that you have the ability to
+edit
+it um so you go file and then you say
+save a copy and drive and then it will
+create another copy for
+you so I'm going to go back to the slide
+and I'll um give everyone um a little
+while to get that all set up um actually
+too while we're waiting on
+that 15 people can still sit in the
+front if you don't want to stand in the
+back so feel free
+yes um it might be a good idea for you
+to start running the notebook cells so
+um especially the first cell the PIP
+install um just cuz that might take a
+little while um if when you just start
+that might it's probably the longest
+running cell in the whole notebook is
+just loading all the requirements for
+today um so to say again
+create your sandbox uh blank sandbox at
+um blank sandbox uh GDs graph data
+science and then you're going to open
+that notebook create a copy of it or
+have it locally and then start running
+that uh pip install uh cell right here
+I did the blank sandbox instead of the
+blank data science sandbox that one will
+maybe work but what I'd recommend doing
+is just terminating that instance so if
+you go to the um if you go to the screen
+once it's there just uh press terminate
+there's like a garbage can icon and then
+go and create a graph uh data science
+sandbox yeah blank it's blank sandbox
+dgraph data science is the one we want
+so the main difference is actually that
+the graph data science sent box has a
+little bit more of memory so as you're
+doing some more involved operations it's
+just faster to complete
+so regular blank one should still work
+but it will take longer so the graph
+data sence one will just be faster so it
+runs with a little bit more memory
+yes yeah I know it's we need to work on
+that it's a little bit
+tricky all righty so
+um I'll leave this here is there can I
+get a show off hands of how many people
+have the notebook set
+up okay so we're pretty
+good um is there is there anyone who
+still needs to stay on this PR
+code no okay we'll go ahead and move on
+um so I'm going to do like my general
+Spiel that I normally do I think for a
+lot of us this is going to be review um
+we're we're going to be talking a lot
+about retrieval augmented generation
+today um and for those who are you know
+unfamiliar right retrieval augmented
+generation is just when you have this
+step in the middle when you're
+communicating with a large language
+model where instead of sort of like in a
+chat GPT like way where you're just
+sending a a question and getting a
+response back um you're going to have
+that uh llm application go and pull
+relevant data through some query um that
+it can then use to reduce hallucinations
+provide more domain speciic specific
+context um enable better traceability
+Etc and when we talk about graph powered
+retrieval augmented generation or we'll
+use the word graph rag kind of
+throughout this course um is we're
+talking about the combination of three
+things that we're going to look at today
+so that's going to be Vector search
+which I'm sure a lot of you are already
+fair Fairly familiar with knowledge
+graph traversals which is going to be
+traversing over structur data in
+addition to the vector search and then
+we're going to do some cool things with
+gra data science so we're actually going
+to create a new type of embedding a
+graph embedding and we're going to use
+that that Vector to do some very
+interesting things for recommendations
+with structured
+data um and today so um everyone does
+chatbots which chap outs are wonderful I
+wanted to do something a little bit
+different today um so we're actually
+going to do an example of using a large
+language model to construct an email um
+sort of like a recommendation
+recommendation type of email um and and
+this is going to be for clothing so
+imagine um someone's looking for
+something like a halter neck toop right
+how do you choose what to buy well you
+need a list of things that are available
+in your online store you need to match
+that specifically for that specific
+customer right which different customers
+might have different preferences um and
+then you might want to have other
+recommendations to pair with that item
+like maybe a pair of pants um or a hat
+or other accessories and things of that
+nature
+um and so what we're going to do today
+is sort of build an AI fashion
+assistance so to speak to help scale
+this um so we're going to use real world
+data from uh kagle competition from H&M
+um and we're going to do some search and
+retrieval we're going to add some
+context for personalization a small
+recommendation engine and we're going to
+wrap that into sort of an llm chain
+inside of Lang chain to show you how to
+generate that
+response um and the idea behind this
+right is again we're combining sort of
+this knowledge graph which Prov this
+context and this enrichment with the
+large language model giving that
+reasoning and that creativity and sort
+of the we're giving some Liberty to the
+large language model to kind of take
+what's in the knowledge graph based on
+the customer's purchase behavior and
+other textual data and vectors um and
+and kind of say use your creativity to
+put something together for this customer
+basically um and while we're doing sort
+of a fashion recommendation thing here
+this same process could work for
+different types of support agents um um
+or or a lot of different types of
+internal search and customer experience
+use
+cases um and this is what we're going to
+build today um Shing the deck what's
+that Shing the deck deck is in the
+GitHub repo I need to it's not the most
+it's not exactly the one that I have
+here but I'll I'll update it tonight PDF
+PDF the workshop SL PD a p the the PDF
+of the workshop slides is in the repo
+yep yep
+yep um so this is what we're going to
+build today it's a little grad app um
+where basically we're going to enter in
+some customer information their ID a
+time of year um and some of the things
+they're interested in and we're going to
+generate an email that provides uh
+various recommendations to that customer
+um so imagine you're trying to create
+targeted marketing content or whatever
+it may be this is sort of an example of
+how to do that um and these are the
+specific Technologies we'll be using um
+so we're going to use open AI for the
+language model we could of course
+substitute that out um with Vex AI or
+gemini or or whatever we wanted to there
+um we have Lang chain that we're using
+to orchestrate everything so that's
+going to be creating the vector stores
+and also the large language model chain
+um we're using collab obviously and then
+gradio just to kind of show you an
+example of a very simple UI that you can
+put on top of that um just for
+demonstration
+purposes um and this is going to be how
+we're splitting the course up um so
+basically there's this journey that
+we're going to follow we're going to
+start with building our graph that's
+going to be built inside of that sandbox
+instance that you just made um after
+that we're going to be showing you how
+to do some very simple Vector
+search then we're going to um explore
+how to integrate Knowledge Graph
+traversal patterns into that to better
+personalize the retrieval data so not
+just based on um sort of text similarity
+but also on um similarity based on co-
+purchasing behavior um and then when we
+get to recommendations we're actually
+going to use an unsupervised machine
+learning model to generate graph
+embeddings um and we're going to use um
+K nearest neighbor there to locate other
+recommendations that we can make inside
+of the graph and then we're going to put
+that all together inside of um an llm
+chain to show you how you can use that
+to create a better more curated response
+with the language
+model all righty so that was a lot um
+I'll go ahead and get started with graph
+building um again the way this will work
+is I'll spend a little bit of time in
+slides just talking about what we're
+going to do then we're going to hop over
+to the notebook and we we're going to
+run through those cells you you might
+already be running through those cells
+um because I know a lot of us we um it's
+going to be pretty easy to just sort of
+Click through um there's not actually a
+lot of Hands-On coding you need to do um
+but we're going to walk through that
+anyway so um this is the data model that
+we're going to use a reminder right that
+we're working inside of a graph database
+um which means that everything that
+we're working with is natively
+represented as nodes and relationships
+inside of a graph so we have these
+entities um we have customers and
+articles and then products so basically
+what this graph is telling us is um a
+sample of customers that exists um
+different purchases that they made of
+articles of clothing so think of these
+like the halter Toops the jeans the
+boots you know all the accessories a
+variant of um so an AR is a variant of a
+product in the sense that you can have a
+certain style of jeans but they can be
+you know have different color patterns
+different sizes Etc so the product is
+sort of like the product and then the
+article is like the variant of that
+product um we also have um each
+department that the article is sold in
+um we're not going to use that
+department node very much though um in
+this specific
+Workshop um and of course all of these
+things can have um properties associated
+with them so we have for example the
+customer ID to uniquely identify a
+customer for articles we have product we
+have color and different um design
+patterns and then for the product we
+have sort of the description of the
+product the Garment group that is in the
+type of the product and the name of the
+product
+Etc um so again um I think we've we've
+all done this step hopefully by now uh
+so I will go ahead and um and enter into
+our
+notebook so hopefully everyone can see
+this um this was the first cell that we
+wanted to run before just because it
+takes a while if you haven't run the uh
+first cell for pip install please go
+ahead and do that
+now once you've run that um go ahead and
+just kind of keep going down here run
+the um
+import um this just gets us all the
+libraries we need and now here's the
+part where we're going to have to um
+inject some things here so when you made
+that sandbox instance I'll actually go
+to my I have to log out and go to a
+different account
+here um you should get connection
+details so if I go and I just click this
+and I go to connection detail so please
+don't use mine so that we're not
+fighting on the same database um but
+copy copy the bolt URL here um and
+you're going to go back into your uh
+Workshop code and you're going to put
+that here for your newj URI is going to
+be that bolt connection the password as
+well is going to be um is going to be
+this one right here the password and
+then you're going to keep the username
+as near for J so you don't have to
+change either of these two we're going
+to keep the llm as gp4 o um and then for
+the open AI key um if you have your own
+please please do use that if you don't
+um if you click on this
+link uh it'll take you to a workshop key
+that will keep live for a little bit
+that you can use um to run through the
+workshop and so basically you're just
+going to copy it in kind of like I've
+done here um and you're going to give
+that a run and then this next cell is
+just if you wanted to do it the proper
+way and have a separate environments
+file um which you can skip or you can do
+that if you want
+um uh but that uh is not NE necessary
+so once you've run that we get down to
+the knowledge graph building section and
+we've already talked about the graph
+we're going to import and basically what
+you're going to do is you're going to
+connect to Neo forj um so this is our
+graph data science client we have
+multiple different drivers and um
+different wrappers around those drivers
+to connect to the database I'm using
+graph data science for this just to
+simplify things it's um basically you're
+just going to hand it the URI the
+username and the password um and that'll
+get you connected and there's some
+warnings there that we're going to get
+rid of um and then if you can run this
+cell successfully right after it this
+GDs debug um that means you're connected
+and you're good to go so you're
+connected to a blank
+database once that is run um there's one
+cell here that I have for pretty much
+loading 90% of the data so you're going
+to go ahead and run this um what this is
+doing is I've gone ahead and there's
+another notebook inside of this
+repository that's prepared these csvs so
+there's uh five csvs here um there's
+Department product article uh customer
+and
+transaction um and so most of these are
+self-explanatory the department is the
+department node the product is the
+product node article is the article node
+Etc customer the the customer node and
+then transactions are all the purchase
+transactions between customers and
+articles um so the if you were to dig
+into this CL code and because we only
+have 2 hours I mean we can spend all our
+time talking about this but I decided uh
+not to so we can we can get to more of
+the vector stuff um this is going to
+create uniqueness constraints which are
+going to be useful for querying later um
+in NE forj so it's just a a general best
+practice um and then if I go there's
+basically two functions here one for
+loading the nodes and the next for the
+relationships um if you were doing this
+sort of in a non-automated setting um
+this is kind of what the cipher looks
+like so just like like
+um so just like in SQL how you or for
+rdbms you have SQL for graphs um and for
+Neo forj specifically you have Cipher so
+what this code is doing that I have
+above is basically for loading the
+different nodes it's generating this
+Cipher so you see it says use this
+Cipher query unwind merge set so that's
+the actual code behind the scenes right
+the cipher code that's being run to load
+this data um so if you are interested in
+how to load more data into newor for J
+you can take a look at that um and we
+have other graph Academy resources as
+well if if you wanted to dig into that
+piece um in more detail around just how
+to model data and how to load data into
+a
+graph
+um and then we'll stop there and I think
+we're at 15 minutes now so we can
+probably
+do um I'd say 5 to 10 10 minutes and we
+can wait for people to catch up as a
+quick show of hands how many people have
+made it through the
+loading awesome okay that's really good
+um and then Michael and toage
+Lo the CSV f is the to if it loaded
+somewhere oh so you have yeah if you go
+to this tab here should so instead of
+this
+um so there any you've got the
+credentials as well okay so instead of
+uh single sign
+password add the password over
+[Music]
+there so this is like the built-in
+Central query kind
+of assuming it connects so one thing
+it's convenient is if you click on this
+database icon
+there it should end up looking for
+looks like it might be blank still or
+just slow okay so end up updating so for
+every node that has a label it'll show
+the labels that exist relationship types
+the props you click on any of those
+actually go the top click on anything
+basically run a query this is a side for
+match queries it'll match for records
+They have a label article and return
+25 cool
+so
+two
+you
+EX
+mod
+wanted to use
+my
+comb
+does anybody else need some help that I
+can tell toage to help
+with everyone's
+good so there might still be some people
+having network connectivity issues we've
+seen a couple different variations on
+that we'll try to help figure those out
+and get that sorted um I think we can
+maybe okay y
+[Music]
+awesome um
+we
+justy unplug and
+replug oh it's crowd it's the
+stupid by the way I have to say you're
+all pretty good for such a big room
+everyone being on top of things I'm
+really impressed so well done everyone
+it's a software they installed on
+that yes fun uh security software on my
+laptop preventing me from connecting USB
+devices so hopefully it's there if it
+disappears again let me know um one
+thing that I wanted to point out someone
+had a good question about uh what we
+were loading um so there is uh there's a
+couple things that we do kind of at the
+end of this block one of them is I'm
+going to create a fake sort of dummy URL
+um because it wasn't included in the
+data so we'll use that to help the llm
+will basically provide a link to the
+product which won't be a real link but
+you can imagine substituting a real link
+into the database so we're just creating
+a new URL property for that and then
+this thing here is creating it's
+basically taking other properties that
+were in the database so when we looked
+at the product um and we'll see what
+these fields actually look like in a
+second but um there's a product name a
+type a group a description all this
+stuff and this statement here is just
+creating a new text property to kind of
+Squish all of that together in one place
+and we're going to use that um for our
+upcoming vector so we're going to index
+that so that's why we're creating this
+one text property um so just wanted to
+mention that really quickly before we
+move on to our text
+section um so now we're gon to we're
+going to start talking about Vector
+search and we're going to do some
+initial uh search and
+retrieval so when we think about what
+embeddings are and I'm assuming a lot of
+people in this room are already uh quite
+familiar right but in embedding is
+basically a type of data compression
+that takes some messy data like text
+images or audio and it puts it into a
+compact format that's machine learning
+friendly right um and so these are going
+to be most often numeric vectors or
+arrays with hundreds or thousands of
+elements um and they preserve
+information such as similar items have
+proportionately similar embedding
+vectors and this similarity is going to
+be measured mathematically using
+something like cosine or ukian or Etc um
+and another thing that I want to mention
+is we will and maybe I'll save it a
+little bit for the M but just like you
+can um embed audio text and videos uh
+you can also embed graph structures um
+and so when you have co- purchase
+relationships in a graph or you're
+trying to do entity linking in a graph
+or anything like that that can become
+very valuable for then using Downstream
+um in Vector
+search
+um yes yep we will walk through that um
+so
+similarity um for something like a text
+embedding is referring to semantic
+similarity so the meaning behind a text
+sequence for a graph embedding right
+similarity can mean similar in position
+or structure inside of a graph and that
+can have semantic meaning
+too um and right now what we'll be using
+Vector search for is just on text
+embeddings and later when we get to
+recommendations is when we're going to
+use graph embeddings and specifically
+node embeddings um that we're going to
+use there inside a vector search
+um so talking a little bit about just
+what's inside of Neo forj so Neo forj
+has multiple indices um and you can use
+these in combination um with each other
+so we have things like range indices
+which is just a general um kind of index
+that can do um you know range
+comparisons INE equality comparisons on
+numbers and dates and things like that
+um Point indices which are geospatial or
+I guess Point space indices right um
+text indices and full text indices so we
+have a full text index um that's backed
+by Lucine for example that is
+tokenization and analyzers um and today
+what we're going to be focusing on
+primarily um our Vector indices and our
+Vector index uses um hnsw hierarchical
+navigable small world yes there we go
+for approximate nearest neighbor
+search um and so a lot of this might be
+review for the folks in this room um
+right but the idea behind this is that
+if we have some product some text about
+a product um and let's say a search
+prompt on the right here um for a halter
+neck toop we can start to identify
+things that might be more similar to
+that um using that embedding Vector
+right and sort of the semantic
+similarity inside of that
+space um and right and that can that
+semantic similarity can be measured by
+either in ukan distance right or cosine
+distance um and like I said before we're
+using hnsw um to perform approximate
+nearest neighbor search or we will be
+here in just a
+second um so we're going to start um you
+know let me just go ahead and jump into
+the notebooks I think it'll be easier um
+to do live so
+uh yes so um right when we're done with
+the vector indexing um I will go into
+browser which is one of our tools for
+visualization um and we can take a look
+at that but basically um if you go into
+uh this page here I can go to open um
+and then it will take me basically into
+the browser tool this is going to take a
+while because of the internet lag um and
+we can visualize in there um if you if
+you're willing to bear with me um in
+creating a vector index first because I
+want to just go over that very quickly
+um and then we can go into the
+visualization
+portion um but yes we will very soon be
+uh visualizing the data um what I wanted
+to do first though was just kind of get
+it um get our index set up and just show
+you how to do some
+searching um so basically what we're
+going to do with our data we're
+specifically going to match the product
+node so if you remember we have that um
+product node which is a variant of an
+article um and the way that this is
+going to
+work um You can call embedding models
+externally too uh but what we're going
+to do here is uh basically match the
+product where it has a detailed
+description so basically some of these
+products don't have complete information
+so we're just going to take the ones
+that have complete
+information um and then all this thing
+is doing is it's using this code gen
+vector and code batch um to on the
+server side create embeddings and then
+set that embedding property on a
+property called text
+embedding um we're using open AI for
+this there's a few other models that we
+can use here um or a few other API
+providers rather um by default this is
+using text embedding um add or Ada um
+but you could also use vertex AI here um
+as well as as your open AI or um AWS
+bedrock and then you can also just
+generate your own embed embeddings
+externally um and adjust them for any
+other type of model
+so if you go ahead and give this a run
+it will start creating your
+embeddings um and then the cell after
+that is going to create your vector
+index so this isn't creating an an index
+all this is doing is basically
+populating in batch a text embedding
+property um and then after you create
+that this cell down here if you run that
+is going to create your um your vector
+index we're going to set it ahead of
+time to use cosine as a similarity
+function um and then you're just this
+next call is just to wait for it to come
+online since once you set it it just
+takes a little bit of while for it to
+index all the data and become available
+for
+querying yes can you can you just
+clarify the difference between
+generating the embedding which is the
+semantic of the text right versus
+creating the vector index what's that
+right so when you're when you're doing
+the uh embedding
+Generation all you're doing is you're
+taking this text field that I talked
+about earlier you're sending it to open
+AI to say hey embed this you take that
+back and then you set that as a property
+so all this cell is doing is basically
+making these uh Vector array properties
+inside of the node and then the vector
+index actually sets the index to make
+that searchable
+um once youve once you've gotten that
+done we can do a couple examples of
+search um and again this is this is sort
+of just using Cipher here and you can do
+this externally as well um but in this
+cell I'm taking a search prompt that is
+very simple just denim genes um and then
+I'm passing it to this function which is
+running Cipher all this is doing
+actually is just encoding so basically
+it's just creating the query vector
+right so if I were to just encode denim
+genes this is the query Vector that that
+creates um and then if you take that
+query and you go to the next uh cell
+here what this will do is it will do
+that same encoding so this is the first
+part of the query that we just ran which
+is creates a query Vector um and then
+inside of Cipher I say call database
+index Vector query nodes um and I say
+hit this index that we just created give
+me the top 10 with that query vector and
+yield the node as um product and the
+score um and then give me some Fields
+like the product text and the product
+code
+Etc and so when you run that it should
+hopefully give you some results that
+look something like this and this is
+returning different products so you see
+all of these are uh denim genes or denim
+products um or they should at least be
+genes and or denim right I think all
+genes are technically denim maybe not um
+but you see here we have the product
+description
+um and the product text that it brought
+back so you can see all the descriptions
+and that's basic Vector search inside of
+NE for
+J um yeah
+yes do we build it on every node well we
+build the index and then every node has
+a property so it's built on top of all
+those properties
+right um maybe I don't understand it's
+one index
+right yes yeah this so our graph
+representation is not the hnsw graph
+representation wouldn't it be one hnsw
+for every
+indexing IND we are using a Lucine index
+on the back end yeah yeah this is a
+Lucine
+implementation
+yes yeah if you do I have um they match
+the
+size yes well yes if you if you already
+have embedding so I commented this out
+um I haven't haven't run this block for
+a while but basically you this is just
+showing you how you can create like you
+know use open AI embeddings here I'm
+using Lang chain in particular but this
+is a workflow where you have embeddings
+external right and then you can import
+them into new forj um
+um so there's multiple different ways to
+do it um if you have your vector index
+inside of Neo forj that can make certain
+things more efficient um but there's
+certain situations for scale where using
+something like Lane chain or another
+orchestration framework for example um
+you can query your vector data inside of
+your chosen Vector database and then do
+your graph traversal stuff in near for J
+right
+yes we're going to get to that in a
+second it's why do you need a graph
+database if you're um if you're already
+using Vector search and so what we're
+going to explore today is there's a
+couple different things one of them is
+using structured data or data that's
+been structured inside the graph to
+better sort of personalize or make the
+responses more relevant for a large
+language model um for search and then
+we're also going to do some things with
+graph embeddings which is a different
+type of embedding that we can create um
+inside of this
+database yes we do that here there's an
+example of that we'll do K&N and we'll
+show you to draw relationships for that
+yes um well so it's a good question and
+we should we should definitely have a
+longer conversation afterward but the
+advantage there's a few different
+advantages um we have um index free
+adjacency and we have very performant
+like multihop patterns so you'll see
+some of the patterns in here are very
+complicated and it's easier to do inside
+of a graph first for just writing the
+code to do it but then also the
+performance on it will be better um and
+so there's and there's a very flexible
+schema so it's very robust in terms of
+being able to change and pivot things
+around very
+quickly
+yep not yet um not
+yet all righty so I'm gonna I'm going to
+move on a little bit here um this next
+part of the vector search portion I'm
+going to just integrate Lang chain into
+the
+mix um so basically the reason I'm going
+to start using Lan chain here is because
+when we get to the llm portion it'll
+just be a natural fit where we'll create
+a chain for this um but all we're doing
+here is we're going to create a vector
+store using Neo forj Vector so this is
+part of the um Lang chain Vector Stores
+um again in stancy create um an open AI
+embedding model we're just going to use
+the default with 1536 as the default
+size and then you see we can create a
+lane chain Vector store from index um
+with that embedding model and our same
+credentials and the index name that we
+created earlier um and when we do that
+basically what this will allow us to do
+uh is start running from our search
+prompt which is denm genes we're going
+to be able to run the results through um
+this Vector store here so this is what
+we're going to be using throughout the
+rest of the notebook um instead of just
+using our Cipher or query language
+directly um we're going to be using Lang
+chain which gets this done under the
+hood for
+us um so that's that and you can see it
+brings back the different documents with
+the product descriptions and the
+representative URL and all the
+metadata um and if you want it to be in
+a pretty data frame so it's easier to
+see um you can run that to kind of get
+the to get the view we had before and
+this should match what we were doing
+earlier
+um and of course you can try yourself
+with your own prompt um so if you were
+to type
+in something else
+here you can see it'll bring back right
+a result that's relevant to that so I
+typed in oversized sweaters and it will
+bring back um different oversized
+sweaters all righty so um how many
+people were able to get through the
+vector search section if you just raise
+your hands okay good very fast class
+okay anyone having trouble struggling
+need
+help one person over
+there all righty
+I ask
+yep how do you determine how many
+indices do you need
+so right now you I might not fully
+understand your question um when you
+create you basically instantiate an
+index for one or a set of properties
+that can be on a node or it can be on a
+relationship right so if I make one
+index to cover you know the property of
+text that's one index I can create
+another index to cover like a product
+description or another name or something
+right if I wanted to um but that's
+there's nothing that would you know so
+it would be like it's one index at a
+time right does that is that getting
+towards you is that totally
+offc right
+right
+comp on your I'm just curious what do
+you do on your side so it doesn't puke
+that's 50 g
+right are you
+automo it there are there are ways to uh
+Federate the database like you could you
+could create different shards based off
+of metadata values um but we're that's
+stuff that we're like currently building
+on and experimenting with um and for
+very very large like if you if you truly
+had like tens of billions of documents
+um you can also integrate with your
+vector store of choice right and then
+just basically you substitute out the
+vector retrieval call um with for that
+Vector database and then you can use Neo
+forj for doing a lot of the graph
+traversals but it's one of those things
+where we're continually improving so um
+we're coming out with new features to
+handle that sort of
+stuff all righty so let's start with
+semantic search with graph patterns um
+so this is going to be uh basically
+building on top of vector search where
+we start to work with structured data so
+when we think about NE forj and semantic
+search there's sort of multiple layers
+uh so the first part is Vector
+similarity search which we just went
+over which is just finding relevant
+documents um after that there's graph
+pattern matching which is basically
+saying hey can I find entities
+Associated to these documents and the
+sort of patterns in that connective data
+um and then we have the more data
+science and machine learning part on top
+of it where we can improve search
+relevance and do other things by running
+graph algorithms like embeddings right
+um so when we think about semantic
+search patterns with graph um there's
+connections that we have um based on
+purchase Behavior so basically given
+that you have one person who purchases
+relatively the same things as another
+person in this graph you can start to
+make inferences about what they might
+want to purchase next right so this is
+sort of like if you've ever dealt with
+collaborative filtering or sort of those
+types of patterns this is a very common
+recommendation pattern that we can do
+with structured
+data um and when we go back to the graph
+we'll start exploring the data set now
+in a little bit more detail with
+visualizations so what I want you to
+do and I don't have these calls saved
+but I'll go ahead and copy them over
+um basically you're going to go back to
+your browsing
+window um and you're going to open your
+your uh blank instance so I'm going to
+click
+open and hopefully that'll work and if
+not I might actually start
+uh hotspotting
+myself
+yeah it took me like a minute to refesh
+yeah me
+all
+righty yeah I'm hotspotting all right
+thanks I'm on the I think I'm on the
+Wi-Fi all righty so basically what I did
+is I just entered into something called
+browser from our sandbox so again you
+just go here or I guess I'm I'm back to
+this window now you go here and you
+press open and then you can either do
+the SSO sign on or you can use your
+username and password and so once I'm
+here I'm going to copy if you go back to
+the notebook you can copy these calls
+this is just Cipher that you can put in
+to help visualize uh the data that we've
+ingested so this will give me my schema
+right um You won't have this
+relationship yet but what you should
+have is these four nodes um which me get
+rid of this window um will give you an
+idea of your data model that should
+reflect what we have in that picture
+inside of the notebook we have our
+articles our products our departments um
+and our
+customers excuse me um and then if we go
+back to our notebook I'm going to pull a
+sample of that data just so you can see
+the
+graph so this Cipher statement here um
+is just saying hey get me all the
+products match all of the articles that
+are variance of those products um and
+then all the customers that purchase
+those articles and I'm just going to
+return all of that and I'm going to
+limit it to 150
+results um and so if I do that what's
+going to happen and again the Wi-Fi is
+is kind of hurting me right
+now um I'll get this pretty graph so
+this is a sample of the data that we
+loaded so customers are in orange
+articles are in blue and products are in
+Red so what you'll start to see is we
+have these customers some of them make
+multiple
+purchases so here's a customer making
+multiple
+purchases make that a little bit bigger
+so you can see when I go to purchase it
+should have a transaction date a price
+all that sort of stuff here's my
+customer with the customer ID and some
+metadata about the customer and then
+here's my article and my article is a
+variant of a product so what we've done
+so far um is if you go down here we've
+created right this text field for every
+product um that's what the text
+description looks like and then we've
+created this text embedding this is our
+open embedding that we have here and if
+we zoom out the graph structure that I
+was talking about before in slides we
+start to see that so you start to see
+that you have these customers that are
+co-purchasing things right at different
+times and so we can start leveraging
+that graph structure and we can use that
+graph structure to start informing our
+search and our llm how to return better
+responses so for example
+um what I'm going to do is I'm going to
+feed it a specific customer ID so all
+this does is it basically caches this
+parameter for this specific customer ID
+so I can um use that in later query call
+so I'm going to go ahead and put that
+in and then I am going
+to uh take this query here and basically
+what this query is just going to do is
+tell me the history of this specific
+customer their purchase history so I'm
+going to go back here and I'm going to
+say hey get me the customer with that ID
+and then get me all the things that they
+purchased and then all of the product
+categories that those were in basically
+and just return some metadata about that
+so I'm going to go ahead and give that a
+run and it will tell me this person
+purchase the specific product names
+right here um the product type that they
+belong to Etc um and the description of
+those
+products um and then the cool part about
+graph um is I can basically start taking
+uh I can pull the latest purchase
+history and then I can start making
+recommendations off of that latest
+purchase history so there's lots of more
+complicated and fancy ways to do this um
+but the basic idea here right is that if
+I go with um this I can pull the latest
+purchases so similar to what we did
+before just say hey take this customer
+get everything they purchased get sort
+of the max date as the latest purchases
+and then I'm going to do this long query
+here and basically what this long match
+statement is saying is say hey take this
+customer take their latest purchases
+right look at other customers that
+purchase the same thing and then look at
+what they purchased right that's what
+it's saying so it's like right if ABK if
+I buy the same things as ABK does I can
+say right which okay thumbs up right
+okay and then I can basically say well
+um for me look at what ABK has purchased
+and a few other people that have similar
+purchasing behaviors and is there
+anything there that I haven't bought yet
+that's basically what this query is
+doing so when you run this query um what
+you'll see is you'll start to get these
+different sweaters and everything and
+this will change for every customer and
+so the idea here is that this structured
+data that can feed us this this these
+you see here they have these common
+purchase scores this is basically
+scoring the amount of times that you had
+um that you had common purchases between
+uh customers and then like sort of the
+next thing that they buy so for example
+um
+eight other there's been eight other
+common purchases between people that
+have bought this and between something
+that this particular customer has bought
+and so these top
+um go ahead uh you can imagine this as
+your peer group right so the people that
+are like you they buy the same stuff or
+interested in the same stuff so that's
+your peer group you just look what what
+else has your peer group bought that you
+haven't bought yet right so that's kind
+of what it's behind that as
+collaborative foring and these are the
+top ring things in the peer grp so this
+specific sweater this
+t-shirt slly
+again Pur SC language yep um and let me
+look at it again just to make sure I
+have it right here um so we're basically
+counting the number of paths between the
+number of co-purchase paths so basically
+this customer when we go out and look at
+what other people have bought in that
+peer group basically how many times has
+that item been bought in that that peer
+group does that make sense
+okay
+yes yes exactly
+yep is that clear for
+everyone how do it sorry how does it
+know group peer group being that it's
+sort of the local graph structure so
+what I'm doing right is I'm basically
+um if I look at if I look at this graph
+I'm basically going like I'm starting at
+a specific customer then I'm looking at
+the article and then I'm looking at
+everyone that bought this and then I'm
+going out one more hop right to see
+everything they bought and then I'm
+going to count up how many times those
+purchases appear and the more purchases
+there are the more likely it is right
+that that individual customer um is
+likely to like that product just based
+on the common purchase behaviors in the
+graph does that make
+sense uh so in this case then theer
+customer that you were just pointing at
+um the well yeah before you scrolled
+away oh sorry I'm just I want to make
+sure I understand the graph so you
+picked that one random customer and you
+said you go one pop away
+from uh so yeah so assuming that person
+then the that blue product um I guess so
+that's the one they bought and then the
+one to your left I
+suppose uh that would or I guess right
+whatever the the closest Blue Dot that's
+another product yep because there are
+links
+between uh oh my goodness yes there's
+lots of products right so it's basically
+going bought this this person bought
+that and then for all of see and there's
+a lot of interconnected relationships
+too and then it and then yes for all of
+that and then go out one more purchase
+relationship um so you're basically
+going out and then you're saying okay
+how many times do these other blue nodes
+show up right um and the more that they
+show up inside of that graph the more
+shared purchasing Behavior you have yeah
+so it's basically just counting that um
+could write theery to go out you
+could and and part of the machine
+learning piece does that um
+automatically so but
+yes ask a question about time window
+so here you considering like you know
+the person no matter if it's one months
+or one year that's one transaction
+versus if I'm considering window one
+versus one year versus one way is there
+way like yeah yeah so you notice um let
+me get out of this
+view um if I go up to uh the query that
+I just made here and maybe I went
+through this a little bit too fast um
+but you should
+see um in here I'm saying I'm just going
+on Max date but you could filter the
+date to say like uh tat which is the
+purchase date variable you could say do
+that for only the last week or only the
+last two weeks or whatever filter was
+relevant for
+that um and so that's basically the idea
+that we're going to use um to provide
+additional um we're actually going to do
+a graph post filtering pattern with
+Vector
+search um so what we're going to do is
+if you if you come back to the
+notebook um and you go down and run so
+this is here's the query right so
+basically what we're doing is we're
+going to instantiate another Vector
+store um except here what we're going to
+do is we're going to say we're going to
+put a retrieval query at the end so what
+this is going to do is it's going to do
+Vector search like before but then after
+it does the vector search it's going to
+try to match for that customer it's
+going to create that uh sort of peer
+group that local graph and then it's
+going to score well how many times is
+that product show up so this this
+matches maybe almost backwards making it
+probably a little bit hard to read right
+but it's the same query that we have
+before where we take the customer ID and
+then we go sort of one or I guess two
+hops but really we're saying okay get me
+that peer group where we go to the
+article we look at all the purchases um
+the common purchases between customers
+and then we compute that same score and
+there's some multiplication here that I
+do basically to combine the vector sarch
+score with the um what we're calling the
+purchase or the co- purchase score here
+um but basically what this does is it
+now allows me to pass a customer ID into
+the search result um and then when I
+when I do similarity search with that um
+it will start sorting things by um
+basically this this purchase score so
+now instead of getting because denim
+genes is like this really generic thing
+right so different customers and we'll
+see when we run the app later if you
+plug in different uh customer IDs
+this result is going to be different
+it's personalized now to this customer
+so basically with Vector search we're
+now using this post filtering pattern in
+the graph um and we can also do a
+pre-filtering pattern but we're using a
+filtering pattern right to now rescore
+these things so now okay we're just
+returning for example these different
+denim items which are much more relevant
+for this specific
+customer yes can you explain the
+difference between sear score purchase
+score yes um let me see what I did here
+so search score is basically just the
+vector score that came back from the
+cosine similarity so when you're doing
+similarity between two vectors right for
+the text description that's going to be
+your search score um purchase score is
+going to be what we were showing before
+which is showing the popularity inside
+of the peer group um and then I'm just
+multiplying them together to create a
+combined score here but there's
+different ways that you can do that
+yes so if you look down here um these
+results are now ranked differently and
+it's actually different from the query
+ran before so we ran the same search
+prompt with denim genes um but here you
+can see we get like Rachel H HW denim we
+get Jade HW Dam skinny and all this sort
+of stuff if you look at what we ran
+before um if I were to scroll up to the
+top
+here um this one um you you'll see that
+these are different and actually this is
+the wrong one but this is the right one
+here um you'll see that these are
+actually different um these are
+different it's a different ordering
+there's some similarities here like this
+is number three where it was number one
+below um but the idea is that you're
+sort of reranking this right now that
+you're personalizing it to this specific
+customer and this gets really powerful
+as you get more and more um structured
+co- purchasing data right yes a bunch of
+purchase score
+zero because there's going to be if you
+it's an optional match so if you
+notice the the sort of literal reason is
+that um this is an optional match um but
+the other reason too is that there could
+be a situation where they're searching
+for something that isn't bought in their
+peer group yet um so this is just
+organized so that even if you didn't
+catch anything in the graph structure
+you would still have a way to return
+results based on the vector
+scoring
+yeah so the basic idea is
+like and number of
+people yes and it will and we'll try to
+see if there if anyone else has bought
+anything of that nature right and if
+they have then it will it will help
+reorder the ranking yeah um and you
+could do it the other way around too
+where basically and we have another app
+and I might take it to our um Booth
+where you could do the graph traversal
+first right so like if you if you had a
+scale problem that was you know very
+large one of one of the ways we can
+scale is through um basically hey I
+would do the graph search first um and
+then after that I can do the the vector
+search
+questions otherwise people don't oh
+people can't hear um so the qu the
+question was um why can't you use like
+an external batch
+recommendation um so you potentially
+could what you're getting here is
+basically as this data is updated in
+real time in a transactional store right
+you're going to be able to requiry it um
+so you're getting everything kind of in
+real time right so if you're doing Rag
+and you want answers to be you know
+adjusted for what people had just
+purchased right this would be a way to
+accomplish that inside of a graph
+database um and then there's a lot of
+flexibility you can change the way this
+query is you know you can shorten the
+time period you could um create a
+different type of traversal to go more
+than one hop out Etc and
+there's okay okay sorry I'm hang hiding
+in the corner over here um I was
+wondering if you could speak more about
+combining the scores it seems like um
+just multiplying them together is a good
+way to get started but is there a better
+Theory there or seems like something
+that have pitfalls you know to just
+multiply the two scores together you
+don't know are they normalized what's
+the distribution between them like how
+are you going to achieve the results
+that's true um yeah so again this is
+just an example to get you started um I
+suppose like you could maintain a rank
+ordering where you say hey Rank by um
+like the search Score first and then
+ranked by the vector score which would
+be kind of independent of
+scale um but yeah there's there's a few
+different ways you can do it this was
+just a quick way for me to put it
+together and I could probably do it
+better um but yes and you know with
+these systems it's always good to have
+labeled data and sort of figure out how
+you can fine-tune things so like you
+know in a production system you would
+have recommendations and whether or not
+those recommendations were successful
+and then you can try different
+methodologies and see which ones get the
+best historic score to
+thank you yes please uh maybe a followup
+right if I thought if I had this problem
+in front the first time I would probably
+gone filtering so filtering on the graph
+relations and then filtering on uh fixed
+threshold on the semantic matching can
+you speak to how you would think about
+doing it my way
+uh versus Computing scores like this and
+multiplying them so you're saying um
+filtering so basically you would do the
+graph pattern
+first yeah would restrict the to only
+the sub that matches these PN
+[Music]
+yes
+yep those yeah you could you could do it
+that way um and in fact we have a demo
+of exactly I think something very close
+to what you're describing um the issue
+is for this course like if there's a
+chance that whatever you put inside of
+the graph inside of that local graph
+could have a cold start problem right
+where it might not very well match the
+vector search um so it is a way of doing
+it it just might end up that you're you
+could be over restricting right to a
+local area of the graph that might not
+have in this case good denim genes for
+example um but you could do it that way
+uh you could also do a filtering where
+like you said for example give me um I
+guess you could do Vector search
+filtering first um and then filter down
+to the graph and then if there was
+nothing in the graph default to the
+vector search right results in the
+scores there so you could do it that way
+too score um I think multiplying into
+one score is a good way to it's just a
+way for me to get started um and some of
+it will depend on the scale of your
+graph right so if you the more um sort
+of purchase transactions you have the
+more well connected the graph is going
+to be and the better you're going to be
+able to you know sort of match things
+almost like with a pre-filtering pattern
+where you just restrict to that area of
+the graph first when it's a little bit
+more sparse then um you're going to
+probably not have that same reliability
+and you're going to need to either do an
+optional match or some post filtering
+pattern where um you make sure not to
+not to over filter
+things y okay um just two real quick I I
+wasn't going to ask you about scoring
+but since there's been a couple um
+normalization the typical way to do it
+is reciprocal rank Fusion is that
+available
+here
+um not not that specific one no we have
+some normalization um we have it's the
+graph data science Library there are
+some normalization functions but they're
+not going to normalize things at time in
+the way you're thinking okay yeah yeah
+that's the most popular way okay and
+then the other one is just um and if if
+I'm getting ahead of myself just tell me
+and I'll be quiet but everything we've
+done so far it seems like creating the
+peer group you can do that with a graph
+database right and infer
+relationships but what part of this is
+actually the knowledge graph part of it
+which is infer unknown relationships
+based on unsupervised understandings
+have we got to that so we'll get to some
+of that in a little bit um yes so I will
+we'll get through we'll get through to
+that by the way there are also some
+Empty Chairs here if someone wants to
+sit down um
+s any other questions otherwise we
+probably need to
+progress by the way we also have a
+really big Booth with really comfy
+chairs over there uh so you can always
+come the next two days and ask Zack and
+Andreas and toas and me many more
+questions right so
+and we have swag at
+a
+so awesome thank you
+Michael Al righty um so now we're going
+to start um augmenting semantic search
+with Knowledge Graph inference so this
+will get a little bit into what you were
+talking about um there's a lot more so I
+didn't like we have a whole Knowledge
+Graph Builder where we build
+relationships from unstructured data
+that we're not doing in this course but
+we do have it at our booth
+um
+so
+basically this is where we're going to
+start using the graph data science
+portion of Neo
+forj
+so um we have this thing called graph
+data science um inside of our product uh
+and basically what it does is it offers
+various graph algorithms to you and this
+special workspace and data
+representation so you can effectively
+create a projection of part of your
+graph graph um in sort of this sparse
+Matrix representation and that allows
+you to run a lot of algorithms very
+efficiently so things like pathf finding
+centrality Community detection um
+different machine learning algorithms
+and of course embeddings in K&N
+similarity which is what we're going to
+talk about here um with a lot of focus
+on this graph embedding
+piece um this is a this is a customer
+who created a very nice uh sort of
+periodic table of all of our algorithms
+for reference
+um but there's a lot of different areas
+right so there's a lot of things that we
+aren't going to get to talk about here
+so things like Community detection pathf
+finding centrality um topological link
+prediction and um directed directed a
+cyclical graph
+algorithms um but we are going to talk
+about similarity and
+embeddings so basically a node embedding
+um works just like any other embedding
+except it's for a graph where the things
+you're embedding are nodes in a graph so
+this is is a picture of a very small
+graph I think it's Zach's karate club is
+the name of the graph and it's basically
+the relationships between uh different
+people in a karate club um but the idea
+is that I can uh take this graph and I
+can turn it into a set of vectors and in
+this case it's a 2d Vector which is a 2d
+representation we're going to create
+longer vectors for the notebook um but
+the idea here right is that the yellow
+nodes that are similar in the graph in
+the sense that they're really close in
+the graph um are going to be really
+close in the embedding space and the
+orange noes and the green noes and the
+blue noes Etc so that's the idea of what
+we're doing we're basically edding what
+we call homop which is basically this
+fancy term for like the locality inside
+of the graph
+structure and once we do that embedding
+what we're going to be able to do is
+start inferring relationships so someone
+mentioned um being able to do sort of
+inference beforehand so calculations are
+available at query time um and we're
+going to use K nearest neighbor for this
+so basically this is this is happening
+outside of an index uh what we're going
+to be doing is creating graphin Bings um
+specifically on the Articles um and then
+we're going to be inferring these K
+nearest neighbors between them based on
+um K&N which is this semi-supervised or
+unsupervised algorithm um and you can do
+this for a lot of different things we
+are going to use co- purchase
+relationships for this and kind of scale
+that process for multiple hops um but
+you could do this for other forms of
+Link prediction
+um for example things like entity
+resolution or if you're trying to
+resolve you know maybe you have people
+and locations in the same graph and
+you're trying to resolve whether or not
+a person is in a specific location um
+you can use these sorts of models to
+start um making those Knowledge Graph um
+analytics and and drawing those
+relationships um so let's dive into the
+notebook to see how that
+works question yes you mentioned you're
+embedding the nodes are we essentially
+throwing away the edges
+we're not embeding the
+edges um so we're doing a node embedding
+which is specifically focused on nodes
+we could do different types of Knowledge
+Graph embeddings which embed like the
+edge and like right it embeds the what
+is it the the head and the edge to the
+tail right so there are those types of
+embeddings um and there's different
+types of subgraph embeddings uh for
+today we are the relationships are used
+to understand where nodes fit inside of
+that Vector space right um in terms of
+clustering of in this case what's going
+to be co- purchase Behavior so we're not
+throwing them away they're going to be
+used um but we and we'll use the yeah
+you'll see as we go along we'll continue
+to use the
+relationships um so basically what we're
+going to do here um is we're going to
+create a customers also like
+relationship so basically um this cell
+so it's going to be the first cell after
+you get to augmented semantic search
+with Knowledge Graph and L and if you
+run that cell it's going to run our GDs
+algorithms so um I have some utilities
+to kind of help clear clean things up um
+and then basically we're going to create
+something called a graph projection and
+we don't have a whole ton of time to go
+into detail on these in a two-hour
+course but the basic idea right is that
+I'm going to look for these um common
+co- purchase relationships between
+articles and customers um and then I'm
+going going to project that as a
+co-purchase relationship to an inmemory
+graph so I'm creating basically this
+graph that contains articles and then
+awaited co-p purchase relationship
+between them after that I'm going to run
+our uh not embedding model so we have
+supervised models um that we can use but
+in this case I'm going to use something
+called Fast RP um which stands for fast
+random projection and basically what
+this is is a graph embedding um that is
+going to use um a lot of sort of this
+matrix
+multiplication um with sort of this
+sparse random Matrix so the math behind
+it basically allows it to calculate and
+embedding really quickly without
+necessarily needing a neural network um
+I'm going to make these embeddings 120
+Dimensions I'm going to specify certain
+things like an iteration weight that
+will tell me how many hops to go out
+when looking for um other similar
+nodes um and then once I once I create
+that embedding um I'm going to write GDs
+andn WR so basically what this is going
+to do is it's going to find nodes with
+similar um embeddings um and it's going
+to write a customer also likes
+relationship between those noes um and
+then there's some sampling procedures
+that I can use inside of KNN to make it
+run faster which I'm doing here um and
+then once I have that I can write my
+both my embeddings back to the graph um
+and in K&N I just wrote the
+relationships back so now we have these
+customer also like relationships between
+articles inside of the
+graph um and I get some stats when
+that's run telling me about whether or
+not it converge the number of new
+relationships written which is going to
+be generally a lot because it's doing
+this quadratic uh
+comparison um and each relationship is
+scored um I had a similarity cut off at
+I think 75 um and this was using cosine
+similarity um so um it would be negative
+- 1: one I think uh that it was
+using um and we can visualize note
+embeddings as well and that's
+interesting to do in the sense that it
+will tell me uh clusters of purchase
+Behavior so these uh cells that I have
+here I've I've commented out because
+they take a while to run um but
+basically this should still be able to
+be rendered here this Visual and
+basically what this visual will show you
+as you see we get these clusters and
+basically what I did is I took those 128
+dimensional embeddings
+and I use a tney which is just um a way
+to condense that down to a smaller space
+and I condense it down to a 2d space um
+and basically what you'll see is you'll
+get these clusters of commonly purchased
+things and so this is sort of doing the
+multi-hop thing that you were referring
+to earlier where now it's starting to
+look at okay well these different
+clusters right these clusters represent
+items that are often co-p purchased
+together baskets baskets yeah um and yes
+baskets in a sort of sense right now
+it's just co- purchasing but you could
+organize into orders inside of the graph
+and you could do co- purchasing baskets
+as
+well um and so with that information we
+can start to sort of scale how we power
+just plain
+recommendation um so I can create a new
+uh query here where basically instead of
+going to the vector database I can just
+say okay well match the customers get me
+everything they purchase as the Articles
+um get me what else customers also like
+to buy and get me the product behind
+that so it's similar to what we did
+before um except it's scaling it to sort
+of a to a multihop pattern and you can
+substitute other machine learning models
+in here if you wanted to too so if you
+had um for example a supervised model
+that you wanted to use for
+recommendation um that could be
+substituted in here to make these
+inferences and then you all of a sudden
+have these customer also purchase
+relationships um you could also create a
+vector index for that graph embedding um
+which we're not doing here we've sort of
+done the KNN beforehand right and we've
+written the relationships to the graph
+um and that allows me to do this
+customer also liked relationship that I
+can draw in the query um and that gives
+me a set of recommendations again not
+necessarily based off of a search
+pattern um but just based off of what
+the customer had purchased before um and
+to your point earlier we could create
+time date and date cut offs and things
+like
+that um so this is basically just a way
+to kind of scale things with the machine
+learning model and leverage graph
+embeddings so that was it for the uh the
+graph embedding and sort of the graph
+machine learning section and again um
+you can use a lot of different types of
+machine learning models here to
+basically infer these relationships um
+some of which exists like inside of our
+platform through graph data science and
+others that you can bring in
+externally um we're at 448 so we
+have um what 45 minutes left a little
+under and we hav't Tak a break yet um
+wondering if we should power
+through okay
+yes
+yep so right now you do yes have to
+recalculate the graph embedding um
+ideally right if you
+like over time if customers have been in
+there for a while that graph edding like
+will it'll slow down how much it changes
+um we are working on things for the
+future that might make that easier um in
+terms of getting things in real time um
+but right now for calculating graph
+embeddings it is something where you
+have to recalculate it for the graph
+thankfully though um with something like
+Fast RP that'll work I mean we've I've
+seen it work on graphs with billions of
+nodes and relationships and it can
+calculate in like half an hour um um but
+yes right now you do have to recalculate
+it um you could use other methods to
+like averaging the neighborhood as well
+for sort of like intermediate embeddings
+as well so like um if you didn't want to
+recalculate it right away you could take
+like the average of the neighborhood and
+use that as like a standin
+embedding all righty
+what's
+that
+is yes
+um oh yeah go for it I think
+um you you had a question about
+dimensionality sorry about the
+dimension is there an upper limit to the
+dimension I think you had now 128 which
+is quite small there yeah there's no
+upper limit to Dimension um right now
+inside of this graph we only have let me
+see how many customers we
+have
+um so this graph only has a thousand
+customers right there's been other
+examples um and demos that we have where
+it's like millions or tens of millions
+of customers right so the more
+transactions you have the more customers
+and articles you have the higher that
+Dimension needs to be right for demo
+purposes right now and we're working off
+of sandbox instances I kept it pretty
+small um but you can expand this to 256
+or keep going up in orders of two um I
+found that these generally don't need to
+be as big as like the text embeddings
+that you get from open AI because it's a
+smaller space right when you even if you
+have billions of nodes in your graph
+it's still a smaller space than the
+entire human language right so you so
+they tend to be on the tend to be
+smaller but they can go up and there's
+no upper limit that we that we
+inherently have inside of the product no
+and what is the biggest use case you
+have at the moment deployed for
+embeddings uh graph embeddings yes um
+I'd say um entity
+resolution um different forms of
+classification like for fraud detection
+um and then also for um recommendation
+and things like customer segmentation
+where you want to like create clusters
+um based on you know Behavior other data
+inside of the
+graph
+okay um is it possible to semantically
+retrieve the information about the graph
+structure itself so let's say that you
+have 10 different types of pants but you
+want to ask a question how many types of
+pens do you have which is like it's not
+in the data itself specifically it's
+kind of metadata about
+it yes so um very good question so
+there's different types of retrieval
+patterns that are better at those sorts
+of queries so we have something called
+text to Cipher um we have it it's sort
+it's a pattern right where you can
+actually get the llm to generate like
+the a cipher query to query the data and
+those tend to work well for aggregation
+so like if you were building out a more
+mature system you can have um like a
+semantic layer with different tools and
+so if you knew that you had more of like
+an aggregation question about types of
+things um then you can send it to that
+tool which can do like a a text a cipher
+or another um sort of um a cipher
+snippet that was like pre-generated or
+template that was pregenerated does that
+make sense yeah uh have you tried using
+that with like function calling so you
+don't have to like specifically know in
+advance that you'd like to use it but
+rather like that is something that
+Michael if he's still here has done some
+work on for function
+calling yeah
+so uh yes in general um you can make
+many of these graph operations available
+as as functions tun LM and then
+basically uh depends on the selectivity
+of how you describe the the function uh
+and what you pass in uh to make this
+available right so you can do uh this
+kind of uh embedding work but also other
+graph queries can be made available as
+functions to and then it just selects
+them so for instance get a neighborhood
+of a note or find the shortest path
+between two nodes or find similar uh
+noes to this noes using uh graph
+embeddings or whatever and then you have
+these kind of some generic functions
+that you offer to the llm and then you
+have could have also specific functions
+that are basically built by an subject
+subject matter expert that uh for
+instance for legal domain or for an
+fintech domain where you have specific
+graph queries that are really specific
+to that domain and then add them as
+functions as well so you can have you
+know five1 functions available and then
+the llm Pix ones that are necessary to
+answer the questions as such but it
+should work with all the llm models that
+support function callings and such
+yes you have more questions you can
+always
+come
+yes um so I was just trying to gain a
+little more intuition about the idea of
+graph embeddings I'm pretty new to
+graphs in general it seems to me like
+the whole motivation for using
+embeddings it's really taken off in the
+last four years or so and it's be
+because you've got Transformers you've
+got unsupervised pre-training where you
+can leverage all of you know the text on
+the Internet or all of the images on the
+internet and whatnot and train these
+embedding models that are just general
+purpose Foundation models and this is
+very different from that because you're
+just completely training your embeddings
+or if it even is training from scratch
+I'm wondering if there's like a deeper
+intuition
+to why you'd be using embeddings for
+this instead of it almost seems like
+there's a lot of more like traditional
+machine learning techniques that you
+could be using
+um I I just don't know what the stateof
+the art is and I'm curious what the
+intuition is for using embeddings for
+this yeah I mean so embeddings here
+basically is helping you um kind of
+scale these other graph traversals right
+to go because when we do that embedding
+what we're basically doing is we're
+taking a graph traversal that's similar
+to the one we went over and going
+multiple hops right so you're sort of
+taking the structure of the graph and
+you're scaling your ability to search
+for related things inside of the graph
+without having to do a cipher query
+every single time um so it's basically
+and it it can help you also infer
+information that you didn't know before
+so like in this example right we're
+we're making these relationships on
+customer also liked um we could also do
+things like say hey like if we had like
+an identity graph of people and
+different identifiers and and
+transactions we could start resolving
+people in the same household for example
+using embeddings um so even though it is
+kind of local to your graph um your the
+idea behind embeddings is that you're
+able to infer relationships between
+things inside of your graph that you
+know would be very hard to do without
+some sort of machine learning or just
+traditional methods if that makes
+sense a little bit
+yeah yeah because you're you're
+basically using um depending on the
+depending on the graph embedding you're
+using um you're basically taking the
+structure of the relationships and that
+topology and you're using as features
+right to power what something should
+look like in a representative space um
+and then you can then use those to
+basically predict where link should
+exist inside of the
+graph yeah okay that makes sense y
+hopefully I don't know if it really did
+but I mean it's that
+you're you're providing this sort of
+intermediate representation where you
+can do more general purpose things with
+it yes is that good paraphrasing yes I
+think so okay understood
+something all righty awesome so this is
+going to be the final step for tonight
+and then uh we'll see maybe we'll even
+be able to get out a little bit early
+and get to uh the
+reception so we're now going to take
+what we have and we're going to start
+using a large language model um so we're
+basically going to use the retrievers
+that we were just working on and we're
+going to take them um into this prompt
+and we're going to have a l language
+model generate an email for us um so
+this might be a little bit hard to see
+but it's also in the notebook um for
+when we go there um this is the prompt
+that we're going to use we're going to
+instruct an llm we're going to give it a
+name we're going to say it works for a
+certain company and we're going to tell
+it to write an engaging email to a
+customer um to promote and summarize
+products relevant to them given one the
+current season and time of year and two
+recent searches and interest which is
+going to be our search prompt um and so
+all of sort of the red things are where
+we're going to inject things inside of
+the prompt and then then the rag part
+comes in so we're going to tell it hey
+please only use um the below relevant
+products so there's going to be what
+we're calling search products and
+recommendation products which search
+products is going to be based on a
+vector search combined with a graph
+reversal so that will give us something
+that matches the customer interest the
+recommendation products are going to
+leverage our graph and beddings to give
+us additional recommendations that we
+can add to that so there's going to be
+sort of two lists that it gets um and
+there's some other instruction there to
+tell it to only pick um a certain number
+from those things and kind of be
+creative with that and make sure it
+aligns to the current season in time of
+year um and this is kind of what it
+looks like I'll just go to the end of
+this thing so um if you were to think
+about the chain that we're going to put
+together um we're going to come in with
+basically four things that search prompt
+the customer ID the customer name and
+the time of year the search prompt is
+going to go with the customer ID for the
+personal ID search which is going to be
+that um sort of pure group pattern the
+customer ID is going to go directly to
+get recommendations B based off of graph
+embeddings and then these four things
+here the the products that were
+recommended here and the customer name
+and the time of VI are going to go into
+the prompt to then generate an answer um
+so we're doing basically two retrievers
+here um one for
+recommendations um and then another for
+basically search results you can think
+of it that way
+all righty so let's go and dive into the
+notebook
+so
+um we're going to use Lane chain for
+this um we're going to instantiate the
+llm that's going to be based off of GPT
+for Omni which we have
+here uh and then we are going to
+recreate um two retrievers so the first
+retriever here is going to be for the
+personalized search this is going to use
+the uh text embeddings and then it's
+going to do this sort of post filtering
+pattern with that um combined score
+where we do this optional match to look
+at the pure group to kind of filter
+those results um we're going to create
+another function here based off of that
+I'll zoom into this a little bit more um
+where basically we are going to take the
+um this function is just so we can pass
+a customer ID parameter in um so this is
+the kg personalized search function
+which is going to use this retrieval
+pattern and then we have a kg
+recommendations function which is going
+to use that customer also liked uh
+relationship um that's going to just
+basically go off of customer history um
+and then both of these will sort of join
+it'll do some formatting for the
+documents um and return them um for
+injection into the
+prompt um here's the prompt itself so
+this is just the prompt we look at in
+the slide before um it mentions you know
+customer name time of year and then it
+has the relevant products where you put
+in the um the search products um and
+then other recommendations generated
+from the graph
+embedding and then when you create the
+chain so you can see here on this chain
+um we have four inputs right so the
+search products which again comes from
+the personalized search pattern the
+recommendation products which comes from
+the recommendation pattern so there's
+these two retrievers that are supplying
+each of these respectively the customer
+name and the time of year and the uh
+customer interests as well so I guess
+all five of these things right get
+passed and injected into that prompt go
+to the llm this is all uh Lang chain
+expression language so this is kind of a
+lang chain thing where we have this pipe
+operator that's just basically taking
+this dictionary of things and then
+passing it to be interjected into the
+prompt calls the llm in this case GPT 40
+and then just gets
+outputed and so if we uh look at what it
+looks like when we invoke that chain
+again using our search prompt which is
+denim genes
+our customer ID and then I gave it a
+customer name um and a time of year and
+the customer name is probably something
+that could be stored in a database too
+is that this data was anonymized so we
+don't have that um we don't have that in
+the in the database itself um but anyway
+what this will do you see it'll give me
+um its responses it'll make a subject
+header for the email hi Alex I hope this
+email finds you well and enjoy the start
+of the summer as the days get warmer
+it's a perfect time to refresh your
+wardrobe
+um and then it will give you the denim
+Gene so these are the items that came
+from the search that was personalized to
+this user um and you see we get um a set
+of five uh Gene products here some are
+Essentials to pair with your Denim and
+then this is where it uses the graph
+embeddings to provide those other
+recommendations down here so it's
+basically right using a combination of
+this Vector search to pull things back
+personalizing it so that it becomes um
+specific to just this user
+and then adding additional
+recommendations to that as well and of
+course you can change the prompt to be
+just the recommendations portion if you
+wanted to or just the search portion or
+you know whatever whatever was
+appropriate um for the application at
+hand um and um if we just looked at so
+basically this cell if I run it all this
+next cell will do is show you the um the
+prompt the full prompt that was set to
+the language model so if we look at this
+um this is basically showing you if I
+were to scroll all the way to the top it
+provides quite a few products um you can
+see here this is the data that it
+retrieved and formatted from the
+database for the relevant products all
+the different garments that it
+selected um and then if I were to go
+down more it would eventually bring me
+down to the recommendation products
+which I think it already did here so if
+I
+go up further um yes relevant products
+um and then it should give me about 10
+of those and then other recommendations
+from the graph embeddings that go along
+with that going down here and then it
+basically chose from those products to
+generate that uh given
+[Music]
+response yes yeah if you look at the way
+those queries were written um in the in
+the cells before I think the first one
+um for the search responses I limited
+them to 10 and then for the
+recommendations I'm actually passing a
+100 so I'm passing quite a few um but
+yeah eventually if you provide enough of
+them you will hit a context window
+issue um and then so basically once we
+have that we can run a short demo app so
+in this case we're using
+gradio um this is just some examples um
+preset examples for that we can use in
+the
+application um and this is running the
+application so I'll go ahead and give it
+a run and if you have it in your note it
+should just give you a link that you can
+go
+to and basically let me make this bigger
+so it's seeable so here's just a UI of
+what we had before right so this is the
+example that we ran earlier so if I say
+submit um for this specific user um it
+should pull back hopefully in the next
+20 seconds or so cuz the internet's slow
+normally it's around 10 to 15
+seconds um yep and this will pull back
+the email response
+and the interesting thing about this is
+if I took you see this customer ID is
+like da a AE if I select a different
+customer ID but the same prompt so say
+it's this
+person so I click that and then yes
+let's change this other customer this
+answer should um be different and if it
+isn't different it's because they have a
+very similar um peer group and a very
+similar um piece in the graph but if you
+see HW denim and skinny jeans and then
+this you'll see they get a bunch of
+different recommendations and search
+patterns so the idea here right is even
+though these two um individuals had the
+same interest based on their purchase
+behavior in the graph were're able to
+give them very different recommendations
+because they exist in very different
+parts of the graph and have different
+interests based on their purchase
+history and you can play around with
+this like if I you'll see it'll give me
+some summer things here if I change this
+to like February
+right this is nothing to do with graph
+this is purely an an llm thing at this
+point and I submit it um it should the
+email should change to Winter and then
+it should give you um instead of Summer
+must haves it should give you um
+something about winter and it should be
+able to
+select um different products down here
+that should um hopefully if the llm is
+doing its job correctly um go for more
+winter related items like sweaters that
+you see
+here um so that's the that's the full
+app um that kind of leverages all the
+things that we just went
+over cool thank you so much everyone
+this was thank you so much
+[Music]

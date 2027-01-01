@@ -1,0 +1,15 @@
+{
+  "type": "confirmation",
+  "id": "ask-order-7",
+  "tool": "pick_drawing",
+  "summary": [
+    "pick_drawing (drawings)"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "arguments": [
+    "screen: orders",
+    "note: first\n    second"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "questionId": "i4",
+  "answer": "Period: Ship date (Recommended)\nMeasures: Sales, Cost\nBranch: North",
+  "answers": [
+    {
+      "selected": [
+        "Ship date (Recommended)"
+      ]
+    },
+    {
+      "selected": [
+        "Sales",
+        "Cost"
+      ]
+    },
+    {
+      "selected": [],
+      "text": "North"
+    }
+  ]
+}

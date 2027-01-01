@@ -1,0 +1,9 @@
+{
+  "app": {
+    "id": "notes",
+    "name": "Notes",
+    "icon": "pen",
+    "files": { "index.html": "<p>notes</p>" }
+  },
+  "requirements": "A Universe with the data server attached"
+}

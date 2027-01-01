@@ -1,0 +1,9 @@
+{
+  "events": [
+    {
+      "seq": 1024,
+      "type": "workflow.started",
+      "workflowId": "w0"
+    }
+  ]
+}

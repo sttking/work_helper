@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        version copy 시 systemDefault 파이프라인이 중복 복사된 것을 정리.
+        각 pipeline_type별 가장 오래된 systemDefault 1개만 남기고 나머지는 비활성화.
+        Oracle(NUMBER(1)) / PostgreSQL(boolean) 호환을 위해 dbms 분기.
+    -->
+    <changeSet id="v1.0.2-deactivate-dup-sysdefault-pipelines-pg" author="claude" dbms="postgresql,h2">
+        <comment>중복 systemDefault 파이프라인 비활성화 (PostgreSQL/H2)</comment>
+        <sql>
+            UPDATE quvi_pipeline SET status = 'DEACTIVE'
+            WHERE system_default = true AND status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT min_id FROM (
+                      SELECT MIN(id) AS min_id FROM quvi_pipeline
+                      WHERE system_default = true AND status = 'ACTIVE'
+                      GROUP BY pipeline_type
+                  ) keep_ids
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.2-deactivate-dup-sysdefault-pipelines-ora" author="claude" dbms="oracle">
+        <comment>중복 systemDefault 파이프라인 비활성화 (Oracle)</comment>
+        <sql>
+            UPDATE quvi_pipeline SET status = 'DEACTIVE'
+            WHERE system_default = 1 AND status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT min_id FROM (
+                      SELECT MIN(id) AS min_id FROM quvi_pipeline
+                      WHERE system_default = 1 AND status = 'ACTIVE'
+                      GROUP BY pipeline_type
+                  ) keep_ids
+              )
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

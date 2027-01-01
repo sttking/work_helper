@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        핀과 연 때를 (사람, 앱)마다 한 줄로 — 키가 (user_id, universe_id, app_id) 에서 (user_id, app_id) 가 된다. 키를 바꾸기 전에 같은
+        사람·앱의 줄을 하나로 합친다: 핀은 하나라도 꽂혀 있으면 꽂힌 것(꽂은 때는 가장 이른 것), 연 때는 가장 늦은 것.
+    -->
+    <changeSet id="v1.0.1-merge-app-marks-per-user-app" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_mark" columnName="universe_id"/>
+        </preConditions>
+        <customChange class="com.daquv.quring.agent.migration.AppsWithoutUniverseMigration">
+            <param name="part" value="marks"/>
+        </customChange>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-pk-quring-app-mark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_mark" columnName="universe_id"/>
+            <primaryKeyExists tableName="quring_app_mark"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quring_app_mark" constraintName="pk_quring_app_mark"/>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-quring-app-mark-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_mark" columnName="universe_id"/>
+        </preConditions>
+        <dropColumn tableName="quring_app_mark" columnName="universe_id"/>
+    </changeSet>
+    <changeSet id="v1.0.1-pk-quring-app-mark-user-id-app-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_mark"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_mark" columnNames="user_id,app_id" constraintName="pk_quring_app_mark"/>
+    </changeSet>
+</databaseChangeLog>

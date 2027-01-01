@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Data Endpoint 예약 갱신의 마지막 watermark(DL-I20) — endpoint 의 Saved SQL 행 컬럼이다. 예약 갱신이 남긴 결과와 함께 쓰고,
+     사람의 새로고침이 결과를 남기면 비운다. NULL 은 기준값 없음이라 다음 예약 갱신이 돈다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.4.4-add-quvi_sql_bookmark-endpoint_watermark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="endpoint_watermark"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="endpoint_watermark" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="endpoint_watermark"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

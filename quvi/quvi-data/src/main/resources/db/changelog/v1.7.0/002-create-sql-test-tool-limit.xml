@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_test_sql_tool_limit — per-test, per-tool 호출 횟수 한도.
+         tool_name은 free text (코드 enum이나 master 테이블 없이
+         유저가 자유롭게 추가/삭제). Composite PK(test_id, tool_name).
+         ============================================================ -->
+
+    <changeSet id="v1.7.0-create-quvi_test_sql_tool_limit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_test_sql_tool_limit"/></not>
+        </preConditions>
+        <createTable tableName="quvi_test_sql_tool_limit">
+            <column name="test_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.7.0-pk-quvi_test_sql_tool_limit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql_tool_limit"/>
+                <not><primaryKeyExists tableName="quvi_test_sql_tool_limit" primaryKeyName="pk_quvi_test_sql_tool_limit"/></not>
+            </and>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_test_sql_tool_limit"
+                       columnNames="test_id, tool_name"
+                       constraintName="pk_quvi_test_sql_tool_limit"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.7.0-fk-quvi_test_sql_tool_limit-test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql_tool_limit"/>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><foreignKeyConstraintExists foreignKeyName="fk_test_sql_tool_limit_test_id"/></not>
+            </and>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_test_sql_tool_limit" baseColumnNames="test_id"
+            referencedTableName="quvi_test_sql" referencedColumnNames="id"
+            constraintName="fk_test_sql_tool_limit_test_id"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

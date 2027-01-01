@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.1/001-move-conversation-trigger.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi-data 의 Conversation Trigger 를 옮긴 트리거의 칸들. legacy_id 는 옛 트리거의 id(UUID 글) — 밖이 쥔 호출 주소가 그대로 맞게
+        하는 열쇠다. pass_body 는 호출의 본문을 턴에 넘기는가(0 이면 본문을 읽지 않는다 — 옛 트리거의 "본문 넘기기" 끔). null 은 넘긴다.
+        skill_nm 은 비울 수 있다 — 옮긴 트리거는 skill 없이 주인의 보통 대화로 첫 말만 든다.
+    -->
+    <changeSet id="v1.0.1-add-quring-trigger-legacy-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="legacy_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="legacy_id" type="VARCHAR(36)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.0.1-add-quring-trigger-pass-body" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="pass_body"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="pass_body" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-not-null-quring-trigger-skill-nm" author="claude">
+        <dropNotNullConstraint tableName="quring_trigger" columnName="skill_nm"
+                               columnDataType="${quring.human.varchar}(200)"/>
+    </changeSet>
+    <!-- 호출이 옛 id 로 트리거를 찾는다. 유일은 이 표가 아니라 옮긴 줄 표(quring_trigger_move)가 지킨다 — NULL 이 여럿인 칸의 유일 제약은 DBMS 마다 다르다. -->
+    <changeSet id="v1.0.1-idx-quring-trigger-legacy-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_legacy_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_legacy_id" tableName="quring_trigger">
+            <column name="legacy_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        옛 트리거 하나를 옮긴 결과 한 줄 — 옛 id(legacy_id)마다 한 줄이라 이관이 몇 번 돌아도 한 트리거는 한 번만 옮겨진다. outcome 은
+        MOVED·LEFT(값의 집합은 앱이 쥔다). LEFT 는 옮기지 않은 것이고 reason 이 까닭, MOVED 면 trigger_id 가 새 트리거다. left_out 은
+        옮겼지만 대응이 없어 담지 못한 설정의 이름들. 원본은 quvi-data 의 표에 그대로 있다.
+    -->
+    <changeSet id="v1.0.1-create-quring-trigger-move" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_trigger_move"/></not>
+        </preConditions>
+        <createTable tableName="quring_trigger_move">
+            <column name="move_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="legacy_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="legacy_name" type="${quring.human.varchar}(200)"/>
+            <column name="owner_id" type="VARCHAR(100)"/>
+            <column name="outcome" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="trigger_id" type="BIGINT"/>
+            <column name="reason" type="${quring.human.varchar}(1000)"/>
+            <column name="left_out" type="${quring.human.varchar}(1000)"/>
+            <column name="moved_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_trigger_move"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.1-pk-quring-trigger-move" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_trigger_move"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_trigger_move" columnNames="move_id" constraintName="pk_quring_trigger_move"/>
+    </changeSet>
+    <!-- 옛 트리거 하나를 두 인스턴스가 함께 옮기려 해도 한 줄만 선다. -->
+    <changeSet id="v1.0.1-uq-quring-trigger-move-legacy-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_trigger_move" columnNames="legacy_id"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_trigger_move_legacy_id"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_trigger_move" columnNames="legacy_id" constraintName="uq_quring_trigger_move_legacy_id"/>
+    </changeSet>
+</databaseChangeLog>

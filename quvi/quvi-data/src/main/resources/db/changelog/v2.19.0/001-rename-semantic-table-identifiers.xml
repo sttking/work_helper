@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Model·Element → Semantic Table·Semantic Column (#3986). 표·컬럼과 그 위의 PK·UNIQUE·인덱스·FK 이름을 갚는다.
+
+        - 시퀀스(seq_quvi_semantic_model·seq_quvi_semantic_element·seq_quvi_sl_model_owner)는 그대로 둔다 — 표를 개명해도
+          시퀀스는 개명하지 않는다(DL-N4). entity 가 옛 시퀀스 이름을 그대로 쓴다.
+        - FK 는 개명 앞에서 모두 떼고 개명 뒤에 새 이름으로 다시 단다. 붙은 채로 FK 컬럼을 개명하는 것을 MySQL 이 막는
+          판이 있다. 떼기와 달기는 둘 다 context="with-fk" 라 no-fk 배포에서는 둘 다 돌지 않는다 — 한쪽만 도는 일이 없다.
+        - PK 는 drop+add 가 아니라 이름만 바꾼다(v2.17.5 와 같다). MySQL 은 PK 이름이 PRIMARY 로 고정이라 대상이 아니다.
+          MSSQL 은 RENAME CONSTRAINT 가 없어 sp_rename 으로 바꾼다 — 같은 일을 하는 구문이 방언마다 다른 갈래다(DL-A3).
+        - 인덱스·UNIQUE 는 drop+create — 이름 변경 구문이 방언마다 갈린다.
+        - MySQL 의 컬럼 개명(CHANGE)은 NOT NULL 을 지운다. PK 컬럼은 PK 가 NOT NULL 을 지키지만 PK 밖의 NOT NULL 컬럼은
+          MySQL 에서만 다시 건다(v2.18.1 과 같은 까닭의 갈래, DL-A3).
+        - quvi_semantic_model_column 은 쓰는 entity·SQL 이 없는 옛 표라 손대지 않는다.
+    -->
+    <!-- FK 떼기 -->
+
+    <changeSet id="v2.19.0-drop-fk-fk_quvi_semantic_element_model_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_semantic_element" foreignKeyName="fk_quvi_semantic_element_model_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_element" constraintName="fk_quvi_semantic_element_model_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-drop-fk-fk_qsm_version" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_semantic_model" foreignKeyName="fk_qsm_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_model" constraintName="fk_qsm_version"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-drop-fk-fk_quvi_sl_model_owner_universe_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_sl_model_owner" foreignKeyName="fk_quvi_sl_model_owner_universe_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_sl_model_owner" constraintName="fk_quvi_sl_model_owner_universe_id"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-drop-fk-fk_quvi_sl_model_owner_user_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_sl_model_owner" foreignKeyName="fk_quvi_sl_model_owner_user_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_sl_model_owner" constraintName="fk_quvi_sl_model_owner_user_id"/>
+    </changeSet>
+
+    <!-- quvi_semantic_model → quvi_semantic_table -->
+
+    <changeSet id="v2.19.0-rename-table-quvi_semantic_table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_semantic_model"/>
+            <not><tableExists tableName="quvi_semantic_table"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_semantic_model" newTableName="quvi_semantic_table"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-column-quvi_semantic_table-table_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_table" columnName="model_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_semantic_table" oldColumnName="model_id" newColumnName="table_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_semantic_table" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_semantic_model" tableName="quvi_semantic_table"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_table RENAME CONSTRAINT pk_quvi_semantic_model TO pk_quvi_semantic_table</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_semantic_table-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_semantic_model" tableName="quvi_semantic_table"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_semantic_model', 'pk_quvi_semantic_table', 'OBJECT'</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-uq-uq_quvi_semantic_table_version_id_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_semantic_table" constraintName="uq_quvi_semantic_model_version_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_semantic_table" constraintName="uq_quvi_semantic_model_version_id_name"/>
+        <addUniqueConstraint tableName="quvi_semantic_table" columnNames="version_id, name" constraintName="uq_quvi_semantic_table_version_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_semantic_table_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_semantic_table" indexName="idx_qsm_version"/>
+        </preConditions>
+        <dropIndex tableName="quvi_semantic_table" indexName="idx_qsm_version"/>
+        <createIndex tableName="quvi_semantic_table" indexName="idx_quvi_semantic_table_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_semantic_element → quvi_semantic_column -->
+
+    <changeSet id="v2.19.0-rename-table-quvi_semantic_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_semantic_element"/>
+            <not><tableExists tableName="quvi_semantic_column"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_semantic_element" newTableName="quvi_semantic_column"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-column-quvi_semantic_column-column_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_column" columnName="element_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_semantic_column" oldColumnName="element_id" newColumnName="column_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-column-quvi_semantic_column-table_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_column" columnName="model_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_semantic_column" oldColumnName="model_id" newColumnName="table_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-not-null-quvi_semantic_column-table_id" author="claude" dbms="mysql,mariadb">
+        <addNotNullConstraint tableName="quvi_semantic_column" columnName="table_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_semantic_column" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_semantic_element" tableName="quvi_semantic_column"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_column RENAME CONSTRAINT pk_quvi_semantic_element TO pk_quvi_semantic_column</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_semantic_column-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_semantic_element" tableName="quvi_semantic_column"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_semantic_element', 'pk_quvi_semantic_column', 'OBJECT'</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_semantic_column_table_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_semantic_column" indexName="idx_qse_model"/>
+        </preConditions>
+        <dropIndex tableName="quvi_semantic_column" indexName="idx_qse_model"/>
+        <createIndex tableName="quvi_semantic_column" indexName="idx_quvi_semantic_column_table_id">
+            <column name="table_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_semantic_column_table_id_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_semantic_column" indexName="idx_quvi_semantic_element_model_id_version_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_semantic_column" indexName="idx_quvi_semantic_element_model_id_version_id"/>
+        <createIndex tableName="quvi_semantic_column" indexName="idx_quvi_semantic_column_table_id_version_id">
+            <column name="table_id"/>
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_semantic_column_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_semantic_column" indexName="idx_quvi_semantic_element_version_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_semantic_column" indexName="idx_quvi_semantic_element_version_id"/>
+        <createIndex tableName="quvi_semantic_column" indexName="idx_quvi_semantic_column_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_semantic_rls 의 model_id -->
+
+    <changeSet id="v2.19.0-rename-column-quvi_semantic_rls-table_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_rls" columnName="model_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_semantic_rls" oldColumnName="model_id" newColumnName="table_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-not-null-quvi_semantic_rls-table_id" author="claude" dbms="mysql,mariadb">
+        <addNotNullConstraint tableName="quvi_semantic_rls" columnName="table_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_semantic_rls_table_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_semantic_rls" indexName="idx_quvi_semantic_rls_model"/>
+        </preConditions>
+        <dropIndex tableName="quvi_semantic_rls" indexName="idx_quvi_semantic_rls_model"/>
+        <createIndex tableName="quvi_semantic_rls" indexName="idx_quvi_semantic_rls_table_id">
+            <column name="table_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_sl_model_owner → quvi_sl_table_owner -->
+
+    <changeSet id="v2.19.0-rename-table-quvi_sl_table_owner" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_sl_model_owner"/>
+            <not><tableExists tableName="quvi_sl_table_owner"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_sl_model_owner" newTableName="quvi_sl_table_owner"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-column-quvi_sl_table_owner-sl_table_owner_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sl_table_owner" columnName="sl_model_owner_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_sl_table_owner" oldColumnName="sl_model_owner_id" newColumnName="sl_table_owner_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_sl_table_owner" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_sl_model_owner" tableName="quvi_sl_table_owner"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_sl_table_owner RENAME CONSTRAINT pk_quvi_sl_model_owner TO pk_quvi_sl_table_owner</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-pk-pk_quvi_sl_table_owner-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_sl_model_owner" tableName="quvi_sl_table_owner"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_sl_model_owner', 'pk_quvi_sl_table_owner', 'OBJECT'</sql>
+    </changeSet>
+
+    <changeSet id="v2.19.0-rename-index-idx_quvi_sl_table_owner_universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_sl_table_owner" indexName="idx_quvi_sl_model_owner_universe_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_sl_table_owner" indexName="idx_quvi_sl_model_owner_universe_id"/>
+        <createIndex tableName="quvi_sl_table_owner" indexName="idx_quvi_sl_table_owner_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_universe_config 의 옛 칸 model_top_k (읽고 비우는 옛 자리) -->
+
+    <changeSet id="v2.19.0-rename-column-quvi_universe_config-table_top_k" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="model_top_k"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="model_top_k" newColumnName="table_top_k"
+                      columnDataType="INT"/>
+    </changeSet>
+
+    <!-- FK 다시 달기 — NO ACTION -->
+
+    <changeSet id="v2.19.0-add-fk-fk_quvi_semantic_column_table_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_semantic_column" foreignKeyName="fk_quvi_semantic_column_table_id_version_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_column" baseColumnNames="table_id, version_id"
+                                 referencedTableName="quvi_semantic_table" referencedColumnNames="table_id, version_id"
+                                 constraintName="fk_quvi_semantic_column_table_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-add-fk-fk_quvi_semantic_table_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_semantic_table" foreignKeyName="fk_quvi_semantic_table_version_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_table" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_semantic_table_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-add-fk-fk_quvi_sl_table_owner_universe_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_sl_table_owner" foreignKeyName="fk_quvi_sl_table_owner_universe_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_sl_table_owner" baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe" referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_sl_table_owner_universe_id"/>
+    </changeSet>
+
+    <changeSet id="v2.19.0-add-fk-fk_quvi_sl_table_owner_user_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_sl_table_owner" foreignKeyName="fk_quvi_sl_table_owner_user_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_sl_table_owner" baseColumnNames="user_id"
+                                 referencedTableName="quvi_user" referencedColumnNames="user_id"
+                                 constraintName="fk_quvi_sl_table_owner_user_id"/>
+    </changeSet>
+
+</databaseChangeLog>

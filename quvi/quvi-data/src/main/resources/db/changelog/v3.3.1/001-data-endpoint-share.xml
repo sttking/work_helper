@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Data Endpoint 공유(DL-I20).
+     1) 공유 범위와 그렇게 연 때 — endpoint 의 Saved SQL 행 컬럼이다. NULL 은 개인 것이다(이 축이 생기기 전 endpoint 도 그대로
+        개인 것이라 채우지 않는다). 저장 SQL 의 visibility 와 따로 둔다: 그 컬럼은 저장 SQL 목록의 축이라 endpoint 의 지정 공유 값을
+        모른다. 연 때는 받는 사람의 tools/list 순서다.
+     2) 지정 공유의 받는 사람 — endpoint·계정마다 한 행. 받은 때가 그 사람의 tools/list 순서다. endpoint 를 지우는 쪽과 계정 삭제가
+        함께 지운다(FK 없음). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.3.1-add-quvi_sql_bookmark-endpoint_visibility" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="endpoint_visibility"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="endpoint_visibility" type="VARCHAR(20)"/>
+            <column name="endpoint_shared_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="endpoint_shared_at"/>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="endpoint_visibility"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.1-create-quvi_data_endpoint_share_target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_data_endpoint_share_target"/></not>
+        </preConditions>
+        <createTable tableName="quvi_data_endpoint_share_target">
+            <column name="bookmark_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="shared_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_data_endpoint_share_target" columnNames="bookmark_id, user_id"
+                       constraintName="pk_quvi_data_endpoint_share_target"/>
+        <rollback>
+            <dropTable tableName="quvi_data_endpoint_share_target"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.1-idx-quvi_data_endpoint_share_target-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_data_endpoint_share_target_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_data_endpoint_share_target_user_id" tableName="quvi_data_endpoint_share_target">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

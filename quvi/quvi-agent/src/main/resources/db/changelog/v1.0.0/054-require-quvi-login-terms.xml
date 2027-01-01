@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- quring-agent 는 로그인 세션을 열 때 quvi-data 의 배포 행(quvi_universe_config, universe_id 0)에 운영자가 정한 유휴 시간·동시 로그인 한도를
+     읽는다(PID-A1) — 그 두 칸이 없는 quvi-data 옆에서는 로그인이 모두 실패하므로 기동에서 멈춘다. 읽기만 하고 만들지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.0-require-quvi-login-terms" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quring-agent 는 quvi-data 의 배포 행에서 로그인 유휴 시간·동시 로그인 한도(quvi_universe_config.login_idle_minutes·login_concurrent_limit)를 읽는다 — 그 칸이 없다. SPRING_DATASOURCE_URL 이 quvi-data 의 메타 DB 를 가리키는지, 그 quvi-data 가 먼저 떠서 자기 changelog 를 적용했는지 본다.">
+            <columnExists tableName="quvi_universe_config" columnName="login_idle_minutes"/>
+            <columnExists tableName="quvi_universe_config" columnName="login_concurrent_limit"/>
+        </preConditions>
+        <empty/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi-data 가 먼저 이 DB 에 자기 표를 만들어 두어야 한다 — quring 은 같은 DB 의 quvi-data 사람 표(계정·역할·역할의 IdP 매핑·
+        Custom Role·Signup Code), 사람 소유 custom context(줄·본문·commit 은 긴 글 표, 개인 컨텍스트 설정은 Semantic Layer version
+        설정), 2차 인증·복구 코드·로그인 세션·채팅 화면 설정·배포 비밀 표를 그대로 쓴다. 그 표는 quvi-data 의 체인이 만들고 고치며, 이
+        체인은 손대지 않는다. 그 표가 없는 DB 에서는 어느 표도 만들기 전에 멈춘다.
+        트랩: changelog 머리의 전제로 올리지 않는다 — 그것은 어느 changeset 보다 먼저 평가돼, 같은 적용에서 앞서 만든 표를 보지 못한다.
+    -->
+    <changeSet id="v1.0.0-require-quvi-people" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quring-agent 는 quvi와 같은 DB 에서 선다 — quvi 사람 표(quvi_user 등)가 없다. SPRING_DATASOURCE_URL 이 quvi 의 메타 DB 를 가리키는지, 그 quvi 가 먼저 떠서 자기 changelog 를 적용했는지 본다.">
+            <tableExists tableName="quvi_user"/>
+            <tableExists tableName="quvi_user_role"/>
+            <tableExists tableName="quvi_role_idp_mapping"/>
+            <tableExists tableName="quvi_custom_role"/>
+            <tableExists tableName="quvi_custom_role_member"/>
+            <tableExists tableName="quvi_signup_code"/>
+        </preConditions>
+        <empty/>
+    </changeSet>
+    <changeSet id="v1.0.0-require-quvi-custom-context" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quring-agent 는 quvi-data 와 같은 DB 에서 선다 — quvi-data 의 custom context 표(quvi_agent_custom_context·quvi_text_store·quvi_layer_version)가 없다. SPRING_DATASOURCE_URL 이 quvi-data 의 메타 DB 를 가리키는지, 그 quvi-data 가 먼저 떠서 자기 changelog 를 적용했는지 본다.">
+            <tableExists tableName="quvi_agent_custom_context"/>
+            <tableExists tableName="quvi_text_store"/>
+            <tableExists tableName="quvi_layer_version"/>
+        </preConditions>
+        <empty/>
+    </changeSet>
+    <changeSet id="v1.0.0-require-quvi-sign-in-tables" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quring-agent 는 quvi-data 와 같은 DB 에서 선다 — quvi-data 의 2차 인증·로그인 세션·화면 설정 표(quvi_user_second_factor·quvi_user_recovery_code·quvi_login_session·quvi_chat_user_setting·quvi_deployment_secret)가 없다. SPRING_DATASOURCE_URL 이 quvi-data 의 메타 DB 를 가리키는지, 그 quvi-data 가 먼저 떠서 자기 changelog 를 적용했는지 본다.">
+            <tableExists tableName="quvi_user_second_factor"/>
+            <tableExists tableName="quvi_user_recovery_code"/>
+            <tableExists tableName="quvi_login_session"/>
+            <tableExists tableName="quvi_chat_user_setting"/>
+            <tableExists tableName="quvi_deployment_secret"/>
+        </preConditions>
+        <empty/>
+    </changeSet>
+</databaseChangeLog>

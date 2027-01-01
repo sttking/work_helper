@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_sql_bookmark.original_question (VARCHAR(2000)) → quvi_text_store 마이그레이션.
+        text_store entity_type=SQL_BOOKMARK (이미 sqlTemplate/originalSql 저장 중), field="originalQuestion".
+        predicate 는 IS NOT NULL 만 (dialect-neutral). NOT EXISTS 로 재실행 멱등.
+    -->
+
+    <changeSet id="v1.10.6-backfill-sqlbookmark-original-question-to-text-store" author="claude">
+        <validCheckSum>9:2ccc4e7f2200adc12c709b8f761e734d</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="original_question"/>
+        </preConditions>
+        <!-- bookmark_id 는 numeric PK — entity_id(VARCHAR) 와 맞추려 CONCAT(id, '') 로 문자열화.
+             Java 는 String.valueOf(bookmark_id) 로 저장하므로 동일. || 는 MSSQL 에 없고
+             CAST AS VARCHAR 는 Oracle 비호환이라 CONCAT 을 쓴다. -->
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'SQL_BOOKMARK', CONCAT(b.bookmark_id, ''), 'originalQuestion', 0, b.original_question
+            FROM quvi_sql_bookmark b
+            WHERE b.original_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'SQL_BOOKMARK'
+                    AND ts.entity_id = CONCAT(b.bookmark_id, '')
+                    AND ts.field_name = 'originalQuestion'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.6-drop-sqlbookmark-original-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="original_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_sql_bookmark" columnName="original_question"/>
+    </changeSet>
+
+</databaseChangeLog>

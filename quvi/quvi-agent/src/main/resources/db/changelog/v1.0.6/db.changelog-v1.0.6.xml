@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 원격 디렉토리(quvi#11558 조각 12b): 서버의 항상 승인받기 패턴. -->
+    <include file="db/changelog/v1.0.6/001-create-always-ask-pattern.xml"/>
+</databaseChangeLog>

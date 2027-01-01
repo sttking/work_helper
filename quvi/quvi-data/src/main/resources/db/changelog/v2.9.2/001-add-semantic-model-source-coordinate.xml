@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        semantic model 에 소스 좌표를 넣는다. model 을 구분하는 것은 이제
+        (소스, database, schema, table) 넷이다.
+
+        좌표는 연결이 아니라 **binding**(quvi_universe_source)이다. model 은 version 을 타고
+        Universe 에 속하므로 binding 을 가리키면 "자기 Universe 가 안 묶은 소스를 가리키는 model" 이
+        구조적으로 생기지 않는다. 연결을 직접 들면 그 검증을 app 이 따로 해야 한다.
+
+        anchor 가 아니라 좌표다 — model 의 anchor 는 version_id 이고 삭제도 version 을 타고 돈다
+        (SlVersionDeletionService). 그래서 FK 를 걸지 않는다: 부모를 하나 더 만들면 binding 삭제
+        경로에 자식 정리 의무가 새로 생기는데, binding 행은 애초에 삭제되지 않는다(ADR 0087 D10 —
+        행의 존재는 불변).
+
+        이름공간이 둘로 갈린다:
+          물리 유일성  (version_id, universe_source_id, table_name)  ← 소스로 한정
+          논리 유일성  (version_id, name)                            ← v1.6.0/008 을 되돌린다
+
+        논리 유일성이 필요한 이유는 name 이 agent 가 쓰는 평평한 핸들이기 때문이다 — 소스가 둘이면
+        물리명은 겹칠 수 있어도 핸들은 겹치면 안 된다.
+    -->
+
+    <changeSet id="v2.9.2-add-universe-source-id-quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_model" columnName="universe_source_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_model">
+            <column name="universe_source_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        백필 — version 의 Universe 가 든 DB binding 이 답이다. v2.9.0 이 각 연결을 소스 하나짜리
+        Universe 로 감쌌고(1:1) 같은 changelog 가 quvi_layer_version.universe_id 를 채웠으므로,
+        여기서 layer_version.db_connection_id 를 다시 읽을 필요가 없다 — 그 컬럼은 A-P2b 가 걷는다.
+    -->
+    <changeSet id="v2.9.2-backfill-universe-source-id-quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_semantic_model WHERE universe_source_id IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_semantic_model
+               SET universe_source_id = (SELECT MIN(us.universe_source_id)
+                                           FROM quvi_universe_source us
+                                           JOIN quvi_layer_version lv
+                                             ON lv.universe_id = us.universe_id
+                                          WHERE lv.version_id = quvi_semantic_model.version_id
+                                            AND us.source_kind = 'DB')
+             WHERE universe_source_id IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.2-not-null-universe-source-id-quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_semantic_model WHERE universe_source_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_semantic_model"
+                              columnName="universe_source_id"
+                              columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.9.2-drop-uq_semantic_model_version_table_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_semantic_model"
+                                    constraintName="uq_semantic_model_version_table_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_semantic_model"
+                              constraintName="uq_semantic_model_version_table_name"/>
+    </changeSet>
+
+    <changeSet id="v2.9.2-add-uq_quvi_semantic_model_version_id_universe_source_id_table_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_semantic_model"
+                                         constraintName="uq_quvi_semantic_model_version_id_universe_source_id_table_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_model"
+                             columnNames="version_id, universe_source_id, table_name"
+                             constraintName="uq_quvi_semantic_model_version_id_universe_source_id_table_name"/>
+    </changeSet>
+
+    <!--
+        논리 유일성 복원. 기존 배포에 (version_id, name) 중복이 있으면 여기서 멈춘다(HALT) —
+        MARK_RAN 으로 넘기면 제약이 조용히 빠진 채 초록으로 보이고, 그 상태의 name 은 agent 가
+        쓰는 핸들로서 이미 깨져 있다. 멈추면 운영자가 wrapping 이름을 고쳐 다시 올린다.
+        (오늘 물리명이 version 안에서 유일했고 name 기본값이 table_name 이므로, 걸리는 것은
+        운영자가 직접 붙인 wrapping 이름끼리 겹친 경우뿐이다.)
+    -->
+    <changeSet id="v2.9.2-guard-duplicate-logical-model-names" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_semantic_model 에 (version_id, name) 중복이 있어 논리 유일 제약을 세울 수 없다. 겹치는 model 의 wrapping 이름을 서로 다르게 고친 뒤 다시 기동할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (SELECT version_id, name
+                                        FROM quvi_semantic_model
+                                       GROUP BY version_id, name
+                                      HAVING COUNT(*) > 1) dup
+            </sqlCheck>
+        </preConditions>
+        <!-- 판정만 하는 changeset — 다음 changeset 의 제약 추가가 raw 제약위반으로 터지는 대신
+             무엇을 고쳐야 하는지 말하고 멈추게 한다. -->
+        <sql>SELECT 1 FROM quvi_semantic_model WHERE 1 = 0</sql>
+    </changeSet>
+
+    <changeSet id="v2.9.2-add-uq_quvi_semantic_model_version_id_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_semantic_model"
+                                         constraintName="uq_quvi_semantic_model_version_id_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_model"
+                             columnNames="version_id, name"
+                             constraintName="uq_quvi_semantic_model_version_id_name"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pipeline 숫자 칸의 넘침 정책이 반올림한·NULL 로 둔 값이 든 레코드 수 — 실행과 Stream 마다의 실행 결과 행 컬럼이다(DL-I20). 걸러짐·격리와
+     따로 센다. NULL 은 넘침 정책이 생기기 전의 실행이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.3.4-add-quvi_pipeline_run-rows_rounded" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run"/>
+                <not><columnExists tableName="quvi_pipeline_run" columnName="rows_rounded"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run">
+            <column name="rows_rounded" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run" columnName="rows_rounded"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.4-add-quvi_pipeline_run-rows_nulled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run"/>
+                <not><columnExists tableName="quvi_pipeline_run" columnName="rows_nulled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run">
+            <column name="rows_nulled" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run" columnName="rows_nulled"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.4-add-quvi_pipeline_run_stream-rows_rounded" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run_stream"/>
+                <not><columnExists tableName="quvi_pipeline_run_stream" columnName="rows_rounded"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run_stream">
+            <column name="rows_rounded" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run_stream" columnName="rows_rounded"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.4-add-quvi_pipeline_run_stream-rows_nulled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run_stream"/>
+                <not><columnExists tableName="quvi_pipeline_run_stream" columnName="rows_nulled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run_stream">
+            <column name="rows_nulled" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run_stream" columnName="rows_nulled"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

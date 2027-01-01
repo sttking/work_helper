@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PipelineNodeType 에서 제거됐지만 정리 changeset 이 누락된 node_type 잔존 행 정리.
+
+        배경: quvi_node_config.node_type 은 @Enumerated(STRING) 컬럼이라, enum 에서 값을 빼면
+        DefaultNodeConfigSeeder 는 더 이상 seed 하지 않지만 기존 배포의 잔존 행은 남는다.
+        그 상태로 findBySettingId 가 로드되면 역직렬화 예외(No enum constant)로 기동/조회가 깨진다.
+        v1.10.5/001(SL_MANAGER), v1.10.5/002(ANALYZE_FAILURE·CONTEXT_SUMMARY) 와 동일 성격의
+        '제거된 노드' 정리이며, 아래 두 건은 그 규약이 누락된 채 enum 만 제거된 케이스다.
+
+        - YAJA_GAP_FILL / YAJA_TIMEOUT_CAPTURE
+          yaja view 도입(commit 8e97e7da8)에서 두 노드를 enum(quvi + web_quvi)에서 제거했으나
+          대응 정리 changeset 이 없어 배포처에서 실제로 역직렬화 에러가 발생했다.
+        - ANSWER_EVALUATOR
+          2026-05-28 하루 사이에 추가(03433ac14)→제거(816ab7465)됐다. 그 사이 기동한 환경만
+          seed 됐을 수 있는 좁은 창이지만, 남아 있으면 동일한 예외를 낸다.
+
+        멱등: 대상 행이 없어도 무해.
+    -->
+
+    <changeSet id="v2.5.7-cleanup-node_config-removed-node-types" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_node_config WHERE node_type IN ('YAJA_GAP_FILL', 'YAJA_TIMEOUT_CAPTURE', 'ANSWER_EVALUATOR')</sql>
+    </changeSet>
+
+</databaseChangeLog>

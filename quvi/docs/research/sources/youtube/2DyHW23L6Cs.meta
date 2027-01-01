@@ -1,0 +1,7 @@
+{
+  "title": "Knowledge Graphs \\u0026 GraphRAG: Techniques for Building Effective GenAI Applications: Zach Blumenthal",
+  "channel": "AI Engineer",
+  "upload_date": "2024-11-01T12:46:06-07:00",
+  "description": "RAG \\u0026 LLM Frameworks: Learn about practical graph design patterns and retrieval strategies to more effectively customize GenAI for real-world applications. While GenAI offers great potential, it faces challenges with hallucination and lack of domain knowledge. Graph-powered retrieval augmented generation (GraphRAG) helps overcome these challenges by integrating vector search with knowledge graphs and data science techniques to improve context, semantic understanding, and personalization while facilitating real-time updates. You'll receive detailed coded examples to begin your journey with GenAI and graphs, leaving with practical skills to apply immediately to your own projects.\\n\\nPrerequisites: This is a hands-on workshop where you can follow along with Jupyter notebooks in Colab. We will provide links to notebooks at the beginning of the workshop. To follow along please:\\n\\nBring your laptop\\nCreate a Google account ahead of time if you don’t have one already so you can run Colab notebooks.\\n[Prefered] Bring a working openAI API key. We will provide a key for those that do not have one yet. To make a new key, create an OpenAI account or sign in. Next, navigate to the API key page and \\",
+  "url": "https://www.youtube.com/watch?v=2DyHW23L6Cs"
+}

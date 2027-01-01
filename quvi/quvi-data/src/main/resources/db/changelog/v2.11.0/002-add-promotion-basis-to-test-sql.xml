@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        gold 케이스가 어디서 왔는지 (ADR 0126 — 승급은 근거를 남긴다).
+
+        지금까지 등록 경로는 넷(직접 저작 · gold dig · 검수 승인 · 검수 승인 + SQL 편집)인데
+        등록된 뒤에는 넷이 구분되지 않았다. 사람 단계가 고무도장인지 재는 계기가 이 컬럼이다.
+
+        <b>요청 본문에서 오지 않는다</b> — 등록을 부르는 코드가 정한다. 호출자가 실어 보낼 수
+        있으면 "검수를 거쳤다"고 자칭하는 행이 생긴다.
+
+        NULL 은 값이 아니라 이 컬럼이 생기기 전의 행이다 — 백필하지 않는다. 그 행들의 출처는
+        기록이 없어 모르는 것이고, AUTHORED 로 채우면 모른다는 사실이 사라진다.
+
+        길이 30: TEXT 가 아니라 짧은 enum 이라 quvi_text_store 로 가지 않는다.
+    -->
+
+    <changeSet id="v2.11.0-add-promotion-basis-to-test-sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_test_sql" columnName="promotion_basis"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="promotion_basis" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_sql" columnName="promotion_basis"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

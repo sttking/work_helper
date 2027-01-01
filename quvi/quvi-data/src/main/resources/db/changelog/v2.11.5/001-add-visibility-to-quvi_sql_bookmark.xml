@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        저장 SQL 의 가시성 축 — 개인 것인가, 범위 전체가 함께 쓰는 것인가.
+
+        백필하지 않는다: NULL 은 결측이 아니라 PERSONAL 이다. 이 축이 생기기 전 행은 전부 개인
+        것이었고, 읽는 쪽(SqlBookmark#resolveVisibility)이 그렇게 해석한다. 내릴 때도 NULL 로
+        돌아가므로 "개인" 의 표현은 끝까지 하나다 — 두 값이 같은 뜻을 갖게 되면 조회 조건도 둘이 된다.
+    -->
+
+    <changeSet id="v2.11.5-add-visibility-to-quvi_sql_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="visibility"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <!-- 'UNIVERSE' 면 그 범위 전원에게 보인다. NULL 이면 소유자만 -->
+            <column name="visibility" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="visibility"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

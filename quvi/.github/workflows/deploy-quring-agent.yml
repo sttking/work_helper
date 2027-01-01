@@ -1,0 +1,32 @@
+name: Build & Deploy quring-agent to GHCR
+
+# quring-agent alone, in a run and a queue of its own. Its build is the longest here; in deploy.yml every other image waited
+# for it, and it for them: control-plane takes a digest only from a run that succeeded as a whole, and one queue serves one run at
+# a time. Runs on every push without a `paths` filter, for the reason deploy-quring-web.yml gives.
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/v*'
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.vscode/**'
+  workflow_dispatch:
+
+# The queue rules are deploy.yml's (see there), in a group of its own.
+concurrency:
+  group: deploy-quring-agent-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/build-images.yml
+    with:
+      image: quvi-agent
+      parts: '[1,2]'

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- text_store 에서 자기 자리로 옮기는 값 넷(DL-I20).
+     - Prospector 의 Universe 기본값과 Drift Watch 설정은 그 Universe 하나에 딸린 값이라 quvi_universe_config 의 컬럼이다(3행).
+       켬은 디스패처가 켜진 Universe 를 고르는 조건이라 따로 컬럼으로 두고(Universe 설정의 다른 켬과 같이 INT 0/1, null 은 꺼짐),
+       Prospector 의 나머지 항목 JSON 에는 싣지 않는다. Drift Watch 의 감지 결과(state)는 쌓이는 본문이라 text_store 에 남는다.
+     - Resources Version·Users Version 에서 항목마다의 마지막 건을 가리키는 표시는 그 항목의 쓰기들이 이름이 가장 큰 건 하나로
+       가려야 하므로(이름이 더 큰 건으로만 옮기는 한 문장) 자기 table 이다. 사슬을 지우지 않으므로 이 행도 지우지 않는다. 항목 key
+       대신 그 sha256 이 key 다 — 옛 칸의 이름이 그것뿐이다.
+     - 메일 통로의 SMTP 설정과 Anomaly Watch 의 배포 하한은 배포에 한 벌이라 Universe 설정의 배포 행(universe_id = 0) 컬럼이다.
+       JSON 한 칸이고 쓰기 전에 byte 길이를 잰다.
+     앞의 둘은 Universe 해체가 설정 행과 함께 지운다. 옛 칸은 기동 보정이 옮기고 지운다(ProspectorSettingColumnsMigration,
+     DriftWatchSettingColumnsMigration, VersionItemLatestTableMigration, DeploymentSettingsColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-prospector_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="prospector_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="prospector_enabled" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="prospector_enabled"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-prospector_settings" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="prospector_settings"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="prospector_settings" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="prospector_settings"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-drift_watch_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="drift_watch_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="drift_watch_enabled" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="drift_watch_enabled"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-drift_watch_disabled_sources" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="drift_watch_disabled_sources"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="drift_watch_disabled_sources" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="drift_watch_disabled_sources"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-drift_watch_turned_on_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="drift_watch_turned_on_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="drift_watch_turned_on_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="drift_watch_turned_on_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi-version-item-latest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_version_item_latest"/></not>
+        </preConditions>
+        <createTable tableName="quvi_version_item_latest">
+            <column name="version_chain" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="item_hash" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="entry_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_version_item_latest" columnNames="version_chain, item_hash"
+                       constraintName="pk_quvi_version_item_latest"/>
+        <rollback>
+            <dropTable tableName="quvi_version_item_latest"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-notification_mail_relay" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="notification_mail_relay"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="notification_mail_relay" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="notification_mail_relay"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-anomaly_floor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="anomaly_floor"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="anomaly_floor" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="anomaly_floor"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

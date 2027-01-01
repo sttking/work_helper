@@ -1,0 +1,10 @@
+# Robust Active Learning for Few-Shot Example Selection in Text-to-SQL
+
+**Source** arXiv preprint · 2026-06-08 · [original](https://arxiv.org/abs/2606.10125) · Arash Pourhabib (affiliation not specified on arXiv page)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Few-shot example retrieval is the dominant paradigm for grounding LLMs in domain-specific text-to-SQL systems, but the *quality* of the annotated example bank directly governs accuracy and expert annotation is excessively costly. This paper formalizes **the problem of choosing which examples to have an expert label** as a **constrained experimental design** problem on the intrinsic low-dimensional manifold of semantic query embeddings. Unlike standard active learning, this setting has three difficulties simultaneously: (1) **heteroscedasticity**, where annotation reliability differs per query, (2) a **partition matroid constraint** that enforces spatial diversity across semantic topics, and (3) **misspecification**, in that the true covariance of the embedding space is unknown. To solve this, it proposes a **stratified greedy algorithm** that maximizes a **heteroscedastic mutual information** objective, and proves that this objective stays submodular and approximately monotonic on the manifold, obtaining a constant-factor approximation guarantee. It further shows via a spectral bound that when the assumed surrogate kernel deviates from the true data-generating process, the guarantee degrades *gracefully rather than catastrophically*. Experiments show that the proposed strategy greatly reduces labeling effort while keeping text-to-SQL retrieval accuracy high.
+
+## Progression
+- **peer** [Learning Metadata-Agnostic Representations for Text-to-SQL In-Context Example Selection](241017_MARLO_Metadata_Agnostic_Representations_Text_to_SQL_ICL_Example_Selection.md) · 241017 · [Solid-SQL: Enhanced Schema-linking based In-context Learning for Robust Text-to-SQL](241217_Solid_SQL_Enhanced_Schema_Linking_ICL_Robust_Text_to_SQL.md) · 241217

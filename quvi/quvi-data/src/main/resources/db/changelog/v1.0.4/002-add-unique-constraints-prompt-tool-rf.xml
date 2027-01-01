@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        중복 정리 이후 unique constraint 추가.
+        Oracle NULL 동작상 (version_id IS NULL)인 row끼리는 중복으로 간주되지 않으므로 주의.
+        → system default의 경우 동일 이름 여러 row가 생성될 가능성 잔존. 완전 차단은 application-level validation에서.
+    -->
+
+    <changeSet id="v1.0.4-uq-prompt-version-name-desc-status" author="claude">
+        <addUniqueConstraint tableName="quvi_prompt"
+                             columnNames="version_id, prompt_name, description, status"
+                             constraintName="uq_prompt_ver_name_desc_status"/>
+    </changeSet>
+
+    <changeSet id="v1.0.4-uq-tool-version-name-status" author="claude">
+        <addUniqueConstraint tableName="quvi_tool"
+                             columnNames="version_id, tool_name, status"
+                             constraintName="uq_tool_ver_name_status"/>
+    </changeSet>
+
+    <changeSet id="v1.0.4-uq-response-format-version-name-status" author="claude">
+        <addUniqueConstraint tableName="quvi_response_format"
+                             columnNames="version_id, format_name, status"
+                             constraintName="uq_rf_ver_name_status"/>
+    </changeSet>
+
+</databaseChangeLog>

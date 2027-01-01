@@ -1,0 +1,13 @@
+.git
+**/*.log
+**/.idea
+**/.vscode
+**/target/
+**/node_modules/
+**/logs/
+**/*.jar
+# 프론트엔드 빌드 산출물 — Dockerfile 의 frontend-build stage 가 매 빌드마다 새로 생성.
+# 로컬 stale dist 가 build context 로 들어와 새 산출물과 섞이는 것 방지.
+**/static/chat-js/dist/
+**/static/js/dist/
+**/frontend/dist/

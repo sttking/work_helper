@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="quring_update_channel">App updates</string>
+  <string name="quring_updated">%1$s was updated to version %2$s</string>
+</resources>

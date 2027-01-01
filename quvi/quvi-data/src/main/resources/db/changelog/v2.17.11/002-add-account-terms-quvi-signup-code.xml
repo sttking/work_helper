@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Signup Code 가 그 코드로 서는 계정에 넘겨주는 조건 — 계정의 만료 시각과 발급 사유. 코드 자신의 만료(expires_at)와
+        다른 값이다: 그쪽은 코드가 언제까지 쓰이나, 이쪽은 그 코드로 선 계정이 언제까지 들어오나.
+    -->
+    <changeSet id="v2.17.11-add-signup-code-account-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_signup_code" columnName="account_expires_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_signup_code">
+            <column name="account_expires_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_signup_code" columnName="account_expires_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.11-add-signup-code-issue-reason" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_signup_code" columnName="issue_reason"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_signup_code">
+            <column name="issue_reason" type="VARCHAR(1000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_signup_code" columnName="issue_reason"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

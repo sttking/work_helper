@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        safe SQL pool 유사도 blocking 재설계 (ADR 0050, spec yaja_and_predict_timeout §2).
+        은퇴하는 합성 pool(quvi_yaja_sql_pool: template 결합·db_connection_id 부재·1:1 실행기록)을
+        대체하는 pool 3종 + 이력 2종:
+
+          quvi_yaja_safe_pool        — 안전 확립된 물리 SQL (연결 단위 직접 보유)
+          quvi_yaja_safe_verification— safe pool 재검증 이력 (1:N, Q-019)
+          quvi_yaja_candidate_pool   — 라이브 통과·미확립 (야간 실측 승격 대상, Q-018)
+          quvi_yaja_blocked_pool     — BLOCK 된 물리 SQL (튜닝 큐, Q-023)
+          quvi_yaja_tuning_attempt   — blocked 항목 튜닝 시도 trace (1:N, Q-024)
+
+        물리/튜닝본 SQL 은 컬럼 매핑 금지 → quvi_text_store 분할 저장(YAJA_SAFE_POOL /
+        YAJA_CANDIDATE_POOL / YAJA_BLOCKED_POOL / YAJA_TUNING_ATTEMPT). safe_verification 은 SQL 미보유.
+
+        참조무결성·cascade 는 app(Java) 단일 소유: 신규 FK 는 onDelete 생략
+        (= NO ACTION) + context="with-fk"(no-fk 배포 토글 대비). 부모 삭제 시 자식 정리는
+        YajaConnectionCleanupService 등에서 명시 ANSI delete(text_store 포함).
+
+        은퇴 대상 테이블은 이 changeset 에서 drop 하지 않는다(배포 데이터 보존 — 코드만 은퇴).
+    -->
+
+    <!-- ── Sequences ──────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.0-seq-seq_quvi_yaja_safe_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_safe_pool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_safe_pool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-seq-seq_quvi_yaja_safe_verification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_safe_verification"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_safe_verification" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-seq-seq_quvi_yaja_candidate_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_candidate_pool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_candidate_pool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-seq-seq_quvi_yaja_blocked_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_blocked_pool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_blocked_pool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-seq-seq_quvi_yaja_tuning_attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_tuning_attempt"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_tuning_attempt" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- ── Tables ─────────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.0-table-quvi_yaja_safe_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_safe_pool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_safe_pool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_safe_pool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_via" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_verified_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.5.0-table-quvi_yaja_safe_verification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_safe_verification"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_safe_verification">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_safe_verification">
+                <constraints nullable="false"/>
+            </column>
+            <column name="safe_pool_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="verified_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_time_ms" type="BIGINT"/>
+            <column name="plan_source" type="VARCHAR(20)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.5.0-table-quvi_yaja_candidate_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_candidate_pool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_candidate_pool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_candidate_pool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="live_execution_time_ms" type="BIGINT"/>
+            <column name="first_passed_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.5.0-table-quvi_yaja_blocked_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_blocked_pool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_blocked_pool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_blocked_pool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurrence_count" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(24)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="blocked_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.5.0-table-quvi_yaja_tuning_attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_tuning_attempt"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_tuning_attempt">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_tuning_attempt">
+                <constraints nullable="false"/>
+            </column>
+            <column name="blocked_pool_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attempted_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="outcome" type="VARCHAR(24)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_time_ms" type="BIGINT"/>
+            <column name="note" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ── Primary Keys ───────────────────────────────────────── -->
+
+    <changeSet id="v2.5.0-pk-quvi_yaja_safe_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_safe_pool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_safe_pool" columnNames="id"
+                       constraintName="pk_quvi_yaja_safe_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-pk-quvi_yaja_safe_verification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_safe_verification"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_safe_verification" columnNames="id"
+                       constraintName="pk_quvi_yaja_safe_verification"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-pk-quvi_yaja_candidate_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_candidate_pool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_candidate_pool" columnNames="id"
+                       constraintName="pk_quvi_yaja_candidate_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-pk-quvi_yaja_blocked_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_blocked_pool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_blocked_pool" columnNames="id"
+                       constraintName="pk_quvi_yaja_blocked_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-pk-quvi_yaja_tuning_attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_tuning_attempt"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_tuning_attempt" columnNames="id"
+                       constraintName="pk_quvi_yaja_tuning_attempt"/>
+    </changeSet>
+
+    <!-- ── Unique (연결 내 물리 SQL 정확-일치 dedup) ──────────── -->
+
+    <changeSet id="v2.5.0-uq-quvi_yaja_safe_pool_conn_hash" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_yaja_safe_pool" constraintName="uq_yaja_safe_pool_conn_hash"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_yaja_safe_pool" columnNames="db_connection_id, sql_hash"
+                             constraintName="uq_yaja_safe_pool_conn_hash"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-uq-quvi_yaja_candidate_pool_conn_hash" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_yaja_candidate_pool" constraintName="uq_yaja_candidate_pool_conn_hash"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_yaja_candidate_pool" columnNames="db_connection_id, sql_hash"
+                             constraintName="uq_yaja_candidate_pool_conn_hash"/>
+    </changeSet>
+
+    <changeSet id="v2.5.0-uq-quvi_yaja_blocked_pool_conn_hash" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_yaja_blocked_pool" constraintName="uq_yaja_blocked_pool_conn_hash"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_yaja_blocked_pool" columnNames="db_connection_id, sql_hash"
+                             constraintName="uq_yaja_blocked_pool_conn_hash"/>
+    </changeSet>
+
+    <!-- ── Indexes ────────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.0-idx-quvi_yaja_safe_pool_verify" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_safe_pool_verify"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_safe_pool_verify" tableName="quvi_yaja_safe_pool">
+            <column name="db_connection_id"/>
+            <column name="last_verified_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.5.0-idx-quvi_yaja_safe_verification_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_safe_verification_pool"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_safe_verification_pool" tableName="quvi_yaja_safe_verification">
+            <column name="safe_pool_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.5.0-idx-quvi_yaja_blocked_pool_status" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_blocked_pool_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_blocked_pool_status" tableName="quvi_yaja_blocked_pool">
+            <column name="db_connection_id"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.5.0-idx-quvi_yaja_tuning_attempt_blocked" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_tuning_attempt_blocked"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_tuning_attempt_blocked" tableName="quvi_yaja_tuning_attempt">
+            <column name="blocked_pool_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ── Foreign Keys (context="with-fk", onDelete 생략 = NO ACTION; app cascade) ── -->
+
+    <changeSet context="with-fk" id="v2.5.0-fk-fk_yaja_safe_pool_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_safe_pool_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_safe_pool" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_safe_pool_db_connection"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.5.0-fk-fk_yaja_candidate_pool_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_candidate_pool_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_candidate_pool" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_candidate_pool_db_connection"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.5.0-fk-fk_yaja_blocked_pool_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_blocked_pool_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_blocked_pool" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_blocked_pool_db_connection"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.5.0-fk-fk_yaja_safe_verification_safe_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_safe_verification_safe_pool"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_safe_verification" baseColumnNames="safe_pool_id"
+            referencedTableName="quvi_yaja_safe_pool" referencedColumnNames="id"
+            constraintName="fk_yaja_safe_verification_safe_pool"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.5.0-fk-fk_yaja_tuning_attempt_blocked_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_tuning_attempt_blocked_pool"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_tuning_attempt" baseColumnNames="blocked_pool_id"
+            referencedTableName="quvi_yaja_blocked_pool" referencedColumnNames="id"
+            constraintName="fk_yaja_tuning_attempt_blocked_pool"/>
+    </changeSet>
+
+</databaseChangeLog>

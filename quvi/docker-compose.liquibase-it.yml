@@ -1,0 +1,81 @@
+# Liquibase changelog 검증 — dialect별 DB 컨테이너 + Maven 러너를 한 compose 네트워크에 띄워
+# 내부에서만 연결한다(Testcontainers/소켓 마운트 없음). build.sh 의 quvi-integration-test 패턴과 동일.
+#
+# 러너(quvi-runner)는 고정 DB 를 안 가짐 — script/db_validation/test_liquibase.sh 가 dialect 별로
+# 해당 DB 서비스를 띄우고 `run -e DB_URL=...` 로 주입한다(`script/db_validation/test_liquibase.sh`). 그래서 dialect 추가 = DB 서비스만 추가.
+#
+# ⚠️ name: 으로 메인 docker-compose.yml(기본 프로젝트명 = 디렉토리명 'quvi')과 프로젝트를 분리한다.
+# 안 그러면 down/--remove-orphans 가 같은 'quvi' 프로젝트의 dev quvi/web-quvi 컨테이너를 죽인다.
+name: quvi-liquibase-it
+
+services:
+  # ───────────────── DB 서비스 (dialect별) ─────────────────
+  # PostgreSQL (빈 DB — quvi 가 changelog 로 전 테이블 생성)
+  lqit-pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d testdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [lqit-net]
+
+  # MySQL
+  lqit-mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpw
+      MYSQL_ROOT_PASSWORD: rootpw
+    healthcheck:
+      # testdb/testuser 가 실제 준비된 뒤에만 통과 (init 중 temp 서버 오탐 방지)
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -utestuser -ptestpw -e 'SELECT 1' testdb"]
+      interval: 4s
+      timeout: 4s
+      retries: 40
+    networks: [lqit-net]
+
+  # Oracle (gvenzl/oracle-free — 이미지 ~2GB, 기동 분 단위. HEALTHCHECK 내장)
+  lqit-oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: testpw
+      APP_USER: testuser
+      APP_USER_PASSWORD: testpw
+    networks: [lqit-net]
+
+  # MSSQL (mssql/server:2022 — 이미지 DB 자동 생성 env 가 없어 healthcheck 가 testdb 를 멱등 생성한다.
+  # 로그인은 sa 라 test_liquibase.sh 가 러너에 DB_USER/DB_PASS 를 주입한다. 최소 메모리 2GB.)
+  lqit-mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Testpw#12345"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q \"IF DB_ID('testdb') IS NULL CREATE DATABASE testdb\""]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [lqit-net]
+
+  # ───────────────── 러너 (모듈별, DB 는 test_liquibase.sh 가 -e DB_URL 로 주입) ─────────────────
+  quvi-runner:
+    build:
+      context: .
+      dockerfile: quvi-data/Dockerfile.test   # quvi 빌드 (IT 러너 공용 이미지)
+      args:
+        MAVEN_MIRROR: ${MAVEN_MIRROR:-}   # CI 러너의 Maven 캐시
+    command: ["/bin/bash", "-c", "mvn verify -P liquibase-it -B"]
+    volumes: [lqit-target:/quvi/target]   # dialect·FK leg 마다 다시 컴파일하지 않는다. down -v 가 지운다
+    networks: [lqit-net]
+
+volumes:
+  lqit-target:
+
+networks:
+  lqit-net:

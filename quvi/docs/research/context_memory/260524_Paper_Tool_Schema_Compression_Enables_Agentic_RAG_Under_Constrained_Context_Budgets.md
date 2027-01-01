@@ -1,0 +1,15 @@
+# Tool-Schema Compression Enables Agentic RAG Under Constrained Context Budgets
+
+**Source** arXiv preprint · 2026-05-24 · [original](https://arxiv.org/abs/2605.26165) · Furkan Sakizli (Independent Researcher)
+**Difficulty** L2 · **Verdict** CORE
+- **Code**: https://github.com/SKZL-AI/tscg
+
+## Abstract
+
+Agentic RAG systems equip an LLM with tens to hundreds of tool definitions, and a resource conflict arises in which these tool schemas equally erode the context window needed for retrieval-augmented generation. This paper is the first systematic study of this tool-context tradeoff, evaluating 14 local models from 1.5B to 32B plus one frontier API model across three context budgets (8K/16K/32K) with 28 tool definitions, over a total of 6,566 controlled API calls. Applying TSCG conservative-profile compression (44–50% schema-token savings) produces an observed **binary enablement effect**: at 8K, JSON-schema tool definitions completely overflow the context window and yield near-zero EM (2.6% average), but the compressed schema restores RAG capability, showing an average +20.5 pp exact-match improvement across 8 models (+24.7 pp on the 6 models that showed full enablement). At 32K, where both formats fit, 4 of 5 models show delta ≤ 1 pp, confirming that this effect is purely budget-driven. External validation on HotpotQA (50 multi-hop questions) likewise shows +48 pp EM in the same overflow scenario. The frontier scaling experiment proves that JSON schema overflows at about 494 tools, whereas the compressed schema still works at over 800 tools.
+
+## Progression
+- **next** [Control Under Compression: Reliability Frontiers for Tool-Using Agents](260802_Paper_Control_Under_Compression_Reliability_Frontiers_For_Tool_Using_Agents.md) · 260802 — compression target widened from tool schemas to the whole persistent control surface
+- **rival** [DOCSCHISEL: Adaptive Tool Documentation Optimization Framework for LLM Agents](../agent_engineering/260810_Paper_DocsChisel_Adaptive_Tool_Documentation_Optimization_Framework_For_LLM_Agents.md) · 260810 — docs as fixed-and-to-be-trimmed vs. docs as a per-setting adaptive artifact
+- **peer** [ContextBudget: Budget-Aware Context Management for Long-Horizon Search Agents](260402_ContextBudget_Budget_Aware_Context_Management_Long_Horizon_Search_Agents.md) · 260402 · [Developing Adaptive Context Compression Techniques for Large Language Models in Long-Running Interactions](260331_Developing_Adaptive_Context_Compression_LLMs_Long_Running_Interactions.md) · 260331
+- **see also** [Principled Context Engineering for RAG: Statistical Guarantees via Conformal Prediction](251122_Principled_Context_Engineering_RAG_Conformal_Prediction.md) · 251122 · [KACE: Knowledge-Adaptive Context Engineering for Mathematical Reasoning](260530_Paper_KACE_Knowledge_Adaptive_Context_Engineering_For_Mathematical_Reasoning.md) · 260530 · [Decision-Aware Memory Cards: Counterfactual-Inspired Context Selection and Compression for Tool-Using LLM Agents](260606_Paper_Decision_Aware_Memory_Cards_Counterfactual_Inspired_Context_Selection_Compression.md) · 260606

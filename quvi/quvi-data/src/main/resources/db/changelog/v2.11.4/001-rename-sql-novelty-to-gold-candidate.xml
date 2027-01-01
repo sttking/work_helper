@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        sql_novelty → gold_digging 개명의 저장 층 (ADR 0131).
+
+        ⚠️ 이 파일은 expand 만 한다 — 옛 컬럼(novelty_verdict·matched_test_id·verdict_reason)은
+        그대로 둔다. 판정 노드가 아직 살아 있어서 거기에 쓰고, 이 파일만 배포된 상태도 성립해야
+        한다. 빼는 것은 배선이 교체된 뒤 003 이 한다.
+
+        옛 verdict 두 칸이 새 칸 하나로 합쳐진다: MATCHED + matched_test_id → duplicate_of_test_id,
+        NOVEL → null. 즉 "중복이면 그 상대를 든다, 아니면 비어 있다" 하나로 읽힌다.
+        duplicate_score 는 backfill 하지 않는다 — 옛 판정은 LLM 이라 점수라는 것이 없었고,
+        지어내면 사후에 임계를 조일 때 근거 없는 값이 분포에 섞인다.
+    -->
+
+    <changeSet id="v2.11.4-rename-quvi_sql_novelty-to-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_novelty"/>
+                <not><tableExists tableName="quvi_gold_candidate"/></not>
+            </and>
+        </preConditions>
+        <renameTable oldTableName="quvi_sql_novelty" newTableName="quvi_gold_candidate"/>
+        <rollback>
+            <renameTable oldTableName="quvi_gold_candidate" newTableName="quvi_sql_novelty"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-add-duplicate-columns-to-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_gold_candidate" columnName="duplicate_of_test_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_gold_candidate">
+            <!-- 닮은 gold 의 quvi_test_sql.id. NULL 이면 후보다 -->
+            <column name="duplicate_of_test_id" type="INT"/>
+            <!-- 가장 닮은 gold 와의 지문 점수. NULL 이면 지문을 못 떴다 -->
+            <column name="duplicate_score" type="DOUBLE"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_gold_candidate" columnName="duplicate_score"/>
+            <dropColumn tableName="quvi_gold_candidate" columnName="duplicate_of_test_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-backfill-duplicate-of-test-id-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_gold_candidate" columnName="duplicate_of_test_id"/>
+                <columnExists tableName="quvi_gold_candidate" columnName="novelty_verdict"/>
+            </and>
+        </preConditions>
+        <sql>
+            UPDATE quvi_gold_candidate
+               SET duplicate_of_test_id = matched_test_id
+             WHERE novelty_verdict = 'MATCHED'
+               AND duplicate_of_test_id IS NULL
+        </sql>
+        <rollback>
+            <sql>UPDATE quvi_gold_candidate SET duplicate_of_test_id = NULL</sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        식별자 개명. renameTable 은 인덱스·PK 의 이름을 따라 바꿔 주지 않으므로 직접 다시 만든다.
+        novelty_verdict 인덱스는 여기서 손대지 않는다 — 그 컬럼과 함께 003 에서 사라진다.
+    -->
+
+    <changeSet id="v2.11.4-rename-pk-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_gold_candidate"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quvi_gold_candidate" constraintName="pk_quvi_sql_novelty"/>
+        <addPrimaryKey tableName="quvi_gold_candidate"
+                       columnNames="workflow_id, stmt_index"
+                       constraintName="pk_quvi_gold_candidate"/>
+        <!--
+            되돌리기는 raw SQL 이다. Liquibase 태그로 쓰면 식별자 규약 검사가 그것을 "새로 만드는
+            이름" 으로 읽는데, 여기서 되살리는 것은 새 이름이 아니라 유산이다.
+        -->
+        <rollback>
+            <sql dbms="mysql,mariadb">ALTER TABLE quvi_gold_candidate DROP PRIMARY KEY</sql>
+            <sql dbms="!mysql,!mariadb">ALTER TABLE quvi_gold_candidate DROP CONSTRAINT pk_quvi_gold_candidate</sql>
+            <sql>
+                ALTER TABLE quvi_gold_candidate
+                ADD CONSTRAINT pk_quvi_sql_novelty PRIMARY KEY (workflow_id, stmt_index)
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-rename-index-quvi_gold_candidate-universe_id-gold_verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_gold_candidate" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict"/>
+        </preConditions>
+        <dropIndex tableName="quvi_gold_candidate" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict"/>
+        <createIndex tableName="quvi_gold_candidate" indexName="idx_quvi_gold_candidate_universe_id_gold_verdict">
+            <column name="universe_id"/>
+            <column name="gold_verdict"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_gold_candidate" indexName="idx_quvi_gold_candidate_universe_id_gold_verdict"/>
+            <sql>
+                CREATE INDEX idx_quvi_sql_novelty_universe_id_gold_verdict
+                ON quvi_gold_candidate (universe_id, gold_verdict)
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-rename-index-quvi_gold_candidate-universe_source_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_gold_candidate" indexName="idx_quvi_sql_novelty_universe_source_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_gold_candidate" indexName="idx_quvi_sql_novelty_universe_source_id"/>
+        <createIndex tableName="quvi_gold_candidate" indexName="idx_quvi_gold_candidate_universe_source_id">
+            <column name="universe_source_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_gold_candidate" indexName="idx_quvi_gold_candidate_universe_source_id"/>
+            <sql>
+                CREATE INDEX idx_quvi_sql_novelty_universe_source_id
+                ON quvi_gold_candidate (universe_source_id)
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-create-index-quvi_gold_candidate-universe_id-duplicate_of_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_gold_candidate_universe_id_duplicate_of_test_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_gold_candidate"
+                     indexName="idx_quvi_gold_candidate_universe_id_duplicate_of_test_id">
+            <column name="universe_id"/>
+            <column name="duplicate_of_test_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_gold_candidate"
+                       indexName="idx_quvi_gold_candidate_universe_id_duplicate_of_test_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

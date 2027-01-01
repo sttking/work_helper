@@ -1,0 +1,7 @@
+{
+  "title": "Judge the Judge: Building LLM Evaluators That Actually Work with GEPA — Mahmoud Mabrouk, Agenta AI",
+  "channel": "AI Engineer",
+  "upload_date": "2026-04-10T03:00:06-07:00",
+  "description": "Miscalibrated evals are worse than no evals. They give false confidence while being, at best, useless. This workshop walks you through building a calibrated LLM-as-a-judge, from capturing ground truth to optimizing with GEPA and assessing the judge. You will leave with an LLM-as-a-judge you can trust to actually improve your app.\\n\\nMahmoud Mabrouk - Co-founder and CEO, Agenta AI\\n\\nMahmoud Mabrouk is the cofounder and CEO of Agenta, an open-source LLMOps platform for building and evaluating LLM applications. He has spent the past 15 years working in machine learning and holds a PhD in applied machine learning for computational biology.\\n\\nResources:\\n- Workshop repo: https://github.com/Agenta-AI/judge-the-judge-talk-2026\\n- GEPA repository: https://github.com/gepa-ai/gepa\\n- GEPA paper: https://arxiv.org/abs/2507.19457\\n- Hamel’s guide for error analysis: https://hamel.dev/blog/posts/field-guide/\\n\\nSocials:\\nhttps://x.com/mmabrouk_\\nhttps://www.linkedin.com/in/mmabrouk2/\\nhttps://agenta.ai\\nhttps://github.com/agenta-ai/agenta",
+  "url": "https://www.youtube.com/watch?v=X4dEHRzBLmc"
+}

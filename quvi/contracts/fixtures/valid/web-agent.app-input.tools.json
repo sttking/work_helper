@@ -1,0 +1,1 @@
+{ "id": "notes", "name": "Notes", "files": { "index.html": "<!doctype html><title>Notes</title>" }, "tools": { "quvi-data": ["ListTables", "GetTableSchema"] } }

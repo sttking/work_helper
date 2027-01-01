@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.9/001-create-sandbox-profile.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        샌드박스 프로필 — System Admin 이 이름 붙여 등록한 컨테이너 환경 하나(이미지와 환경변수). 대화가 하나를 고르면 그 대화의
+        컨테이너가 그 이미지로 뜬다. 고르지 않은 대화는 배포의 기본 이미지다. 앱이 참조 무결성을 쥔다 — FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.9-create-quring-sandbox-profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_sandbox_profile"/></not>
+        </preConditions>
+        <createTable tableName="quring_sandbox_profile">
+            <column name="profile_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_nm" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="image" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_sandbox_profile"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.9-pk-quring-sandbox-profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_sandbox_profile"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_sandbox_profile" columnNames="profile_id"
+                       constraintName="pk_quring_sandbox_profile"/>
+    </changeSet>
+    <!-- 이름은 대화가 고르는 열쇠다 — 둘이 같은 이름을 쥘 수 없다. -->
+    <changeSet id="v1.0.9-idx-quring-sandbox-profile-profile-nm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_sandbox_profile_profile_nm"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_sandbox_profile_profile_nm" tableName="quring_sandbox_profile" unique="true">
+            <column name="profile_nm"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        프로필의 환경변수 한 줄. scope 는 ALWAYS(컨테이너를 만들 때마다) 또는 MIRROR(배포가 패키지 미러를 줄 때만 — 값의 {mirror} 가 그 주소로
+        바뀐다). scope 의 값 집합은 앱이 쥔다.
+    -->
+    <changeSet id="v1.0.9-create-quring-sandbox-profile-env" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_sandbox_profile_env"/></not>
+        </preConditions>
+        <createTable tableName="quring_sandbox_profile_env">
+            <column name="env_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="env_name" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="env_value" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scope" type="VARCHAR(8)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_sandbox_profile_env"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.9-pk-quring-sandbox-profile-env" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_sandbox_profile_env"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_sandbox_profile_env" columnNames="env_id"
+                       constraintName="pk_quring_sandbox_profile_env"/>
+    </changeSet>
+    <changeSet id="v1.0.9-idx-quring-sandbox-profile-env-profile-id-env-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_sandbox_profile_env_profile_id_env_name"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_sandbox_profile_env_profile_id_env_name" tableName="quring_sandbox_profile_env"
+                     unique="true">
+            <column name="profile_id"/>
+            <column name="env_name"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 대화가 고른 프로필. 고르지 않은 대화는 줄이 없다. 대화나 프로필이 지워지면 앱이 이 줄을 함께 지운다. -->
+    <changeSet id="v1.0.9-create-quring-sandbox-profile-choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_sandbox_profile_choice"/></not>
+        </preConditions>
+        <createTable tableName="quring_sandbox_profile_choice">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="profile_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="chosen_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_sandbox_profile_choice"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.9-pk-quring-sandbox-profile-choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_sandbox_profile_choice"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_sandbox_profile_choice" columnNames="session_id"
+                       constraintName="pk_quring_sandbox_profile_choice"/>
+    </changeSet>
+    <!-- 프로필을 지울 때 그것을 고른 대화를 찾는다. -->
+    <changeSet id="v1.0.9-idx-quring-sandbox-profile-choice-profile-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_sandbox_profile_choice_profile_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_sandbox_profile_choice_profile_id" tableName="quring_sandbox_profile_choice">
+            <column name="profile_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

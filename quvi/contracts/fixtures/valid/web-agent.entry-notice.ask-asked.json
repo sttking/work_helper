@@ -1,0 +1,10 @@
+{
+  "type": "notice",
+  "id": "ask-order-7",
+  "level": "info",
+  "code": "ask.asked",
+  "text": "The agent of Kim asks: What does code 7 mean?",
+  "source": "Kim",
+  "detail": "What does code 7 mean?",
+  "at": 1785000300000
+}

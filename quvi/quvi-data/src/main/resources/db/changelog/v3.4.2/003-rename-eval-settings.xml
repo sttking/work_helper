@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Agent Test 의 Universe 설정 컬럼 → Eval (#10905). quvi_universe_config 의 agent_test_global_*·agent_test_retention_*
+        는 eval_global_*·eval_retention_* 로, nl2sql_test_max_batch 는 nl2sql_eval_max_batch 로 개명한다. 이 칸들 위에는 PK·
+        인덱스·FK 가 따로 없다.
+
+        MySQL 의 컬럼 개명(CHANGE)은 NOT NULL 을 지우지만 이 칸들은 모두 NULL 을 허용한다(Universe 가 비우면 배포 값을 따른다).
+    -->
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_tolerance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_tolerance"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_tolerance" newColumnName="eval_global_tolerance" columnDataType="DOUBLE"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_ignore_row_order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_ignore_row_order"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_ignore_row_order" newColumnName="eval_global_ignore_row_order" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_ignore_column_order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_ignore_column_order"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_ignore_column_order" newColumnName="eval_global_ignore_column_order" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_allow_extra_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_allow_extra_column"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_allow_extra_column" newColumnName="eval_global_allow_extra_column" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_allow_wider_range" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_allow_wider_range"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_allow_wider_range" newColumnName="eval_global_allow_wider_range" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_code_label_equivalent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_code_label_equivalent"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_code_label_equivalent" newColumnName="eval_global_code_label_equivalent" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_max_nl2sql_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_max_nl2sql_time_ms"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_max_nl2sql_time_ms" newColumnName="eval_global_max_nl2sql_time_ms" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_max_sql_exec_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_max_sql_exec_time_ms"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_max_sql_exec_time_ms" newColumnName="eval_global_max_sql_exec_time_ms" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_global_max_total_tool_calls" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_global_max_total_tool_calls"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_global_max_total_tool_calls" newColumnName="eval_global_max_total_tool_calls" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_retention_days" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_retention_days"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_retention_days" newColumnName="eval_retention_days" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-eval_retention_max_runs" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_test_retention_max_runs"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="agent_test_retention_max_runs" newColumnName="eval_retention_max_runs" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_universe_config-nl2sql_eval_max_batch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="nl2sql_test_max_batch"/>
+        </preConditions>
+        <renameColumn tableName="quvi_universe_config" oldColumnName="nl2sql_test_max_batch" newColumnName="nl2sql_eval_max_batch" columnDataType="INT"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,16 @@
+/* Copied from web_quvi static/chat-css/chat/responsive.css — the conversation pane on a phone. Modal rules are the Modal part's. */
+
+/* Mobile: < 768px */
+@media (max-width: 767px) {
+  .question-input-area {
+    padding: 0.5rem;
+  }
+}
+
+/* Reduced motion — web_quvi stills the whole chat page; here the pane is the page. */
+@media (prefers-reduced-motion: reduce) {
+  .chat-pane *, .chat-pane *::before, .chat-pane *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

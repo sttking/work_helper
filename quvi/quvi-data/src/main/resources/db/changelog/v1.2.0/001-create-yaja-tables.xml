@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         Sequences
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_metadata"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_metadata" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_template" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_template"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_template" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_sql_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_sql_pool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_sql_pool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_execution_result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_execution_result"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_execution_result" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_unknown_pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_unknown_pattern"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_unknown_pattern" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_yaja_pipeline_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_pipeline_run"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_pipeline_run" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Tables
+         metadata_json / sql_text / placeholders_json / explain_plan_json /
+         error_message / sample_sql 등 길이 가변 텍스트는 quvi_text_store에
+         entity_type='yaja_metadata' 등으로 분할 저장 (CLAUDE.md 규칙).
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-table-quvi_yaja_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_metadata"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_metadata">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_metadata">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="collected_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="SUCCESS">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_message" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_yaja_template" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_template"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_template">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_template">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="signature_key" type="VARCHAR(255)"/>
+            <column name="source" type="VARCHAR(20)" defaultValue="manual">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_yaja_sql_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_sql_pool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_sql_pool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_sql_pool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="template_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="augment_axes_json" type="VARCHAR(4000)"/>
+            <column name="generated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_yaja_execution_result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_execution_result"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_execution_result">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_execution_result">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_pool_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="executed_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="execution_time_ms" type="BIGINT"/>
+            <column name="label" type="SMALLINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_yaja_unknown_pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_unknown_pattern"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_unknown_pattern">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_unknown_pattern">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="signature_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="first_seen_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_seen_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurrence_count" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_yaja_pipeline_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_pipeline_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_pipeline_run">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_pipeline_run">
+                <constraints nullable="false"/>
+            </column>
+            <column name="run_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT"/>
+            <column name="started_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="RUNNING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="metrics_json" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- ============================================================
+         Primary Keys
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_metadata_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_metadata"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_metadata" columnNames="id" constraintName="quvi_yaja_metadata_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_template_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_template"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_template" columnNames="id" constraintName="quvi_yaja_template_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_sql_pool_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_sql_pool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_sql_pool" columnNames="id" constraintName="quvi_yaja_sql_pool_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_execution_result_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_execution_result"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_execution_result" columnNames="id" constraintName="quvi_yaja_execution_result_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_unknown_pattern_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_unknown_pattern"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_unknown_pattern" columnNames="id" constraintName="quvi_yaja_unknown_pattern_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_yaja_pipeline_run_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_pipeline_run"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_pipeline_run" columnNames="id" constraintName="quvi_yaja_pipeline_run_pkey"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Check constraints는 v1.2.0에서 생략 — dialect별 constraint 메타테이블 차이로
+         "이미 존재하면 skip" preCondition이 단일 ANSI SQL로 안 됨. application 로직이 enum 검증.
+         ============================================================ -->
+
+    <!-- ============================================================
+         Foreign Keys
+         ============================================================ -->
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_metadata_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_metadata_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_metadata" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_metadata_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_template_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_template_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_template" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_template_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_sql_pool_template" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_sql_pool_template"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_sql_pool" baseColumnNames="template_id"
+            referencedTableName="quvi_yaja_template" referencedColumnNames="id"
+            constraintName="fk_yaja_sql_pool_template" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_execution_result_sql_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_execution_result_sql_pool"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_execution_result" baseColumnNames="sql_pool_id"
+            referencedTableName="quvi_yaja_sql_pool" referencedColumnNames="id"
+            constraintName="fk_yaja_execution_result_sql_pool" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_unknown_pattern_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_unknown_pattern_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_unknown_pattern" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_unknown_pattern_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_yaja_pipeline_run_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_pipeline_run_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_pipeline_run" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_pipeline_run_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Indexes
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-idx-idx_yaja_metadata_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_metadata_db_connection"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_metadata_db_connection" tableName="quvi_yaja_metadata">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_template_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_template_db_connection"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_template_db_connection" tableName="quvi_yaja_template">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_template_signature" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_template_signature"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_template_signature" tableName="quvi_yaja_template">
+            <column name="signature_key"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_sql_pool_template" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_sql_pool_template"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_sql_pool_template" tableName="quvi_yaja_sql_pool">
+            <column name="template_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_execution_result_sql_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_execution_result_sql_pool"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_execution_result_sql_pool" tableName="quvi_yaja_execution_result">
+            <column name="sql_pool_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_execution_result_label" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_execution_result_label"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_execution_result_label" tableName="quvi_yaja_execution_result">
+            <column name="label"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_unknown_pattern_db_signature" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_unknown_pattern_db_signature"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_unknown_pattern_db_signature" tableName="quvi_yaja_unknown_pattern">
+            <column name="db_connection_id"/>
+            <column name="signature_key"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_pipeline_run_run_id" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_pipeline_run_run_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_pipeline_run_run_id" tableName="quvi_yaja_pipeline_run">
+            <column name="run_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_yaja_pipeline_run_status" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_pipeline_run_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_pipeline_run_status" tableName="quvi_yaja_pipeline_run">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

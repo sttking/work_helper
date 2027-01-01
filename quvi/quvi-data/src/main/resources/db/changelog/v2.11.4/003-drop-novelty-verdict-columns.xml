@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        001 의 contract 짝 (ADR 0131). 배선이 새 칸만 읽게 된 뒤에 옛 칸을 뺀다.
+
+        ⚠️ 이 파일은 배선 교체와 같은 배포에 들어가야 한다 — 앞서 나가면 아직 살아 있는 판정
+        노드가 없는 컬럼에 쓴다.
+
+        verdict_reason 의 LLM 산문은 버린다. 새 어휘로 옮길 수 없는 값이고(판정이 계산이 된
+        지금 "왜" 는 duplicate_score 하나로 끝난다), 남겨 두면 아무도 읽지 않는 칸이 하나 남는다.
+        그래서 이 changeSet 의 rollback 은 컬럼을 되살리되 내용은 되살리지 않는다.
+    -->
+
+    <changeSet id="v2.11.4-drop-index-quvi_gold_candidate-novelty_verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_gold_candidate"
+                         indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict"/>
+        </preConditions>
+        <dropIndex tableName="quvi_gold_candidate"
+                   indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict"/>
+        <rollback>
+            <sql>
+                CREATE INDEX idx_quvi_sql_novelty_universe_id_novelty_verdict
+                ON quvi_gold_candidate (universe_id, novelty_verdict)
+            </sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.4-drop-novelty-verdict-columns-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_gold_candidate" columnName="novelty_verdict"/>
+        </preConditions>
+        <dropColumn tableName="quvi_gold_candidate" columnName="novelty_verdict"/>
+        <dropColumn tableName="quvi_gold_candidate" columnName="matched_test_id"/>
+        <dropColumn tableName="quvi_gold_candidate" columnName="verdict_reason"/>
+        <rollback>
+            <addColumn tableName="quvi_gold_candidate">
+                <column name="novelty_verdict" type="VARCHAR(20)"/>
+                <column name="matched_test_id" type="INT"/>
+                <column name="verdict_reason" type="VARCHAR(2000)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

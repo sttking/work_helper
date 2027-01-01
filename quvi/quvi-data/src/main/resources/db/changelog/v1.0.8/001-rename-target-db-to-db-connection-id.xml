@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ========== 1. quvi_code_mapping: target_db + db_connection_id 병합 ========== -->
+
+    <!-- 1-0a. 기존 db_connection_id FK 제거 (fk_seed_group_db_connection) -->
+    <changeSet id="v1.0.8-code-mapping-drop-fk-seed-group" author="claude" failOnError="false">
+        <!-- no-fk 배포엔 FK 가 없다 — failOnError 만으로는 실패가 "미실행" 으로 남아 기동마다 재시도된다 -->
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_seed_group_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_mapping" constraintName="fk_seed_group_db_connection"/>
+    </changeSet>
+
+    <!-- 1-1. target_db 값을 db_connection_id로 복사 (db_connection_id가 NULL인 경우) -->
+    <changeSet id="v1.0.8-code-mapping-copy-target-db" author="claude">
+        <sql>UPDATE quvi_code_mapping SET db_connection_id = target_db WHERE db_connection_id IS NULL</sql>
+    </changeSet>
+
+    <!-- 1-2. unique constraint 제거 (version_id, target_db, filter_key) -->
+    <changeSet id="v1.0.8-code-mapping-drop-uq-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_code_mapping" constraintName="uq_code_mapping_version"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_code_mapping" constraintName="uq_code_mapping_version"/>
+    </changeSet>
+
+    <!-- 1-3. index 제거 -->
+    <changeSet id="v1.0.8-code-mapping-drop-idx-target-db" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_code_mapping_target_db"/>
+        </preConditions>
+        <dropIndex tableName="quvi_code_mapping" indexName="idx_code_mapping_target_db"/>
+    </changeSet>
+
+    <!-- 1-4. target_db 컬럼 제거 -->
+    <changeSet id="v1.0.8-code-mapping-drop-target-db" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="target_db"/>
+        </preConditions>
+        <dropColumn tableName="quvi_code_mapping" columnName="target_db"/>
+    </changeSet>
+
+    <!-- 1-5. db_connection_id에 NOT NULL 제약 추가 -->
+    <changeSet id="v1.0.8-code-mapping-db-connection-id-not-null" author="claude">
+        <addNotNullConstraint tableName="quvi_code_mapping" columnName="db_connection_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- 1-6. unique constraint 재생성 (version_id, db_connection_id, filter_key) -->
+    <changeSet id="v1.0.8-code-mapping-add-uq-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_code_mapping" constraintName="uq_code_mapping_version"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_mapping"
+            columnNames="version_id, db_connection_id, filter_key"
+            constraintName="uq_code_mapping_version"/>
+    </changeSet>
+
+    <!-- 1-7. index 재생성 -->
+    <changeSet id="v1.0.8-code-mapping-add-idx-db-connection-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_code_mapping_db_connection_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_code_mapping_db_connection_id" tableName="quvi_code_mapping">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 1-8. db_connection_id FK 재생성 -->
+    <changeSet context="with-fk" id="v1.0.8-code-mapping-add-fk-db-connection" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_mapping_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_mapping" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_code_mapping_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ========== 2. quvi_test_sql: target_db → db_connection_id ========== -->
+
+    <!-- 2-1. FK 제거 -->
+    <changeSet id="v1.0.8-test-sql-drop-fk" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_test_sql_target_db_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_sql" constraintName="quvi_test_sql_target_db_fkey"/>
+    </changeSet>
+
+    <!-- 2-2. 컬럼 rename -->
+    <changeSet id="v1.0.8-test-sql-rename-column" author="claude">
+        <validCheckSum>9:abaa7ee99856c33597e7b2e6478d33f5</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="target_db"/>
+        </preConditions>
+        <renameColumn tableName="quvi_test_sql" oldColumnName="target_db" newColumnName="db_connection_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- 2-3. FK 재생성 -->
+    <changeSet context="with-fk" id="v1.0.8-test-sql-add-fk" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_test_sql_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_test_sql" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_test_sql_db_connection" onDelete="CASCADE" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <!-- ========== 3. quvi_test_smq: target_db → db_connection_id ========== -->
+
+    <!-- 3-1. FK 제거 -->
+    <changeSet id="v1.0.8-test-smq-drop-fk" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="semantic_test_target_db_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_smq" constraintName="semantic_test_target_db_fkey"/>
+    </changeSet>
+
+    <!-- 3-2. 컬럼 rename -->
+    <changeSet id="v1.0.8-test-smq-rename-column" author="claude">
+        <validCheckSum>9:a4a3b39ba461c1d937140b9e2ac6e0a8</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_smq" columnName="target_db"/>
+        </preConditions>
+        <renameColumn tableName="quvi_test_smq" oldColumnName="target_db" newColumnName="db_connection_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- 3-3. FK 재생성 -->
+    <changeSet context="with-fk" id="v1.0.8-test-smq-add-fk" author="claude" failOnError="false">
+        <validCheckSum>9:6c338c6a1847ca6b7a5ae8b8ad219795</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_test_smq_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_test_smq" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_test_smq_db_connection"/>
+    </changeSet>
+
+    <!-- ========== 4. quvi_sql_bookmark: target_db_id → db_connection_id ========== -->
+
+    <changeSet id="v1.0.8-sql-bookmark-rename-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="target_db_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_sql_bookmark" oldColumnName="target_db_id" newColumnName="db_connection_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- ========== 5. quvi_code_value FK: NO ACTION → CASCADE ========== -->
+
+    <changeSet id="v1.0.8-code-value-drop-fk" author="claude" failOnError="false">
+        <!-- no-fk 배포엔 FK 가 없다 — failOnError 만으로는 실패가 "미실행" 으로 남아 기동마다 재시도된다 -->
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_code_value_mapping"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_value" constraintName="fk_code_value_mapping"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.8-code-value-add-fk-cascade" author="claude" failOnError="false">
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_value" baseColumnNames="code_mapping_id"
+            referencedTableName="quvi_code_mapping" referencedColumnNames="id"
+            constraintName="fk_code_value_mapping" onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

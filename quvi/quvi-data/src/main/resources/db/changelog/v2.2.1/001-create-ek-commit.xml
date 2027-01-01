@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK digest 버전 이력 — commit checkpoint (ADR 0042 D2 / docs/spec/_drafts/ek_versioning.md Iε).
+        db_connection 단위 선형 checkpoint: 이 시점의 EK 상태(digest 스냅샷)를 이름표(message·author)로 고정한다.
+        commit 은 백업이 아니라 diff 대상·revert 지점·audit 마커일 뿐(durability 는 text_store 가 준다).
+    -->
+
+    <changeSet id="v2.2.1-seq-ek-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_commit"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_commit" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-alter-seq-ek-commit-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_commit INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.2.1-create-ek-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_commit"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_commit">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_commit">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="VARCHAR(1000)"/>
+            <column name="author" type="VARCHAR(255)"/>
+            <column name="digest_count" type="INT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.1-pk-ek-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_commit"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_commit" columnNames="id"
+                       constraintName="pk_quvi_ek_commit"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-idx-ek-commit-conn" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_commit_conn"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_commit" indexName="idx_ek_commit_conn">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

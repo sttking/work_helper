@@ -1,0 +1,28 @@
+{
+  "id": "r-1",
+  "kind": "group",
+  "name": "Launch",
+  "title": "Launch",
+  "createdBy": "user1",
+  "people": [
+    {
+      "id": "user1",
+      "name": "Lee"
+    },
+    {
+      "id": "user2",
+      "name": "Kim"
+    }
+  ],
+  "size": 2,
+  "canWrite": true,
+  "canInvite": true,
+  "canLeave": true,
+  "agentsRead": true,
+  "canChangeAgentAccess": true,
+  "keepDays": 30,
+  "agentName": "Quring",
+  "state": "running",
+  "unread": 0,
+  "turnAfter": 3145728
+}

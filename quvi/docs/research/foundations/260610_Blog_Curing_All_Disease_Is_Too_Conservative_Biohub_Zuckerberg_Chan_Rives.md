@@ -1,0 +1,16 @@
+# "Curing All Disease by Next Century Is Too Conservative" — Biohub's Mark Zuckerberg, Priscilla Chan & Alex Rives
+
+**Source** No Priors (Biohub — Zuckerberg, Chan, Rives) · 2026-06-10 · [original](https://youtu.be/u8cYwaLzN-k) · No Priors (Sarah Guo & Elad Gil) — guests Mark Zuckerberg, Priscilla Chan, Alex Rives (Chan Zuckerberg Biohub)
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+- A virtual-biology initiative whose original goal — cure, prevent and manage all disease by the end of the century — now looks "too conservative."
+- AI for biology is **data-constrained in a way LLMs are not**: the data does not exist, so the wet-lab effort must be fused with the AI lab to *generate* it.
+- The scientific bet is a **hierarchy of world models built bottom-up** — proteins → cells → whole systems — because each level is constituted by the one below.
+
+## Progression
+This is the industrial-scale, protein-language-model face of the collection's "AI for science" line. It is the ESM/language-model **rival camp** to [「Highly accurate protein structure prediction with AlphaFold」](210715_Highly_Accurate_Protein_Structure_Prediction_With_AlphaFold.md): where AlphaFold predicts structure from evolutionary multiple-sequence alignments plus geometric reasoning, ESMFold2 learns structure as an *emergent* property of a pure sequence language model (no MSA) and extends past folding into generative protein/antibody *design* — the same task, a different paradigm. It is the applied continuation of [「Nobel Prize Lecture: Protein Structure Prediction — from AlphaFold to the Future of AI for Science」](241208_Demis_Hassabis_Nobel_Lecture_Protein_Structure_Prediction.md), taking Hassabis's "structure prediction → AI for science" arc and pushing it up the hierarchy toward cells and whole systems via the virtual-cell program. And it is the biology-domain sibling of [「Accelerating Mathematical and Scientific Discovery with Gemini Deep Think」](260211_blog_accelerating_mathematical_scientific_discovery_gemini_deep_think.md): both argue AI is turning a *discovery* science into something closer to an *engineering* science, with agentic systems now being wired onto the domain model (ESMFold2 + agents for automated design) exactly as Aletheia is wired onto math/CS problems.
+
+- **rival** [Highly accurate protein structure prediction with AlphaFold](210715_Highly_Accurate_Protein_Structure_Prediction_With_AlphaFold.md) · 210715 — ESMFold2 = protein-LANGUAGE-MODEL camp (no MSA, structure emergent) vs AlphaFold's MSA+geometry camp; same task, different paradigm, ESM extends into generative design
+- **peer** [Demis Hassabis Nobel Lecture: Protein Structure Prediction](241208_Demis_Hassabis_Nobel_Lecture_Protein_Structure_Prediction.md) · 241208 · [Accelerating Mathematical and Scientific Discovery with Gemini Deep Think](260211_blog_accelerating_mathematical_scientific_discovery_gemini_deep_think.md) · 260211
+- **see also** [How to Build the Future: Demis Hassabis](260429_Blog_How_To_Build_The_Future_Demis_Hassabis.md) · 260429 · [Grant Sanderson (@3blue1brown) – AI disproved a famous math conjecture. Now what?](260630_Blog_AI_Disproved_A_Famous_Math_Conjecture_Now_What_Grant_Sanderson.md) · 260630

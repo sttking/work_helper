@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        요소의 결과 표시 타입 — varchar 로 저장한 날짜·시각을 결과에서 date·time 으로 보이게 한다. nullable 이고
+        기본값을 두지 않는다: null 은 "물리 type 을 그대로 보인다" 이다. 허용 값은 application 이 진다(I4).
+    -->
+    <changeSet id="v2.14.0-add-element-display-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element" columnName="display_type"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="display_type" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_element" columnName="display_type"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

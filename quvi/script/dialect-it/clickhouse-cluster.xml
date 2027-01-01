@@ -1,0 +1,14 @@
+<!-- 코퍼스의 cluster('c', ...) 가 이름으로 찾는 클러스터. 없으면 그 두 줄만 문법이 아니라
+     "클러스터 없음"으로 거절돼, 방언 품질이 아니라 설정 누락을 재게 된다. -->
+<clickhouse>
+  <remote_servers>
+    <c>
+      <shard>
+        <replica>
+          <host>localhost</host>
+          <port>9000</port>
+        </replica>
+      </shard>
+    </c>
+  </remote_servers>
+</clickhouse>

@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================ -->
+    <!-- 1. version_id 컬럼 추가 (nullable)                            -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v1.0.1-add-version-id-to-prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_prompt" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_prompt">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-version-id-to-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_tool" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_tool">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-version-id-to-response-format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_response_format" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_response_format">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-version-id-to-fix-smq-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_fix_smq_rule" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_fix_smq_rule">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-version-id-to-code-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_code_mapping" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_code_mapping">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-version-id-to-pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_pipeline" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- 2. 데이터 마이그레이션: 기존 행에 version_id 할당                   -->
+    <!-- ============================================================ -->
+
+    <!-- 2-1. CodeMapping: target_db → 해당 DB의 active main version_id -->
+    <changeSet id="v1.0.1-migrate-code-mapping-version" author="claude">
+        <validCheckSum>9:a55a9335733cbd146a9f61b7fa9be616</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_code_mapping
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.db_connection_id = quvi_code_mapping.target_db
+                  AND lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-2. Pipeline: setting FK를 통해 db_connection → active main version_id -->
+    <changeSet id="v1.0.1-migrate-pipeline-version" author="claude">
+        <validCheckSum>9:f0f37ab3e81c6ae389c2523f1b346e0e</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_pipeline
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_setting s
+                JOIN quvi_layer_version lv
+                  ON lv.db_connection_id = s.db_connection_id
+                 AND lv.branch_name = 'main'
+                 AND lv.status = 'ACTIVE'
+                WHERE s.workflow_pipeline_id = quvi_pipeline.id
+                   OR s.bot_pipeline_id = quvi_pipeline.id
+                   OR s.agent_pipeline_id = quvi_pipeline.id
+            )
+            WHERE quvi_pipeline.version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-3. Pipeline (미할당 잔여): 첫 번째 active main에 할당 -->
+    <changeSet id="v1.0.1-migrate-pipeline-version-fallback" author="claude">
+        <validCheckSum>9:823c06ebfeda1d16dfb57f72be86fb25</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_pipeline
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-4. Prompt: pipeline_node FK를 통해 pipeline의 version_id 사용 -->
+    <changeSet id="v1.0.1-migrate-prompt-version-via-pipeline" author="claude">
+        <validCheckSum>9:a2269d683eb6afbc66117af2fe939fef</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_prompt" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_prompt
+            SET version_id = (
+                SELECT MAX(p.version_id)
+                FROM quvi_pipeline_node pn
+                JOIN quvi_pipeline p ON p.id = pn.pipeline_id
+                WHERE pn.system_prompt_id = quvi_prompt.prompt_id
+                   OR pn.user_prompt_id = quvi_prompt.prompt_id
+            )
+            WHERE quvi_prompt.version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-5. Prompt (미할당 잔여): 첫 번째 active main에 할당 -->
+    <changeSet id="v1.0.1-migrate-prompt-version-fallback" author="claude">
+        <validCheckSum>9:46a2132de772aa620ca24d982b8b80c4</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_prompt" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_prompt
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-6. Tool: pipeline_node_tool FK를 통해 pipeline의 version_id 사용 -->
+    <changeSet id="v1.0.1-migrate-tool-version-via-pipeline" author="claude">
+        <validCheckSum>9:0210e4615da651287945277f72aa50fe</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_tool" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_tool
+            SET version_id = (
+                SELECT MAX(p.version_id)
+                FROM quvi_pipeline_node_tool pnt
+                JOIN quvi_pipeline_node pn ON pn.id = pnt.pipeline_node_id
+                JOIN quvi_pipeline p ON p.id = pn.pipeline_id
+                WHERE pnt.tool_id = quvi_tool.id
+            )
+            WHERE quvi_tool.version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-7. Tool (미할당 잔여): 첫 번째 active main에 할당 -->
+    <changeSet id="v1.0.1-migrate-tool-version-fallback" author="claude">
+        <validCheckSum>9:f5a67bd02063a516dc84c5eccda45858</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_tool" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_tool
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-8. ResponseFormat: pipeline_node FK를 통해 version_id 사용 -->
+    <changeSet id="v1.0.1-migrate-response-format-version-via-pipeline" author="claude">
+        <validCheckSum>9:c1a5722acb0709cb4c2106d2594696c0</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_response_format" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_response_format
+            SET version_id = (
+                SELECT MAX(p.version_id)
+                FROM quvi_pipeline_node pn
+                JOIN quvi_pipeline p ON p.id = pn.pipeline_id
+                WHERE pn.response_format_id = quvi_response_format.id
+            )
+            WHERE quvi_response_format.version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-9. ResponseFormat (미할당 잔여) -->
+    <changeSet id="v1.0.1-migrate-response-format-version-fallback" author="claude">
+        <validCheckSum>9:20c171152732c02548fb44e072c4846f</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_response_format" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_response_format
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-10. FixSmqRule: domain → user → setting → db_connection → active main -->
+    <changeSet id="v1.0.1-migrate-fix-smq-rule-version" author="claude">
+        <validCheckSum>9:3124dc6a6858c6756c908ccb3755aeff</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_fix_smq_rule" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_fix_smq_rule
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_user u
+                JOIN quvi_setting s ON s.user_id = u.user_id
+                JOIN quvi_layer_version lv
+                  ON lv.db_connection_id = s.db_connection_id
+                 AND lv.branch_name = 'main'
+                 AND lv.status = 'ACTIVE'
+                WHERE u.domain_name = quvi_fix_smq_rule.domain_name
+            )
+            WHERE quvi_fix_smq_rule.version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 2-11. FixSmqRule (미할당 잔여) -->
+    <changeSet id="v1.0.1-migrate-fix-smq-rule-version-fallback" author="claude">
+        <validCheckSum>9:7d95992af63966f16788c91cacbde1b8</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_fix_smq_rule" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_fix_smq_rule
+            SET version_id = (
+                SELECT MAX(lv.version_id)
+                FROM quvi_layer_version lv
+                WHERE lv.branch_name = 'main'
+                  AND lv.status = 'ACTIVE'
+            )
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- 3. NOT NULL 제약조건 추가                                      -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v1.0.1-not-null-prompt-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_prompt" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-not-null-tool-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_tool" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-not-null-response-format-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_response_format" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-not-null-fix-smq-rule-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_fix_smq_rule" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-not-null-code-mapping-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_code_mapping" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-not-null-pipeline-version" author="claude" failOnError="false">
+        <addNotNullConstraint tableName="quvi_pipeline" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- 4. FK 제약조건 추가                                            -->
+    <!-- ============================================================ -->
+
+    <changeSet context="with-fk" id="v1.0.1-fk-prompt-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_prompt_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_prompt" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_prompt_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.1-fk-tool-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_tool_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_tool" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_tool_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.1-fk-response-format-version" author="claude" failOnError="false">
+        <validCheckSum>9:06aeb559897fea7c0439ac733e24f243</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_response_format_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_response_format" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_response_format_version"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.1-fk-fix-smq-rule-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_fix_smq_rule_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_fix_smq_rule" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_fix_smq_rule_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.1-fk-code-mapping-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_mapping_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_mapping" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_code_mapping_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.1-fk-pipeline-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_pipeline_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_pipeline_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- 5. 인덱스 추가                                                -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v1.0.1-idx-prompt-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_prompt_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_prompt" indexName="idx_prompt_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-tool-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_tool_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_tool" indexName="idx_tool_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-response-format-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_response_format_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_response_format" indexName="idx_response_format_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-fix-smq-rule-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_fix_smq_rule_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_fix_smq_rule" indexName="idx_fix_smq_rule_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-code-mapping-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_code_mapping_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_code_mapping" indexName="idx_code_mapping_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-pipeline-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_version"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_pipeline" indexName="idx_pipeline_version">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- 6. Unique 제약조건 변경: code_mapping                          -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v1.0.1-drop-uq-code-mapping-target-db" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_code_mapping" constraintName="uq_code_mapping_target_db"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_code_mapping" constraintName="uq_code_mapping_target_db"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-uq-code-mapping-version" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_code_mapping" constraintName="uq_code_mapping_version"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_mapping"
+            columnNames="version_id, target_db, filter_key"
+            constraintName="uq_code_mapping_version"/>
+    </changeSet>
+
+</databaseChangeLog>

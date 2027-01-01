@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Issue 의 타임라인 한 줄 — 댓글과 사건(배정·기한·종류·연결·닫힘·다시 열림). 쌓기만 한다.
+        댓글 본문은 quvi_text_store(ISSUE_EVENT, body) 에, 사건의 짧은 값(새 담당자·새 기한·연결 이름)은 detail 에 둔다.
+        via_agent 는 그 줄을 QuviBot 이 그 사람을 위해 남겼다는 표시다 — BOOLEAN 이 아닌 INT(Oracle 에 BOOLEAN 이 없다).
+    -->
+
+    <changeSet id="v2.16.5-seq-quvi-issue-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_issue_event"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_issue_event" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-create-quvi-issue-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_issue_event"/></not>
+        </preConditions>
+        <createTable tableName="quvi_issue_event">
+            <column name="issue_event_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_issue_event">
+                <constraints nullable="false"/>
+            </column>
+            <column name="issue_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_cd" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actor_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="via_agent" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="detail" type="VARCHAR(500)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_issue_event"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.16.5-pk-quvi-issue-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_issue_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_issue_event" columnNames="issue_event_id"
+                       constraintName="pk_quvi_issue_event"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-idx-quvi-issue-event-issue-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_issue_event_issue_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_issue_event_issue_id" tableName="quvi_issue_event">
+            <column name="issue_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.5-fk-quvi-issue-event-issue-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_issue_event"
+                                             foreignKeyName="fk_quvi_issue_event_issue_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — Issue 를 지우는 길은 없고, 정리가 필요해지면 app 이 자식부터 명시로 지운다. -->
+        <addForeignKeyConstraint baseTableName="quvi_issue_event"
+                                 baseColumnNames="issue_id"
+                                 referencedTableName="quvi_issue"
+                                 referencedColumnNames="issue_id"
+                                 constraintName="fk_quvi_issue_event_issue_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_issue_event" constraintName="fk_quvi_issue_event_issue_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

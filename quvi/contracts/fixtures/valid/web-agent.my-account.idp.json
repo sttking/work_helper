@@ -1,0 +1,7 @@
+{
+  "loginId": "bo@example.com",
+  "name": "Bo",
+  "passwordSignIn": false,
+  "authenticator": { "enabled": false, "requiredByPolicy": false, "recoveryCodesLeft": 0 },
+  "adminActions": []
+}

@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "sessionId": "c-1", "title": "Branch report", "why": "waiting", "at": 1785000300000 },
+    { "sessionId": "c-2", "title": "Weekly plan", "why": "words", "at": 1785000200000 },
+    { "sessionId": "c-3", "title": "Morning summary", "why": "trigger", "at": 1785000100000 },
+    { "sessionId": "d-1", "why": "words", "at": 1785000050000, "room": { "kind": "direct", "name": "Kim", "personId": "user2", "unread": 3 }, "tagged": true },
+    { "sessionId": "c-0", "title": "Agent", "why": "waiting", "at": 1785000000000, "defaultChat": true, "from": "c-9" }
+  ]
+}

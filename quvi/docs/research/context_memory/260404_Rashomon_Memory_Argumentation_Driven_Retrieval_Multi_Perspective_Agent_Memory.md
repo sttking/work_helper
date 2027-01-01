@@ -1,0 +1,17 @@
+# Rashomon Memory: Towards Argumentation-Driven Retrieval for Multi-Perspective Agent Memory
+
+**Source** arXiv preprint · 2026-04-04 · [original](https://arxiv.org/abs/2604.03588) · Albert Sadowski, Jarosław A. Chudziak — **Warsaw University of Technology**
+**Difficulty** L3 · **Verdict** CORE
+- **Code**: https://github.com/albsadowski/rashomon-memory-demo
+
+## Abstract
+
+A long-running AI agent accumulates experience for multiple concurrent goals and must maintain conflicting interpretations of the same event. **This sits on the CE-CONFLICT knowledge/memory-conflict axis as its argumentation pole: where [Whose Facts Win? (260107)](260107_Paper_Whose_Facts_Win_LLM_Source_Preferences_Under_Knowledge_Conflicts.md) showed an LLM silently resolves contradictory sources via a hidden, floodable preference hierarchy, Rashomon Memory makes winner-selection explicit and auditable — goal-conditioned perspectives argue via Dung's semantics and the resulting attack graph records which interpretation survived and why the alternatives were rejected.** This paper proposes the **Rashomon Memory** architecture: parallel goal-conditioned agents encode experience according to their own priorities and negotiate via argumentation at query time. Each perspective maintains its own ontology and knowledge graph, proposes interpretations at retrieval, and critiques the others using asymmetric domain knowledge. **Dung's argumentation semantics** determines which proposals survive, and the resulting attack graph explains which interpretation was selected, which alternatives were considered, and why they were rejected. In the proof-of-concept, retrieval modes emerge naturally from the attack graph topology, and the paper demonstrates conflict surfacing that lets a decision-maker directly observe interpretive disagreement.
+
+**The running example is concrete and worth carrying**: a team granted a **15% discount concession** six months ago and must now decide whether to extend similar terms to the client's subsidiary. *Relationship Strategy* reads that concession as a trust-building investment creating reciprocity expectations; *Risk Management* as a contractual liability setting a pricing precedent; *Financial Planning* as margin erosion. The paper's framing: "These are not different queries over the same record. They are conflicting interpretations that foreground different aspects of the same experience" — simultaneously a memory problem and an explainability problem.
+
+The gap it identifies in existing systems is a clean dichotomy: architectures that **interpret at encoding time** (knowledge graphs with fixed schemas) must commit to one perspective before knowing which will matter; architectures that **defer interpretation to retrieval** (vector stores + RAG) preserve optionality but never accumulate goal-relevant structure.
+
+## Progression
+- **prev** [Whose Facts Win? LLM Source Preferences under Knowledge Conflicts](260107_Paper_Whose_Facts_Win_LLM_Source_Preferences_Under_Knowledge_Conflicts.md) · 260107 — CE-CONFLICT: argumentation pole makes conflict-winner explicit/auditable vs hidden floodable source preference
+- **prev** [Aligning Progress and Feasibility: A Neuro-Symbolic Dual Memory Framework for Long-Horizon LLM Agents](260403_Neuro_Symbolic_Dual_Memory_Long_Horizon_Agents.md) · 260403 — differentiation-table linkify: memory split by goal/perspective vs by function (progress/feasibility dual memory)

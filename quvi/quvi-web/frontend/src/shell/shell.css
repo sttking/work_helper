@@ -1,0 +1,36 @@
+/* 틀 — 사이드바(aside.gnb, 모양은 부품 global-sidebar.css), 대화 화면의 작업창(work-pane.css), 그 옆의 화면 하나. */
+.shl { height: 100%; display: flex; }
+/* 사이드바는 배경 없이 떠 있어 둘레로 틀의 바탕이 보인다 — 대화·메시지·작업창은 body 와 다른 바탕을 칠하므로, 그 옆에서는 틀도 같은 바탕이어야
+   사이드바 끝에 세로 경계가 서지 않는다. 다른 화면은 바탕을 칠하지 않아 body 그대로다. */
+.shl:has(.chat-pane, .work-pane) { background: var(--fill-surface); }
+.shl-body { flex: 1; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+/* 폰에서 사이드바를 접으면 접기 단추가 화면 왼쪽 위에 뜬다. 대화 화면은 머리가 스스로 비우고, 그렇지 않은 화면은 머리 한 줄만큼 위를 비운다. */
+@media (max-width: 767px) {
+  html.gnb-collapsed .shl-body:not(:has(.chat-pane-header)) { padding-top: var(--topbar-height); }
+}
+/* 앱만 보기(꽉 찬 화면·전체 화면) — 사이드바와 머리 줄의 자리까지 앱이 쓴다. 틀은 지우지 않고 감춘다: 알림과 확인할 것을 읽는 것이 틀이다. */
+.shl:has(.app-screen--alone) > .gnb { display: none; }
+html .shl > .shl-body:has(> .app-screen--alone) { padding-top: 0; }
+/* 앱의 보기 단추가 위 가운데에 선다 — 공지는 그 아래로 내린다. */
+.shl:has(.app-screen--alone) > .announcement-banner { top: 3.5rem; }
+/* 내 설정 — 사이드바의 내 이름을 누르면 그 위에 뜨는 판. 자리는 onTop.ts 가 잰다. */
+.my-settings {
+  position: absolute;
+  z-index: 30;
+  box-sizing: border-box;
+  width: min(23.75rem, calc(100vw - 1rem));
+  padding: 1rem 0 0.5rem;
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+}
+.my-settings[popover] { position: fixed; inset: auto; margin: 0; }
+.my-settings:focus { outline: none; }
+.my-settings__title { margin: 0; padding: 0 1.125rem 0.625rem; font-size: var(--type-body); font-weight: 600; }
+.my-settings__rows { margin: 0; }
+.my-settings__row { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.4375rem 1.125rem; border-top: 1px solid var(--border-line); font-size: var(--type-body); }
+.my-settings__row dt { flex: 0 0 7rem; color: var(--text-secondary); font-size: var(--type-label); }
+.my-settings__row dd { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.my-settings__row dd.my-settings__change { flex: none; font-size: var(--type-label); white-space: nowrap; }

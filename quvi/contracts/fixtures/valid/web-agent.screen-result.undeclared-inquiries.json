@@ -1,0 +1,25 @@
+{
+  "result": {
+    "content": [
+      {
+        "key": "Q:q-7",
+        "kind": "QUESTION",
+        "workflowId": "q-7",
+        "occurredAt": "2026-12-16T09:00:00",
+        "preview": "Sales by region",
+        "fileFormat": null
+      },
+      {
+        "key": "I:42",
+        "kind": "DOWNLOAD",
+        "workflowId": "q-7",
+        "occurredAt": "2026-12-16T08:00:00",
+        "preview": null,
+        "fileFormat": "xlsx"
+      }
+    ],
+    "totalElements": 2,
+    "page": 0,
+    "size": 50
+  }
+}

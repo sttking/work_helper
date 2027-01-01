@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        스트림 사건 기록 — append-only(quvi_bot_event 를 따른다). 한 줄이 저장된 사건 하나다: Workflow 의 시작·끝, 그 Workflow 의
+        말·답과 Node 의 시작·완료, 답의 공유. 토큰 조각 같은 라이브 전용 사건은 두지 않는다. event_no 는 Session 안에서 낸 순서대로 늘고 다른
+        Session 과 비교하지 않는다 — Last-Event-ID 재생, 호출자별 재번호, 다른 인스턴스가 쓴 사건 따라잡기가 모두 이 번호로 이 표를
+        읽는다. 같은 번호를 두 인스턴스가 동시에 받을 수 있어 번호는 키가 아니다(event_id 가 키다).
+        event_type 은 workflow.started · workflow.completed · message.started · message.completed · message.shared · node.started ·
+        node.completed 이고 target_id 는 그 종류가 가리키는 것의 키다 — workflow.* 는 workflow_id, message.* 는 그 Workflow 의 글
+        이름(user.{n} · agent.{n}), node.* 는 node_id. workflow_id 는 사건이 속한 Workflow 다. visibility 는 사건을 낼 때 정해져 바뀌지
+        않는다 — requester 면 그 Workflow 를 일으킨 사람에게만 보이고, 공유는 그 줄을 넓히지 않고 Session 전체에 보이는
+        message.shared 를 새로 쓴다. 사건의 내용(말·답·Node 의 모양)은 가리키는 것에서 읽는다 — 이 표에 글이 없다.
+    -->
+    <changeSet id="v1.0.0-create-quring-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_event"/></not>
+        </preConditions>
+        <createTable tableName="quring_event">
+            <column name="event_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)"/>
+            <column name="event_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="visibility" type="VARCHAR(16)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_event"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_event" columnNames="event_id"
+                       constraintName="pk_quring_event"/>
+    </changeSet>
+    <!-- 재생·따라잡기·쪽 읽기가 Session 안의 번호로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-event-session-id-event-no" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_event_session_id_event_no"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_event_session_id_event_no" tableName="quring_event">
+            <column name="session_id"/>
+            <column name="event_no"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

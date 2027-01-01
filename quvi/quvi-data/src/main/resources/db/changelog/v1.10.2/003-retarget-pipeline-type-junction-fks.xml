@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_*_pipeline_type 정션의 FK 를 legacy *_main 테이블로 재지정.
+
+        pipelineTypes 는 @VersionIgnored → main 만 소유. 기존 정션은 EAGER ElementCollection
+        이라 legacy main / branch row 양쪽에 junction row 가 있을 수 있는 상태였음. 새 모델
+        에서는 main row 만 pipelineTypes 를 갖는다.
+
+        단계:
+        1. branch row 가 소유하던 junction row 삭제 (legacy version_id IS NOT NULL 기준)
+        2. legacy FK constraint drop
+        3. 새 FK constraint (*_main 으로) add
+
+        ID 가 보존되었으므로 main 소유 junction row 의 owner id 는 새 *_main.id 와 동일.
+        컬럼 이름 (prompt_id / tool_id / response_format_id) 은 그대로 유지 — entity @JoinColumn
+        매핑 호환.
+    -->
+
+    <!-- ============== quvi_prompt_pipeline_type retarget ============== -->
+
+    <changeSet id="v1.10.2-prompt-junction-delete-branch-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt"/>
+            <tableExists tableName="quvi_prompt_pipeline_type"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_prompt_pipeline_type
+            WHERE prompt_id IN (
+                SELECT prompt_id FROM quvi_prompt WHERE version_id IS NOT NULL
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-prompt-junction-drop-legacy-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_pipeline_type_prompt"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_prompt_pipeline_type"
+                                  constraintName="fk_quvi_prompt_pipeline_type_prompt"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-prompt-junction-add-main-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_prompt_pipeline_type"
+                                 baseColumnNames="prompt_id"
+                                 referencedTableName="quvi_prompt_main"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_prompt_pipeline_type_main"/>
+    </changeSet>
+
+    <!-- ============== quvi_tool_pipeline_type retarget ============== -->
+
+    <changeSet id="v1.10.2-tool-junction-delete-branch-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool"/>
+            <tableExists tableName="quvi_tool_pipeline_type"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_tool_pipeline_type
+            WHERE tool_id IN (
+                SELECT id FROM quvi_tool WHERE version_id IS NOT NULL
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-tool-junction-drop-legacy-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_pipeline_type_tool"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_tool_pipeline_type"
+                                  constraintName="fk_quvi_tool_pipeline_type_tool"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-tool-junction-add-main-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_tool_pipeline_type"
+                                 baseColumnNames="tool_id"
+                                 referencedTableName="quvi_tool_main"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_tool_pipeline_type_main"/>
+    </changeSet>
+
+    <!-- ============== quvi_response_format_pipeline_type retarget ============== -->
+
+    <changeSet id="v1.10.2-rf-junction-delete-branch-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format"/>
+            <tableExists tableName="quvi_response_format_pipeline_type"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_response_format_pipeline_type
+            WHERE response_format_id IN (
+                SELECT id FROM quvi_response_format WHERE version_id IS NOT NULL
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-rf-junction-drop-legacy-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_pipeline_type_rf"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_response_format_pipeline_type"
+                                  constraintName="fk_quvi_response_format_pipeline_type_rf"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-rf-junction-add-main-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_response_format_pipeline_type"
+                                 baseColumnNames="response_format_id"
+                                 referencedTableName="quvi_response_format_main"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_response_format_pipeline_type_main"/>
+    </changeSet>
+
+</databaseChangeLog>

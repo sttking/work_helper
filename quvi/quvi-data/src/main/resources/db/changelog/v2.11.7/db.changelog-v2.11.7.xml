@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/v2.11.7/001-add-visibility-to-quvi_custom_report.xml"/>
+    <include file="db/changelog/v2.11.7/001-add-quvi-session-deleted-audit.xml"/>
+
+    <!-- 순서 고정: version 축 → 지문·중복 수렴 → 복합 PK → 시퀀스. 뒤의 것이 앞의 것을 전제한다. -->
+    <include file="db/changelog/v2.11.7/001-add-version-id-to-sl-children.xml"/>
+    <include file="db/changelog/v2.11.7/002-add-expr-fingerprint.xml"/>
+    <include file="db/changelog/v2.11.7/003-composite-primary-keys.xml"/>
+    <include file="db/changelog/v2.11.7/004-alter-sl-sequence-increment-1.xml"/>
+    <include file="db/changelog/v2.11.7/005-version-qualify-sl-text-store-keys.xml"/>
+
+</databaseChangeLog>

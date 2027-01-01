@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Document Query 가 Version 축에 오른다 — version 마다 자기 행을 갖고, branch 에서 고쳐 승인된 PR 로만 main 에 간다.
+
+        ref 는 version 이 바뀌어도 같은 문장을 가리키는 값이다. fork·merge 가 행에 새 id 를 주어도 ref 는 따라가고,
+        Document 의 좌표(Document Key)는 id 가 아니라 ref 를 든다. 옛 행의 ref 는 자기 id 다 — 이미 선 Document 가
+        그 id 를 좌표로 들고 있으므로 좌표가 그대로 이어진다.
+
+        옛 행(version_id 가 빈 문장)을 active main 에 앉히는 일은 기동 시 app 이 한다(DocumentQueryVersionAxisMigration).
+
+        한 Document Key 는 이제 한 행이라 doc_seq 가 출력 계약에서 빠진다 — has_doc_seq 를 걷는다.
+    -->
+
+    <changeSet id="v2.18.2-document-query-add-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_document_query" columnName="version_id"/></not>
+        </preConditions>
+        <!-- 비워 둘 수 있다 — 옛 행은 기동 시 이동이 active main 으로 옮긴다. -->
+        <addColumn tableName="quvi_document_query">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.18.2-document-query-add-ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_document_query" columnName="ref"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_document_query">
+            <column name="ref" type="BIGINT" valueComputed="id">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.18.2-document-query-drop-has-doc-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_document_query" columnName="has_doc_seq"/>
+        </preConditions>
+        <dropColumn tableName="quvi_document_query" columnName="has_doc_seq"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.18.2-document-query-drop-uq-universe-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_document_query"
+                                    constraintName="uq_quvi_document_query_universe_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_document_query"
+                              constraintName="uq_quvi_document_query_universe_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.18.2-document-query-add-uq-universe-version-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_document_query"
+                                        constraintName="uq_quvi_document_query_universe_id_version_id_name"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_document_query"
+                             columnNames="universe_id, version_id, name"
+                             constraintName="uq_quvi_document_query_universe_id_version_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.18.2-idx-quvi-document-query-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_document_query_version_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_document_query_version_id" tableName="quvi_document_query">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.18.2-fk-quvi-document-query-version-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_document_query"
+                                             foreignKeyName="fk_quvi_document_query_version_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — version 삭제 시 정리는 app(SlVersionDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_document_query"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_document_query_version_id"/>
+    </changeSet>
+</databaseChangeLog>

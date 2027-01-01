@@ -1,0 +1,63 @@
+/* 복사 머리줄 — 가져다 붙여 쓰는 코드 상자(SQL·JSON·원문 log) 바로 위의 [언어 · 복사]. 상자 밖에 띄우면 어느 상자의 것인지 흐리고, 상자 위에 얹으면 긴 첫 줄을 가린다. */
+.code-copy-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--border-line);
+  border-bottom: 0;
+  border-radius: var(--radius-chip) var(--radius-chip) 0 0;
+  background: var(--fill-surface-alt);
+  font-size: var(--type-micro);
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+/* 상자가 감춰지면 머리줄도 — 머리줄만 남으면 빈 상자의 뚜껑이 선다. */
+.code-copy-bar:has(+ [hidden]) {
+  display: none;
+}
+
+/* 머리줄과 상자가 한 덩어리로 보이게 — 상자마다 제 테두리·여백이 달라 여기서 맞춘다. */
+.code-copy-bar + pre {
+  margin-top: 0;
+  border: 1px solid var(--border-line);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.code-copy-bar__lang {
+  font-family: var(--font-mono);
+}
+
+.code-copy-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.code-copy-bar__btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.code-copy-bar__btn:hover {
+  color: var(--text-primary);
+  background: var(--fill-surface);
+}
+
+.code-copy-bar__btn--done,
+.code-copy-bar__btn--done:hover {
+  color: var(--text-success);
+  background: transparent;
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja_explain_timeout_seconds → yaja_explain_timeout_ms. EXPLAIN 도 같은 setQueryTimeout
+        제약 (second-resolution cutoff) 이지만 단위 통일을 위해 함께 ms 로 전환.
+    -->
+    <changeSet id="v2.0.4-update-yaja-explain-timeout-value-to-ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_explain_timeout_seconds"/>
+        </preConditions>
+        <update tableName="quvi_db_connections">
+            <column name="yaja_explain_timeout_seconds" valueComputed="yaja_explain_timeout_seconds * 1000"/>
+            <where>yaja_explain_timeout_seconds IS NOT NULL</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.0.4-rename-yaja-explain-timeout-to-ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_explain_timeout_seconds"/>
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_explain_timeout_ms"/></not>
+        </preConditions>
+        <renameColumn tableName="quvi_db_connections"
+                      oldColumnName="yaja_explain_timeout_seconds"
+                      newColumnName="yaja_explain_timeout_ms"
+                      columnDataType="INT"/>
+    </changeSet>
+
+</databaseChangeLog>

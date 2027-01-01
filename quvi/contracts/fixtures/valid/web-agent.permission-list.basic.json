@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "name": "quring.app.publish",
+      "component": "quring",
+      "description": "Publish, change and remove the apps everyone sees."
+    },
+    {
+      "name": "acme.report.publish",
+      "component": "acme",
+      "description": "Publish a report."
+    }
+  ]
+}

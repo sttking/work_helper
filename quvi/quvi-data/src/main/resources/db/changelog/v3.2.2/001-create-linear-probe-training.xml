@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Linear Probe 의 Training Set 과 Training Run — Prefill Judge 가 쓰는 Linear Probe 는 모델에 묶여 배포에 한 벌이라 이 두 표도
+     Universe·Version 축이 없다. 예제의 messages 와 run 의 평가·가중치는 text_store(LINEAR_PROBE_EXAMPLE·LINEAR_PROBE_RUN)에 산다.
+     라벨과 상태의 허용 값은 application 의 enum 이 진다. 어느 부모와도 FK 가 없다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.2-create-seq-quvi-linear-probe-example" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_linear_probe_example"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_linear_probe_example" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.2-create-quvi-linear-probe-example" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_linear_probe_example"/></not>
+        </preConditions>
+        <createTable tableName="quvi_linear_probe_example">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="source" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="answer" type="VARCHAR(100)"/>
+            <column name="memo" type="VARCHAR(1000)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_linear_probe_example" columnNames="id"
+                       constraintName="pk_quvi_linear_probe_example"/>
+        <rollback>
+            <dropTable tableName="quvi_linear_probe_example"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.2-create-seq-quvi-linear-probe-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_linear_probe_run"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_linear_probe_run" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.2-create-quvi-linear-probe-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_linear_probe_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_linear_probe_run">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="model_name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="example_count" type="INT"><constraints nullable="false"/></column>
+            <column name="error" type="VARCHAR(1000)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="heartbeat_at" type="TIMESTAMP"/>
+            <column name="finished_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_linear_probe_run" columnNames="id"
+                       constraintName="pk_quvi_linear_probe_run"/>
+        <rollback>
+            <dropTable tableName="quvi_linear_probe_run"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.2-idx-quvi-linear-probe-run-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_linear_probe_run_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_linear_probe_run_status" tableName="quvi_linear_probe_run">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

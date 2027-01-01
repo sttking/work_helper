@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MCP 채널의 Branch 포인터 — text_store(QUVIBOT_SESSION, "mcp:<userId>:<universeId>") 의 activeBranch 칸에서 사람·Universe
+     마다의 행으로. 계정 삭제와 Universe 해체가 사람·Universe 로 지우므로 typed version id 하나를 둔다. FK 없이 그 둘이 지운다.
+     옛 칸은 기동 보정이 옮기고 지운다(McpBranchPointerTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.1.2-create-quvi-mcp-branch-pointer" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_mcp_branch_pointer"/></not>
+        </preConditions>
+        <createTable tableName="quvi_mcp_branch_pointer">
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_mcp_branch_pointer" columnNames="user_id, universe_id"
+                       constraintName="pk_quvi_mcp_branch_pointer"/>
+    </changeSet>
+
+</databaseChangeLog>

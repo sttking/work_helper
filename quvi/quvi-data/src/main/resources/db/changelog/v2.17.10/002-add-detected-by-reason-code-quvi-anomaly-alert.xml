@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        탐지를 누가 냈는가 — 규칙 점검(RULE)이 센 것과, Audit read 가 turn 을 읽고 남긴 것(REVIEW).
+        이미 있는 행은 모두 규칙 점검이 낸 것이라 RULE 로 채운다. reason_code 는 REVIEW 가 고른 이유 코드이고
+        RULE 의 탐지는 비운다 — 본문이 아니라 코드와 점수만 든다.
+        001 을 고치지 않고 따로 둔 것은 001 을 이미 적용한 DB 의 체크섬을 깨지 않으려는 것이다.
+    -->
+    <changeSet id="v2.17.10-add-detected-by-quvi_anomaly_alert" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_anomaly_alert" columnName="detected_by"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_anomaly_alert">
+            <column name="detected_by" type="VARCHAR(10)" defaultValue="RULE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_anomaly_alert" columnName="detected_by"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.10-add-reason-code-quvi_anomaly_alert" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_anomaly_alert" columnName="reason_code"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_anomaly_alert">
+            <column name="reason_code" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_anomaly_alert" columnName="reason_code"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

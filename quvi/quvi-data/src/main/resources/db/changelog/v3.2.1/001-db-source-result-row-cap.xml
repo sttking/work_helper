@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DB Source 의 결과 행 상한 — 조회 결과가 이 행 수를 넘으면 결과 전체를 거절한다(자르지 않는다). null 이 기본(무제한)이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.1-add-quvi_db_connections-result_row_cap" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="result_row_cap"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="result_row_cap" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_db_connections" columnName="result_row_cap"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": "c10",
+      "title": "monthly sales",
+      "task": "Compare monthly sales",
+      "state": "running",
+      "updatedAt": 1790000009000,
+      "unread": false,
+      "openedByWorkflowId": "w31",
+      "doing": "AskData",
+      "status": "running",
+      "startedAt": 1790000001000
+    },
+    {
+      "id": "c11",
+      "title": "stock report",
+      "task": "Draft the stock report",
+      "state": "idle",
+      "updatedAt": 1790000008000,
+      "unread": true,
+      "openedByWorkflowId": "w30",
+      "status": "completed",
+      "startedAt": 1790000002000,
+      "endedAt": 1790000007000,
+      "deliveredWorkflowIds": [
+        "w32"
+      ]
+    }
+  ],
+  "more": false
+}

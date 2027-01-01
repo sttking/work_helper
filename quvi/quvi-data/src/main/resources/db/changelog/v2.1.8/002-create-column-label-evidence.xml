@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_column_label_evidence — 라벨 freeze 게이트의 증거
+        (docs/spec/column_label_gate.md). LLM 라벨 1회 생성 = 1행 (append-only).
+
+        candidate_id 로 quvi_column_label_candidate 를 가리키며 이벤트마다 달라지는 증거(집계
+        시그니처·컨텍스트 해시·점수·사유)만 담는다 — 후보 정체성은 candidate 가 소유해 중복이 없다.
+        consensus(§I7 — obs_hash·q_token_sig)·다의성(§I9 — signature) 카운트의 진실 원천이며,
+        중복 insert 는 COUNT(DISTINCT)/클러스터링이 흡수하므로 unique 제약 불요(vendor-neutral).
+
+        FK 없음 — candidate_id 는 app-managed(참조무결성 app 소유). ON DELETE CASCADE 에
+        기대지 않고 후보 프루닝 시 서비스가 evidence 를 명시 정리한다(후속 과제).
+    -->
+
+    <changeSet id="v2.1.8-create-seq-col-label-evidence" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_col_label_evidence"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_col_label_evidence" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.1.8-create-column-label-evidence" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_label_evidence"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_label_evidence">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- quvi_column_label_candidate.id 참조 (app-managed, DB FK 아님) -->
+            <column name="candidate_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 집계 시그니처 func:source_column[:식-지문] — 다의성 판별(§I9), nullable -->
+            <column name="signature" type="VARCHAR(255)"/>
+            <!-- distinct-컨텍스트 판별자 — 정규화 질문 토큰 ∪ 필터 리터럴 집합 SHA-256 -->
+            <column name="obs_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 컨텍스트 토큰 시그니처 — 재표현된 같은 질문 자카드 병합용(§I7), nullable -->
+            <column name="q_token_sig" type="VARCHAR(1000)"/>
+            <!-- 관측 시점 불변성 점수 -->
+            <column name="score" type="DECIMAL(9,4)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 감점 사유 요약 (관리 화면 판독용) -->
+            <column name="reasons" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.1.8-idx-col-label-evidence-cand" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_col_label_evi_cand"/></not>
+        </preConditions>
+        <!-- consensus/다의성 조회 경로 (candidate_id) -->
+        <createIndex tableName="quvi_column_label_evidence" indexName="idx_quvi_col_label_evi_cand">
+            <column name="candidate_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

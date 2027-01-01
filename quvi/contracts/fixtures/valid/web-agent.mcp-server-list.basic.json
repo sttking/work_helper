@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "name": "erp", "address": "https://mcp.acme.example/erp", "asksBeforeWrites": true, "quringIssued": false, "reachedViaPc": false, "toolScreens": 2, "registeredBy": "admin1", "registeredAt": "2026-12-01T01:00:00Z", "hasSecret": false },
+    { "name": "mes", "address": "https://mes.tools.acme.example/mcp", "asksBeforeWrites": false, "quringIssued": false, "reachedViaPc": true, "toolScreens": 0, "registeredBy": "admin1", "registeredAt": "2026-12-02T01:00:00Z", "hasSecret": false }
+  ]
+}

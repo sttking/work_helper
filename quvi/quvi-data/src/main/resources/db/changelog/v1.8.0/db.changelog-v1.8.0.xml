@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v1.8.0/001-add-supervisor-pipeline-id-to-settings.xml"/>
+    <include file="db/changelog/v1.8.0/002-add-parent-workflow-id-to-workflow.xml"/>
+    <include file="db/changelog/v1.8.0/003-create-quvi-session-and-message.xml"/>
+    <include file="db/changelog/v1.8.0/004-add-nodata-respondent-to-nl2sql-pipelines.xml"/>
+    <include file="db/changelog/v1.8.0/005-fix-supervisor-pipeline-id-on-quvi-setting.xml"/>
+</databaseChangeLog>

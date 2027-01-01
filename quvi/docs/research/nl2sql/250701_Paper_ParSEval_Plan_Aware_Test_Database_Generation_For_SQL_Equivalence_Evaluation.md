@@ -1,0 +1,16 @@
+# ParSEval: Plan-aware Test Database Generation for SQL Equivalence Evaluation
+
+**Source** PVLDB 18(11) · 2025-07-01 · [original](https://dbgroup.cs.tsinghua.edu.cn/jnwang/papers/vldb2025-parseval.pdf) · Chunyu Chen, Zhengjie Miao, Jiannan Wang (Simon Fraser University), Yong Zhang (Huawei Technologies)
+**Difficulty** L3 · **Verdict** CORE
+- **Code/data**: https://github.com/sfu-db/ParSEval
+
+## Abstract
+
+Query equivalence is undecidable in general, and the two families that attack it in practice both fail text-to-SQL evaluation in a specific way: **verification-based** solutions are correct but lack support for advanced SQL features and cross-database adaptability, while **test-case-based** solutions are versatile but rest on ad-hoc constraints and admit **false positives** — two queries called equivalent only because the one test database failed to separate them. ParSEval generates test database instances from the **logical query plan**: it formally models the behavior of each query operator and covers all possible execution paths by adapting the notion of **branch coverage**, where prior test generators (e.g. Spider-TS's fuzzing) only perturb neighboring queries that differ by a single predicate or operator and so cannot separate queries whose difference is structural — the paper's running example is a `LIMIT 1` that diverges from its ground truth only when the top-rated rows tie. Evaluated on four datasets of AI-generated and human-crafted queries, ParSEval **supports up to 40% more query pairs than state-of-the-art verification-based approaches**, and against test-case-based approaches **reveals more non-equivalent pairs while being 21× faster**.
+
+## Progression
+- **prev** [Semantic Evaluation for Text-to-SQL with Distilled Test Suites](201006_Test_Suite_Semantic_Evaluation_Text_to_SQL.md) · 201006 — the test-case-based line this extends, replacing neighbor-query fuzzing with branch coverage over the logical plan
+- **next** [Efficient Dialect-Agnostic SQL Equivalence Refutation](../dba_agent/261015_Paper_Efficient_Dialect_Agnostic_SQL_Equivalence_Refutation.md) · 261015 — refutes 5.34% to 88.4% more pairs than ParSEval and the verifiers at 0.12 s per pair by executing both queries on the target engine instead of modelling its semantics
+- **next** [Building SQL Equivalence Proofs from Query Rewrite Rules](../dba_agent/261021_Paper_Building_SQL_Equivalence_Proofs_From_Query_Rewrite_Rules.md) · 261021 — same SFU group (Chen, Miao): ParSEval generates test databases to refute equivalence, EquiTrace proves it from rewrite rules under declared constraints
+- **rival** [SpotIt+: Verification-based Text-to-SQL Evaluation with Database Constraints](260304_SpotIt_Plus_Verification_Based_Text_to_SQL_Evaluation.md) · 260304 — same target (false-equivalent pairs execution comparison passes), competing mechanism: SMT verification vs plan-aware test database generation
+- **peer** [SynSQL: Synthesizing Relational Databases for Robust Evaluation of Text-to-SQL](260429_SynSQL_Synthesizing_Relational_Databases_Robust_Evaluation_Text_to_SQL.md) · 260429 — both synthesize database instances for evaluation; SynSQL for robustness, ParSEval to separate inequivalent query pairs

@@ -1,0 +1,108 @@
+/* SQL 칠하기의 코드 테마 — web_quvi css/pages/semantic-layer.css 의 .sg-sql 과 components/citation.css 의 SQL 안 인용을 값 그대로
+ * 옮겼다. 화면의 색이 아니라 가져온 코드 테마(VS Code Dark+ / Light+)라 토큰에 없다 — quring-web 이 src/vendor 의 코드 테마를
+ * 토큰 검사에서 빼 두는 것과 같은 자리다. web_quvi 의 .editor-light-mode 는 여기서 data-theme 가 dark 가 아닌 때다.
+ * Token classes: sg-sql-kw / sg-sql-fn / sg-sql-str / sg-sql-num / sg-sql-id / sg-sql-op / sg-sql-cm
+ * Trace 발화 상세의 SQL 칸(`.hd-sql-block`)은 상자 모양을 제 화면 것으로 두고 글자 색만 이 테마를 입는다 — web_quvi 는 Monaco 의
+ * colorize 가 같은 VS Code 테마로 칠했다. 같은 화면의 JSON 나무(`.hd-jt__*`) 글자 색도 그 Monaco json 테마의 값이다. */
+.sg-sql {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 6px 10px;
+    border-radius: var(--radius-chip);
+    border: 1px solid #2a2a2a;
+    font-family: var(--font-mono);
+    font-size: var(--type-body);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: block;
+}
+.sg-sql .sg-sql-kw, .hd-sql-block .sg-sql-kw { color: #569cd6; font-weight: 600; }
+.sg-sql .sg-sql-fn, .hd-sql-block .sg-sql-fn { color: #dcdcaa; }
+.sg-sql .sg-sql-str, .hd-sql-block .sg-sql-str { color: #ce9178; }
+.sg-sql .sg-sql-num, .hd-sql-block .sg-sql-num { color: #b5cea8; }
+.sg-sql .sg-sql-id, .hd-sql-block .sg-sql-id { color: #9cdcfe; }
+.sg-sql .sg-sql-op, .hd-sql-block .sg-sql-op { color: #d4d4d4; }
+.sg-sql .sg-sql-cm, .hd-sql-block .sg-sql-cm { color: #6a9955; font-style: italic; }
+
+:root:not([data-theme='dark']) .sg-sql {
+    background: #fafafa;
+    color: #24292e;
+    border: 1px solid #e1e4e8;
+}
+:root:not([data-theme='dark']) .sg-sql .sg-sql-kw, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-kw { color: #0000ff; font-weight: 600; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-fn, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-fn { color: #795e26; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-str, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-str { color: #a31515; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-num, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-num { color: #098658; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-id, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-id { color: #001080; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-op, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-op { color: #24292e; }
+:root:not([data-theme='dark']) .sg-sql .sg-sql-cm, :root:not([data-theme='dark']) .hd-sql-block .sg-sql-cm { color: #008000; font-style: italic; }
+
+/* 어두운 SQL 블록 안에서는 파랑을 밝게 — 밝은 모드는 부품(citation.css)의 기본값이 맞다. */
+.sg-sql .cite { color: #9cdcfe; background: rgba(23, 133, 255, 0.25); }
+:root:not([data-theme='dark']) .sg-sql .cite { color: var(--text-brand); background: var(--fill-brand-weak); }
+.sg-sql .cite--join { color: var(--text-category-purple); background: var(--fill-category-purple); }
+.sg-sql .cite--expr { color: var(--text-category-indigo); background: var(--fill-category-indigo); }
+:root:not([data-theme='dark']) .sg-sql .cite--join { color: var(--text-category-purple); background: var(--fill-category-purple); }
+:root:not([data-theme='dark']) .sg-sql .cite--expr { color: var(--text-category-indigo); background: var(--fill-category-indigo); }
+.sg-sql .cite--broken { color: #fca5a5; background: rgba(127, 29, 29, 0.3); }
+:root:not([data-theme='dark']) .sg-sql .cite--broken { color: var(--text-danger); background: var(--fill-danger-weak); }
+.sg-sql .cite--inactive { color: #fcd34d; background: rgba(146, 64, 14, 0.3); }
+:root:not([data-theme='dark']) .sg-sql .cite--inactive { color: var(--text-warning); background: var(--fill-warning-weak); }
+
+/* Eval Case 의 Semantic Layer 표시 — web_quvi pages/eval.css 의 Monaco inlineClassName 색을 값 그대로 옮겼다.
+ * 앱에는 Monaco 가 없어 Gold·Pred SQL 이 `.sg-sql` pre 안의 span 으로 칠해진다. 문법 색과 같은 방식(글자색)이다 — 배경을 얹으면
+ * 마커처럼 보이고 gold·pred 두 칸에 나란히 깔릴 때 시끄럽다. table 은 type 계열(teal), column 은 property 계열(blue).
+ * 색은 custom property 한 벌이다 — pre 안의 글자(.asql-sem--*)와 범례 dot(.asql-sem-dot--*)·「바뀐 것」 칩이 같이 읽는다.
+ * 어두운 값이 기본인 것은 `.sg-sql` 과 같다(밝은 테마는 data-theme 가 dark 가 아닌 때). */
+:root {
+    --asql-sem-table: #4ec9b0;
+    --asql-sem-column: #9cdcfe;
+    --asql-sem-subst: #ff9a3c;
+    --asql-sem-subst-bg: rgba(255, 154, 60, 0.22);
+}
+:root:not([data-theme='dark']) {
+    --asql-sem-table: #267f99;
+    --asql-sem-column: #0b3fa8;
+    --asql-sem-subst: #bc4c00;
+    --asql-sem-subst-bg: #fef3c7;
+}
+/* 문법 칠하기(.sg-sql-id 따위)의 span 안팎 어디에 서도 이 색이 이긴다 — 선택자를 `.sg-sql` 아래로 두어 토큰 색보다 구체적이다. */
+.sg-sql .asql-sem--table,
+.sg-sql .asql-sem--table * { color: var(--asql-sem-table); }
+.sg-sql .asql-sem--column,
+.sg-sql .asql-sem--column * { color: var(--asql-sem-column); }
+/* 실행 직전 치환된 자리(코드매핑 명칭·날짜 토큰). 문자열 리터럴이라 문자열 색을 덮는다 — 여기서 알아야 하는 건 "문자열이다"(따옴표가
+ * 말한다)가 아니라 "이 값이 그대로 실행되지 않았다" 다. 문자열 색과 헷갈리지 않게 채도를 올리고 굵기로 한 번 더 벌린다. */
+.sg-sql .asql-sem--subst,
+.sg-sql .asql-sem--subst * {
+    color: var(--asql-sem-subst);
+    font-weight: 600;
+}
+.sg-sql .asql-sem--subst {
+    background-color: var(--asql-sem-subst-bg);
+    border-radius: 3px;
+}
+/* 범례 dot 은 pre 의 글자색과 같은 색이어야 매핑이 읽힌다. */
+.asql-sem-dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    display: inline-block;
+}
+.asql-sem-dot--table { background-color: var(--asql-sem-table); }
+.asql-sem-dot--column { background-color: var(--asql-sem-column); }
+.asql-sem-dot--subst {
+    background-color: var(--asql-sem-subst-bg);
+    box-shadow: inset 0 0 0 1px var(--asql-sem-subst);
+}
+
+/* Trace 발화 상세의 JSON 나무(trace/json-tree.js) — Monaco json 테마의 값 그대로. */
+.hd-jt__key { color: #9cdcfe; }
+.hd-jt__str { color: #ce9178; }
+.hd-jt__num { color: #b5cea8; }
+.hd-jt__lit { color: #569cd6; }
+:root:not([data-theme='dark']) .hd-jt__key { color: #0451a5; }
+:root:not([data-theme='dark']) .hd-jt__str { color: #a31515; }
+:root:not([data-theme='dark']) .hd-jt__num { color: #098658; }
+:root:not([data-theme='dark']) .hd-jt__lit { color: #0000ff; }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_custom_report 테이블에 workflow_id 컬럼 추가.
+         보고서 수정 작업도 NL2SQL과 동일한 quvi_workflow / quvi_node /
+         quvi_generation / quvi_log 추적 체계에 편입한다. workflowId 형식은
+         "report-{uuid8}"이며, 같은 custom_report에 대한 generate/refine/refresh
+         작업이 동일 workflowId 아래 nodes로 누적된다.
+         FK는 두지 않음 — workflow 만료/삭제와 report 보관은 독립적으로 동작.
+         ============================================================ -->
+
+    <changeSet id="v1.2.1-add-quvi_custom_report-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><columnExists tableName="quvi_custom_report" columnName="workflow_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="workflow_id" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

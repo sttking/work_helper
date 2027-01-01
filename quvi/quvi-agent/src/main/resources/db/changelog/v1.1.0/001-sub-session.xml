@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기본 채팅이 연 Session — 그것을 연 기본 채팅(parent_session_id), 기본 채팅의 어느 Workflow 가 열었는가(opened_by_workflow_id),
+        한 줄로 줄인 할 일(task). 사람이 연 Session 은 셋 다 비어 있다. brief 의 다섯 칸과 고른 도구는 quring_text_store(entity_type
+        session-brief, entity_id {session_id})에 있다.
+    -->
+    <changeSet id="v1.1.0-add-quring-session-parent-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="parent_session_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="parent_session_id" type="VARCHAR(255)"/>
+            <column name="opened_by_workflow_id" type="VARCHAR(64)"/>
+            <column name="task" type="${quring.human.varchar}(200)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.0-idx-quring-session-parent-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_parent_session_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_parent_session_id" tableName="quring_session">
+            <column name="parent_session_id"/>
+        </createIndex>
+    </changeSet>
+    <!--
+        사람의 말이 아닌 것이 연 Workflow — 기본 채팅이 서브 세션에서 연 것(default_chat), 서브 세션의 결과가 기본 채팅에서 연 것(report).
+        사람이 연 것과 Conversation Trigger 가 연 것(trigger_id)은 비어 있다.
+    -->
+    <changeSet id="v1.1.0-add-quring-workflow-started-by" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_workflow" columnName="started_by"/></not>
+        </preConditions>
+        <addColumn tableName="quring_workflow">
+            <column name="started_by" type="VARCHAR(16)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Signup Code 가 등급 대신 역할 집합을 싣는다.
+
+        살아 있는 코드는 전부 폐기한다 — 옛 코드의 등급을 역할로 옮기지 않는다. 그 코드를 받은 사람이 서게 될 자리는
+        발행한 운영자가 등급으로 정한 것이라, 옮기면 아무도 고른 적 없는 역할 집합이 가입으로 선다. 이미 선 계정은
+        코드의 lifecycle 과 무관하다.
+
+        roles 는 역할 code 를 쉼표로 이은 값이다. 빈 집합은 NULL 이다 — Oracle 이 '' 를 NULL 로 읽으므로 빈 문자열을
+        값으로 쓰지 않는다. 담을 수 있는 다섯 역할을 다 이어도 58자다.
+    -->
+
+    <changeSet id="v2.17.3-revoke-grade-signup-codes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_signup_code" columnName="role"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_signup_code
+               SET revoked_at = CURRENT_TIMESTAMP
+             WHERE revoked_at IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.3-add-signup-code-roles" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_signup_code" columnName="roles"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_signup_code">
+            <column name="roles" type="VARCHAR(200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_signup_code" columnName="roles"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.3-drop-signup-code-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_signup_code" columnName="role"/>
+        </preConditions>
+        <dropColumn tableName="quvi_signup_code" columnName="role"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

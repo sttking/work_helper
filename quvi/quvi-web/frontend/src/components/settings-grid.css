@@ -1,0 +1,147 @@
+/* 설정 카드 조각 — 카드 안의 제목·안내글·입력칸·입력 표. 줄 배치는 settings-field 가 맡는다. */
+.settings-title {
+  margin: 0 0 0.5rem 0;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* 제목 줄에 요약(`__aside`)과 조작(`__end`)이 함께 서는 제목 — 기본 제목은 양끝으로 벌린다. */
+.settings-title--bar {
+  justify-content: flex-start;
+}
+
+.settings-title__aside {
+  font-size: var(--type-caption);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.settings-title__end {
+  margin-left: auto;
+}
+
+.settings-hint {
+  font-size: var(--type-micro);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+/* 제목 다음에 오면 카드 위 절 설명이고, 칸 목록 다음에 오면 그 목록의 꼬리말이다. */
+.settings-fields + .settings-hint {
+  margin-top: 0.5rem;
+}
+
+.settings-title + .settings-hint {
+  margin-bottom: 0.75rem;
+}
+
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-caption);
+}
+
+.settings-table th,
+.settings-table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  vertical-align: middle;
+}
+
+.settings-table tr:last-child th,
+.settings-table tr:last-child td {
+  border-bottom: none;
+}
+
+.settings-table th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-secondary);
+  width: 50%;
+  white-space: nowrap;
+}
+
+.settings-table td {
+  text-align: right;
+}
+
+/* 줄마다 몇 칸을 채우는 입력 표. 기본 표는 머리칸이 50% 인데, 칸이 셋을 넘으면 그 50% 가 폭을 먹고 글 칸이 글자 하나
+   폭으로 접힌다 — 이름·드롭다운은 내용만큼, 글 칸(`__fill`)이 남는 폭을 나눈다. */
+.settings-table--inputs th,
+.settings-table--inputs td {
+  width: 1%;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.settings-table--inputs select.settings-input {
+  width: auto;
+}
+
+.settings-table--inputs .settings-table__fill {
+  width: 50%;
+}
+
+.settings-table--inputs .settings-table__fill--narrow {
+  width: 20%;
+}
+
+/* 표가 기대는 켬이 꺼져 표가 쓰이지 않는 동안 — `.settings-field--off` 와 같은 결이다. 칸은 그대로 고친다. */
+.settings-table--off th,
+.settings-table--off .settings-input {
+  color: var(--text-tertiary);
+}
+
+/* 높이는 감싼 쪽(`.settings-fields`)이 `--settings-control-height` 로 내건다. */
+.settings-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--settings-control-height, 1.75rem);
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+}
+
+/* 화살표를 다시 그린다 — 없으면 입력칸과 구별되지 않는다. 테마를 타도록 토큰 색의 gradient 로 긋는다(select 엔 ::after 가 없다). */
+select.settings-input:not([multiple]) {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 0.875rem center, right 0.5625rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.settings-input--multiline {
+  height: auto;
+  min-height: 4.5rem;
+  padding: 0.375rem 0.5rem;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.settings-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+/* 바탕을 직접 칠해 UA 의 비활성 회색이 안 보이므로 여기서 흐린다. 값은 읽혀야 한다. */
+.settings-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

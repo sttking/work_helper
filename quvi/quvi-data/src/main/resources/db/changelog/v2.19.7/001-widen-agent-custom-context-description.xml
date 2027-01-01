@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        skill 의 "언제 적용할까요" 상한이 1024 자로 넓어진다 — 공개 Agent Skills 규격의 description 상한과 같다.
+        한글 1024 자는 UTF-8 3072 byte 라 500 으로는 못 담는다. 4000 은 VARCHAR 의 중립 상한이고, 앱이 글자 수와
+        byte 를 함께 세어 넘지 않게 막는다. 기존 값은 그대로 읽힌다 — 넓히기만 한다.
+    -->
+
+    <changeSet id="v2.19.7-widen-quvi_agent_custom_context-description" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="description"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_agent_custom_context"
+                        columnName="description"
+                        newDataType="VARCHAR(4000)"/>
+    </changeSet>
+
+</databaseChangeLog>

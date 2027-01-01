@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Audit Log 줄에 "어디서 들어왔나" 를 싣는다 — 접속 IP · 들어온 채널 · 요청 상관 ID · 단말 식별.
+        누가·언제·무엇을·결과(기존 컬럼)에 더해 감사 표준이 묻는 나머지 네 칸을 한 번에 둔다. 칸을 하나씩
+        늘리면 배포된 changeset 을 못 고치므로 그때마다 changeset 이 는다.
+
+        전부 NULL 허용이다 — 요청에서 온 줄만 값을 갖고(스케줄러·조건 배정·agent tool 줄은 요청이 없다),
+        이 changeset 이전에 쌓인 줄은 알 수 없다. 기존 줄을 채워 넣지 않는다.
+    -->
+
+    <changeSet id="v2.17.8-add-audit-log-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_audit_log" columnName="client_ip"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_audit_log">
+            <column name="client_ip" type="VARCHAR(45)"/>
+            <column name="channel" type="VARCHAR(30)"/>
+            <column name="request_id" type="VARCHAR(64)"/>
+            <column name="user_agent" type="VARCHAR(300)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_audit_log">
+                <column name="client_ip"/>
+                <column name="channel"/>
+                <column name="request_id"/>
+                <column name="user_agent"/>
+            </dropColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,7 @@
+{
+  "iss": "https://quring.example.com",
+  "sub": "user1",
+  "aud": "https://quring.example.com",
+  "exp": 1790000000,
+  "tenant": "t1"
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 001-add-supervisor-pipeline-id-to-settings.xml 의 테이블명 오류 보정.
+         실제 테이블은 'quvi_setting' (단수) 이지만 잘못 'settings' 로 적혀 preCondition 실패 →
+         MARK_RAN 으로 처리되어 컬럼이 생성되지 않았다. Setting 엔티티의 supervisor_pipeline_id
+         매핑과 mismatch 로 Hibernate schema validation 실패 → 부팅 불가. 본 changeset 으로
+         실제 테이블에 컬럼 추가. -->
+    <changeSet id="v1.8.0-fix-add-supervisor-pipeline-id-to-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="supervisor_pipeline_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="supervisor_pipeline_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_setting" columnName="supervisor_pipeline_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

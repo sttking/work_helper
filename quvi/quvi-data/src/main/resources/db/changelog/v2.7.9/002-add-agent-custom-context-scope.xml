@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        규칙에 "무엇을 지시할 수 있는가" 축을 넣는다.
+
+        지금까지 소유 축(USER/GLOBAL) 하나가 두 질문을 겸했다 — 누가 소유하나, 그리고 무엇을
+        지시할 수 있나. 둘이 묶여 있으니 "운영자가 도구 사용·탐색 절차를 지시한다"가 표현
+        불가능했고, 그 자리는 프롬프트를 배포마다 복제하는 것으로 메워져 왔다.
+
+        scope 는 소유 축과 직교한다. 값에 따라 갈리는 것이 지시 범위만이 아니다 — 평가 실행에
+        실리는지, 개인 컨텍스트 토글을 보는지, 누가 등록할 수 있는지, 상한이 얼마인지, 어떤
+        kind 가 허용되는지가 전부 반대다. 그래서 컬럼 하나가 아니라 정책 한 벌이다.
+
+        기존 행은 전부 PRESENTATION 이다 — 업그레이드만으로 답이 달라지지 않는다.
+    -->
+    <changeSet id="v2.7.9-add-agent-custom-context-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_agent_custom_context" columnName="scope"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_agent_custom_context">
+            <column name="scope" type="VARCHAR(20)" defaultValue="PRESENTATION"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        addColumn 의 defaultValue 는 이후 INSERT 에만 걸린다 — 이미 있던 행은 NULL 이므로
+        NOT NULL 을 걸기 전에 메운다.
+    -->
+    <changeSet id="v2.7.9-backfill-agent-custom-context-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="scope"/>
+        </preConditions>
+        <sql>UPDATE quvi_agent_custom_context SET scope = 'PRESENTATION' WHERE scope IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="v2.7.9-agent-custom-context-scope-not-null" author="claude">
+        <!-- 아래 Oracle modifySql 이전 체크섬 — 이미 적용된 PostgreSQL 배포가 이 값을 갖고 있다 -->
+        <validCheckSum>9:9cd2bb27f9999e61476ec30d4a3aa380</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="scope"/>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_agent_custom_context" columnName="scope"
+                              columnDataType="VARCHAR(20)"/>
+        <!-- Oracle 은 `MODIFY scope` 를 REF 컬럼의 MODIFY SCOPE 절로 읽는다(ORA-03050) — 괄호로 컬럼 정의임을 못박는다 -->
+        <modifySql dbms="oracle">
+            <replace replace="MODIFY scope NOT NULL" with="MODIFY (scope NOT NULL)"/>
+        </modifySql>
+    </changeSet>
+
+    <!--
+        질의 경로의 유일한 조회가 (status, owner_type, owner_key) 로 후보를 걷은 뒤 scope 로
+        두 블록에 나눈다. 규칙 수가 적어 지금은 full scan 이 싸지만, 전략 규칙이 배포별로 쌓이면
+        이 조합이 뜨거워진다.
+    -->
+    <changeSet id="v2.7.9-idx-agent-custom-context-status-owner-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_agent_custom_context"
+                    indexName="idx_quvi_agent_custom_context_status_owner_type_owner_key_scope"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_agent_custom_context"
+                     indexName="idx_quvi_agent_custom_context_status_owner_type_owner_key_scope">
+            <column name="status"/>
+            <column name="owner_type"/>
+            <column name="owner_key"/>
+            <column name="scope"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

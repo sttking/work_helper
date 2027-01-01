@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="stepUp.windowTitle"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="step-up" hidden>
+    <h1 data-t="stepUp.heading"><span data-in="host" id="host"></span></h1>
+    <p data-t="stepUp.explain"><b data-in="principal" id="principal"></b></p>
+  </section>
+  <section id="login" hidden>
+    <h1 data-t="stepUp.loginHeading"></h1>
+    <p data-t="stepUp.loginExplain"><b data-in="issuer" id="issuer"></b></p>
+  </section>
+  <p id="opened" class="note" hidden data-t="stepUp.openedNote"></p>
+  <p id="problem" class="warning" role="alert" hidden></p>
+  <div class="buttons">
+    <span class="spacer"></span>
+    <button id="cancel" type="button" data-answers="reject" data-t="stepUp.cancel"></button>
+    <button id="browser" type="button" class="primary" data-answers="approve" data-t="stepUp.approve"></button>
+  </div>
+</main>
+<script src="stepup.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_workflow.owner_instance — 이 turn 을 돌리는(돌린) 인스턴스 식별자(InstanceIdProvider 값, Query Guard 등의
+        owner_instance 와 같은 형식).
+
+        재기동으로 실행이 사라진 active turn 은 마지막 checkpoint 가 대기 수명보다 오래될 때까지 남는다. 소유를 적어 두면
+        quvi.instance-id 를 정한 배포는 기동 때 "내가 owner 인데 아직 active" 인 행을 시간 기준 없이 바로 끝낼 수 있다.
+        owner 가 NULL 인 옛 행과 다른 인스턴스의 행은 시간 기준 점검이 맡는다.
+
+        nullable — 이 column 도입 전 행은 NULL. index 는 기동 때 "owner + active" 조회가 큰 table 을 훑지 않게 한다.
+    -->
+
+    <changeSet id="v2.17.14-add-quvi_workflow-owner_instance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_workflow"/>
+            <not><columnExists tableName="quvi_workflow" columnName="owner_instance"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="owner_instance" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.17.14-idx-quvi_workflow-owner_instance-workflow_status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status">
+            <column name="owner_instance"/>
+            <column name="workflow_status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,107 @@
+/* 자동 로그아웃 안내 — 만료 전 안내 창과 만료 화면. 연장했다는 확인은 공용 토스트(showAlert)다. */
+
+/* ---------- 만료 전 안내 창 ---------- */
+
+.session-timeout-dim {
+  position: fixed;
+  inset: 0;
+  /* Announcement 배너(9000)·확인 창(10001)보다 위 — 로그아웃이 다른 창 뒤에 숨으면 못 보고 끝난다. */
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill-scrim);
+}
+
+.session-timeout-modal {
+  position: relative;
+  width: 31rem;
+  max-width: calc(100vw - 2rem);
+  padding: 2.5rem 2.25rem 1.75rem;
+  border-radius: var(--radius-sheet);
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-overlay);
+}
+
+.session-timeout-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.session-timeout-modal__eyebrow {
+  margin: 0;
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+.session-timeout-modal__title {
+  margin: 0.5rem 0 1rem;
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.session-timeout-modal__count {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-brand);
+}
+
+.session-timeout-modal__body {
+  margin: 0;
+  font-size: var(--type-body);
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+.session-timeout-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.session-timeout-modal__hint {
+  margin: 1rem 0 0;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+
+/* ---------- 만료 화면 ---------- */
+
+.session-timeout-expired {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.session-timeout-expired__title {
+  margin: 0;
+  font-size: var(--type-display);
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.session-timeout-expired__body {
+  margin: 1.1rem 0 0;
+  font-size: var(--type-body);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  white-space: pre-line;
+}
+
+.session-timeout-expired__actions {
+  margin-top: 2rem;
+}
+

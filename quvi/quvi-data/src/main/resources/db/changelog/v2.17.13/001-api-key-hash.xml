@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        API Key 를 평문 대신 해시로 저장한다 (secret_at_rest.md).
+
+        key_hash 는 서명된 키 문자열의 SHA-256 hex(64자)이고 검증은 이 값의 동치 조회다. key_prefix 는 목록에서 어느
+        키인지 알아볼 앞부분(현재 미리보기 길이 12자)이다. 둘 다 NULL 을 허용한다 — 옛 평문 행이 아직 api_key 만 들고
+        있는 동안의 모양이다. 옛 행을 해시로 옮기는 일은 SHA-256 을 벤더 중립 SQL 로 쓸 수 없고 배포된 행의 data 보정이라
+        changeset 이 아니다(data_layer.md I3): 기동 때 한 번 앱이 옮기고(ApiKeyHashMigration), 옮기기 전에 그 키로 들어온
+        호출은 평문 비교로 받은 뒤 그 자리에서 옮긴다.
+
+        UNIQUE 는 NULL 을 여럿 허용하는 DBMS 에서 옛 행들이 NULL 로 공존할 수 있다는 전제다.
+
+        api_key 는 NOT NULL·UNIQUE 를 푼다 — 옮긴 행은 평문을 비운다. 값이 있는 옛 행의 unique 는 해시의 UNIQUE 가 이어 받는다.
+    -->
+
+    <changeSet id="v2.17.13-add-quvi_api_key-key_hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_api_key"/>
+            <not><columnExists tableName="quvi_api_key" columnName="key_hash"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_api_key">
+            <column name="key_hash" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.17.13-add-quvi_api_key-key_prefix" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_api_key"/>
+            <not><columnExists tableName="quvi_api_key" columnName="key_prefix"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_api_key">
+            <column name="key_prefix" type="VARCHAR(16)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.17.13-uq-quvi_api_key-key_hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_api_key" constraintName="uq_quvi_api_key_key_hash"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_api_key" columnNames="key_hash"
+                             constraintName="uq_quvi_api_key_key_hash"/>
+    </changeSet>
+
+    <changeSet id="v2.17.13-drop-uq-quvi_api_key-api_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_api_key" constraintName="quvi_api_key_unique"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_api_key" constraintName="quvi_api_key_unique"/>
+    </changeSet>
+
+    <changeSet id="v2.17.13-api_key-nullable" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_api_key" columnName="api_key"/>
+        </preConditions>
+        <dropNotNullConstraint tableName="quvi_api_key" columnName="api_key" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+</databaseChangeLog>

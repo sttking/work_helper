@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v1.8.0/002 가 도입한 parent_workflow_id 컬럼과 그 인덱스를 폐기.
+
+        설계 변경: supervisor 가 sub-agent (NL2SQL 등) 에 위임할 때 새 child workflow 를 만들지
+        않고 자기 workflowId 를 그대로 전달하는 모델로 회귀. 한 turn = 한 workflow row
+        (`conversation.md` I4, `web_integration.md` I14). 이전의 parent/child 분리는 admin history
+        view 가 child 를 따라가지 못해 supervisor row 의 noisy 노드 (classifyIntent 만) 만 노출되는
+        회귀를 일으켰음 — `conversation.md` 헤더 changelog 참조.
+
+        index 먼저 drop, 그 다음 column drop (인덱스가 컬럼에 의존).
+    -->
+
+    <changeSet id="v1.8.1-drop-idx-quvi_workflow-parent_workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_workflow_parent_workflow_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_parent_workflow_id"/>
+        <rollback>
+            <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_parent_workflow_id">
+                <column name="parent_workflow_id"/>
+            </createIndex>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.8.1-drop-parent-workflow-id-from-quvi_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <columnExists tableName="quvi_workflow" columnName="parent_workflow_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_workflow" columnName="parent_workflow_id"/>
+        <rollback>
+            <addColumn tableName="quvi_workflow">
+                <column name="parent_workflow_id" type="VARCHAR(4000)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

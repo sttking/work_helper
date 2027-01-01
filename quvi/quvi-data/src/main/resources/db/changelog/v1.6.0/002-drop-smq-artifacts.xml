@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      SMQ IR 폐기 후속 cleanup. 001-drop-workflow-mode.xml 의 deferred 작업을 마무리한다.
+
+      삭제 대상:
+        - quvi_fix_smq_rule 테이블 + seq_quvi_fix_smq_rule + 관련 index/PK/check.
+          FixSmqRule 엔티티와 FixSmqRuleService 가 코드에서 모두 제거됨 (SMQ 폐기 PR).
+        - quvi_setting.smq_to_sql_auto_execute / smq_preview_row_limit 컬럼.
+          QuviRuntimeConfiguration / Setting 엔티티에서 제거됨.
+        - WORKFLOW pipeline 데이터 (quvi_pipeline rows + 연쇄 quvi_pipeline_node /
+          quvi_pipeline_edge / quvi_pipeline_node_tool). FK 들이 ON DELETE CASCADE 라
+          pipeline 삭제만으로 정리됨 (단 pipeline_node → pipeline 은 RESTRICT 라 node 부터 삭제).
+        - quvi_pipeline.pipeline_type default 를 WORKFLOW → AGENT 로 변경.
+        - quvi_prompt 의 SMQ era prompt rows (extract_complete_smq, extract_metrics_and_group_by,
+          date_filter, extract_filters, other_filter, extract_joins, extract_order_by_and_limit,
+          safe_guard) 를 DEACTIVE 로 마킹. FK 가 SET NULL 이지만 historical refs 보존을 위해
+          물리 삭제 대신 status 만 변경.
+
+      모든 changeset 은 preConditions 로 멱등성 보장 (CLAUDE.md 의 ANSI SQL + failOnError 금지 규칙).
+    -->
+
+    <!-- ===== quvi_fix_smq_rule 정리 ===== -->
+
+    <changeSet id="v1.6.0-drop-idx-fix_smq_rule_domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_fix_smq_rule_domain"/>
+        </preConditions>
+        <dropIndex tableName="quvi_fix_smq_rule" indexName="idx_fix_smq_rule_domain"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-fix_smq_rule-pk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists tableName="quvi_fix_smq_rule" primaryKeyName="quvi_fix_smq_rule_pkey"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quvi_fix_smq_rule" constraintName="quvi_fix_smq_rule_pkey"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-fix_smq_rule-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_fix_smq_rule"/>
+        </preConditions>
+        <dropTable tableName="quvi_fix_smq_rule"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-seq-quvi_fix_smq_rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_fix_smq_rule"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_fix_smq_rule"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ===== quvi_setting SMQ 컬럼 제거 ===== -->
+
+    <changeSet id="v1.6.0-quvi-setting-drop-smq_to_sql_auto_execute" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="smq_to_sql_auto_execute"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="smq_to_sql_auto_execute"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-quvi-setting-drop-smq_preview_row_limit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="smq_preview_row_limit"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="smq_preview_row_limit"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ===== WORKFLOW pipeline rows 삭제 =====
+         pipeline_node → pipeline FK 가 RESTRICT 라 node 부터 정리해야 한다.
+         node 삭제는 edge / node_tool 까지 CASCADE 된다.
+         이후 pipeline 자체 삭제. -->
+
+    <changeSet id="v1.6.0-delete-workflow-pipeline-nodes" author="claude">
+        <delete tableName="quvi_pipeline_node">
+            <where>pipeline_id IN (SELECT id FROM quvi_pipeline WHERE pipeline_type = 'WORKFLOW')</where>
+        </delete>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-delete-workflow-pipelines" author="claude">
+        <delete tableName="quvi_pipeline">
+            <where>pipeline_type = 'WORKFLOW'</where>
+        </delete>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ===== quvi_pipeline.pipeline_type 기본값 WORKFLOW → AGENT ===== -->
+
+    <changeSet id="v1.6.0-pipeline-type-default-agent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline" columnName="pipeline_type"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_pipeline" columnName="pipeline_type"/>
+        <addDefaultValue tableName="quvi_pipeline" columnName="pipeline_type" defaultValue="AGENT"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ===== SMQ era prompt rows DEACTIVE ===== -->
+
+    <changeSet id="v1.6.0-deactivate-smq-prompts" author="claude">
+        <update tableName="quvi_prompt">
+            <column name="status" value="DEACTIVE"/>
+            <where>prompt_name IN (
+                'extract_complete_smq', 'extract_metrics_and_group_by',
+                'date_filter', 'extract_filters', 'other_filter',
+                'extract_joins', 'extract_order_by_and_limit', 'safe_guard'
+            ) AND status = 'ACTIVE'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

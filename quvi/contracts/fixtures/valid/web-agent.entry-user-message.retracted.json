@@ -1,0 +1,11 @@
+{
+  "type": "userMessage",
+  "id": "i1",
+  "text": "sales by region",
+  "author": {
+    "kind": "person",
+    "id": "user1",
+    "name": "Ada"
+  },
+  "retracted": true
+}

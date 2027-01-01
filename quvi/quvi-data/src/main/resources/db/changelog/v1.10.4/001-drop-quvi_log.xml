@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_log 테이블 + 부속 객체(FK, index, sequence) drop.
+
+        배경: QuviBot 에이전트가 getLog(in-process ring + shell-like grep)로 워크플로 로그를 직접
+        조회할 수 있게 되면서, workflowId별 로그를 finish 시점에 영속화하던 quvi_log 의 역할(사람용
+        히스토리 로그뷰 / VoC 첨부)이 제거됨. WorkflowLogAppender / WorkflowLogService /
+        SearchWorkflowLogHandler 등 관련 코드도 동시 제거 (별도 PR, 동시 deploy).
+
+        quvi_text_store 의 entity_type='LOG' 잔존 행도 함께 정리.
+    -->
+
+    <changeSet id="v1.10.4-drop-fk-quvi_log_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_log_workflow"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_log"
+                                  constraintName="fk_quvi_log_workflow"/>
+    </changeSet>
+
+    <changeSet id="v1.10.4-drop-idx-quvi_log-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_log_workflow_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_log" indexName="idx_quvi_log_workflow_id"/>
+    </changeSet>
+
+    <changeSet id="v1.10.4-drop-table-quvi_log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_log"/>
+        </preConditions>
+        <dropTable tableName="quvi_log"/>
+    </changeSet>
+
+    <changeSet id="v1.10.4-drop-seq-seq_quvi_log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_log"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_log"/>
+    </changeSet>
+
+    <!-- quvi_text_store 의 LOG entity 잔존 행 정리 (ANSI SQL) -->
+    <changeSet id="v1.10.4-cleanup-text_store-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_text_store"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_text_store WHERE entity_type = 'LOG'</sql>
+    </changeSet>
+
+</databaseChangeLog>

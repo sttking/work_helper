@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 자동 UI 점검이 이 계정으로 들어오는 것을 어디까지 허락하는가 — 0 꺼짐(기본) · 1 읽기 전용 · 2 전체.
+     링크 진입 허락(link_entry_allowed)과 같은 모양의 계정 행 칸이다. 허용 값 집합은 application 이 진다 — CHECK 제약을 두지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.23-add-quvi_user-ui_probe_allowed" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_user"/>
+                <not><columnExists tableName="quvi_user" columnName="ui_probe_allowed"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="ui_probe_allowed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="ui_probe_allowed"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

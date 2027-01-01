@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/051-create-app-share-target.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        지정 공유(USERS)의 받는 사람 — 앱·계정마다 한 줄. 목록은 앱 줄이 아니라 이 표에 둔다: 계정을 지울 때 그 계정을 받는 사람으로 둔
+        앱을 모두 찾아야 해서다. sort_order 는 고른 순서다. 사람 키에 FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-app-share-target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_app_share_target"/></not>
+        </preConditions>
+        <createTable tableName="quring_app_share_target">
+            <column name="app_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_app_share_target"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-app-share-target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_share_target"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_share_target" columnNames="app_id,user_id"
+                       constraintName="pk_quring_app_share_target"/>
+    </changeSet>
+    <!-- 계정을 지울 때 그 계정을 받는 사람으로 둔 앱을 찾는다. -->
+    <changeSet id="v1.0.0-idx-quring-app-share-target-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_app_share_target_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_app_share_target_user_id" tableName="quring_app_share_target">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

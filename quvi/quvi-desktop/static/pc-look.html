@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="look.title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="look">
+  <button id="close" type="button" class="card-close" data-t-title="look.withoutKey" data-t-aria-label="look.without">×</button>
+  <h1 id="heading" data-hints></h1>
+  <p><span id="counts" data-hints></span> <span data-t="look.staysHere"></span></p>
+  <dl class="rows">
+    <dt data-t="common.conversation"></dt><dd id="conversation"></dd>
+    <dt data-t="look.to"></dt><dd id="to"></dd>
+  </dl>
+
+  <div class="look-files" data-names="names of files of this PC">
+  <section id="marked-box" hidden>
+    <h2 data-t="look.sensitiveHeading"></h2>
+    <ul id="marked" class="picker-list"></ul>
+  </section>
+
+  <section id="unreadable-box" hidden>
+    <h2 data-t="look.unreadHeading"></h2>
+    <p class="note" data-t="look.unreadNote"></p>
+    <ul id="unreadable" class="picker-list"></ul>
+  </section>
+  </div>
+
+  <p class="note" data-t="look.mayMiss"></p>
+  <div class="buttons">
+    <button id="all" data-hints type="button" data-answers="approve"></button>
+    <button id="back" data-hints type="button" hidden data-t="look.back"></button>
+    <span class="spacer"></span>
+    <button id="pick" data-hints type="button" data-t="look.pick"></button>
+    <button id="leave" data-hints type="button" class="primary" data-answers="reject"></button>
+    <button id="picked" data-hints type="button" class="primary" hidden></button>
+  </div>
+</main>
+<script src="pc-look.js"></script>
+</body>
+</html>

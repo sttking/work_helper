@@ -1,0 +1,1 @@
+{ "id": "notes", "name": "Notes", "icon": "pen", "rail": "main", "needs": {}, "files": { "index.html": "<!doctype html><title>Notes</title>", "app.js": "console.log(1)" } }

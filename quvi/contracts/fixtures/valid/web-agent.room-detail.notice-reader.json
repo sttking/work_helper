@@ -1,0 +1,15 @@
+{
+  "id": "r-2",
+  "kind": "notice",
+  "name": "Company",
+  "title": "Company",
+  "createdBy": "user9",
+  "size": 120,
+  "canWrite": false,
+  "canInvite": false,
+  "canLeave": false,
+  "agentsRead": false,
+  "canChangeAgentAccess": false,
+  "state": "idle",
+  "unread": 1
+}

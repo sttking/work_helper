@@ -1,0 +1,10 @@
+## Earlier Questions
+Questions asked earlier in the same conversation, oldest first:
+{earlier_questions}
+
+## Previous Answer
+The end of the answer to the question just before this one:
+{earlier_answer}
+
+## Question
+{user_question}

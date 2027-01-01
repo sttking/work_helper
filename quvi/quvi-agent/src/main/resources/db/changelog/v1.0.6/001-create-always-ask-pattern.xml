@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        서버 하나의 항상 승인받기 패턴(quvi#11558, RD-I4) — 관리자가 더한 평문(정규식이 아니다) 하나가 한 줄이다. host_kind 는 customer(host_name 은
+        고객사 도메인 이름)·fleet(사내 박스의 reach 파일 호스트 이름). 기본 키가 같은 서버의 같은 패턴을 한 번만 받는다. 도메인과 박스는 배포의 파일이라
+        그 줄이 DB 에 없다 — 이름으로 잇고 FK 를 두지 않는다. 패턴은 사람이 쓴 글이라 MSSQL 에서 NVARCHAR 다. 패턴은 더한 차례로 읽으므로 시각은
+        소수 초까지 두며 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.6-create-quring-always-ask-pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_always_ask_pattern"/></not>
+        </preConditions>
+        <createTable tableName="quring_always_ask_pattern">
+            <column name="host_kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pattern" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_always_ask_pattern"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.6-pk-quring-always-ask-pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_always_ask_pattern"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_always_ask_pattern" columnNames="host_kind, host_name, pattern"
+                       constraintName="pk_quring_always_ask_pattern"/>
+    </changeSet>
+</databaseChangeLog>

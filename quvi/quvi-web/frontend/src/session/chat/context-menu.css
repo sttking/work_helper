@@ -1,0 +1,86 @@
+/* Copied from web_quvi static/chat-css/chat/context-menu.css — the app's `.ctx-menu`. In the conversation pane the
+   composer's attach menu and a message's right-click copy open one. */
+
+.ctx-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+  animation: ctx-fade-in 80ms ease-out;
+}
+
+@keyframes ctx-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ctx-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ctx-menu-item:hover {
+  background: var(--fill-surface-alt);
+}
+
+/* 하나를 고르는 묶음의 체크 표시 — 고른 항목에만 보인다. */
+.ctx-menu-item:not(.is-checked) .ctx-menu-check {
+  visibility: hidden;
+}
+
+.ctx-menu-item.is-checked .ctx-menu-icon {
+  color: var(--text-brand);
+}
+
+/* 두 줄짜리 항목 — .ctx-menu-item 이 가로 flex 라 이름과 설명을 세로로 쌓으려면 한 겹이 더 필요하다. */
+.ctx-menu-item-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.ctx-menu-item-hint {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+/* 고르기 전에 읽혀야 하는 설명 — 흐린 회색이 아니라 경고색이다. */
+.ctx-menu-item-hint.is-warning {
+  color: var(--text-warning);
+}
+
+.ctx-menu-heading {
+  padding: 4px 10px 2px;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.ctx-menu-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--border-line);
+}
+
+.ctx-menu-icon {
+  display: flex;
+  align-items: center;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.11/001-add-llm-model-call-settings.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        모델 하나의 호출 칸 — 모두 비면 제품 기본값을 따른다(temperature 0.1, thinking budget 0, streaming 켬, top-p·top-k 는 보내지 않음).
+        모델 계열이 받지 않는 값은 요청을 만들 때 계열 규칙이 싣지 않는다. verbosity·effort 의 값 집합은 앱이 쥔다.
+        streaming 은 1·0(BOOLEAN 은 DBMS 마다 다른 형이 된다)이고 비면 기본(켬)이다.
+    -->
+    <changeSet id="v1.0.11-add-quring-llm-model-temperature" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="temperature"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="temperature" type="DOUBLE"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="temperature"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-top-p" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="top_p"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="top_p" type="DOUBLE"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="top_p"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-top-k" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="top_k"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="top_k" type="INTEGER"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="top_k"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-thinking-budget" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="thinking_budget"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="thinking_budget" type="INTEGER"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="thinking_budget"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-verbosity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="verbosity"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="verbosity" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="verbosity"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-effort" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="effort"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="effort" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="effort"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.11-add-quring-llm-model-streaming" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_llm_model" columnName="streaming"/></not>
+        </preConditions>
+        <addColumn tableName="quring_llm_model">
+            <column name="streaming" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_llm_model" columnName="streaming"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

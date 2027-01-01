@@ -1,0 +1,36 @@
+{
+  "card": {
+    "type": "confirmation",
+    "id": "ask-order-7",
+    "tool": "pick_drawing",
+    "summary": [
+      "drawings (drawings.example)",
+      "Which drawing do we take?"
+    ],
+    "expiresAt": 1785000600000,
+    "state": "waiting",
+    "origin": "declared",
+    "form": {
+      "properties": {
+        "pick": {
+          "type": "string",
+          "title": "Pick",
+          "enum": [
+            "as it is",
+            "as proposed"
+          ]
+        }
+      },
+      "required": [
+        "pick"
+      ]
+    },
+    "preview": {
+      "sessionId": "c-9",
+      "workflowId": "ask-order-7",
+      "callId": "screen-c-9"
+    }
+  },
+  "token": "ask-decision.e30.c2ln",
+  "state": "s-1"
+}

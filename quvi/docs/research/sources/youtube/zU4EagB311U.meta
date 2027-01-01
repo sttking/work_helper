@@ -1,0 +1,7 @@
+{
+  "title": "Agents Need Feature Flags - Sachin Gupta",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-18T00:00:06-07:00",
+  "description": "Most AI teams ship behavior changes to 100% of users on every deploy — no canary, no segment, no kill switch. Web teams stopped doing this in 2012. AI teams are about to learn why.\\nFeature flags are table stakes in software engineering. In agent systems they're almost nonexistent — prompts, tool access, model selection, memory policy, and autonomy level all change globally the moment you ship. That's why your \\",
+  "url": "https://www.youtube.com/watch?v=zU4EagB311U"
+}

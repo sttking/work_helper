@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.0-pk-pk_qsmc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_semantic_model_column"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_semantic_model_column" columnNames="column_id" constraintName="pk_qsmc"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analysis_axis"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analysis_axis" columnNames="axis_id" constraintName="pk_quvi_analysis_axis"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analysis_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analysis_context"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analysis_context" columnNames="context_id" constraintName="pk_quvi_analysis_context"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analysis_ctx_anchor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analysis_context_anchor"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analysis_context_anchor" columnNames="context_anchor_id" constraintName="pk_quvi_analysis_ctx_anchor"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analysis_ctx_measure" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analysis_context_measure"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analysis_context_measure" columnNames="context_measure_id" constraintName="pk_quvi_analysis_ctx_measure"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analysis_ctx_rm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analysis_context_related_metric"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analysis_context_related_metric" columnNames="context_related_metric_id" constraintName="pk_quvi_analysis_ctx_rm"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analytic_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analytic_edge"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analytic_edge" columnNames="edge_id" constraintName="pk_quvi_analytic_edge"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analytic_edge_param" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analytic_edge_param"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analytic_edge_param" columnNames="param_id" constraintName="pk_quvi_analytic_edge_param"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_analytic_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_analytic_ref"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_analytic_ref" columnNames="analytic_ref_id" constraintName="pk_quvi_analytic_ref"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_bot_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_bot_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_bot_event" columnNames="id" constraintName="pk_quvi_bot_event"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_layer_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_layer_version"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_layer_version" columnNames="version_id" constraintName="pk_quvi_layer_version"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_semantic_element"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_semantic_element" columnNames="element_id" constraintName="pk_quvi_semantic_element"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_semantic_expression"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_semantic_expression" columnNames="expression_id" constraintName="pk_quvi_semantic_expression"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_semantic_join"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_semantic_join" columnNames="join_id" constraintName="pk_quvi_semantic_join"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-pk_quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_semantic_model"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_semantic_model" columnNames="model_id" constraintName="pk_quvi_semantic_model"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_api_key_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_api_key"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_api_key" columnNames="id" constraintName="quvi_api_key_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_bot_test_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_test_sql"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_test_sql" columnNames="id" constraintName="quvi_bot_test_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_column_label_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_column_label"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_column_label" columnNames="id" constraintName="quvi_column_label_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_db_connections_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_db_connections"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_db_connections" columnNames="id" constraintName="quvi_db_connections_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_fix_smq_rule_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_fix_smq_rule"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_fix_smq_rule" columnNames="id" constraintName="quvi_fix_smq_rule_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_generation_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_generation"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_generation" columnNames="id" constraintName="quvi_generation_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_log_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_log"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_log" columnNames="id" constraintName="quvi_log_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_node_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_node"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_node" columnNames="node_id" constraintName="quvi_node_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_pipeline_edge_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_pipeline_edge"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_pipeline_edge" columnNames="id" constraintName="quvi_pipeline_edge_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_pipeline_node_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_pipeline_node"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_pipeline_node" columnNames="id" constraintName="quvi_pipeline_node_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_pipeline_node_tool_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_pipeline_node_tool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_pipeline_node_tool" columnNames="id" constraintName="quvi_pipeline_node_tool_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_pipeline_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_pipeline"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_pipeline" columnNames="id" constraintName="quvi_pipeline_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_predict_time_metadata_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_predict_time_metadata"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_predict_time_metadata" columnNames="id" constraintName="quvi_predict_time_metadata_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_prompt_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_prompt"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_prompt" columnNames="prompt_id" constraintName="quvi_prompt_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_response_format_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_response_format"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_response_format" columnNames="id" constraintName="quvi_response_format_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_seed_entry_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_code_value"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_code_value" columnNames="id" constraintName="quvi_seed_entry_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_seed_group_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_code_mapping"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_code_mapping" columnNames="id" constraintName="quvi_seed_group_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_setting_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_setting"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_setting" columnNames="id" constraintName="quvi_setting_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_sql_bookmark_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_sql_bookmark"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_sql_bookmark" columnNames="bookmark_id" constraintName="quvi_sql_bookmark_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_text_store_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_text_store"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_text_store" columnNames="entity_type, entity_id, field_name, seq" constraintName="quvi_text_store_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_tool_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tool" columnNames="id" constraintName="quvi_tool_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_user_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_user"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_user" columnNames="user_id" constraintName="quvi_user_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-quvi_workflow_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_workflow"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_workflow" columnNames="workflow_id" constraintName="quvi_workflow_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-pk-semantic_test_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_test_smq"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_test_smq" columnNames="id" constraintName="semantic_test_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-quvi_api_key_unique" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_api_key" constraintName="quvi_api_key_unique"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_api_key" columnNames="api_key" constraintName="quvi_api_key_unique"/>
+    </changeSet>
+
+    <!-- quvi_user_user_id_unique 제거: user_id는 이미 PK이므로 UNIQUE 불필요 (Oracle에서 PK+UNIQUE 동시 불가) -->
+
+    <changeSet id="v1.0.0-uk-uq_code_mapping_target_db" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_code_mapping" constraintName="uq_code_mapping_target_db"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_mapping" columnNames="target_db, filter_key" constraintName="uq_code_mapping_target_db"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_pipeline_node_alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_node" constraintName="uq_pipeline_node_alias"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_pipeline_node" columnNames="pipeline_id, node_alias" constraintName="uq_pipeline_node_alias"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_pipeline_node_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_node_tool" constraintName="uq_pipeline_node_tool"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_pipeline_node_tool" columnNames="pipeline_node_id, tool_id" constraintName="uq_pipeline_node_tool"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_qaca_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_analysis_context_anchor" constraintName="uq_qaca_context"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_analysis_context_anchor" columnNames="context_id" constraintName="uq_qaca_context"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_qae_drv_tgt_mech" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_analytic_edge" constraintName="uq_qae_drv_tgt_mech"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_analytic_edge" columnNames="driver_ref_id, target_ref_id, mechanism" constraintName="uq_qae_drv_tgt_mech"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_qar_version_kind_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_analytic_ref" constraintName="uq_qar_version_kind_ref"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_analytic_ref" columnNames="version_id, ref_kind, ref_id" constraintName="uq_qar_version_kind_ref"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_qsmc_model_col" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_semantic_model_column" constraintName="uq_qsmc_model_col"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_model_column" columnNames="model_id, column_name" constraintName="uq_qsmc_model_col"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-uk-uq_semantic_model_version_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_semantic_model" constraintName="uq_semantic_model_version_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_model" columnNames="version_id, name" constraintName="uq_semantic_model_version_name"/>
+    </changeSet>
+
+    <!-- CHECK constraints: failOnError="false" — 기존 DB에 이미 존재하면 무시 -->
+    <changeSet id="v1.0.0-ck-ck_qaa_time_axis" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_analysis_axis ADD CONSTRAINT ck_qaa_time_axis CHECK (time_axis IN ('Y', 'N'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-ck_qae_mechanism" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_analytic_edge ADD CONSTRAINT ck_qae_mechanism CHECK (mechanism IN ('STATIONARY', 'LINEAR', 'CONVERGE', 'PROPORTIONAL', 'SEASONAL', 'STEP', 'ADDITIVE', 'MULTIPLICATIVE', 'THRESHOLD'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-ck_qar_ref_kind" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_analytic_ref ADD CONSTRAINT ck_qar_ref_kind CHECK (ref_kind IN ('ELEMENT', 'EXPRESSION'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-chk_column_label_status" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_column_label ADD CONSTRAINT chk_column_label_status CHECK (status IN ('ACTIVE', 'DEACTIVE', 'PENDING', 'REJECTED'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_fix_smq_rule_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_fix_smq_rule ADD CONSTRAINT quvi_fix_smq_rule_status_check CHECK (status IN ('ACTIVE', 'DEACTIVE'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_pipeline_edge_type_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_pipeline_edge ADD CONSTRAINT quvi_pipeline_edge_type_check CHECK (edge_type IN ('ALWAYS', 'CONDITIONAL'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_predict_time_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_predict_time_metadata ADD CONSTRAINT quvi_predict_time_status_check CHECK (status IN ('SUCCESS', 'FAILED'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_prompt_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_prompt ADD CONSTRAINT quvi_prompt_status_check CHECK (status IN ('ACTIVE', 'DEACTIVE'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_response_format_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_response_format ADD CONSTRAINT quvi_response_format_status_check CHECK (status IN ('ACTIVE', 'DEACTIVE'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-chk_qge_element_type" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_semantic_element ADD CONSTRAINT chk_qge_element_type CHECK (element_type IN ('VISIBLE', 'INTERNAL', 'EXCLUDED'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_tool_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_tool ADD CONSTRAINT quvi_tool_status_check CHECK (status IN ('ACTIVE', 'DEACTIVE'))</sql>
+    </changeSet>
+
+    <changeSet id="v1.0.0-ck-quvi_workflow_workflow_status_check" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql>ALTER TABLE quvi_workflow ADD CONSTRAINT quvi_workflow_workflow_status_check CHECK (workflow_status IN ('active', 'completed', 'error', 'waiting'))</sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        OAUTH 모드 MCP 서버의 client 등록 정보 (ADR 0007 §2-(8), Phase 2).
+        pre-registration: 고객사 AS에 quvi 를 client 로 등록하고 받은 client_id/secret.
+        issuer/scopes 는 discovery(PRM/401) 안 될 때만 명시. client_secret 은 SecretCipher 로 암호화.
+    -->
+
+    <changeSet id="v1.12.0-mcp-server-add-oauth-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_mcp_server" columnName="oauth_client_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_mcp_server">
+            <column name="oauth_client_id" type="VARCHAR(255)"/>
+            <column name="oauth_client_secret_enc" type="VARCHAR(4000)"/>
+            <column name="oauth_issuer" type="VARCHAR(512)"/>
+            <column name="oauth_scopes" type="VARCHAR(2000)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

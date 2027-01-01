@@ -1,0 +1,12 @@
+{
+  "type": "toolCall",
+  "id": "i3",
+  "name": "ListTables",
+  "server": "data",
+  "target": "tables",
+  "state": "ok",
+  "input": "{}",
+  "outputHead": "a,b",
+  "chars": 3,
+  "parentId": "i9"
+}

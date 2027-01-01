@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        요소의 종류 축에 UNSTRUCTURED 가 생겼다(ADR 0138). CHECK 제약이 그 값을 모르면 지정이
+        DB 에서 거부되고, 그 거부는 화면이 아니라 저장 시점에야 보인다.
+
+        ⚠️ 이 제약은 표현식이라 rename 이 없다 — drop 후 다시 건다. 검사식뿐이라 참조하는 것이 없어
+        FK 처럼 배포별로 갈리지 않는다.
+    -->
+
+    <changeSet id="v2.12.0-widen-chk-element-type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED', 'UNSTRUCTURED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-widen-chk-element-type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED', 'UNSTRUCTURED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

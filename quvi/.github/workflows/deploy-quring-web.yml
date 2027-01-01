@@ -1,0 +1,32 @@
+name: Build & Deploy quring-web to GHCR
+
+# quring-web alone, in a run and a queue of its own: a screen change is published in the minutes its own build takes
+# instead of after the quring-agent build ahead of it, and a failed agent build does not hold it back. Runs on every push
+# like deploy.yml, without a `paths` filter, because a push that leaves quring-web alone must still pick up a quring-web
+# change whose own run failed or was replaced in the queue; its job decides in seconds that there is nothing to build.
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/v*'
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.vscode/**'
+  workflow_dispatch:
+
+# The queue rules are deploy.yml's (see there), in a group of its own.
+concurrency:
+  group: deploy-quring-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/build-images.yml
+    with:
+      image: quvi-web

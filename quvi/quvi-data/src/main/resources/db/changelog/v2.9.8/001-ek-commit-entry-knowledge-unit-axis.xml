@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- commit checkpoint 가 clip 층까지 담기 위한 자리 (ADR 0108).
+         entry 는 지금까지 digest·구조화 표만 담아서 clip 이름(255)이 들어갈 수 없었고,
+         「이 항목이 매달린 것」과 「대조 기준 해시」를 적을 칸도 없었다. -->
+
+    <changeSet id="v2.9.8-widen-quvi_ek_commit_entry_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit_entry" columnName="name"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_ek_commit_entry"
+                        columnName="name"
+                        newDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <!-- parent_name = UNIT 이면 origin 이름, UNIT_LINK 이면 digest 이름. id 가 아니라 이름인 이유:
+         복원이 지워진 행을 새로 만들면 id 가 달라져 옛 id 로는 다시 이을 수 없다.
+         collation_hash 는 blob 주소가 아니다 — content_hash 에 넣으면 GC 가 살아있는 객체로 오인한다. -->
+    <changeSet id="v2.9.8-add-column-quvi_ek_commit_entry_parent_name_collation_hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="quvi_ek_commit_entry" columnName="parent_name"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_commit_entry">
+            <column name="parent_name" type="VARCHAR(255)"/>
+            <column name="collation_hash" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_ek_commit_entry" columnName="parent_name"/>
+            <dropColumn tableName="quvi_ek_commit_entry" columnName="collation_hash"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

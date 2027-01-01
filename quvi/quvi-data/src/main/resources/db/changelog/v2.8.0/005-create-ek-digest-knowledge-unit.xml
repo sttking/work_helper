@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        구성(membership) — 한 digest 가 어떤 지식 단위들로 이루어졌는가. quvi_ek_digest_origin 의
+        자리를 대신한다. 도메인 의도·invariant 는 docs/spec/external_knowledge.md I4·I38.
+
+        새 테이블을 만들고 옛 테이블을 지우는 이유(컬럼만 갈지 않는 이유): 시퀀스 이름이 따라오지
+        못한다. sequence rename 은 dialect 마다 문법이 갈려(v2.5.4 가 그 대가를 이미 치렀다) 벤더
+        중립으로 쓸 수 없고, 남겨 두면 식별자 규약과 어긋난 이름이 영구히 남는다. 백필은 같은
+        changelog 실행 안에서 끝난다(007).
+
+        collation_checksum: 정비가 이 구성을 마지막으로 대조했을 때의 clip 현재 해시. 발췌 clip 면
+        body_hash, 원본 통째 clip 면 그 origin 의 raw hash 다 — 후자가 이 층이 들어오기 전의 의미와
+        같아서, 백필이 옛 값을 그대로 옮겨도 정비가 조용해진다.
+
+        FK 는 context="with-fk" 이고 onDelete 를 두지 않는다(NO ACTION) — 참조무결성·cascade 는
+        app 단독 소유다.
+    -->
+
+    <changeSet id="v2.8.0-seq-ek-digest-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_digest_knowledge_unit"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_digest_knowledge_unit" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.8.0-create-ek-digest-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_digest_knowledge_unit"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_digest_knowledge_unit">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_digest_knowledge_unit">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="knowledge_unit_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 이 구성을 마지막으로 대조했을 때의 clip 해시 — 다르면 종합 drift 후보 -->
+            <column name="collation_checksum" type="VARCHAR(64)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.8.0-pk-ek-digest-knowledge-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_digest_knowledge_unit"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_digest_knowledge_unit" columnNames="id"
+                       constraintName="pk_quvi_ek_digest_knowledge_unit"/>
+    </changeSet>
+
+    <!-- 같은 쌍은 하나다 — 두 번 붙이는 것은 누적이 아니라 무시다 -->
+    <changeSet id="v2.8.0-uq-ek-digest-knowledge-unit-pair" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_ek_digest_knowledge_unit"
+                    constraintName="uq_quvi_ek_digest_knowledge_unit_digest_id_knowledge_unit_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_ek_digest_knowledge_unit"
+                             columnNames="digest_id,knowledge_unit_id"
+                             constraintName="uq_quvi_ek_digest_knowledge_unit_digest_id_knowledge_unit_id"/>
+    </changeSet>
+
+    <!-- 역방향 조회("이 단위를 쓰는 페이지들")는 refcount·회수·정비가 매번 묻는다 -->
+    <changeSet id="v2.8.0-idx-ek-digest-knowledge-unit-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_digest_knowledge_unit"
+                     indexName="idx_quvi_ek_digest_knowledge_unit_knowledge_unit_id">
+            <column name="knowledge_unit_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.8.0-fk-ek-digest-knowledge-unit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists
+                    foreignKeyName="fk_quvi_ek_digest_knowledge_unit_digest_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_ek_digest_knowledge_unit"
+                                 baseColumnNames="digest_id"
+                                 referencedTableName="quvi_ek_digest"
+                                 referencedColumnNames="digest_id"
+                                 constraintName="fk_quvi_ek_digest_knowledge_unit_digest_id"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.8.0-fk-ek-digest-knowledge-unit-unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists
+                    foreignKeyName="fk_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_ek_digest_knowledge_unit"
+                                 baseColumnNames="knowledge_unit_id"
+                                 referencedTableName="quvi_ek_knowledge_unit"
+                                 referencedColumnNames="knowledge_unit_id"
+                                 constraintName="fk_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/>
+    </changeSet>
+
+</databaseChangeLog>

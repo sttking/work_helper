@@ -1,0 +1,7 @@
+{"seq":1,"type":"session.updated","state":"idle","title":"requester scope"}
+{"seq":2,"type":"message.completed","message":{"type":"userMessage","id":"u1","text":"lunch at noon?","author":{"kind":"person","id":"user2","name":"Bo"}}}
+{"seq":3,"type":"session.updated","state":"running"}
+{"seq":4,"type":"message.completed","workflowId":"t1","message":{"type":"userMessage","id":"u2","text":"@default how many tables?","author":{"kind":"person","id":"user1","name":"Ada"}}}
+{"seq":5,"type":"session.updated","state":"idle"}
+{"seq":6,"type":"message.completed","workflowId":"t1","message":{"type":"agentMessage","id":"a1","phase":"final","text":"Three tables.","author":{"kind":"agent","id":"agent-c-1","name":"default"}}}
+{"seq":7,"type":"session.updated","state":"idle"}

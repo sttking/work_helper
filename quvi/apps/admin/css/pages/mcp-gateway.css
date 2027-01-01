@@ -1,0 +1,76 @@
+/* MCP Gateway — Guardrail 탭의 윗줄(층 · 모드). 규칙 표가 노트북 첫 화면 위쪽에서 시작하도록 한 줄로 접었다.
+ * web_quvi css/pages/mcp-gateway.css 의 사본이고, web_quvi 의 변수를 토큰으로 바꿨다 — 간격(`--spacing-2`·`--spacing-3`)은 값으로,
+ * `--editor-border`→`--border-line`, `--color-success`→`--text-success`, `--color-danger`→`--text-danger`(같은 값 · 두 테마). */
+.gr-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.gr-controls__sep {
+    width: 1px;
+    height: 1.25rem;
+    background: var(--border-line);
+}
+
+.gr-mode {
+    display: flex;
+    /* 모드 줄의 높이는 [모드 바꾸기] 단추(xs)가 정한다 — 읽는 동안·못 고치는 층에서도 같아야 아래 표가 움직이지 않는다. */
+    min-height: 1.625rem;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.gr-mode .info-tip {
+    margin-left: 0;
+}
+
+/* 건수·규칙 버튼은 둘째 줄의 오른쪽 끝에 붙는다. */
+.gr-policy-bar {
+    margin-left: auto;
+}
+
+/* Tool Policy 건수 자리는 세 자리 수의 폭을 처음부터 잡는다 — 읽는 동안의 '—' 는 그보다 좁아, 목록이 오는 순간 뒤의 거르기 칸들이
+   옆으로 움직인다. tool 은 보통 세 자리 수 안이다. */
+.gw-tool-total {
+    display: inline-block;
+    min-width: 3ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 호출 기록의 Actor·tool 이름 칸 — 사용자 ID 와 tool 이름 앞부분만 넣는 칸이라 안내 문구가 들어갈 폭이면 된다.
+   폭을 주지 않으면 브라우저 기본 폭(약 275px)으로 서서 1366 에서 결과·새로고침이 둘째 줄로 밀린다. */
+.gw-calls__text {
+    width: 11rem;
+}
+
+/* Test 결과의 잰 값 · 기준 칸 — 입력 크기 규칙이 잰 글자 수가 상한의 어디쯤인지 막대로 보인다. */
+.gr-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.gr-meter__bar {
+    flex: 0 0 auto;
+    width: 10rem;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-line);
+    overflow: hidden;
+}
+
+.gr-meter__bar > span {
+    display: block;
+    height: 100%;
+    background: var(--text-success);
+}
+
+.gr-meter__bar--over > span {
+    background: var(--text-danger);
+}

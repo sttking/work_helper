@@ -1,0 +1,9 @@
+{
+  "questionId": "ask-order-7",
+  "token": "ask-decision.e30.c2ln",
+  "state": "s-1",
+  "decision": "approve",
+  "content": {
+    "pick": "as proposed"
+  }
+}

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Ask 하나 — 시작할 때의 Ask Order 를 함께 든다(work_* 와 quring_ask_step). ask_status 의 값은 앱이 정한다. step_no 는 마지막으로 물은 단계이고
+        next_at 은 다음 단계로 넘어갈 때다. open_key 는 열려 있는 동안 같은 일을 두 번 묻지 않게 하는 키이고, 닫히면 ask_id 가 된다.
+        물은 글과 답은 quring_text_store 에 있다.
+    -->
+    <changeSet id="v1.2.1-create-quring-ask" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask">
+            <column name="ask_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="asker_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="open_key" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ask_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="next_at" type="TIMESTAMP"/>
+            <column name="unanswered_at" type="TIMESTAMP"/>
+            <column name="closed_at" type="TIMESTAMP"/>
+            <column name="answered_by" type="VARCHAR(100)"/>
+            <column name="work_days" type="VARCHAR(40)"/>
+            <column name="work_from_min" type="INT"/>
+            <column name="work_to_min" type="INT"/>
+            <column name="work_zone" type="VARCHAR(64)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.1-pk-quring-ask" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask" columnNames="ask_id" constraintName="pk_quring_ask"/>
+    </changeSet>
+    <changeSet id="v1.2.1-uq-quring-ask-open-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quring_ask_open_key"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_ask" columnNames="open_key" constraintName="uq_quring_ask_open_key"/>
+    </changeSet>
+    <changeSet id="v1.2.1-idx-quring-ask-ask-status-next-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_ask_ask_status_next_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_ask" indexName="idx_quring_ask_ask_status_next_at">
+            <column name="ask_status"/>
+            <column name="next_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.2.1-idx-quring-ask-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_ask_session_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_ask" indexName="idx_quring_ask_session_id">
+            <column name="session_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.2.1-idx-quring-ask-order-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_ask_order_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_ask" indexName="idx_quring_ask_order_id">
+            <column name="order_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        시작할 때의 단계 — 뒤에 Ask Order 가 바뀌어도 이 순서로 묻는다.
+    -->
+    <changeSet id="v1.2.1-create-quring-ask-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_step"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_step">
+            <column name="ask_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_id" type="BIGINT"/>
+            <column name="wait_min" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="counts_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_step"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.1-pk-quring-ask-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_step"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_step" columnNames="ask_id, step_no" constraintName="pk_quring_ask_step"/>
+    </changeSet>
+
+    <!--
+        묻거나 물을 사람. 이름을 올린 사람은 시작할 때, Group 의 사람은 그 단계가 올 때 줄이 생긴다.
+    -->
+    <changeSet id="v1.2.1-create-quring-ask-person" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_person"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_person">
+            <column name="ask_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="asked_at" type="${quring.timestamp.fraction}"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_person"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.1-pk-quring-ask-person" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_person"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_person" columnNames="ask_id, user_id" constraintName="pk_quring_ask_person"/>
+    </changeSet>
+    <changeSet id="v1.2.1-idx-quring-ask-person-user-id-person-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_ask_person_user_id_person_status"/></not>
+        </preConditions>
+        <createIndex tableName="quring_ask_person" indexName="idx_quring_ask_person_user_id_person_status">
+            <column name="user_id"/>
+            <column name="person_status"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,136 @@
+{
+ "repos": [
+  {
+   "name": "WrenAI",
+   "repo": "Canner/WrenAI",
+   "read": "93af5d643d6e0c53c38e93969c0f9d7244d5b570",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "cube",
+   "repo": "cube-js/cube",
+   "read": "081611b6758bb4f1b7c775cb560f185cc1201fce",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "dbt-core",
+   "repo": "dbt-labs/dbt-core",
+   "read": "b0c589603a98a6966d301aa50fc751b074e0938a",
+   "read_at": "2026-12-27"
+  },
+  {
+   "name": "metricflow",
+   "repo": "dbt-labs/metricflow",
+   "read": "4dd212bdeac462b70c968410666d0f3ffc815ce8",
+   "read_at": "2026-12-03"
+  },
+  {
+   "name": "dbt-mcp",
+   "repo": "dbt-labs/dbt-mcp",
+   "read": "fba680249913fb493934c0fc7402b9a9dd21adbb",
+   "read_at": "2026-12-10"
+  },
+  {
+   "name": "denodo-ai-sdk",
+   "repo": "denodo/denodo-ai-sdk",
+   "read": "6954bd71b69d872a3a0e64babf1657b8140d1a8e",
+   "read_at": "2026-12-01"
+  },
+  {
+   "name": "denodocommunity-resources",
+   "repo": "denodo/denodocommunity-resources",
+   "read": "56b21899a4954ef441369eb036206c3eeee9a6c8",
+   "read_at": "2026-12-03"
+  },
+  {
+   "name": "alation-ai-agent-sdk",
+   "repo": "Alation/alation-ai-agent-sdk",
+   "read": "e5584b9bc580f4bbdd424b88cd03f87ff849762b",
+   "read_at": "2026-12-24"
+  },
+  {
+   "name": "thoughtspot-mcp-server",
+   "repo": "thoughtspot/mcp-server",
+   "read": "dd7d1abb93f8173f6e50a839737bc94980fc83fd",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "snowflake-semantic-model-generator",
+   "repo": "Snowflake-Labs/semantic-model-generator",
+   "read": "55c1cef02e4c4861ccd08215ae914298c71e8928",
+   "read_at": "2026-12-01"
+  },
+  {
+   "name": "unitycatalog",
+   "repo": "unitycatalog/unitycatalog",
+   "read": "b97149657955487e7ab1b930564a6e7010f591e3",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "ontobricks",
+   "repo": "databrickslabs/ontobricks",
+   "read": "0ca26f968ef6698c292deeb2be8693664058986c",
+   "read_at": "2026-12-30"
+  },
+  {
+   "name": "looker-sdk-codegen",
+   "repo": "looker-open-source/sdk-codegen",
+   "read": "056a659359c3effb4a70d59bdcb163853296099e",
+   "read_at": "2026-12-10"
+  },
+  {
+   "name": "genai-toolbox",
+   "repo": "googleapis/genai-toolbox",
+   "read": "83db5e3713904dca2aaea46bd75a50f6faa5f607",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "data-formulator",
+   "repo": "microsoft/data-formulator",
+   "read": "5477f0e236426dc8f74a498ec400414fba7fbc0f",
+   "read_at": "2026-10-03"
+  },
+  {
+   "name": "vanna",
+   "repo": "vanna-ai/vanna",
+   "read": "365d0617c1a4567ffee1b19b40c27feb4206bfcf",
+   "read_at": "2026-10-03"
+  },
+  {
+   "name": "DB-GPT",
+   "repo": "eosphoros-ai/DB-GPT",
+   "read": "4f9e9602ab00f1551fcdac23c56abb7146d81ff1",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "DB-GPT-Hub",
+   "repo": "eosphoros-ai/DB-GPT-Hub",
+   "read": "3ed19c1fcf848f064d129131c3b1e7d7ae86df17",
+   "read_at": "2026-10-03"
+  },
+  {
+   "name": "defog-sql-eval",
+   "repo": "defog-ai/sql-eval",
+   "read": "b83332416ea2d424b0cd12994a0a9ba100f4b4af",
+   "read_at": "2026-10-03"
+  },
+  {
+   "name": "defog-sqlcoder",
+   "repo": "defog-ai/sqlcoder",
+   "read": "de7249834e4ff18cd43678254ace4b6f7858cf4b",
+   "read_at": "2026-10-03"
+  },
+  {
+   "name": "ossie",
+   "repo": "apache/ossie",
+   "read": "409d704ec12ab7033cb91907fe27ec0243ca7e87",
+   "read_at": "2026-12-31"
+  },
+  {
+   "name": "ossie-converters",
+   "repo": "apache/ossie-converters",
+   "read": "3d3e69c34ed0dc290ad5307525c60dd2e8524f0a",
+   "read_at": "2026-12-30"
+  }
+ ]
+}

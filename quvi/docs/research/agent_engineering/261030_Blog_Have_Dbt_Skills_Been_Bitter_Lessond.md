@@ -1,0 +1,18 @@
+# Have dbt skills been bitter lesson'd?
+
+**Source** dbt Labs · 2026-10-30 · [original](https://docs.getdbt.com/blog/do-coding-agents-still-need-dbt-skills) · Alex Noonan
+**Difficulty** L3 · **Verdict** CORE
+- **Source access**: the article text was read in full, but the charts are images and were not read. The author calls it a proof-of-concept eval, not conclusive: 22 runs, Claude models only, one dataset. Eight runs read another run's notes through a shared folder, and the blind reviews were not fully blind.
+
+## Summary
+- On a 12-ticket Snowflake dbt eval graded row by row, every Claude 5.5 model cleared ≥92% of checks without skills, and run-to-run swings (61/100/67% in one arm) exceeded any skills effect.
+- Agents rarely opened skills (0–5 files per suite) and forcing them cost tokens without better scores; Sonnet 4.5 fell from 38% to 17%, so a model generation outweighed a skill.
+- Failures were process, not dbt knowledge (frozen-value tests, skipped spec, unchecked restores, unmetered guardrails); skills pay for niche or post-cutoff features, team process and data invariants.
+
+## Progression
+[「Don't Ship Skills Without Evals」(260714)](260714_Blog_Dont_Ship_Skills_Without_Evals.md) argued that a skill nobody has measured cannot be told apart from a hard task, and [「Do Context Files Help Coding Agents?」(260728)](../agent_evaluation/260728_Paper_Do_Context_Files_Help_Coding_Agents_A_Two_Agent_Ablation_Study_On_Real_Repositories.md) bounded the effect of AGENTS.md near zero because agents fail on implementation rather than on missing knowledge. This post runs that eval on skills, from the vendor that ships them, and gets the same answer for the same reason: frontier models already know dbt, run-to-run swings exceed any skills effect, and the failures that remain are process failures. It is framed through [「The Bitter Lesson」(190313)](../foundations/190313_blog_the_bitter_lesson_rich_sutton.md) — a model generation outweighed a skill — and it narrows dbt Labs' own [「Context engineering is the new analytics engineering skill」(260616)](../context_memory/260616_Blog_Context_Engineering_Is_The_New_Analytics_Engineering_Skill_A_Practical_Guide_For_dbt_Users.md): writing down how dbt works no longer pays, while team process, post-cutoff features and data invariants still do.
+
+- **prev** [The Bitter Lesson](../foundations/190313_blog_the_bitter_lesson_rich_sutton.md) · 190313 — applies the Bitter Lesson to agent skills: a model generation outweighed a dbt skill (Sonnet 4.5 38% unaided vs 17% with skills forced)
+- **prev** [Don't Ship Skills Without Evals — Philipp Schmid, Google DeepMind](260714_Blog_Dont_Ship_Skills_Without_Evals.md) · 260714 — runs the skill eval that post asks for (no / available / forced arms) and finds run-to-run variance larger than any skills effect
+- **prev** [Do Context Files Help Coding Agents? A Two-Agent Ablation Study on Real Repositories](../agent_evaluation/260728_Paper_Do_Context_Files_Help_Coding_Agents_A_Two_Agent_Ablation_Study_On_Real_Repositories.md) · 260728 — same null result moved from AGENTS.md to skills, with the same diagnosis: agents fail on process and implementation, not on knowledge a file could supply
+- **prev** [Context engineering is the new analytics engineering skill: a practical guide for dbt users](../context_memory/260616_Blog_Context_Engineering_Is_The_New_Analytics_Engineering_Skill_A_Practical_Guide_For_dbt_Users.md) · 260616 — dbt Labs' own case for writing context for agents, narrowed: generic dbt know-how is already in the model, while team process and data invariants still earn a skill

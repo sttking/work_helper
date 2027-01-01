@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 보고서의 짧은 값과 등록부를 text_store 칸에서 schema 로 (DL-I20). dataset 행·고지·초안 문서 같은 본문은 text_store 에 남는다.
+     - quvi_custom_report.snapshot_written_at: 소유자 스냅샷이 마지막으로 바뀐 시각(CUSTOM_REPORT_DATA "_written") — 그 행의 값이다.
+     - quvi_report_draft: 저장 전 초안마다 한 행(CUSTOM_REPORT_DATA_DRAFT "_owner"·"_written") — 기본키가 처음 쓴 사람 하나를 고르고,
+       정리가 마지막 쓰기 시각으로 고른다.
+     - quvi_report_viewer_slot·quvi_report_value_slot: 사람 칸·값 칸마다 한 행(CUSTOM_REPORT_DATA_VIEWER·_VALUES "_src"·"_written")
+       — 계정 삭제가 사람으로, 보고서·초안 삭제가 주인으로 찾는다.
+     - quvi_custom_report.agent_saved·agent_trigger_id: 에이전트가 저장했다는 표시와 저장한 Trigger(CUSTOM_REPORT "savedByAgent") —
+       그 행의 값이다. Trigger 로 찾으므로 agent_trigger_id 에 index 를 둔다.
+     - quvi_report_share_target: 지정 공유의 받는 사람(CUSTOM_REPORT "sharedWith") — 계정 삭제가 받는 사람으로 찾는다. sort_order 가
+       고른 순서다(옛 목록의 순서).
+     FK 없이 보고서·초안 삭제와 계정 삭제가 지운다. 옛 칸은 기동 보정이 옮기고 지운다(ReportSnapshotWrittenColumnMigration,
+     ReportSlotTablesMigration, ReportAgentSaveAndShareTablesMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_custom_report-snapshot_written_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><columnExists tableName="quvi_custom_report" columnName="snapshot_written_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="snapshot_written_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_custom_report" columnName="snapshot_written_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_report_draft" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_draft"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_draft">
+            <column name="draft_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="owner_user_id" type="VARCHAR(100)"/>
+            <column name="written_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_draft" columnNames="draft_id" constraintName="pk_quvi_report_draft"/>
+        <rollback>
+            <dropTable tableName="quvi_report_draft"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-idx-quvi_report_draft-written_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_report_draft_written_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_report_draft_written_at" tableName="quvi_report_draft">
+            <column name="written_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_report_viewer_slot" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_viewer_slot"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_viewer_slot">
+            <column name="report_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="src_stamp" type="VARCHAR(64)"/>
+            <column name="written_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_viewer_slot" columnNames="report_id, user_id"
+                       constraintName="pk_quvi_report_viewer_slot"/>
+        <rollback>
+            <dropTable tableName="quvi_report_viewer_slot"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-idx-quvi_report_viewer_slot-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_report_viewer_slot_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_report_viewer_slot_user_id" tableName="quvi_report_viewer_slot">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_report_value_slot" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_value_slot"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_value_slot">
+            <column name="owner_key" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="dataset_idx" type="INT"><constraints nullable="false"/></column>
+            <column name="src_stamp" type="VARCHAR(64)"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_value_slot" columnNames="owner_key, user_id, dataset_idx"
+                       constraintName="pk_quvi_report_value_slot"/>
+        <rollback>
+            <dropTable tableName="quvi_report_value_slot"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-idx-quvi_report_value_slot-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_report_value_slot_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_report_value_slot_user_id" tableName="quvi_report_value_slot">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_custom_report-agent_saved" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><columnExists tableName="quvi_custom_report" columnName="agent_saved"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="agent_saved" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_custom_report" columnName="agent_saved"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_custom_report-agent_trigger_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><columnExists tableName="quvi_custom_report" columnName="agent_trigger_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="agent_trigger_id" type="VARCHAR(36)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_custom_report" columnName="agent_trigger_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-idx-quvi_custom_report-agent_trigger_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_custom_report_agent_trigger_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_custom_report_agent_trigger_id" tableName="quvi_custom_report">
+            <column name="agent_trigger_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_report_share_target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_share_target"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_share_target">
+            <column name="report_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="sort_order" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_share_target" columnNames="report_id, user_id"
+                       constraintName="pk_quvi_report_share_target"/>
+        <rollback>
+            <dropTable tableName="quvi_report_share_target"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-idx-quvi_report_share_target-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_report_share_target_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_report_share_target_user_id" tableName="quvi_report_share_target">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,19 @@
+# MinT: Managed Infrastructure for Training and Serving Millions of LLMs
+
+**Source** arXiv preprint · 2026-05-13 · [original](https://arxiv.org/abs/2605.13779) · Mind Lab — Song Cao, Vic Cao, Andrew Chen, Kaijie Chen, Cleon Cheng, Steven Chiang, Kaixuan Fan, Hera Feng, Huan Feng, Arthur Fu, Jun Gao, Hongquan Gu, Aaron Guan, Nolan Ho, Mutian Hong, Hailee Hou, Peixuan Hua, Charles Huang, Miles Jiang, Nora Jiang, Yuyi Jiang, Qiuyu Jin, Fancy Kong, Andrew Lei, Kyrie Lei, Alexy Li, Lucian Li, Ray Li, Theo Li, Zhihui Li, Jiayi Lin, Kairus Liu, Kieran Liu, Logan Liu, Xiang Liu, Irvine Lu, Maeve Luo, Runze Lv, Pony Ma, Verity Niu, Anson Qiu, Vincent Wang, Rio Yang, Maxwell Yao, Carrie Ye, Regis Ye, Wenlin Ye, Josh Ying, Danney Zeng, Yuhan Zhan, Anya Zhang, Di Zhang, Ruijia Zhang, Sueky Zhang, Ya Zhang, Wei Zhao, Ada Zhou, Changhai Zhou, Yuhua Zhou, Xinyue Zhu, Murphy Zhuang
+**Difficulty** L3 · **Verdict** CORE
+- **Code**: [mindlab-toolkit](https://github.com/MindLab-Research/mindlab-toolkit) (client SDK) · [verl-project/verl-mint](https://github.com/verl-project/verl-mint) (open-source server, built on verl) · [mint-cookbook](https://github.com/MindLab-Research/mint-cookbook) (practices, AutoResearch)
+
+## Abstract
+
+**MinT** (MindLab Toolkit) is managed infrastructure for LoRA post-training + online serving. It targets the setting of building many policies on top of a small number of expensive base-model deployments — instead of full checkpoints, it keeps the base resident and moves only exported LoRA adapter revisions through rollout, update, export, evaluation, serving, and rollback, hiding distributed training·serving·scheduling·data movement behind a service interface. **Scales along three axes**: (1) **Scale Up** — extends LoRA RL to frontier dense·MoE, including the MLA·DSA attention paths, validated at **1T+ parameters**; (2) **Scale Down** — in the rank-1 setting, handing off only an adapter under 1% of the base size cuts step time by **18.3×** on 4B dense and **2.85×** on 30B MoE, and concurrent multi-policy GRPO cuts wall time by **1.77× / 1.45×** (same peak memory); (3) **Scale Out** — separating durable policy addressability from the working set. The million-scale namespace is **measured, not extrapolated**: "MinT materializes **1,000,000 packed adapter revisions in 100 shards** and audits **256 sampled adapters** across all shards, so the million-scale catalog is **a measured artifact rather than a sizing extrapolation**." Packed MoE LoRA tensors accelerate live loading by **8.5–8.7x**.
+
+⚠️ **The single most important qualifier, and it was absent**: "**The 10⁶ number is addressability over a built catalog, not simultaneous GPU residency.**" The paper decomposes scale-out into three separate quantities — "how many policy revisions can be **named**, how many can stay **cached** near an engine, and how many can **execute in the current batch**" — and only the first is a million.
+
+⚠️ **The "100K measured single-engine" figure in an earlier version of this record inverted the paper's own framing.** The 1k–100k sweep is explicitly labelled a "**Legacy** catalog sweep" whose 1M build/audit table "**supersedes this sweep for the million-scale artifact claim**"; it is retained only to show "that **cache state, not namespace size alone, determines warm versus cold latency**."
+
+**MLA/DSA support has a mechanism**: those attention paths are reached "via **LoRA target mapping and rollout correction**," and the model-parallel training *and serving* paths are "validated **beyond 1T total parameters**."
+
+## Progression
+- **next** [Eric Jang – Building AlphaGo from scratch](../foundations/260515_Blog_Eric_Jang_Building_AlphaGo_From_Scratch.md) · 260515
+- **peer** [Distribution Corrected Offline Data Distillation for Large Language Models](260513_Paper_Distribution_Corrected_Offline_Data_Distillation_LLMs.md) · 260513

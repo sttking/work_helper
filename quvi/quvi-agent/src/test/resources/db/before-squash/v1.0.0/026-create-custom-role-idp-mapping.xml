@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/026-create-custom-role-idp-mapping.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        IdP 속성으로 받는 Custom Role — "IdP 속성 attr_name 이 attr_value 면 Custom Role custom_role_id". 내장 역할의 매핑
+        (quring_role_idp_mapping)과 같은 모양이고, IdP 로그인마다 그 사람의 IdP 출처 보유를 통째로 바꾼다.
+    -->
+    <changeSet id="v1.0.0-create-quring-custom-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_custom_role_idp_mapping"/></not>
+        </preConditions>
+        <createTable tableName="quring_custom_role_idp_mapping">
+            <column name="custom_role_idp_mapping_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="custom_role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attr_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attr_value" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_custom_role_idp_mapping"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-custom-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_custom_role_idp_mapping"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_custom_role_idp_mapping" columnNames="custom_role_idp_mapping_id"
+                       constraintName="pk_quring_custom_role_idp_mapping"/>
+    </changeSet>
+    <changeSet id="v1.0.0-uq-quring-custom-role-idp-mapping-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_custom_role_idp_mapping" columnNames="custom_role_id,attr_name,attr_value"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_custom_role_idp_mapping_rule"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_custom_role_idp_mapping"
+                             columnNames="custom_role_id,attr_name,attr_value"
+                             constraintName="uq_quring_custom_role_idp_mapping_rule"/>
+    </changeSet>
+</databaseChangeLog>

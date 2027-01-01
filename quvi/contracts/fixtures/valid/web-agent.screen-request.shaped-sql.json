@@ -1,0 +1,4 @@
+{
+  "arguments": { "sql": "SELECT region, SUM(amount) AS sales FROM orders GROUP BY region" },
+  "workflowId": "w-1"
+}

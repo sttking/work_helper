@@ -1,0 +1,30 @@
+{
+  "result": {
+    "dialect": "postgresql",
+    "tables": [
+      {
+        "name": "orders",
+        "description": "One row per order line",
+        "columns": [
+          { "name": "region", "type": "VARCHAR", "description": "Sales region code" },
+          { "name": "amount", "physical": "amt", "type": "NUMERIC", "description": "Order amount" },
+          { "name": "ordered_at", "type": "DATE" }
+        ]
+      },
+      {
+        "name": "customers",
+        "physical": "cust_master",
+        "columns": [
+          { "name": "customer_id", "type": "VARCHAR" },
+          { "name": "region", "type": "VARCHAR" }
+        ]
+      }
+    ],
+    "expressions": [
+      { "name": "total_sales", "expr": "SUM(orders.amount)", "call": "EXPRESSION('total_sales')", "shape": "value", "tables": ["orders"] }
+    ],
+    "joins": [
+      { "name": "orders_customers", "expr": "JOIN customers ON orders.customer_id = customers.customer_id" }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        "DB 날짜 형식" 설정을 걷어낸다 — 저장·version·diff 만 되고 읽는 자리가 없던 항목이다.
+        Universe 설정 행에 남아 있던 옛 값도 어디서도 읽지 않으므로 옮기지 않고 컬럼째 지운다.
+    -->
+
+    <changeSet id="v3.0.5-drop-universe-config-prompt-formatter-db-date" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="prompt_formatter_db_date"/>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_config" columnName="prompt_formatter_db_date"/>
+        <rollback>
+            <addColumn tableName="quvi_universe_config">
+                <column name="prompt_formatter_db_date" type="VARCHAR(50)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

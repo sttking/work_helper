@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 답으로 고치는 run 의 좌표 — 답한 Issue, 답한 사람이 고른 Branch, 편집 도구가 그 Branch 에 처음 쓴 표시. turn 행 하나에 딸린
+     값 하나씩이고 없으면 기본값(답 run 이 아님 · 고른 Branch 없음 · 아직 쓰지 않음)이라 text_store 가 아니라 그 행의 컬럼이다
+     (DL-I20). 표시는 썼을 때만 TRUE 이고 아니면 NULL 이다. 옛 text_store(WORKFLOW, answerIssueId·answerBranchVersionId·
+     answerWroteToBranch) 칸은 기동 보정이 옮긴다(WorkflowAnswerColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.26-add-quvi_workflow-answer_issue_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="answer_issue_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="answer_issue_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="answer_issue_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.26-add-quvi_workflow-answer_branch_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="answer_branch_version_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="answer_branch_version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="answer_branch_version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.26-add-quvi_workflow-answer_wrote_to_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="answer_wrote_to_branch"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="answer_wrote_to_branch" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="answer_wrote_to_branch"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

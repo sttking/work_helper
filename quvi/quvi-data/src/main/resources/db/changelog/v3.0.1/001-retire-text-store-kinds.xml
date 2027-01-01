@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- text_store 정돈 — 쓰는 곳 없는 중복 인덱스를 걷는다 (#7096) -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- (entity_type, entity_id) 는 PK (entity_type, entity_id, field_name, seq) 의 앞 두 컬럼이라 PK 인덱스가 같은 조회를 받는다.
+         이 인덱스는 쓰기마다 한 번 더 갱신될 뿐이다. -->
+    <changeSet id="v3.0.1-drop-idx-text-store-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_text_store" indexName="idx_text_store_entity"/>
+        </preConditions>
+        <dropIndex tableName="quvi_text_store" indexName="idx_text_store_entity"/>
+    </changeSet>
+
+</databaseChangeLog>

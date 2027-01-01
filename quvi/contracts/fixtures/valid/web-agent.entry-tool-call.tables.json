@@ -1,0 +1,39 @@
+{
+  "type": "toolCall",
+  "id": "call-1",
+  "name": "AskData",
+  "state": "ok",
+  "chars": 412,
+  "visibility": "requester",
+  "tables": [
+    {
+      "error": "SQL_EXECUTION_ERROR: column \"amount\" does not exist",
+      "columns": []
+    },
+    {
+      "name": "sales_by_region",
+      "sql": "SELECT region, SUM(amount) AS sales FROM orders GROUP BY region",
+      "queryBreakdown": {
+        "metrics": [{ "name": "sales", "label": "Sales" }],
+        "group_by": [{ "column": "region", "label": "Region" }]
+      },
+      "accessRules": [{ "table": "orders", "type": "ROW", "description": "Only your own branch" }],
+      "columns": [
+        { "name": "region", "label": "Region", "type": "VARCHAR" },
+        { "name": "sales", "type": "DECIMAL" }
+      ],
+      "rowCount": 2,
+      "downloads": {
+        "csv": "https://quvi.example/files/rows/rows-token-csv",
+        "xlsx": "https://quvi.example/files/rows/rows-token-xlsx"
+      }
+    },
+    {
+      "sql": "SELECT month, COUNT(*) AS orders FROM orders GROUP BY month",
+      "columns": [{ "name": "month" }, { "name": "orders" }],
+      "rowCount": 1000,
+      "more": true,
+      "largeResult": true
+    }
+  ]
+}

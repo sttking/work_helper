@@ -1,0 +1,12 @@
+{
+  "mappings": [
+    {
+      "attribute": "groups",
+      "value": "publishers"
+    },
+    {
+      "attribute": "dept",
+      "value": "ops"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Training Example 에 운영 중 head 가 고른 것 — head id · 고른 선택지 · turn 시각. 예제 행과 수명이 같은 짧은 값이라 text_store
+     (DECISION_EXAMPLE 의 "served" 칸) 가 아니라 그 행의 컬럼이다(DL-I20). 옛 칸의 값은 기동 변환이 옮긴다 — changeset 은 컬럼만
+     더한다. 컬럼마다 changeset 하나다 — 여러 컬럼을 한 changeset 에 두면 일부만 더해진 배포를 precondition 이 "끝났다" 로
+     건너뛴다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.2-add-quvi_decision_example-served_head_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_decision_example"/>
+                <not><columnExists tableName="quvi_decision_example" columnName="served_head_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_decision_example">
+            <column name="served_head_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_decision_example" columnName="served_head_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 선택지의 뜻 — answer 와 같은 값 집합이라 같은 폭이다. -->
+    <changeSet id="v3.0.2-add-quvi_decision_example-served_pick" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_decision_example"/>
+                <not><columnExists tableName="quvi_decision_example" columnName="served_pick"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_decision_example">
+            <column name="served_pick" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_decision_example" columnName="served_pick"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.2-add-quvi_decision_example-served_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_decision_example"/>
+                <not><columnExists tableName="quvi_decision_example" columnName="served_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_decision_example">
+            <column name="served_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_decision_example" columnName="served_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

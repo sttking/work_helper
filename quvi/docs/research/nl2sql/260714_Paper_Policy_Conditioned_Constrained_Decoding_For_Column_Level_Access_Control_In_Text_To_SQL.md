@@ -1,0 +1,15 @@
+# Policy-Conditioned Constrained Decoding for Column-Level Access Control in Text-to-SQL
+
+**Source** arXiv preprint (cs.CL) · 2026-07-14 · [original](https://arxiv.org/abs/2607.12341) · Ryoto Miyamoto, Fan Xin, Hayato Yamana (**Waseda University**)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Text-to-SQL is increasingly deployed **across trust boundaries** between data providers and users, which forces a three-way balance among *policy compliance*, *answer coverage*, and *bounded cost*. Existing access-control approaches decide refusal based on **which columns a query mentions** and enforce it **stochastically** (prompted/post-hoc), but compliance depends not only on which columns appear but on **how they are used**, and stochastic enforcement cannot deterministically rule out violations. The paper formalizes this as a **column-use policy** over semantic use — *output*, *filter condition*, and *aggregation argument* — and integrates it by aligning each role with the **grammar productions tracked by the decoder**. The resulting system, **PCC-SQL**, applies a **per-token logits mask** that deterministically eliminates single-query column-use violations on the supported SQL fragment **in a single decoding pass**. Across three benchmarks and three open-source models, PCC-SQL achieves **0% Leakage Rate** and **Coverage up to 88.7%** on Spider-CU while staying **within +10% tokens** of direct prompting, and the authors additionally assess semantic alignment against execution accuracy.
+
+## Progression
+- **prev** [PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models](210910_PICARD_Constrained_Auto_Regressive_Decoding.md) · 210910 — grammar-tracked constrained decoding, repurposed correctness->policy
+- **rival** [GRID: Grammar-Railed Decoding for Enterprise SQL Generation](260711_Paper_GRID_Grammar_Railed_Decoding_For_Enterprise_SQL_Generation.md) · 260711 — NL-ConstrainedDecode: opposite verdicts on column-level CLS enforceability inside vs outside the context-free mask (contemporaneous, no mutual citation)
+- **rival** [How to ground Genie Agents in both structured data and documents without losing governance](260810_Blog_How_To_Ground_Genie_Agents_In_Both_Structured_Data_And_Documents_Without_Losing_Governance.md) · 260810 — Enforcement at the catalog vs at the decoder
+- **peer** [Reliable Answers for Recurring Questions: Boosting Text-to-SQL Accuracy with Template Constrained Decoding](260430_TeCoD_Template_Constrained_Decoding_for_Recurring_Text_to_SQL.md) · 260430 · [Benchmarking Text-to-SQL under Role-Based Access Control](260724_Paper_Benchmarking_Text_To_SQL_Under_Role_Based_Access_Control.md) · 260724
+- **see also** [Decode-Time Grammars: Constrained LLM Generation over a Refinement Order of Grammar Fragments](260720_Paper_Decode_Time_Grammars_Constrained_LLM_Generation_Over_A_Refinement_Order_Of_Grammar_Fragments.md) · 260720 · [PIMENTO: A Privacy Framework for Querying Text](260913_Paper_PIMENTO_A_Privacy_Framework_For_Querying_Text.md) · 260913

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        한 turn 의 결과는 SQL 항목 여럿이라 workflow 단위 행 수가 뜻을 잃었다 — 행 수는 항목마다 결과 저장소
+        (quvi_text_store 의 항목 색인)에 있다. 옛 turn 결과는 옮기지 않는다(ADR 0173).
+    -->
+    <changeSet id="v2.13.5-drop-nl2sql-result-row-count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_nl2sql_result" columnName="row_count"/>
+        </preConditions>
+        <dropColumn tableName="quvi_nl2sql_result" columnName="row_count"/>
+        <rollback>
+            <addColumn tableName="quvi_nl2sql_result">
+                <column name="row_count" type="INT" defaultValueNumeric="0">
+                    <constraints nullable="false"/>
+                </column>
+            </addColumn>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

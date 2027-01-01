@@ -1,0 +1,6 @@
+{
+  "seq": 12,
+  "type": "messages.retracted",
+  "entryId": "user-2",
+  "workflowIds": ["t2", "t3"]
+}

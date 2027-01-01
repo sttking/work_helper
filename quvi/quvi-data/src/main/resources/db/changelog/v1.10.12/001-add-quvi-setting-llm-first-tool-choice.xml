@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.llm_first_tool_choice (VARCHAR).
+
+      tool-calling agent 의 첫 iteration 에서 사용할 tool_choice 모드.
+      'required'(기본): 아무 tool 이나 하나 강제 (약한 모델이 자연어로 우회하는 것 방지).
+      'auto'        : 모델이 tool 호출 여부 판단.
+      'named'       : 주어진 tool 중 하나를 특정(specific) 강제 — gpt-oss/Gemma 처럼 required 가 망가지는 모델용.
+      'none'        : tool 호출 안 함.
+    -->
+    <changeSet id="v1.10.12-add-quvi_setting-llm_first_tool_choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="llm_first_tool_choice"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="llm_first_tool_choice" type="VARCHAR(20)" defaultValue="required"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Model Owner 가 가리키는 물리 테이블의 database·schema. (universe_source_id, table_name) 만으로는 한
+        소스의 다른 schema 에 있는 같은 이름 테이블이 오너를 함께 쓰고, 한쪽 오너의 승인이 다른 쪽을 바꾸는 PR 을
+        막거나 풀었다.
+
+        비어 있으면 그 소스의 기본값이다 — model 의 db_name·schema_name 과 같은 규칙이라, 이 column 이 생기기
+        전의 행은 그대로 기본 schema 의 테이블을 가리킨다. 기본값과 대소문자를 DB 는 가리지 못해 같은 테이블인지는
+        app 이 판정하고, 오너 행의 유일성도 그대로 app 이 진다.
+    -->
+
+    <changeSet id="v2.16.2-add-db-name-schema-name-quvi_sl_model_owner" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sl_model_owner" columnName="schema_name"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sl_model_owner">
+            <column name="db_name" type="VARCHAR(255)"/>
+            <column name="schema_name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

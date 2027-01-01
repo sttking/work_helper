@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Training Example 이 쓰는 Version — 예제 본문(quvi_decision_example)은 한 번만 저장하고, Version 은 쓰는 예제의 id 목록만 갖는다.
+     match_key 는 같은 예제를 Version 사이에서 짝짓는 열쇠다(정답을 고쳐 새 행이 되어도 같다). 참조 무결성은 app 이 지킨다 —
+     Version 삭제가 이 행들을 지우고, 어느 Version 도 쓰지 않는 예제 본문을 지운다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.9-create-seq-quvi-decision-example-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_decision_example_version"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_decision_example_version" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.0.9-create-quvi-decision-example-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_decision_example_version"/></not>
+        </preConditions>
+        <createTable tableName="quvi_decision_example_version">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="example_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="match_key" type="VARCHAR(600)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_decision_example_version" columnNames="id"
+                       constraintName="pk_quvi_decision_example_version"/>
+    </changeSet>
+
+    <changeSet id="v3.0.9-uq-quvi-decision-example-version-version-id-match-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_decision_example_version_version_id_match_key"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_decision_example_version" columnNames="version_id, match_key"
+                             constraintName="uq_quvi_decision_example_version_version_id_match_key"/>
+    </changeSet>
+
+    <changeSet id="v3.0.9-idx-quvi-decision-example-version-example-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_decision_example_version_example_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_decision_example_version_example_id" tableName="quvi_decision_example_version">
+            <column name="example_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

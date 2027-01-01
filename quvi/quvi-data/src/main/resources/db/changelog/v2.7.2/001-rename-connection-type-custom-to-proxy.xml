@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        transport 토큰 'CUSTOM' → 'PROXY'.
+
+        이름이 약속을 어기고 있었다: 이 transport 의 wire 는 고객마다 달라지지 않는 단일 canonical
+        계약이고(요청·응답 필드도 타입 어휘도 고정), 고객별로 달라지는 것은 엔드포인트 *뒤* 다.
+        고객이 세운 것은 정해진 모양으로 SQL 을 받아 자기 DB 로 넘기는 proxy 이므로 값도 그렇게 부른다.
+
+        이 컬럼은 @Enumerated(STRING) 이라 옛 토큰이 든 행은 새 코드에서 'No enum constant' 로
+        읽히지 않는다 — 즉 이 UPDATE 가 안 돌면 그 연결은 조회 자체가 깨진다. 반대로 롤백 시
+        (새 토큰 + 옛 이미지) 같은 일이 벌어지므로, 이 changeset 이 든 릴리스를 되돌릴 때는
+        이미지만 내리지 말고 아래 rollback 도 함께 태워야 한다.
+    -->
+
+    <changeSet id="v2.7.2-rename-quvi_db_connections-connection_type-custom-to-proxy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="connection_type"/>
+        </preConditions>
+        <update tableName="quvi_db_connections">
+            <column name="connection_type" value="PROXY"/>
+            <where>connection_type = 'CUSTOM'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_db_connections">
+                <column name="connection_type" value="CUSTOM"/>
+                <where>connection_type = 'PROXY'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

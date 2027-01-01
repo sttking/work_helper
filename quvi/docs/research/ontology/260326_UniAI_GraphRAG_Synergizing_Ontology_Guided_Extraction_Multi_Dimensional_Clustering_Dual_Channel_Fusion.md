@@ -1,0 +1,8 @@
+# UniAI-GraphRAG: Synergizing Ontology-Guided Extraction, Multi-Dimensional Clustering, and Dual-Channel Fusion for Robust Multi-Hop Reasoning
+
+**Source** arXiv · 2026-03-26 · [original](https://arxiv.org/abs/2603.25152) · Jie Wang, Honghua Huang, Xi Ge, Jianhui Su, Wen Liu, Shiguo Lian (Data Science & Artificial Intelligence Research Institute, **China Unicom**) — all six listed as equal contribution
+**Difficulty** L2 · **Verdict** CORE
+- **Code**: `github.com/UnicomAI/wanwu/tree/main/rag/rag_open_source/rag_core/graph`
+
+## Abstract
+RAG systems still show limitations on complex reasoning, multi-hop queries, and domain-specific QA. Existing GraphRAG frameworks have made progress in structured knowledge organization, but they fall short on cross-industry adaptability, community report completeness, and retrieval performance. This paper proposes the UniAI-GraphRAG framework, built on top of open-source GraphRAG, introducing three core innovations: (1) ontology-based knowledge extraction that uses a predefined schema to guide the LLM toward accurately identifying domain-specific entities and relations; (2) a multi-dimensional community clustering strategy that improves community completeness through alignment completion, attribute-based clustering, and multi-hop relationship clustering; and (3) dual-channel graph retrieval fusion that balances QA accuracy against performance via hybrid graph and community retrieval. On the MultiHopRAG benchmark, UniAI-GraphRAG outperforms mainstream open-source solutions in overall F1 score, achieving especially pronounced gains on inference and temporal queries.

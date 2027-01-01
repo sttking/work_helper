@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_custom_report.user_question (VARCHAR(2000)) → quvi_text_store 마이그레이션.
+        text_store entity_type=CUSTOM_REPORT (이미 sqlQuery/templateSource 등 저장 중),
+        field="userQuestion". PK 는 report_id (numeric) → (report_id || '') 로 문자열화.
+    -->
+
+    <changeSet id="v1.10.6-backfill-customreport-user-question-to-text-store" author="claude">
+        <validCheckSum>9:d201dfe130f09f3fcf04e58f50c6cdcf</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_custom_report" columnName="user_question"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'CUSTOM_REPORT', CONCAT(r.report_id, ''), 'userQuestion', 0, r.user_question
+            FROM quvi_custom_report r
+            WHERE r.user_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'CUSTOM_REPORT'
+                    AND ts.entity_id = CONCAT(r.report_id, '')
+                    AND ts.field_name = 'userQuestion'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.6-drop-customreport-user-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_custom_report" columnName="user_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_custom_report" columnName="user_question"/>
+    </changeSet>
+
+</databaseChangeLog>

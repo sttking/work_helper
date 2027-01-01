@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        구조화 테이블의 현재 상태를 담은 parquet 조각 (ADR 0064 D4). 지금은 테이블당 1행(part_seq=0)이고,
+        전송량이 문제가 되면 그때 쪼갠다 — 실측상 3M행 표 하나가 231MB 라 분할이 언젠가 필요해진다.
+        스키마를 미리 받아 두는 것뿐이고 쪼개는 로직은 넣지 않는다.
+
+        ⚠️ 왜 구분자 문자열(parquet_hashes VARCHAR)이 아니라 자식 테이블인가: GC 가 "이 해시가 어디서든
+        참조되나" 를 물어야 하는데, 구분자 문자열이면 LIKE '%hash%' 전체 스캔이고 부분 문자열 오탐이 난다.
+        GC 는 blob 을 삭제하므로 오탐이 곧 데이터 손실이다.
+
+        content_hash 인덱스는 GC 의 도달성 판정용 — 살아있는 해시 집합을 뜨는 5개 스캔 중 하나다.
+
+        참조무결성·cascade 는 app(Java) 단일 소유(CLAUDE.md): FK 는 NO ACTION + context="with-fk",
+        부모(structured_table) 삭제 경로에서 Service 가 이 자식 행을 명시 delete 한다.
+    -->
+
+    <changeSet id="v2.6.4-seq-ek-structured-table-part" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_structured_table_part"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_structured_table_part" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-alter-seq-ek-structured-table-part-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_structured_table_part"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_structured_table_part INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.6.4-create-ek-structured-table-part" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_structured_table_part"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_structured_table_part">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_structured_table_part">
+                <constraints nullable="false"/>
+            </column>
+            <column name="table_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 0-based. 지금은 항상 0 -->
+            <column name="part_seq" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="row_count" type="INT"/>
+            <column name="byte_size" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.6.4-pk-ek-structured-table-part" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_structured_table_part"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_structured_table_part" columnNames="id"
+                       constraintName="pk_quvi_ek_structured_table_part"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-idx-ek-structured-table-part-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_str_table_part_table"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_structured_table_part" indexName="idx_ek_str_table_part_table">
+            <column name="table_id"/>
+            <column name="part_seq"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.6.4-idx-ek-structured-table-part-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_str_table_part_hash"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_structured_table_part" indexName="idx_ek_str_table_part_hash">
+            <column name="content_hash"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.6.4-fk-ek-structured-table-part-table" author="claude" context="with-fk">
+        <addForeignKeyConstraint baseTableName="quvi_ek_structured_table_part"
+                                 baseColumnNames="table_id"
+                                 referencedTableName="quvi_ek_structured_table"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_ek_str_table_part_table"/>
+    </changeSet>
+
+</databaseChangeLog>

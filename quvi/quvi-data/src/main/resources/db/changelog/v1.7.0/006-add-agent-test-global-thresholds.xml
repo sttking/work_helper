@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         agent-test 글로벌 임계값 / retention 설정 (quvi_setting).
+         per-test 임계값이 비어 있을 때 global default로 적용.
+         null이면 해당 axis 검증 스킵. retention은 default 30일/100개.
+         ============================================================ -->
+
+    <changeSet id="v1.7.0-add-quvi_setting-agent_test_global_max_nl2sql_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_max_nl2sql_time_ms"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_max_nl2sql_time_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_setting-agent_test_global_max_sql_exec_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_max_sql_exec_time_ms"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_max_sql_exec_time_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_setting-agent_test_global_max_total_tool_calls" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_max_total_tool_calls"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_max_total_tool_calls" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_setting-agent_test_retention_days" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_retention_days"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_retention_days" type="INT" defaultValueNumeric="30"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_setting-agent_test_retention_max_runs" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_retention_max_runs"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_retention_max_runs" type="INT" defaultValueNumeric="100"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

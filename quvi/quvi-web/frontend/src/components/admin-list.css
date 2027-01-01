@@ -1,0 +1,77 @@
+/* 목록 골격 — 조건 줄·고른 것 줄·페이지 바는 고정하고 표만 스크롤시키는 화면 루트. 탭 판마다 `__panel`. */
+
+/* 루트가 높이 고정 flex column 이고 넘치면 스스로 스크롤한다 — 바닥(--admin-list-floor) 아래로는 표가 줄지 않고 루트가
+ * 스크롤한다. 높이는 부모(셸·판)가 준다.
+ * ⛔ 부모 chain 의 높이 잠금을 풀어 body scroll 로 떨어뜨리지 말 것 — 사이드바가 함께 스크롤된다. */
+.admin-list {
+  --admin-list-floor: 18rem;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-list > .admin-filters,
+.admin-list > .admin-bulkbar,
+.admin-list > .admin-pagination {
+  flex: 0 0 auto;
+}
+
+/* 표는 거터용 컨테이너를 한 겹 두는 화면이 있어 descendant 로 잡는다. wrapper 가 flex 사이징 없이 overflow:hidden 이면
+ * min-height:auto→0 으로 줄어 표를 중간에서 자르고 sticky thead 도 걸리지 않는다. */
+.admin-list .admin-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* overflow:auto 는 admin-table.css 가 갖는다 — 여기서는 높이만 제약한다. */
+.admin-list .admin-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 행이 없어 표 안 빈 상태 문구가 보이면 스크롤 상자는 늘지 않는다 — 늘면 머리줄 아래가 통째로 비고 문구는 바닥에 붙는다. */
+.admin-list .admin-table-wrapper:has(> .admin-table-empty:not([hidden])) > .admin-table-scroll {
+  flex-grow: 0;
+}
+
+/* 바닥은 화면의 주 목록에만 건다(루트·판의 직계, 또는 거터 한 겹 아래) — 폼 본문 안의 작은 표에 걸면 두 행짜리 표가
+ * 바닥 높이의 빈 상자가 된다.
+ * trap: 바닥을 건 표의 조상(거터·판)은 min-height:auto 여야 한다 — 0 이면 표가 조상 밖으로 넘쳐 페이지 바를 덮는다.
+ *       flex-basis 0 도 같은 짝이다 — auto 면 조상의 최소 높이가 표 전체 높이가 되어 표가 스크롤하지 않는다. */
+.admin-list > .admin-table-wrapper,
+.admin-list > :not(.admin-form__body) > .admin-table-wrapper,
+.admin-list__panel > .admin-table-wrapper,
+.admin-list__panel > :not(.admin-form__body) > .admin-table-wrapper {
+  flex-basis: 0;
+  min-height: var(--admin-list-floor);
+}
+
+.admin-list > :not(.admin-form__body):has(> .admin-table-wrapper),
+.admin-list__panel > :not(.admin-form__body):has(> .admin-table-wrapper),
+.admin-list__panel:not(.admin-form):has(.admin-table-wrapper) {
+  min-height: auto;
+}
+
+/* 탭 판 — 판 하나가 루트 자리에 서고, 판 안의 판(부분 탭)에도 같은 규칙이 한 겹 더 걸린다. 판의 flex 를 화면에서 다시 쓰면
+ * 판 높이가 화면마다 어긋난다. */
+.admin-list__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-list__panel > .admin-filters,
+.admin-list__panel > .admin-bulkbar,
+.admin-list__panel > .admin-pagination,
+.admin-list__panel > .admin-page-header,
+.admin-list__panel > .tabs,
+.admin-list__panel > .alert {
+  flex: 0 0 auto;
+}

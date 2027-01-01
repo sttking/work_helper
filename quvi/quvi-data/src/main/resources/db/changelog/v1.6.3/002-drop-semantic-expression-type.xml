@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_semantic_expression.type 컬럼 제거 (spec: docs/spec/semantic_layer.md §4).
+
+      배경: 옛 SMQ 모델에서 expression 은 element(=column) 의 대체물이었기 때문에 element
+      처럼 type (NUMBER/STRING/...) 을 가질 의미가 있었다. SMQ 폐기 후 expression 은 임의의
+      raw SQL fragment (scalar / subquery / WHERE 조각 / 복합 패턴 등) 가 되었고 단일 type
+      필드로 모델링이 안 되는 — 의미가 사라진 — dead column. 코드/엔진 어디에서도 type 값을
+      소비하는 로직이 없으며 admin UI 의 "Data Type (auto)" 라벨도 실제로는 inference 없이
+      운영자 수기 입력값을 그대로 표시할 뿐.
+    -->
+
+    <changeSet id="v1.6.3-drop-quvi-semantic-expression-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_expression" columnName="type"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

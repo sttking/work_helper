@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        조회 목적 기록의 사유(500자)와 목적 이름(200자)이 byte 로 재는 DBMS 에서도 들어가게 넓힌다. Oracle 의 VARCHAR2(n)
+        은 기본이 byte 라 한글 사유는 166자를 넘으면 기록되지 않았다. 앱은 글자 수로 재므로 한 글자 4 byte 까지 담는 폭이다.
+        기존 값은 그대로 읽힌다 — 넓히기만 한다.
+    -->
+
+    <changeSet id="v3.0.38-widen-quvi_inquiry_purpose_choice-reason" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_inquiry_purpose_choice" columnName="reason"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_inquiry_purpose_choice"
+                        columnName="reason"
+                        newDataType="VARCHAR(2000)"/>
+    </changeSet>
+
+    <changeSet id="v3.0.38-widen-quvi_inquiry_purpose_choice-purpose_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_inquiry_purpose_choice" columnName="purpose_name"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_inquiry_purpose_choice"
+                        columnName="purpose_name"
+                        newDataType="VARCHAR(800)"/>
+    </changeSet>
+
+    <!-- MySQL·MSSQL 의 ALTER 는 NOT NULL 을 풀어 다시 건다. Oracle 은 풀지 않고, 이미 NOT NULL 인 column 에 다시 걸면
+         ORA-01442 라 뺀다. -->
+    <changeSet id="v3.0.38-not-null-quvi_inquiry_purpose_choice-purpose_name" author="claude" dbms="!oracle">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_inquiry_purpose_choice" columnName="purpose_name"/>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_inquiry_purpose_choice" columnName="purpose_name"
+                              columnDataType="VARCHAR(800)"/>
+    </changeSet>
+
+</databaseChangeLog>

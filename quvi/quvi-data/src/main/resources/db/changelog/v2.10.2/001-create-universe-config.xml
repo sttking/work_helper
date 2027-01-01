@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        설정 묶음이 사람이 아니라 범위(Universe)에 매달린다 — ADR 0109 D2.
+
+        `quvi_setting` 은 사용자당 한 행이었지만 그 33개 컬럼 중 사람의 정체가 값을 정하는 것은
+        하나도 없었다. 여기 오는 28개는 같은 범위를 보는 사람들이 이미 <b>같은 값을 쓰고 있던</b>
+        것들이고, 나머지 3개(인증파일 경로·streaming·context window)는 범위가 아니라 배포 전체의
+        사실이라 universe_id = 0 한 행에 둔다. 표를 하나 더 만들지 않은 이유는 ADR §5 에 있다.
+
+        <b>값이 갈리면 멈춘다.</b> per-user 모드 배포에서 같은 범위의 사용자들이 서로 다른 값을
+        들고 있었다면, 그중 하나를 자동으로 고르는 순간 나머지 사람의 설정이 말없이 사라진다.
+        아래 preCondition 이 HALT 로 막고 사람이 먼저 정한다. 한 값만 있으면(나머지가 NULL 이어도)
+        갈린 것이 아니므로 그대로 옮긴다.
+
+        옛 컬럼은 지우지 않는다 — 읽기가 새 표를 먼저 보되 없으면 옛 표로 떨어지는 2단이라,
+        이 단계는 되돌릴 수 있다. 절단은 `quvi_setting` 이 통째로 없어질 때 한다.
+    -->
+
+    <changeSet id="v2.10.2-table-quvi_universe_config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_universe_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_universe_config">
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"
+                             primaryKeyName="pk_quvi_universe_config"/>
+            </column>
+            <column name="llm_url" type="VARCHAR(255)"/>
+            <column name="llm_model_name" type="VARCHAR(255)"/>
+            <column name="llm_model_type" type="VARCHAR(50)"/>
+            <column name="llm_temperature" type="DOUBLE"/>
+            <column name="llm_max_tokens" type="INT"/>
+            <column name="llm_thinking_budget" type="INT"/>
+            <column name="llm_verbosity" type="VARCHAR(50)"/>
+            <column name="llm_effort" type="VARCHAR(50)"/>
+            <column name="llm_parallel_tool_calls" type="INT"/>
+            <column name="llm_first_tool_choice" type="VARCHAR(20)"/>
+            <column name="llm_retry_count" type="INT"/>
+            <column name="agent_deep_think" type="INT"/>
+            <column name="agent_context_enabled" type="INT"/>
+            <column name="respondent_fstring_enabled" type="INT"/>
+            <column name="bot_max_overflow_recovery" type="INT"/>
+            <column name="nl2sql_test_max_batch" type="INT"/>
+            <column name="prompt_formatter_db_date" type="VARCHAR(50)"/>
+            <column name="expression_top_k" type="INT"/>
+            <column name="model_top_k" type="INT"/>
+            <column name="agent_test_global_tolerance" type="DOUBLE"/>
+            <column name="agent_test_global_ignore_row_order" type="INT"/>
+            <column name="agent_test_global_ignore_column_order" type="INT"/>
+            <column name="agent_test_global_allow_extra_column" type="INT"/>
+            <column name="agent_test_global_max_nl2sql_time_ms" type="BIGINT"/>
+            <column name="agent_test_global_max_sql_exec_time_ms" type="BIGINT"/>
+            <column name="agent_test_global_max_total_tool_calls" type="INT"/>
+            <column name="agent_test_retention_days" type="INT"/>
+            <column name="agent_test_retention_max_runs" type="INT"/>
+            <column name="llm_json_key_file_path" type="VARCHAR(255)"/>
+            <column name="llm_streaming" type="INT"/>
+            <column name="llm_context_window_tokens" type="INT"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_universe_config"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.2-migrate-setting-to-universe-config" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="같은 Universe 를 보는 quvi_setting 행들의 값이 갈린다. 어느 값이 그 범위의 값인지 정해 한쪽으로 맞춘 뒤(UPDATE) 다시 배포할 것 — 자동으로 고르면 나머지 사람의 설정이 말없이 사라진다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (
+                    SELECT universe_id FROM quvi_setting
+                     WHERE universe_id IS NOT NULL AND universe_id &lt;&gt; 0
+                     GROUP BY universe_id
+                    HAVING COUNT(DISTINCT llm_url) > 1
+                        OR COUNT(DISTINCT llm_model_name) > 1
+                        OR COUNT(DISTINCT llm_model_type) > 1
+                        OR COUNT(DISTINCT llm_temperature) > 1
+                        OR COUNT(DISTINCT llm_max_tokens) > 1
+                        OR COUNT(DISTINCT llm_thinking_budget) > 1
+                        OR COUNT(DISTINCT llm_verbosity) > 1
+                        OR COUNT(DISTINCT llm_effort) > 1
+                        OR COUNT(DISTINCT llm_parallel_tool_calls) > 1
+                        OR COUNT(DISTINCT llm_first_tool_choice) > 1
+                        OR COUNT(DISTINCT llm_retry_count) > 1
+                        OR COUNT(DISTINCT agent_deep_think) > 1
+                        OR COUNT(DISTINCT agent_context_enabled) > 1
+                        OR COUNT(DISTINCT respondent_fstring_enabled) > 1
+                        OR COUNT(DISTINCT bot_max_overflow_recovery) > 1
+                        OR COUNT(DISTINCT nl2sql_test_max_batch) > 1
+                        OR COUNT(DISTINCT prompt_formatter_db_date) > 1
+                        OR COUNT(DISTINCT expression_top_k) > 1
+                        OR COUNT(DISTINCT model_top_k) > 1
+                        OR COUNT(DISTINCT agent_test_global_tolerance) > 1
+                        OR COUNT(DISTINCT agent_test_global_ignore_row_order) > 1
+                        OR COUNT(DISTINCT agent_test_global_ignore_column_order) > 1
+                        OR COUNT(DISTINCT agent_test_global_allow_extra_column) > 1
+                        OR COUNT(DISTINCT agent_test_global_max_nl2sql_time_ms) > 1
+                        OR COUNT(DISTINCT agent_test_global_max_sql_exec_time_ms) > 1
+                        OR COUNT(DISTINCT agent_test_global_max_total_tool_calls) > 1
+                        OR COUNT(DISTINCT agent_test_retention_days) > 1
+                        OR COUNT(DISTINCT agent_test_retention_max_runs) > 1
+                ) divergent
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_universe_config (universe_id,
+                           llm_url, llm_model_name, llm_model_type, llm_temperature,
+                           llm_max_tokens, llm_thinking_budget, llm_verbosity, llm_effort,
+                           llm_parallel_tool_calls, llm_first_tool_choice, llm_retry_count, agent_deep_think,
+                           agent_context_enabled, respondent_fstring_enabled, bot_max_overflow_recovery, nl2sql_test_max_batch,
+                           prompt_formatter_db_date, expression_top_k, model_top_k, agent_test_global_tolerance,
+                           agent_test_global_ignore_row_order, agent_test_global_ignore_column_order, agent_test_global_allow_extra_column, agent_test_global_max_nl2sql_time_ms,
+                           agent_test_global_max_sql_exec_time_ms, agent_test_global_max_total_tool_calls, agent_test_retention_days, agent_test_retention_max_runs)
+            SELECT universe_id,
+                           MIN(llm_url), MIN(llm_model_name), MIN(llm_model_type), MIN(llm_temperature),
+                           MIN(llm_max_tokens), MIN(llm_thinking_budget), MIN(llm_verbosity), MIN(llm_effort),
+                           MIN(llm_parallel_tool_calls), MIN(llm_first_tool_choice), MIN(llm_retry_count), MIN(agent_deep_think),
+                           MIN(agent_context_enabled), MIN(respondent_fstring_enabled), MIN(bot_max_overflow_recovery), MIN(nl2sql_test_max_batch),
+                           MIN(prompt_formatter_db_date), MIN(expression_top_k), MIN(model_top_k), MIN(agent_test_global_tolerance),
+                           MIN(agent_test_global_ignore_row_order), MIN(agent_test_global_ignore_column_order), MIN(agent_test_global_allow_extra_column), MIN(agent_test_global_max_nl2sql_time_ms),
+                           MIN(agent_test_global_max_sql_exec_time_ms), MIN(agent_test_global_max_total_tool_calls), MIN(agent_test_retention_days), MIN(agent_test_retention_max_runs)
+              FROM quvi_setting
+             WHERE universe_id IS NOT NULL AND universe_id &lt;&gt; 0
+               AND universe_id NOT IN (SELECT universe_id FROM quvi_universe_config)
+             GROUP BY universe_id
+        </sql>
+        <rollback>
+            <sql>DELETE FROM quvi_universe_config WHERE universe_id &lt;&gt; 0</sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        배포 행. 범위가 아니라 이 배포 전체의 사실 세 가지만 담는다 — universe_id = 0 은 실재하는
+        범위가 아니라 그 자리를 가리키는 관례다(ADR 0109 §5). 설정 행이 하나도 없는 배포에서도
+        이 행은 생긴다(전부 NULL) — 읽는 쪽이 "행이 없다"와 "값이 비었다"를 갈라 볼 필요가 없다.
+    -->
+    <changeSet id="v2.10.2-seed-deployment-config-row" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_setting 행마다 배포 인프라 값(인증파일 경로·streaming·context window)이 갈린다. 이 배포의 값 하나로 맞춘 뒤 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT CASE WHEN COUNT(DISTINCT llm_json_key_file_path) > 1
+                                 OR COUNT(DISTINCT llm_streaming) > 1
+                                 OR COUNT(DISTINCT llm_context_window_tokens) > 1
+                            THEN 1 ELSE 0 END
+                  FROM quvi_setting
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_universe_config (universe_id, llm_json_key_file_path, llm_streaming, llm_context_window_tokens)
+            SELECT 0, MIN(llm_json_key_file_path), MIN(llm_streaming), MIN(llm_context_window_tokens)
+              FROM quvi_setting
+            HAVING NOT EXISTS (SELECT 1 FROM quvi_universe_config WHERE universe_id = 0)
+        </sql>
+        <rollback>
+            <sql>DELETE FROM quvi_universe_config WHERE universe_id = 0</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

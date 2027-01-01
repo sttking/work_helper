@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        한 사람이 한 MCP 서버(server_url, 그 서버의 주소이자 token 의 resource)의 인가 서버에서 받은 grant. 줄이 있으면 그 사람의
+        이름으로 그 서버를 부를 수 있다. access_token·refresh_token 은 at-rest 키로 봉인한 값이다. client_id 는 이 grant 를 받은
+        client(이 quring 의 문서 주소, 또는 그 인가 서버에 등록해 받은 id) — refresh 는 그 client 로만 돈다.
+    -->
+    <changeSet id="v1.0.0-create-quring-mcp-client-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_mcp_client_grant"/></not>
+        </preConditions>
+        <createTable tableName="quring_mcp_client_grant">
+            <column name="grant_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_url" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="client_id" type="VARCHAR(2048)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="access_token" type="VARCHAR(4000)"/>
+            <column name="access_expires_at" type="TIMESTAMP"/>
+            <column name="refresh_token" type="VARCHAR(4000)"/>
+            <column name="scopes" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_mcp_client_grant"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-mcp-client-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_mcp_client_grant"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_mcp_client_grant" columnNames="grant_id"
+                       constraintName="pk_quring_mcp_client_grant"/>
+    </changeSet>
+    <!-- 한 사람의 한 서버에는 grant 가 하나다. 사람의 grant 를 모두 지울 때도 이 index 의 앞 열로 찾는다. -->
+    <changeSet id="v1.0.0-uq-quring-mcp-client-grant-user-id-server-url" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_mcp_client_grant" columnNames="user_id,server_url"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_mcp_client_grant_user_id_server_url"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_mcp_client_grant" columnNames="user_id,server_url"
+                             constraintName="uq_quring_mcp_client_grant_user_id_server_url"/>
+    </changeSet>
+
+    <!--
+        끝나지 않은 동의. state 가 ticket- 로 시작하는 줄은 대화에 낸 동의 주소의 대기 줄(client_id·code_verifier 없음)이고, 그 밖은
+        인가 서버로 간 왕복 하나(code_verifier 는 봉인한 값)다. 어느 쪽이든 지운 쪽만 이어 가므로 한 번만 쓰인다. 지난 줄은 다음
+        동의가 시작할 때 걷는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-mcp-client-auth" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_mcp_client_auth"/></not>
+        </preConditions>
+        <createTable tableName="quring_mcp_client_auth">
+            <column name="state" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_url" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="client_id" type="VARCHAR(2048)"/>
+            <column name="code_verifier" type="VARCHAR(256)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_mcp_client_auth"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-mcp-client-auth" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_mcp_client_auth"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_mcp_client_auth" columnNames="state"
+                       constraintName="pk_quring_mcp_client_auth"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-mcp-client-auth-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_mcp_client_auth_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_mcp_client_auth_expires_at" tableName="quring_mcp_client_auth">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+    <!-- 사람이 지워지면 그 사람의 대기 줄도 지운다. -->
+    <changeSet id="v1.0.0-idx-quring-mcp-client-auth-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_mcp_client_auth_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_mcp_client_auth_user_id" tableName="quring_mcp_client_auth">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

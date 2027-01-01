@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 계정 삭제를 soft delete 로 — quvi_user.deleted_at (#7096) -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        지운 계정의 시각. null 은 "지우지 않았다" 는 값이다. 서면 그 행은 로그인 id 를 막는 묘비로만 남는다 — 회수·만료와
+        별개의 종단 상태다. 옛 묘비(text_store)의 id 에 행을 세우는 것은 기동 변환이 한다(changeset 은 schema 만).
+    -->
+    <changeSet id="v3.0.1-add-user-deleted-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="deleted_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="deleted_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,130 @@
+/* web_quvi shared-css/base/reset.css·typography.css 가운데 이 화면이 기대는 것 — 색·모서리·글꼴은 토큰으로(_kit/tokens.css).
+ * 글꼴 파일은 싣지 않는다: 번들은 글만 담고(바이너리 금지) font-src 가 'self' 뿐이라, 토큰의 글꼴 목록이 PC 의 것으로 떨어진다. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-family: var(--font-body);
+}
+
+/* frame 은 호스트가 정한 높이다 — 화면 뿌리(.tab-content)가 그 높이를 채우고 안에서 스크롤한다. */
+body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--fill-ground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: var(--type-title);
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+input:not([type='checkbox']):not([type='radio']),
+textarea,
+select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* `hidden` 은 언제나 감춘다 — UA 의 `[hidden]` 은 부품의 `display` 선언에 진다. */
+[hidden] {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--fill-surface-alt);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-line);
+  border-radius: var(--radius-chip);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fill-strong);
+}
+
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}

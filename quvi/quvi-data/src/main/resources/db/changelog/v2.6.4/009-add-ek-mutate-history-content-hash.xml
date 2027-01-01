@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        셀 편집이 만들어 낸 parquet 해시 (ADR 0064 D5).
+
+        편집 이력은 이제 버전의 정의가 아니라 **그 해시가 어떻게 나왔는지**의 기록이다. diff 화면이
+        표 변경을 "sha256 두 개" 가 아니라 셀 단위로 펼 때 이 컬럼으로 편집을 고른다 —
+        checkpoint A 의 해시를 만든 편집 *다음*부터 checkpoint B 의 해시를 만든 편집 *까지*.
+
+        why 시간 창이 아니라 해시인가: created_at 범위로 긁으면 커밋 직전/직후 편집이 경계에 걸려
+        한 칸 밀린다. 해시로 고르면 그 창이 아예 없고, 이력과 실제 버전이 어긋난 경우(표가 셀 편집이
+        아니라 재적재로 바뀐 경우)가 "고를 편집이 없다" 로 정직하게 드러난다.
+
+        nullable 인 이유: store 미설정(레거시 floor) 배포는 parquet 축이 없어 해시가 없다. 그리고
+        export 가 실패해도 편집 자체는 이미 반영됐으므로 기록을 막지 않는다 — 그 행은 다음 편집이
+        만드는 해시 구간에 흡수된다.
+    -->
+
+    <changeSet id="v2.6.4-add-ek-mutate-history-content-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_mutate_history" columnName="content_hash"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_mutate_history">
+            <column name="content_hash" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- diff 가 (표, 해시) 로 경계 행을 집는다. -->
+    <changeSet id="v2.6.4-idx-ek-mutate-history-table-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_mutate_hist_table_hash"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_mutate_history" indexName="idx_ek_mutate_hist_table_hash">
+            <column name="structured_table_id"/>
+            <column name="content_hash"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

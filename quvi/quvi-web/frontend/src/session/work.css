@@ -1,0 +1,33 @@
+/* 기본 채팅과 서브 세션 사이를 잇는 것들 — 작업 카드, 결과가 온 자리의 제목, 맡긴 작업 상자. */
+.work-card { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: 270px; max-width: 100%; padding: 12px 14px; border: 1px solid var(--border-line); border-radius: var(--radius-card); background: var(--fill-surface); color: var(--text-primary); text-decoration: none; }
+.work-card:hover { background: var(--fill-hover); }
+.work-card:focus-visible, .work-report:focus-visible { outline: 2px solid var(--border-brand); outline-offset: 2px; }
+.work-card__head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.work-card__head svg { flex: none; width: 0.9375rem; height: 0.9375rem; color: var(--text-secondary); }
+.work-card__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); font-weight: 600; }
+.work-card .work-line { font-size: var(--type-label); }
+.work-cards { display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 767px) { .work-card { width: 100%; } }
+
+.work-reports { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; }
+.work-reports + * { margin-top: var(--row-gap, 6px); }
+.work-report { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--text-secondary); font-size: var(--type-caption); font-weight: 600; text-decoration: none; }
+.work-report:not(.work-report--plain):hover { color: var(--text-primary); }
+.work-report svg { flex: none; width: 0.8125rem; height: 0.8125rem; }
+.work-report__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.work-report__told { flex: none; font-weight: 500; color: var(--text-tertiary); }
+
+.brief { padding: 14px 16px; border: 1px solid var(--border-line); border-radius: var(--radius-card); background: var(--fill-surface); }
+.brief__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brief__title { margin: 0; font-size: var(--type-caption); font-weight: 600; color: var(--text-secondary); }
+.brief__toggle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; border: none; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; font-size: var(--type-caption); font-weight: 600; cursor: pointer; }
+.brief__toggle:hover { color: var(--text-primary); }
+.brief__chevron { width: 13px; height: 13px; }
+.brief[data-open='true'] .brief__chevron { transform: rotate(180deg); }
+.brief__request, .brief__goal { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; overflow-wrap: anywhere; line-height: var(--type-leading-body); }
+.brief__request { font-size: var(--type-body); font-weight: 600; }
+.brief__goal { font-size: var(--type-label); color: var(--text-secondary); }
+.brief__parts { margin: 0; }
+.brief__part { margin-top: 12px; }
+.brief__part dt { font-size: var(--type-caption); font-weight: 600; color: var(--text-tertiary); }
+.brief__part dd { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--type-body); line-height: var(--type-leading-body); }

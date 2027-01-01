@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PC call — 등록한 MCP 서버가 대화를 만든 사람의 데스크톱 앱에 맡긴 일 하나(SHL-C11). 짧은 값과 상태만 이 표에 두고, 인자·판정의 이유·결과·거절의 말은
+        긴 글이라 quring_text_store 에 둔다(entity_type=pc_call). 상태는 단계마다 조건부 갱신 한 번으로 바뀐다 — 두 장치가 한 호출을 둘 다 결정하지 못한다.
+        앱이 참조 무결성을 쥔다 — FK 를 두지 않는다(대화를 지우는 길이 이 줄도 지운다). 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.2-create-quring-pc-call" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_pc_call"/></not>
+        </preConditions>
+        <createTable tableName="quring_pc_call">
+            <column name="call_id" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_kind" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="requires" type="VARCHAR(200)"/>
+            <column name="status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="run_unasked" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="device" type="VARCHAR(128)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decided_at" type="TIMESTAMP"/>
+            <column name="finished_at" type="TIMESTAMP"/>
+            <column name="flagged_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_pc_call"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.2-pk-quring-pc-call" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_pc_call"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_pc_call" columnNames="call_id" constraintName="pk_quring_pc_call"/>
+    </changeSet>
+    <!-- 앱이 읽는 목록: 사람의 기다리는 호출. -->
+    <changeSet id="v1.0.2-idx-quring-pc-call-user-id-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_pc_call_user_id_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_pc_call_user_id_status" tableName="quring_pc_call">
+            <column name="user_id"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+    <!-- 대화를 지울 때 그 대화의 호출을 찾고, 만든 서버가 자기 호출을 읽는다. -->
+    <changeSet id="v1.0.2-idx-quring-pc-call-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_pc_call_session_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_pc_call_session_id" tableName="quring_pc_call">
+            <column name="session_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- 기한이 지난 것을 쓸어 내는 길. -->
+    <changeSet id="v1.0.2-idx-quring-pc-call-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_pc_call_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_pc_call_expires_at" tableName="quring_pc_call">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

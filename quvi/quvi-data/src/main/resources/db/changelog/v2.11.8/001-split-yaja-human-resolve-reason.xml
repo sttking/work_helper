@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja 상태 전이 사유 HUMAN_RESOLVE 를 둘로 가른다 (이슈 #1361).
+
+        한 값이 반대 방향의 두 조작에 쓰였다 — 운영자 강등(SAFE → BLOCKED, "느리다"는 선언)과
+        재실측 요청(BLOCKED → CANDIDATE). 코드는 행의 상태가 BLOCKED 인지로 둘을 구분했고, 그 유추가
+        판정측에 실측 없는 느린 증거를 싣는 판정이었다. 이제 사유 자체가 갈린다:
+          HUMAN_DECLARE_SLOW — 강등 선언 (to_state = BLOCKED)
+          HUMAN_REQUEUE      — 재실측 요청 (to_state = CANDIDATE)
+
+        quvi_yaja_state_change 는 purge 되지 않아 옛 문자열이 영구히 남는다. to_state 가 두 조작을 사후에도
+        가르므로 그 값으로 되메운다. DDL 변경 없음 — 두 새 이름 모두 reason VARCHAR(24) 안이다.
+        멱등: WHERE 가 구 값을 매칭하므로 재실행 시 0행. 위 두 조건에 안 걸리는 HUMAN_RESOLVE 행
+        (다른 to_state)은 코드가 남긴 적 없으므로 없어야 하고, 있다면 손대지 않고 그대로 둔다 —
+        enum 상수 HUMAN_RESOLVE 는 그런 행이 역직렬화되도록 @Deprecated 로 남아 있다.
+        portable ANSI SQL (PG/Oracle/MySQL/H2).
+    -->
+
+    <changeSet id="v2.11.8-split-human-resolve-declare-slow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_state_change"/>
+        </preConditions>
+        <update tableName="quvi_yaja_state_change">
+            <column name="reason" value="HUMAN_DECLARE_SLOW"/>
+            <where>reason = 'HUMAN_RESOLVE' AND to_state = 'BLOCKED'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.11.8-split-human-resolve-requeue" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_state_change"/>
+        </preConditions>
+        <update tableName="quvi_yaja_state_change">
+            <column name="reason" value="HUMAN_REQUEUE"/>
+            <where>reason = 'HUMAN_RESOLVE' AND to_state = 'CANDIDATE'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

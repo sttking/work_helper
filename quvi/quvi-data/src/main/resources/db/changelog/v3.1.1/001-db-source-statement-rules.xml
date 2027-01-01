@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- DB Source 의 statement rule 집합 — 켜 둔 규칙 키를 쉼표로 이은 짧은 문자열. 허용 키는 앱이 소유하고(CHECK 없음) 규칙이 늘어도 changeset 은 다시 필요 없다. null 이 기본(모두 꺼짐)이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.1.1-add-quvi_db_connections-statement_rules" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="statement_rules"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="statement_rules" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_db_connections" columnName="statement_rules"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

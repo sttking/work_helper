@@ -1,0 +1,9 @@
+{
+  "id": "user3",
+  "name": "User Three",
+  "roles": [
+    "SL_EDITOR"
+  ],
+  "expiresAt": 1798761600000,
+  "issueReason": "Contractor"
+}

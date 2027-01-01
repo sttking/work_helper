@@ -1,0 +1,8 @@
+# Cost Characterization of Vertically Partitioned Federated Knowledge Graphs
+
+**Source** DMKG'26 (2nd International Workshop on Data Management for Knowledge Graphs, co-located with ISWC 2026) · 2026-09-12 · [original](https://arxiv.org/abs/2609.13664) · Md Saikat Islam Khan Bappy, Oshani Seneviratne (Rensselaer Polytechnic Institute)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Knowledge graphs increasingly sit across autonomous organizations that share an entity space but own disjoint subsets of relations — a vertical partition. A multi-hop query may then have to combine facts from several silos, which makes the partitioning strategy a data management decision affecting communication, indexing, load balance and query latency; the costs of the alternatives have not been characterized. The paper formalizes vertical partitioning as a design space and compares four strategies — semantic domain grouping, frequency-balanced partitioning, co-occurrence graph-cut partitioning, and random partitioning — against five metrics: communication cost, candidate index size, cross-silo path length, load balance, and end-to-end query latency. Three of the five turn out to be fixed by the graph and the silo count rather than by the partition, which collapses the design problem to two conflicting axes: cross-silo path length versus load balance. Experiments on MetaQA and PathQuestion hold the learning model constant — a fixed federated KGQA architecture over TransE embeddings and a frozen BERT encoder, across three silo configurations — in order to isolate the partitioning effect. The locality-versus-balance trade-off holds only while each silo can hold several relations, and weakens as the number of silos grows.

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        prompt·tool·response format·custom context 를 Universe 버전 축에 넣는다 (ADR 0096 D1·D2).
+        축은 universe_id 가 아니라 version_id 다 — versionId → quvi_layer_version → universe_id 로
+        닿으므로 Universe 를 한 번 더 들면 두 축이 서로를 부정할 수 있다. SL 핵심(semantic_model 등)이
+        쓰는 것과 같은 모양이다.
+
+        nullable 로 연다 — 003 이 값을 채우기 전이라 그렇다. 나머지 셋은 007 에서 NOT NULL 로 닫히고,
+        quvi_agent_custom_context 만 nullable 로 남는다: 개인 소유 행은 NULL 이 정상값이다(D3).
+
+        quvi_label_gate_config 는 버전 축이 아니라 Universe 축만 받는다(D4) — θ/k 는 판정의 파라미터지
+        판정의 대상이 아니라 PR 로 승인할 내용이 없다.
+
+        FK 를 걸지 않는 이유: 신규 FK 는 context="with-fk" 토글 대상이고, 여기서 조용히 만들면
+        no-fk 배포가 부팅에서 막힌다. 참조무결성은 app 이 소유한다.
+    -->
+
+    <changeSet id="v2.9.11-add-column-quvi_prompt_main-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_prompt_main" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_prompt_main">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback><dropColumn tableName="quvi_prompt_main" columnName="version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-column-quvi_tool_main-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_tool_main" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_tool_main">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback><dropColumn tableName="quvi_tool_main" columnName="version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-column-quvi_response_format_main-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_response_format_main" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_response_format_main">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback><dropColumn tableName="quvi_response_format_main" columnName="version_id"/></rollback>
+    </changeSet>
+
+    <!-- 개인 소유 행(owner_type=USER)은 백필 후에도 NULL 이다 — 축 참여를 owner_type 이 정한다(D3). -->
+    <changeSet id="v2.9.11-add-column-quvi_agent_custom_context-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_agent_custom_context" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_agent_custom_context">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback><dropColumn tableName="quvi_agent_custom_context" columnName="version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-column-quvi_label_gate_config-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_label_gate_config" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_label_gate_config">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback><dropColumn tableName="quvi_label_gate_config" columnName="universe_id"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

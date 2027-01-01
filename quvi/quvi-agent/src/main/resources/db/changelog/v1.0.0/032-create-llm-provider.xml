@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        배포가 등록한 LLM 공급자 한 곳 — 종류(model_type: gpt·claude·gemini·vllm·openrouter·vertex·vertex-endpoint, 값의 집합은 앱이
+        쥔다)와 주소. 자격은 여기 두지 않는다 — 봉인한 글이 text_store(entity_type llmProvider)에 있고, 공급자를 지울 때 앱이 같이 지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-llm-provider" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_llm_provider"/></not>
+        </preConditions>
+        <createTable tableName="quring_llm_provider">
+            <column name="provider_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="endpoint_url" type="VARCHAR(1000)"/>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_llm_provider"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-llm-provider" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_llm_provider"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_llm_provider" columnNames="provider_id"
+                       constraintName="pk_quring_llm_provider"/>
+    </changeSet>
+</databaseChangeLog>

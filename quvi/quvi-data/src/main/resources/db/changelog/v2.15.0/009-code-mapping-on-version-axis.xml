@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Code Mapping 의 사람이 쓰는 부분이 Version 축으로 돌아온다 — mapping 정의와 수기(manual) 값은
+        version 마다 자기 행을 갖고, branch 에서 고쳐 승인된 PR 로만 main 에 간다.
+
+        수집이 만든 것(auto 값·수집 상태)은 축에 오르지 않는다. 그것을 만든 것 — (Universe, 수집 쿼리,
+        수집 담당자) — 을 key 로 version 들이 함께 쓰는 두 표에 산다:
+          quvi_code_collection  (Universe, 지문) 하나에 수집 한 벌의 상태
+          quvi_code_auto_value  그 수집이 읽어 온 (이름, 코드값)
+
+        schema 만 바꾼다. 옛 행(version_id 가 빈 mapping)을 모든 version 으로 나눠 싣고 auto 값을 새
+        표로 옮기는 일은 기동 시 app 이 한 번 한다(CodeMappingVersionAxisMigration). 그래서
+        quvi_code_mapping 의 옛 수집 상태 column 은 여기서 지우지 않는다 — 그 이동이 읽는다.
+
+        unique (universe_id, version_id, column_hint) 를 거는 시점에 옛 행은 version_id 가 비어 있다.
+        Oracle 은 일부가 NULL 인 복합 key 도 비교하므로 (u, NULL, h) 끼리 겹치면 막히지만, 옛 행은
+        직전까지 (universe_id, column_hint) unique 아래 있었으므로 겹칠 수 없다.
+    -->
+
+    <!-- ============================================================ -->
+    <!-- quvi_code_mapping.version_id                                 -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.15.0-code-mapping-add-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_code_mapping" columnName="version_id"/></not>
+        </preConditions>
+        <!-- 비워 둘 수 있다 — 옛 행은 기동 시 이동이 version 마다 다시 심고 지운다. -->
+        <addColumn tableName="quvi_code_mapping">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.15.0-code-mapping-drop-uq-universe-column-hint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_code_mapping"
+                                    constraintName="uq_quvi_code_mapping_universe_id_column_hint"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_code_mapping"
+                              constraintName="uq_quvi_code_mapping_universe_id_column_hint"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-code-mapping-add-uq-universe-version-column-hint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_code_mapping"
+                                        constraintName="uq_quvi_code_mapping_universe_id_version_id_column_hint"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_mapping"
+                             columnNames="universe_id, version_id, column_hint"
+                             constraintName="uq_quvi_code_mapping_universe_id_version_id_column_hint"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-idx-quvi-code-mapping-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_code_mapping_version_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_code_mapping_version_id" tableName="quvi_code_mapping">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-code-mapping-version-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_code_mapping"
+                                             foreignKeyName="fk_quvi_code_mapping_version_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — version 삭제 시 정리는 app(SlVersionDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_code_mapping"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_code_mapping_version_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_code_mapping" constraintName="fk_quvi_code_mapping_version_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- quvi_code_collection — 수집 한 벌의 상태                       -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.15.0-seq-quvi-code-collection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_code_collection"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_code_collection" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-code-collection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_code_collection"/></not>
+        </preConditions>
+        <createTable tableName="quvi_code_collection">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_code_collection">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- sha256(수집 담당자, 수집 쿼리) 의 hex. 쿼리 원문은 mapping 행이 들고 있다. -->
+            <column name="query_fingerprint" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_collected_at" type="TIMESTAMP"/>
+            <column name="last_collection_status" type="VARCHAR(20)"/>
+            <column name="last_collection_message" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_code_collection"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-code-collection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_code_collection"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_code_collection" columnNames="id"
+                       constraintName="pk_quvi_code_collection"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-uq-quvi-code-collection-universe-fingerprint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_code_collection"
+                                        constraintName="uq_quvi_code_collection_universe_id_query_fingerprint"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_collection"
+                             columnNames="universe_id, query_fingerprint"
+                             constraintName="uq_quvi_code_collection_universe_id_query_fingerprint"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-code-collection-universe-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_code_collection"
+                                             foreignKeyName="fk_quvi_code_collection_universe_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 범위 해체 시 정리는 app(UniverseDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_code_collection"
+                                 baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe"
+                                 referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_code_collection_universe_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_code_collection" constraintName="fk_quvi_code_collection_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- quvi_code_auto_value — 수집이 읽어 온 값                        -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.15.0-seq-quvi-code-auto-value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_code_auto_value"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_code_auto_value" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-code-auto-value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_code_auto_value"/></not>
+        </preConditions>
+        <createTable tableName="quvi_code_auto_value">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_code_auto_value">
+                <constraints nullable="false"/>
+            </column>
+            <column name="collection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_value" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_code_auto_value"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-code-auto-value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_code_auto_value"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_code_auto_value" columnNames="id"
+                       constraintName="pk_quvi_code_auto_value"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-idx-quvi-code-auto-value-collection-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_code_auto_value_collection_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_code_auto_value_collection_id" tableName="quvi_code_auto_value">
+            <column name="collection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-code-auto-value-collection-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_code_auto_value"
+                                             foreignKeyName="fk_quvi_code_auto_value_collection_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 값은 수집이 다시 채울 때와 범위 해체 때 app 이 지운다. -->
+        <addForeignKeyConstraint baseTableName="quvi_code_auto_value"
+                                 baseColumnNames="collection_id"
+                                 referencedTableName="quvi_code_collection"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_quvi_code_auto_value_collection_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_code_auto_value" constraintName="fk_quvi_code_auto_value_collection_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

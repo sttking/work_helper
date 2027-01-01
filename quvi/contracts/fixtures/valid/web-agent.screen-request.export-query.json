@@ -1,0 +1,3 @@
+{
+  "arguments": { "sql": "SELECT region, SUM(amount) FROM orders GROUP BY region", "format": "csv" }
+}

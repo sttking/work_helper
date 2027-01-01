@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="common.product"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="message">
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <div id="icon" class="icon" aria-hidden="true"></div>
+  <div>
+    <p id="title" class="message-title"></p>
+    <h1 id="heading"></h1>
+    <dl id="rows" class="rows" hidden></dl>
+    <section id="code-box" hidden>
+      <p id="code-label" class="note code-label"></p>
+      <pre id="code" class="code"></pre>
+    </section>
+    <p id="detail" class="pre-line" hidden></p>
+    <section id="error-box" hidden>
+      <p class="note code-label" data-t="message.details"></p>
+      <pre id="error" class="body"></pre>
+    </section>
+  </div>
+  <div id="buttons" class="buttons"><span class="spacer"></span></div>
+</main>
+<script src="message.js"></script>
+</body>
+</html>

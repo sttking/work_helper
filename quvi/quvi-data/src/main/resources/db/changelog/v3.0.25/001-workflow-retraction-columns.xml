@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 철회된 turn 의 표시 — 철회 시각과 질문만 남겼다는 표시는 turn 행 하나에 딸린 값이고 없으면 기본값(철회되지 않음)이라
+     text_store 가 아니라 그 행의 컬럼이다(DL-I20). 철회되지 않았으면 둘 다 NULL 이고, 질문만 남긴 철회일 때만
+     retracted_keeps_question 이 TRUE 다. 옛 text_store(WORKFLOW, retractedAt·retractedKeepsQuestion) 칸은 기동 보정이
+     옮긴다(WorkflowRetractionColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.25-add-quvi_workflow-retracted_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="retracted_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="retracted_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="retracted_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.25-add-quvi_workflow-retracted_keeps_question" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="retracted_keeps_question"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="retracted_keeps_question" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="retracted_keeps_question"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

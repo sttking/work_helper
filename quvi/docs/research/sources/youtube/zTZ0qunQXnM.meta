@@ -1,0 +1,7 @@
+{
+  "title": "From MCP to Scale: Pipelines That Build Themselves — Rafael Levi, Bright Data",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-07T07:00:12-07:00",
+  "description": "Scraping is not the hard part anymore. Maintaining scrapers is. This session shows what it looks like when an agent uses MCP to inspect a site, understand its structure, generate a production scraper, and keep that pipeline working when the site changes.\\n\\nUsing Bright Data's MCP, APIs, and browser infrastructure, the flow moves from one-off extraction to something much more useful: agents that build parsers, save tokens by switching from page parsing to reusable scripts, and repair broken collection jobs without a human getting dragged in at 2am. If you're thinking about web data, automation, or agents that operate beyond a single prompt, this is a practical look at pipeline building at scale.\\n\\nSpeaker info:\\n- https://il.linkedin.com/in/rafael-levi\\n- https://github.com/ScrapeAlchemist",
+  "url": "https://www.youtube.com/watch?v=zTZ0qunQXnM"
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <!-- 자기 로그를 메모리 ring(LogRing, 소스 agent)에도 쌓는다 — GetAgentLog 가 읽는다. 아무도 보내지 않고 아무 설정도 켜지 않는다.
+         시각 레벨 [스레드] [workflowId] 로거 - 메시지 — 한 턴의 줄을 workflowId 로 모을 수 있는 모양이다.
+         %msg 의 CR/LF 는 공백으로 바꾼다 — 입력이 메시지에 실려 가짜 로그 줄을 만들 수 없게. 예외는 appender 가 원인부터 적는다.
+         stdout(CONSOLE)은 Spring 기본 그대로다. -->
+    <property name="RING_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{workflowId:-}] %logger{36} - %replace(%msg){'[\r\n]+', ' '}%n"/>
+    <appender name="RING" class="com.daquv.quviagent.ops.log.RingAppender">
+        <pattern>${RING_PATTERN}</pattern>
+        <source>agent</source>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="RING"/>
+    </root>
+</configuration>

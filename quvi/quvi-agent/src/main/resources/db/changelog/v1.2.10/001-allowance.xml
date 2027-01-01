@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 원격 서버의 명령 하나를 "다시 묻지 않기"로 승인한 것 — 서버의 사본이고, 그 PC 의 앱이 가진 것과 함께 서야 묻지 않고 돈다. 명령의
+        글은 없다: scope_hash 는 사람·대화·서버·시작 디렉토리·명령의 SHA-256 이고, 글은 승인한 호출(call_id)의 것이다. 끝나면 ended_at 이 서고
+        end_reason 은 withdrawn(거뒀다)·lapsed(기간이 지났거나 새로 골랐다)·none-kept(배포가 두지 않기로 했다)다. 끝난 줄은 다시 서지 않는다.
+    -->
+    <changeSet id="v1.2.10-create-quring-allowance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_allowance"/></not>
+        </preConditions>
+        <createTable tableName="quring_allowance">
+            <column name="allowance_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host" type="${quring.human.varchar}(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="device" type="${quring.human.varchar}(128)"/>
+            <column name="scope_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_id" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="given_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="end_reason" type="VARCHAR(32)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="v1.2.10-pk-quring-allowance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_allowance"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_allowance" columnNames="allowance_id" constraintName="pk_quring_allowance"/>
+    </changeSet>
+    <changeSet id="v1.2.10-idx-quring-allowance-scope-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_allowance_scope_hash"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_allowance_scope_hash" tableName="quring_allowance">
+            <column name="scope_hash"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.2.10-idx-quring-allowance-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_allowance_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_allowance_user_id" tableName="quring_allowance">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

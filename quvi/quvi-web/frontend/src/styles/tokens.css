@@ -1,0 +1,570 @@
+/*
+ * 공유 토큰 시트 — 화면은 색·모서리·글꼴을 이 이름으로만 쓴다. 이름은 대상(fill·text·border)–역할–변형이다.
+ * 어두운 테마는 밝은 값을 뒤집지 않고 모든 색 토큰을 따로 정한다. 라이트·다크의 값은 web_quvi 의 색 그대로다 — 토큰마다 어느 web_quvi 변수에서
+ * 왔는지는 web-quvi-colours.ts 가 원본이고, 색을 바꾸려면 거기부터 바꾼다(tokens.test.ts 가 둘을 맞춘다).
+ */
+/* 글꼴은 web_quvi 의 그 파일을 src/vendor 에 복사해 싣는다(에어갭 — CDN 금지). 본문은 굵기 전부를 담은 variable font 하나다. */
+@font-face {
+  font-family: 'Pretendard Variable';
+  src: url('@vendor/shared-css/vendor/pretendard/PretendardVariable.woff2') format('woff2-variations');
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@vendor/shared-css/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@vendor/shared-css/vendor/jetbrains-mono/JetBrainsMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+[data-theme-preview='light'],
+:root {
+  color-scheme: light;
+  --fill-ground: #ffffff;
+  --fill-surface: #ffffff;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #f3f4f6;
+  --fill-hover: #f3f4f6;
+  --fill-selected: rgba(23, 133, 255, 0.1);
+  --fill-brand: #1785ff;
+  --fill-brand-weak: #e8f3ff;
+  --fill-brand-deep: #0b3f7a;
+  --fill-danger: #dc2626;
+  --fill-danger-weak: #fef2f2;
+  --fill-success-weak: #f0fdf4;
+  --fill-warning-weak: #fffbeb;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #9ca3af;
+  --fill-knob: #ffffff;
+  --fill-inverse: #1f2937;
+  --fill-success: #22c55e;
+  --fill-warning: #f59e0b;
+  --fill-category-blue: rgba(23, 133, 255, 0.13);
+  --fill-category-green: rgba(34, 197, 94, 0.13);
+  --fill-category-red: rgba(239, 68, 68, 0.13);
+  --fill-category-amber: rgba(245, 158, 11, 0.13);
+  --fill-category-purple: rgba(139, 92, 246, 0.13);
+  --fill-category-indigo: rgba(99, 102, 241, 0.13);
+  /* 읽는 글(대화 속의 말) — --text-primary 보다 진하다. */
+  --text-strong: #0d1117;
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-brand: #1785ff;
+  --text-on-brand: #ffffff;
+  --text-on-danger: #ffffff;
+  /* SQL 편집기(Monaco 테마 quvi-sql-dark)의 바탕과 빈 문서 안내 — 편집기는 두 테마에서 다 어둡다(web_quvi db-sql-monaco.js). */
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #dc2626;
+  --text-success: #16a34a;
+  --text-warning: #b45309;
+  --text-inverse: #f9fafb;
+  --text-category-blue: #1785ff;
+  --text-category-green: #22c55e;
+  --text-category-red: #ef4444;
+  --text-category-amber: #d97706;
+  --text-category-purple: #8b5cf6;
+  --text-category-indigo: #6366f1;
+  --border-line: #e5e7eb;
+  --border-strong: #9ca3af;
+  --border-brand: #1785ff;
+  --border-brand-weak: rgba(23, 133, 255, 0.3);
+  --border-danger: #fecaca;
+  --border-warning: #f59e0b;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #ffffff;
+  --fill-glass: rgba(255, 255, 255, 0.74);
+  --fill-glass-end: rgba(243, 245, 248, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.9);
+  --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 18px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --radius-tail: 4px;
+  --radius-chip: 4px;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+  /* 글자 크기는 숫자가 아니라 역할로 고른다 — web_quvi 의 --type-* 와 같은 값이다. */
+  --type-display: 1.4375rem;
+  --type-title: 1.0625rem;
+  --type-heading: 0.9375rem;
+  /* 대화 속의 말 — 화면의 다른 글보다 한 단계 크다. */
+  --type-message: 0.9375rem;
+  --type-body: 0.875rem;
+  --type-label: 0.8125rem;
+  --type-caption: 0.75rem;
+  --type-micro: 0.6875rem;
+  --type-leading-body: 1.6;
+  /* 말풍선 속 — 넓히면 문단 사이(messages.css)도 함께 넓혀야 문단이 한 덩어리로 읽힌다. */
+  --type-leading-message: 1.6;
+  --type-leading-ui: 1.4;
+}
+
+[data-theme-preview='dark'],
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --fill-ground: #1e1e1e;
+  --fill-surface: #1e1e1e;
+  /* Canvas 의 페이지는 어두운 테마에서도 흰 종이다 — web_quvi workspace.css 그대로. */
+  --fill-page: #ffffff;
+  --fill-surface-alt: #2d2d30;
+  --fill-hover: #2d2d30;
+  --fill-selected: rgba(23, 133, 255, 0.2);
+  --fill-brand: #1785ff;
+  --fill-brand-weak: rgba(23, 133, 255, 0.1);
+  --fill-brand-deep: #0b3f7a;
+  --fill-danger: #dc2626;
+  --fill-danger-weak: rgba(247, 118, 142, 0.1);
+  --fill-success-weak: rgba(158, 206, 106, 0.15);
+  --fill-warning-weak: rgba(245, 158, 11, 0.13);
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #9ca3af;
+  --fill-knob: #ffffff;
+  --fill-inverse: #e5e7eb;
+  --fill-success: #22c55e;
+  --fill-warning: #f59e0b;
+  --fill-category-blue: rgba(23, 133, 255, 0.13);
+  --fill-category-green: rgba(34, 197, 94, 0.13);
+  --fill-category-red: rgba(239, 68, 68, 0.13);
+  --fill-category-amber: rgba(245, 158, 11, 0.13);
+  --fill-category-purple: rgba(139, 92, 246, 0.13);
+  --fill-category-indigo: rgba(99, 102, 241, 0.13);
+  --text-strong: #e5e7eb;
+  --text-primary: #d4d4d4;
+  --text-secondary: #a0a0a0;
+  --text-tertiary: #858585;
+  --text-brand: #1785ff;
+  --text-on-brand: #ffffff;
+  --text-on-danger: #ffffff;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #f7768e;
+  --text-success: #9ece6a;
+  --text-warning: #e0af68;
+  --text-inverse: #1f2937;
+  --text-category-blue: #1785ff;
+  --text-category-green: #22c55e;
+  --text-category-red: #ef4444;
+  --text-category-amber: #d97706;
+  --text-category-purple: #8b5cf6;
+  --text-category-indigo: #6366f1;
+  --border-line: #3e3e42;
+  --border-strong: #9ca3af;
+  --border-brand: #1785ff;
+  --border-brand-weak: rgba(23, 133, 255, 0.3);
+  --border-danger: rgba(247, 118, 142, 0.3);
+  --border-warning: #f59e0b;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #2d2d30;
+  --fill-glass: rgba(59, 61, 66, 0.72);
+  --fill-glass-end: rgba(43, 44, 47, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/*
+ * 팔레트 — q-play 의 것 그대로다(대비를 맞춘 값까지). data-theme 은 밝기(light·dark)만 말하고 data-palette 가 그 위에 색을 얹는다. 같은 무게라
+ * 어두운 테마 뒤에 와야 이긴다. 강조색은 팔레트의 것이다. data-theme-preview 는 설정 화면의 미리보기 칸이다.
+ */
+[data-theme-preview='solarized-light'],
+:root[data-palette='solarized-light'] {
+  color-scheme: light;
+  --fill-ground: #eee8d5;
+  --fill-surface: #fdf6e3;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #f5eedb;
+  --fill-hover: #f5eedb;
+  --fill-selected: rgba(38, 139, 210, 0.2);
+  --fill-brand: #268bd2;
+  --fill-brand-weak: #d9e8ee;
+  --fill-brand-deep: #073642;
+  --fill-danger: #dc322f;
+  --fill-danger-weak: #f7e0d5;
+  --fill-success-weak: #e8ebc8;
+  --fill-warning-weak: #f7e6d1;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #93a1a1;
+  --fill-knob: #ffffff;
+  --fill-inverse: #073642;
+  --fill-success: #859900;
+  --fill-warning: #b58900;
+  --fill-category-blue: rgba(26, 107, 163, 0.15);
+  --fill-category-green: rgba(107, 124, 0, 0.15);
+  --fill-category-red: rgba(220, 50, 47, 0.15);
+  --fill-category-amber: rgba(181, 137, 0, 0.15);
+  --fill-category-purple: rgba(108, 113, 196, 0.15);
+  --fill-category-indigo: rgba(108, 113, 196, 0.15);
+  --text-strong: #002b36;
+  --text-primary: #073642;
+  --text-secondary: #586e75;
+  --text-tertiary: #657b83;
+  --text-brand: #1a6ba3;
+  --text-on-brand: #ffffff;
+  --text-on-danger: #ffffff;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #dc322f;
+  --text-success: #6b7c00;
+  --text-warning: #cb4b16;
+  --text-inverse: #fdf6e3;
+  --text-category-blue: #1a6ba3;
+  --text-category-green: #6b7c00;
+  --text-category-red: #dc322f;
+  --text-category-amber: #b58900;
+  --text-category-purple: #6c71c4;
+  --text-category-indigo: #6c71c4;
+  --border-line: #e2dbc5;
+  --border-strong: #93a1a1;
+  --border-brand: #268bd2;
+  --border-brand-weak: rgba(38, 139, 210, 0.3);
+  --border-danger: rgba(220, 50, 47, 0.3);
+  --border-warning: #b58900;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #fdf6e3;
+  --fill-glass: rgba(253, 246, 227, 0.74);
+  --fill-glass-end: rgba(245, 238, 219, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.9);
+  --shadow-float: 0 10px 30px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme-preview='solarized-dark'],
+:root[data-palette='solarized-dark'] {
+  color-scheme: dark;
+  --fill-ground: #002b36;
+  --fill-surface: #073642;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #0e4452;
+  --fill-hover: #0e4452;
+  --fill-selected: rgba(38, 139, 210, 0.2);
+  --fill-brand: #268bd2;
+  --fill-brand-weak: #0b3f5c;
+  --fill-brand-deep: #0b3f5c;
+  --fill-danger: #dc322f;
+  --fill-danger-weak: #3a2630;
+  --fill-success-weak: #1f3a2a;
+  --fill-warning-weak: #3a3026;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #586e75;
+  --fill-knob: #ffffff;
+  --fill-inverse: #eee8d5;
+  --fill-success: #859900;
+  --fill-warning: #b58900;
+  --fill-category-blue: rgba(108, 179, 230, 0.15);
+  --fill-category-green: rgba(164, 184, 44, 0.15);
+  --fill-category-red: rgba(240, 96, 92, 0.15);
+  --fill-category-amber: rgba(212, 167, 44, 0.15);
+  --fill-category-purple: rgba(143, 148, 221, 0.15);
+  --fill-category-indigo: rgba(143, 148, 221, 0.15);
+  --text-strong: #fdf6e3;
+  --text-primary: #eee8d5;
+  --text-secondary: #93a1a1;
+  --text-tertiary: #839496;
+  --text-brand: #6cb3e6;
+  --text-on-brand: #fdf6e3;
+  --text-on-danger: #fdf6e3;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #f0605c;
+  --text-success: #a4b82c;
+  --text-warning: #e0703f;
+  --text-inverse: #073642;
+  --text-category-blue: #6cb3e6;
+  --text-category-green: #a4b82c;
+  --text-category-red: #f0605c;
+  --text-category-amber: #d4a72c;
+  --text-category-purple: #8f94dd;
+  --text-category-indigo: #8f94dd;
+  --border-line: #164b58;
+  --border-strong: #586e75;
+  --border-brand: #268bd2;
+  --border-brand-weak: rgba(38, 139, 210, 0.3);
+  --border-danger: rgba(240, 96, 92, 0.3);
+  --border-warning: #b58900;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #0e4452;
+  --fill-glass: rgba(36, 85, 102, 0.72);
+  --fill-glass-end: rgba(20, 68, 83, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme-preview='dracula'],
+:root[data-palette='dracula'] {
+  color-scheme: dark;
+  --fill-ground: #21222c;
+  --fill-surface: #282a36;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #343746;
+  --fill-hover: #343746;
+  --fill-selected: rgba(189, 147, 249, 0.2);
+  --fill-brand: #bd93f9;
+  --fill-brand-weak: #3d3659;
+  --fill-brand-deep: #3d3659;
+  --fill-danger: #d63c3c;
+  --fill-danger-weak: #4a2a35;
+  --fill-success-weak: #24432f;
+  --fill-warning-weak: #4a3a2e;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #6272a4;
+  --fill-knob: #ffffff;
+  --fill-inverse: #f8f8f2;
+  --fill-success: #50fa7b;
+  --fill-warning: #ffb86c;
+  --fill-category-blue: rgba(202, 169, 250, 0.15);
+  --fill-category-green: rgba(80, 250, 123, 0.15);
+  --fill-category-red: rgba(255, 85, 85, 0.15);
+  --fill-category-amber: rgba(241, 250, 140, 0.15);
+  --fill-category-purple: rgba(255, 121, 198, 0.15);
+  --fill-category-indigo: rgba(189, 147, 249, 0.15);
+  --text-strong: #f8f8f2;
+  --text-primary: #f8f8f2;
+  --text-secondary: #e2e2dc;
+  --text-tertiary: #8f9bc4;
+  --text-brand: #caa9fa;
+  --text-on-brand: #282a36;
+  --text-on-danger: #282a36;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #ff5555;
+  --text-success: #50fa7b;
+  --text-warning: #ffb86c;
+  --text-inverse: #282a36;
+  --text-category-blue: #caa9fa;
+  --text-category-green: #50fa7b;
+  --text-category-red: #ff5555;
+  --text-category-amber: #f1fa8c;
+  --text-category-purple: #ff79c6;
+  --text-category-indigo: #bd93f9;
+  --border-line: #3b3e4f;
+  --border-strong: #6272a4;
+  --border-brand: #bd93f9;
+  --border-brand-weak: rgba(189, 147, 249, 0.3);
+  --border-danger: rgba(255, 85, 85, 0.3);
+  --border-warning: #ffb86c;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #343746;
+  --fill-glass: rgba(69, 73, 90, 0.72);
+  --fill-glass-end: rgba(53, 56, 71, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-theme-preview='nord'],
+:root[data-palette='nord'] {
+  color-scheme: dark;
+  --fill-ground: #2e3440;
+  --fill-surface: #3b4252;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #434c5e;
+  --fill-hover: #434c5e;
+  --fill-selected: rgba(136, 192, 208, 0.2);
+  --fill-brand: #88c0d0;
+  --fill-brand-weak: #3e5664;
+  --fill-brand-deep: #3e5664;
+  --fill-danger: #bf616a;
+  --fill-danger-weak: #4c3a43;
+  --fill-success-weak: #3d4a42;
+  --fill-warning-weak: #4a3f41;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #7b88a1;
+  --fill-knob: #ffffff;
+  --fill-inverse: #eceff4;
+  --fill-success: #a3be8c;
+  --fill-warning: #ebcb8b;
+  --fill-category-blue: rgba(136, 192, 208, 0.15);
+  --fill-category-green: rgba(163, 190, 140, 0.15);
+  --fill-category-red: rgba(224, 136, 144, 0.15);
+  --fill-category-amber: rgba(235, 203, 139, 0.15);
+  --fill-category-purple: rgba(199, 163, 193, 0.15);
+  --fill-category-indigo: rgba(129, 161, 193, 0.15);
+  --text-strong: #eceff4;
+  --text-primary: #eceff4;
+  --text-secondary: #e5e9f0;
+  --text-tertiary: #aab4c5;
+  --text-brand: #88c0d0;
+  --text-on-brand: #2e3440;
+  --text-on-danger: #2e3440;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #e08890;
+  --text-success: #a3be8c;
+  --text-warning: #e09a82;
+  --text-inverse: #2e3440;
+  --text-category-blue: #88c0d0;
+  --text-category-green: #a3be8c;
+  --text-category-red: #e08890;
+  --text-category-amber: #ebcb8b;
+  --text-category-purple: #c7a3c1;
+  --text-category-indigo: #81a1c1;
+  --border-line: #4c566a;
+  --border-strong: #7b88a1;
+  --border-brand: #88c0d0;
+  --border-brand-weak: rgba(136, 192, 208, 0.3);
+  --border-danger: rgba(224, 136, 144, 0.3);
+  --border-warning: #ebcb8b;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --fill-float: #434c5e;
+  --fill-glass: rgba(88, 97, 118, 0.72);
+  --fill-glass-end: rgba(72, 80, 99, 0.6);
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-float-low: 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--fill-ground);
+  color: var(--text-primary);
+  font: 0.875rem/1.55 var(--font-body);
+}
+
+/* A page of its own does not follow the root's size (screen/size.ts). */
+iframe {
+  zoom: var(--screen-size, 1);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--text-brand);
+}
+
+/* `hidden` always hides — a part with `display: flex` would otherwise win over the UA rule and stay visible. */
+[hidden] {
+  display: none !important;
+}
+
+/* 배포가 메인 색을 고른 때(설정 › 이름과 모습). 화면과 서버(FirstPaintFilter)가 --brand 와 그 위 글자색 --on-brand 를 <html> 에 준다. 자기 강조색을 가진 팔레트는 그대로다. */
+:root[data-brand]:not([data-palette]),
+:root[data-brand] [data-theme-preview='light'],
+:root[data-brand] [data-theme-preview='dark'] {
+  --fill-brand: var(--brand);
+  --fill-brand-deep: color-mix(in srgb, var(--brand) 75%, #000000);
+  --text-brand: var(--brand);
+  --text-on-brand: var(--on-brand);
+  --border-brand: var(--brand);
+  --border-brand-weak: color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
+:root[data-brand][data-theme='light']:not([data-palette]),
+:root[data-brand] [data-theme-preview='light'] {
+  --fill-brand-weak: color-mix(in srgb, var(--brand) 15%, #ffffff);
+  --fill-selected: color-mix(in srgb, var(--brand) 10%, transparent);
+}
+
+/* 밝은 색은 흰 바탕의 글자로, 짙은 색은 어두운 바탕의 글자로 읽히지 않는다 — 글자로 쓸 때만 옮긴다. */
+:root[data-brand='pale'][data-theme='light']:not([data-palette]),
+:root[data-brand='pale'] [data-theme-preview='light'] {
+  --text-brand: color-mix(in srgb, var(--brand) 55%, #000000);
+}
+
+:root[data-brand='deep'][data-theme='dark']:not([data-palette]),
+:root[data-brand='deep'] [data-theme-preview='dark'] {
+  --text-brand: color-mix(in srgb, var(--brand) 65%, #ffffff);
+}
+
+:root[data-brand][data-theme='dark']:not([data-palette]),
+:root[data-brand] [data-theme-preview='dark'] {
+  --fill-brand-weak: color-mix(in srgb, var(--brand) 10%, transparent);
+  --fill-selected: color-mix(in srgb, var(--brand) 20%, transparent);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

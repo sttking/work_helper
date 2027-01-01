@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         001 외 나머지 단일 컬럼 FK 의 referencing 측 인덱스 누락 일괄 보완.
+
+         현재는 테이블 크기가 작아(<1.5MB) 즉시 leak 으로 이어지진 않지만,
+         같은 패턴(parent DELETE 가 referencing 테이블 Seq Scan 을 유발)이
+         스케일 커지면 동일한 사고를 재발시킨다. 정합성 차원으로 함께 정리.
+
+         NOTE: Oracle 11g 호환 위해 index 식별자 ≤ 30 bytes. 일부 컬럼명을
+         축약 (pipeline → pipe, db_connection → db_conn, context → ctx,
+         test_run_result → test_run_res, custom_report → creport, dashboard_config
+         → dashboard_cfg, analytics → anl). 인덱스명이 30자를 넘지 않으면
+         원래 컬럼명을 그대로 유지.
+         ============================================================ -->
+
+    <!-- quvi_setting: 6개 FK referencing columns -->
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_user_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_db_conn_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_db_conn_id">
+            <column name="db_connection_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_db_conn_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-nl2sql_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_nl2sql_pipe"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_nl2sql_pipe">
+            <column name="nl2sql_pipeline_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_nl2sql_pipe"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-bot_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_bot_pipe"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_bot_pipe">
+            <column name="bot_pipeline_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_bot_pipe"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-analytics_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_anl_pipe"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_anl_pipe">
+            <column name="analytics_pipeline_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_anl_pipe"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_setting-utils_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><indexExists indexName="idx_quvi_setting_utils_pipe"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_utils_pipe">
+            <column name="utils_pipeline_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_utils_pipe"/>
+        </rollback>
+    </changeSet>
+
+    <!-- quvi_analytic_ref 가 parent 인 4개 referencing 테이블 -->
+
+    <changeSet id="v1.7.7-add-idx-quvi_analysis_axis-ref_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_analysis_axis"/>
+                <not><indexExists indexName="idx_quvi_analysis_axis_ref_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_axis" indexName="idx_quvi_analysis_axis_ref_id">
+            <column name="ref_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_analysis_axis" indexName="idx_quvi_analysis_axis_ref_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_analysis_context_measure-ref_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_analysis_context_measure"/>
+                <not><indexExists indexName="idx_qctx_measure_ref_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_measure" indexName="idx_qctx_measure_ref_id">
+            <column name="ref_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_analysis_context_measure" indexName="idx_qctx_measure_ref_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_analysis_context_anchor-ref_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_analysis_context_anchor"/>
+                <not><indexExists indexName="idx_qctx_anchor_ref_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_anchor" indexName="idx_qctx_anchor_ref_id">
+            <column name="ref_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_analysis_context_anchor" indexName="idx_qctx_anchor_ref_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_analysis_context_related_metric-ref_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_analysis_context_related_metric"/>
+                <not><indexExists indexName="idx_qctx_rel_metric_ref_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_related_metric" indexName="idx_qctx_rel_metric_ref_id">
+            <column name="ref_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_analysis_context_related_metric" indexName="idx_qctx_rel_metric_ref_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- test / yaja / 기타 -->
+
+    <changeSet id="v1.7.7-add-idx-quvi_test_run_result-sql_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><indexExists indexName="idx_quvi_test_run_res_sql_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_test_run_result" indexName="idx_quvi_test_run_res_sql_id">
+            <column name="sql_test_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_test_run_result" indexName="idx_quvi_test_run_res_sql_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_test_sql-db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><indexExists indexName="idx_quvi_test_sql_db_conn"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_test_sql" indexName="idx_quvi_test_sql_db_conn">
+            <column name="db_connection_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_test_sql" indexName="idx_quvi_test_sql_db_conn"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_yaja_pipeline_run-db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_yaja_pipeline_run"/>
+                <not><indexExists indexName="idx_quvi_yaja_pipe_run_db_conn"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_yaja_pipeline_run" indexName="idx_quvi_yaja_pipe_run_db_conn">
+            <column name="db_connection_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_yaja_pipeline_run" indexName="idx_quvi_yaja_pipe_run_db_conn"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_api_key-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_api_key"/>
+                <not><indexExists indexName="idx_quvi_api_key_user_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_api_key" indexName="idx_quvi_api_key_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_api_key" indexName="idx_quvi_api_key_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_custom_report-bookmark_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><indexExists indexName="idx_quvi_creport_bookmark_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_custom_report" indexName="idx_quvi_creport_bookmark_id">
+            <column name="bookmark_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_custom_report" indexName="idx_quvi_creport_bookmark_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_dashboard_config-report_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_dashboard_config"/>
+                <not><indexExists indexName="idx_quvi_dashboard_cfg_rpt_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_dashboard_config" indexName="idx_quvi_dashboard_cfg_rpt_id">
+            <column name="report_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_dashboard_config" indexName="idx_quvi_dashboard_cfg_rpt_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

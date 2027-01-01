@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_semantic_expression.name 과 label 컬럼 제거.
+
+      배경: SMQ 시절 expression 은 element(=column) 의 대체물 역할이라 name (agent SQL 에서 호출 가능한
+      식별자) 과 label (한국어 표시명) 이 의미가 있었다. SMQ 폐기 후 expression 은 임의의 raw SQL fragment
+      라이브러리가 되었고 label 은 vestigial. name 도 join 처럼 expr + description 만으로 충분 — agent 는
+      SQL 에 expression 을 항상 본문 그대로 inline (engine 의 name → body rewrite 는 함께 폐기).
+
+      identity: 이전 (version_id, name) → 현재 (version_id, expr) 이 운영 invariant. join 과 동일 패턴.
+    -->
+
+    <changeSet id="v1.6.3-drop-quvi-semantic-expression-label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="label"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_expression" columnName="label"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.3-drop-quvi-semantic-expression-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_expression" columnName="name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        External Knowledge digest 큐레이션 에이전트 rename: Librarian → Alchemist.
+        명명 근거: knowledge-storage/thinking/quvi_alchemist_naming.md (bronze→gold 직접 변성 = transmutation).
+        코드/seed 는 ALCHEMIST/'alchemist' 로 일괄 변경됨. 이 changeset 은 기존 DB 에 런타임 시드된
+        식별자 잔재(LIBRARIAN / librarian)를 맞춰주는 데이터 마이그레이션이다.
+
+        대상은 런타임 시드(SeedLoader / NodeConfigResolver back-fill)로 생성되는 6개 컬럼뿐 —
+        DDL 변경 없음. pipeline_type 은 @Enumerated(STRING) 이라 enum 상수 rename 후 기존 'LIBRARIAN'
+        행이 그대로면 엔티티 로드가 깨지므로 (FetchType.EAGER) 반드시 동반돼야 한다.
+
+        멱등: 각 UPDATE 의 WHERE 가 구 값을 매칭 — 재실행 시 0행. 신규(빈) DB 에서도 0행 후
+        SeedLoader 가 'alchemist' 를 시드하므로 양 경로가 수렴한다. portable ANSI SQL (PG/Oracle/MySQL/H2).
+    -->
+
+    <!-- 1) prompt ↔ pipeline_type 정션: LIBRARIAN → ALCHEMIST -->
+    <changeSet id="v1.10.11-rename-prompt-pipeline-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_prompt_pipeline_type">
+            <column name="pipeline_type" value="ALCHEMIST"/>
+            <where>pipeline_type = 'LIBRARIAN'</where>
+        </update>
+    </changeSet>
+
+    <!-- 2) tool ↔ pipeline_type 정션: LIBRARIAN → ALCHEMIST -->
+    <changeSet id="v1.10.11-rename-tool-pipeline-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_tool_pipeline_type">
+            <column name="pipeline_type" value="ALCHEMIST"/>
+            <where>pipeline_type = 'LIBRARIAN'</where>
+        </update>
+    </changeSet>
+
+    <!-- 3) response_format ↔ pipeline_type 정션: LIBRARIAN → ALCHEMIST (현재 LIBRARIAN RF 없음 — no-op 가능) -->
+    <changeSet id="v1.10.11-rename-response-format-pipeline-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_response_format_pipeline_type">
+            <column name="pipeline_type" value="ALCHEMIST"/>
+            <where>pipeline_type = 'LIBRARIAN'</where>
+        </update>
+    </changeSet>
+
+    <!-- 4) prompt main: prompt_name 'librarian' → 'alchemist' (system prompt 1행). seed 는 이후 'alchemist' 존재로 skip.
+         테이블은 quvi_prompt_main — 레거시 quvi_prompt 는 v1.10.2 에서 quvi_prompt_main 으로 이관 후 drop 됨. -->
+    <changeSet id="v1.10.11-rename-prompt-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_main"/>
+        </preConditions>
+        <update tableName="quvi_prompt_main">
+            <column name="prompt_name" value="alchemist"/>
+            <where>prompt_name = 'librarian'</where>
+        </update>
+    </changeSet>
+
+    <!-- 5) node_config: node_type 'LIBRARIAN' → 'ALCHEMIST' (PipelineNodeType STRING) -->
+    <changeSet id="v1.10.11-rename-node-config-node-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <update tableName="quvi_node_config">
+            <column name="node_type" value="ALCHEMIST"/>
+            <where>node_type = 'LIBRARIAN'</where>
+        </update>
+    </changeSet>
+
+    <!-- 6) node_config: context_name 'librarian' → 'alchemist' (LIBRARIAN 노드의 defaultContextName) -->
+    <changeSet id="v1.10.11-rename-node-config-context-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <update tableName="quvi_node_config">
+            <column name="context_name" value="alchemist"/>
+            <where>context_name = 'librarian'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

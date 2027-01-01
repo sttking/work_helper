@@ -1,0 +1,14 @@
+# Self-Refining Prompt Induction for Streaming Text-to-SQL
+
+**Source** arXiv preprint · 2026-10-31 · [original](https://arxiv.org/abs/2611.00960) · Gaetano Rossiello, Alfio Gliozzo, Nandana Mihindukulasooriya, Erick Lee, Nabila Siregar, Lisa Amini (**IBM**, Confluent)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Text-to-SQL assistants for streaming engines must handle dialect-specific types, windowing rules and temporal semantics that generic prompts handle poorly. Self-Refining Prompt Induction (SRPI) is an offline method that turns generation failures into reusable dialect instructions while model weights stay fixed. A Refiner revises the Generator's prompt using reference-conditioned feedback from three LLM judges, a sampled regression guard checks earlier successes, and a separate Compressor shortens the prompt; inference then uses the frozen prompt with no retrieval or query repair. Evaluated on Confluent Cloud Flink SQL with a controlled synthetic workload seeded by 30 expert-written examples (335 induction examples, 257 held-out-domain questions), the same induced prompt raises mean judge scores across seven Generators by 7.1-19.2 percentage points, including 85.3% to 97.5% for the induction model. A separate compression study cuts prompt length by 52.7% at a 0.19-point score decrease. An assistant using the induced prompt is in early access, with initial user feedback still to come.
+
+## Progression
+- **prev** [TAHOE: Text-to-SQL with Automated Hint Optimization from Experience](260610_Paper_TAHOE_Text_To_SQL_With_Automated_Hint_Optimization_From_Experience.md) · 260610 — TAHOE retrieves error-learned dialect hints at inference; SRPI consolidates failures offline into one frozen prompt with no retrieval or repair
+- **prev** [Dial: A Knowledge-Grounded Dialect-Specific NL2SQL System](260308_Dial_Knowledge_Grounded_Dialect_Specific_NL2SQL.md) · 260308 — Dial pairs dialect-aware planning with a hint knowledge base and execution repair; SRPI keeps direct generation and moves the dialect knowledge into an induced prompt
+- **prev** [ZAS-SQL: Distilling Rules from Failures for Zero-Shot Text-to-SQL](260606_Paper_ZAS_SQL_Distilling_Rules_From_Failures_For_Zero_Shot_Text_To_SQL.md) · 260606 — ZAS-SQL distills failures into static rules injected before generation; SRPI induces them iteratively against judges, with a regression guard and a compressor, for a streaming dialect
+- **rival** [Closing the Cross-Dialect Gap: Query Plans as a Portable Interface in Text-to-SQL](260927_Paper_Closing_The_Cross_Dialect_Gap_Query_Plans_As_A_Portable_Interface_In_Text_To_SQL.md) · 260927 — Dialect portability by compiling query plans per backend vs direct SQL generation with an induced dialect prompt
+- **peer** [FlinkEval: A Synthetic Corpus for Evaluating Natural Language Interfaces to Streaming SQL](261112_Paper_FlinkEval_A_Synthetic_Corpus_For_Evaluating_Natural_Language_Interfaces_To_Streaming_SQL.md) · 261112

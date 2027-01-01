@@ -1,0 +1,17 @@
+/* 사람 이름 — 이름을 보이고 마우스를 올리면 계정 ID(data-tooltip). 이름이 없는 계정은 ID 만 쓰고 이 부품을 달지 않는다. */
+
+/* 점선은 "올려 볼 수 있다" 는 표시다. 손 커서는 링크로 읽혀 help 커서를 쓴다. */
+.person {
+  cursor: help;
+  border-radius: var(--radius-chip);
+  text-decoration: underline dotted var(--text-tertiary);
+  text-underline-offset: 3px;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.person:hover {
+  color: var(--text-brand);
+  background: var(--fill-brand-weak);
+  box-shadow: 0 0 0 3px var(--fill-brand-weak);
+  text-decoration-color: transparent;
+}

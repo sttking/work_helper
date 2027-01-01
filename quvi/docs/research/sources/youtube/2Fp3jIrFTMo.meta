@@ -1,0 +1,7 @@
+{
+  "title": "Building Towards Self-Driving Codebases with Long-Running, Asynchronous Agents",
+  "channel": "NVIDIA Developer",
+  "upload_date": "2026-04-12T11:00:02-07:00",
+  "description": "Aman Sanger, co-founder and CTO at Cursor, will share how Cursor is building long-running coding agents that can autonomously execute more ambitious software tasks.\\n\\nKey Takeaways:\\nSoftware engineering is quickly shifting to async agents that work independently and report back like colleagues\\nSelf-driving codebases will require multi-agent systems that delegate specialized subtasks to the best model for each job\\nDevelopers will focus on building detailed, verifiable specs that serve as an implementation plan and evaluation suite\\n\\nIndustry: All Industries\\nTopic: Agentic AI / Generative AI - Code / Software Generation\\nTechnical Level: Technical - Advanced\\nIntended Audience: Data Scientist\\nNVIDIA Technology: Hopper, Blackwell, DGX Cloud\\n\\n#NVIDIAGTC",
+  "url": "https://www.youtube.com/watch?v=2Fp3jIrFTMo"
+}

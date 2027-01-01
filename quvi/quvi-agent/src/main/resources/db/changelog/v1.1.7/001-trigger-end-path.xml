@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.1.7-add-quring-trigger-end-path" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="end_path"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="end_path" type="${quring.human.varchar}(200)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.7-add-quring-trigger-fire-target-ended" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger_fire" columnName="target_ended"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger_fire">
+            <column name="target_ended" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

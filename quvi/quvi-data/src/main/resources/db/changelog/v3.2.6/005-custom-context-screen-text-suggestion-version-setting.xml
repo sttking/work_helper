@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- text_store 에 있던 짧은 값과 주인 밖에서 훑던 값을 자리로 옮긴다(DL-I20).
+     - 개인 custom context 의 실릴 agent·node: 그 행의 컬럼(3행). 옛 AGENT_CUSTOM_CONTEXT pipelineTypes·nodes 칸.
+     - Universe 의 채팅 화면 문구 여섯 칸과 Suggestion 큐의 도장: quvi_universe_config 의 컬럼(3행). 옛 CHAT_SCREEN_TEXT 칸과
+       SUGGESTION QUEUE_STAMP 칸.
+     - Suggestion 목록이 있는 turn: 자기 표(2행) — Universe 로 훑는다. 목록 본문은 한없이 자라 text_store 에 남는다(4행).
+     - Semantic Layer version 의 설정: quvi_layer_version 의 컬럼(3행). 옛 VERSION_SETTING 칸.
+     옛 칸은 기동 보정이 옮기고 지운다(CustomContextPlacementColumnsMigration·ChatScreenTextColumnsMigration·
+     SuggestionTurnTableMigration·VersionSettingColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_agent_custom_context-agent_types" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_agent_custom_context"/>
+                <not><columnExists tableName="quvi_agent_custom_context" columnName="agent_types"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_agent_custom_context">
+            <column name="agent_types" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_agent_custom_context" columnName="agent_types"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_agent_custom_context-nodes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_agent_custom_context"/>
+                <not><columnExists tableName="quvi_agent_custom_context" columnName="nodes"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_agent_custom_context">
+            <column name="nodes" type="VARCHAR(1000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_agent_custom_context" columnName="nodes"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_empty_heading_ko" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_empty_heading_ko"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_empty_heading_ko" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_empty_heading_ko"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_empty_heading_en" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_empty_heading_en"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_empty_heading_en" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_empty_heading_en"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_input_placeholder_ko" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_input_placeholder_ko"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_input_placeholder_ko" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_input_placeholder_ko"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_input_placeholder_en" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_input_placeholder_en"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_input_placeholder_en" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_input_placeholder_en"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_footnote_ko" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_footnote_ko"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_footnote_ko" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_footnote_ko"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-chat_footnote_en" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="chat_footnote_en"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_footnote_en" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="chat_footnote_en"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-suggestion_queue_stamp" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="suggestion_queue_stamp"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="suggestion_queue_stamp" type="VARCHAR(36)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="suggestion_queue_stamp"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Universe 마다 Suggestion 목록이 있는 turn. FK 없이 Universe 해체가 지운다. -->
+    <changeSet id="v3.2.6-create-quvi_suggestion_turn" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_suggestion_turn"/></not>
+        </preConditions>
+        <createTable tableName="quvi_suggestion_turn">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_suggestion_turn" columnNames="universe_id, workflow_id"
+                       constraintName="pk_quvi_suggestion_turn"/>
+        <rollback>
+            <dropTable tableName="quvi_suggestion_turn"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_layer_version-settings" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_layer_version"/>
+                <not><columnExists tableName="quvi_layer_version" columnName="settings"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="settings" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="settings"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "sessionId": "c-9",
+      "workflowId": "ask-order-7",
+      "about": "What does code 7 mean?",
+      "at": 1785000300000,
+      "card": {
+        "type": "question",
+        "id": "ask-order-7",
+        "kind": "ask",
+        "prompt": "What does code 7 mean?",
+        "fields": [],
+        "state": "open",
+        "questions": [
+          {
+            "header": "",
+            "question": "What does code 7 mean?",
+            "options": [
+              {
+                "label": "Refunds"
+              },
+              {
+                "label": "Returns"
+              }
+            ]
+          }
+        ],
+        "async": true
+      },
+      "asked": {
+        "by": "Kim",
+        "reason": "No document names it.",
+        "before": [
+          "Lee"
+        ]
+      }
+    }
+  ]
+}

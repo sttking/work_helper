@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        digest 의 검색 metadata 3축(category · entity · alias)을 폐기한다 (ADR 0107).
+
+        <b>왜 지우는가</b>: 셋은 검색 시점에 구별되지 않았다 — FTS 는 여섯 컬럼을 가중치 없이 동급으로
+        색인했고, keyword baseline 은 셋을 같은 LIKE 로 OR 했다. 즉 "분류축"·"개념축"·"동의어축"이라는
+        이름만 있었고, 그 이름대로 다르게 쓰이는 자리가 없었다. entity 가 주장하던 유일한 차별점
+        (cross-digest coherence)은 구현된 적이 없다.
+
+        저작 실측이 그 위에 겹친다: 운영 도메인 81 digest 중 category 미저작 42%, entity 와 alias 에
+        문자열까지 같은 값이 35건, entity 값의 대부분이 digest 1건짜리 싱글턴이라 facet 이 서지 않았다.
+        도구 시그니처에서 optional 이던 것이 원인이고, 필수화가 고치는 건 "채워짐"이지 "유용함"이 아니다.
+
+        <b>되살릴 때</b>: 발견이 실제로 부족하다는 신호가 먼저 와야 하고, 그때 필요한 것은 이 3축의
+        복원이 아니라 본문 위 검색 자체의 개선(색인·질의 확장)이다. 그래서 지금 형태를 보존하는 것이
+        이득이 아니다.
+
+        <b>되돌릴 수 없다</b> — 기존 배포의 저작값은 사라진다. ADR 0107 이 그 값을 자산으로 보지
+        않는다는 결정이므로 백업 단계를 두지 않는다.
+
+        commit checkpoint 의 스냅샷 컬럼(category·entity_csv·alias_csv)도 함께 지운다. 라이브 축이
+        사라지면 그 스냅샷은 되돌릴 대상이 없는 데이터다.
+    -->
+
+    <changeSet id="v2.7.4-drop-table-ek-digest-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_entity"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_digest_entity"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-sequence-ek-digest-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_entity"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_digest_entity"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-table-ek-digest-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_alias"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_digest_alias"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-sequence-ek-digest-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_alias"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_digest_alias"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-column-ek-digest-category" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_digest" columnName="category"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_digest" columnName="category"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-column-ek-commit-entry-category" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit_entry" columnName="category"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_commit_entry" columnName="category"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-column-ek-commit-entry-entity-csv" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit_entry" columnName="entity_csv"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_commit_entry" columnName="entity_csv"/>
+    </changeSet>
+
+    <changeSet id="v2.7.4-drop-column-ek-commit-entry-alias-csv" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit_entry" columnName="alias_csv"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_commit_entry" columnName="alias_csv"/>
+    </changeSet>
+
+</databaseChangeLog>

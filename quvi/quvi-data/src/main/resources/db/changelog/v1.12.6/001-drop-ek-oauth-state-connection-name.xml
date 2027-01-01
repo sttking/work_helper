@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Google 뷰어 연결 등록에서 수동 "이름"을 제거하고 동의한 구글 계정 이메일을 연결 정체성으로 삼는다
+      (2026-07-01, 옵션 A). 연결 이름은 authorize→callback pending state 가 아니라 callback 에서
+      Drive about.get 으로 확정되므로 quvi_ek_oauth_state.connection_name 컬럼이 더 이상 쓰이지 않는다.
+      oauth_state 행은 15분 TTL 의 임시 데이터라 컬럼 drop 이 안전하다. v1.12.2/002(컬럼 생성)는 배포된
+      changeset(checksum 잠금)이라 수정하지 않고 forward-only drop 으로 v1.12.x 라인에서 처리.
+    -->
+    <changeSet id="v1.12.6-drop-ek-oauth-state-connection-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_oauth_state" columnName="connection_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_oauth_state" columnName="connection_name"/>
+    </changeSet>
+
+</databaseChangeLog>

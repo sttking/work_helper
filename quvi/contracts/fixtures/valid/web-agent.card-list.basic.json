@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "sessionId": "c-0",
+      "workflowId": "t-0",
+      "at": 1785000050000,
+      "card": {
+        "type": "question",
+        "id": "q0",
+        "no": "1",
+        "kind": "ask",
+        "prompt": "Which branch?",
+        "fields": [],
+        "state": "open"
+      }
+    },
+    {
+      "sessionId": "c-1",
+      "workflowId": "t-1",
+      "about": "Send the weekly report by mail",
+      "at": 1785000100000,
+      "card": {
+        "type": "confirmation",
+        "id": "i5",
+        "no": "2",
+        "tool": "SendMail",
+        "summary": ["To: user1", "Subject: Weekly report"],
+        "expiresAt": 1785000700000,
+        "state": "waiting",
+        "origin": "declared"
+      }
+    },
+    {
+      "sessionId": "c-2",
+      "workflowId": "t-2",
+      "about": "Morning summary",
+      "trigger": true,
+      "at": 1785000200000,
+      "card": {
+        "type": "question",
+        "id": "q1",
+        "no": "3",
+        "kind": "ask",
+        "prompt": "Which month?",
+        "fields": [],
+        "state": "open",
+        "questions": [
+          { "header": "Month", "question": "Which month?", "options": [{ "label": "March" }, { "label": "April" }] }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        유일성을 버전 축으로 다시 건다. 002 가 걷은 것과 가르는 집합이 같되 기준점이 버전이다 —
+        같은 이름이 버전마다 하나씩 존재하는 것이 이제 정상이다.
+
+        quvi_agent_custom_context 의 제약에 owner_type 이 빠진 이유는 축약이 아니라 예산이다:
+        (version_id, owner_type, owner_key, title) 은 규약이 요구하는 이름이 66자가 되어 63자
+        한계를 넘는다. owner_key 가 userId 또는 sentinel "*" 이라 (version_id, owner_key, title)
+        이 같은 집합을 가른다 — 단 sentinel 과 같은 이름의 userId 가 없다는 전제 위에서다.
+
+        ⚠️ 개인 소유 행은 version_id 가 NULL 이라 이 제약이 잡지 못한다(표준 SQL 에서 NULL 을 포함한
+        튜플은 서로 구별된다). 개인 행의 제목 유일성은 AgentCustomContextService.requireUniqueTitle
+        이 지금도 지키고 있고 앞으로도 그쪽이 유일한 방어다 — 참조무결성을 app 이 소유하는 이 repo 의
+        규약과 같은 결이지만, DB 백스톱이 사라졌다는 사실은 여기 남긴다.
+    -->
+
+    <changeSet id="v2.9.11-add-uq-quvi_prompt_main_version_id_prompt_name_description" author="claude">
+        <addUniqueConstraint tableName="quvi_prompt_main"
+                             columnNames="version_id, prompt_name, description"
+                             constraintName="uq_quvi_prompt_main_version_id_prompt_name_description"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_prompt_main"
+                                  constraintName="uq_quvi_prompt_main_version_id_prompt_name_description"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-uq-quvi_tool_main_version_id_tool_name" author="claude">
+        <addUniqueConstraint tableName="quvi_tool_main"
+                             columnNames="version_id, tool_name"
+                             constraintName="uq_quvi_tool_main_version_id_tool_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_tool_main"
+                                  constraintName="uq_quvi_tool_main_version_id_tool_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-uq-quvi_response_format_main_version_id_format_name" author="claude">
+        <addUniqueConstraint tableName="quvi_response_format_main"
+                             columnNames="version_id, format_name"
+                             constraintName="uq_quvi_response_format_main_version_id_format_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_response_format_main"
+                                  constraintName="uq_quvi_response_format_main_version_id_format_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-add-uq-quvi_agent_custom_context_version_id_owner_key_title" author="claude">
+        <addUniqueConstraint tableName="quvi_agent_custom_context"
+                             columnNames="version_id, owner_key, title"
+                             constraintName="uq_quvi_agent_custom_context_version_id_owner_key_title"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_agent_custom_context"
+                                  constraintName="uq_quvi_agent_custom_context_version_id_owner_key_title"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 읽기 경로가 전부 versionId 로 좁히므로 색인의 선두는 version_id 다. -->
+
+    <changeSet id="v2.9.11-create-index-quvi_prompt_main_version_id" author="claude">
+        <createIndex tableName="quvi_prompt_main" indexName="idx_quvi_prompt_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_prompt_main" indexName="idx_quvi_prompt_main_version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-create-index-quvi_tool_main_version_id" author="claude">
+        <createIndex tableName="quvi_tool_main" indexName="idx_quvi_tool_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_tool_main" indexName="idx_quvi_tool_main_version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-create-index-quvi_response_format_main_version_id" author="claude">
+        <createIndex tableName="quvi_response_format_main" indexName="idx_quvi_response_format_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_response_format_main" indexName="idx_quvi_response_format_main_version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-create-index-quvi_agent_custom_context_version_id" author="claude">
+        <createIndex tableName="quvi_agent_custom_context" indexName="idx_quvi_agent_custom_context_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_agent_custom_context" indexName="idx_quvi_agent_custom_context_version_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-create-index-quvi_label_gate_config_universe_id" author="claude">
+        <createIndex tableName="quvi_label_gate_config" indexName="idx_quvi_label_gate_config_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_label_gate_config" indexName="idx_quvi_label_gate_config_universe_id"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

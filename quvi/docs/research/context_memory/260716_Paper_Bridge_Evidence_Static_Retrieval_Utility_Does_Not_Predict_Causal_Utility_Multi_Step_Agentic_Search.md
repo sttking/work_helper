@@ -1,0 +1,13 @@
+# Bridge Evidence: Static Retrieval Utility Does Not Predict Causal Utility in Multi-Step Agentic Search
+
+**Source** arXiv preprint · 2026-07-16 · [original](https://arxiv.org/abs/2607.15253) · Debayan Mukhopadhyay (University of Calcutta), Utshab Kumar Ghosh, Shubham Chatterjee (Missouri University of Science and Technology)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Retrieval components are trained and evaluated by **static relevance** — whether a retrieved document *says* something about the current question — but in a multi-step agent that issues several queries, a document can matter for **what it lets the agent do next** rather than for what it answers now. This paper measures that mismatch directly. Using a ReAct-style agent on HotpotQA, the authors delete individual documents from completed agent trajectories and re-run the remainder, defining a **Counterfactual Trajectory Utility (CTU)** for each read document. Across 23,322 observations, static retrieval utility and causal utility are **close to statistically independent (Spearman ρ = −0.026)**, and roughly **one-third of read documents are causally important yet look useless to a static relevance evaluator** — the authors name these **bridge documents**. A second study shows the mechanism: discriminative entities appear in the agent's *subsequent* queries 4.02× more often than non-relevant entities. The conclusion is that optimizing traditional static relevance signals does not capture the causal utility that governs multi-step agentic search.
+
+⚠️ **The independence result is the finding; the bridge fraction is not a second one.** The paper is explicit that these are one result, not two: *"The independence is the finding. The size of the bridge cell follows from that independence together with how the two marginals happen to fall."* Given the observed marginals, pure independence predicts a bridge cell of (1 − 0.0330) × 0.3685 = **35.63%** against the **35.72%** observed — agreement to within a tenth of a point. The authors state that presenting the two as independent confirmations "would be double counting." Cite ρ, and cite the bridge percentage only as its consequence.
+
+## Progression
+- **next** [The Laws of Context Allocation: Causal Measurement and Closed-Loop Orchestration in Generative Search](260824_Paper_The_Laws_Of_Context_Allocation_Causal_Measurement_And_Closed_Loop_Orchestration_In_Generative_Search.md) · 260824 — diagnoses the static-vs-causal utility divergence; this closes the loop by making the causal measurement the allocation controller
+- **peer** [Evidence Interfaces Shape How Retrieval-Augmented Readers Use Support](260719_Paper_Evidence_Interfaces_Shape_How_Retrieval_Augmented_Readers_Use_Support.md) · 260719

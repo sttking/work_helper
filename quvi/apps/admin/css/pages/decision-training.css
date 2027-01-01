@@ -1,0 +1,293 @@
+/* Decision Training — 판정 Node 의 Decision Head 안쪽 탭에서 판정 방식 카드 아래에 선다. Training Set · Training Run · Decision Head.
+ * web_quvi css/pages/decision-training.css 의 사본이고, web_quvi 의 변수를 앞 PR 들과 같은 짝으로 토큰에 옮겼다 — `--border-color`·`--editor-border`→`--border-line`, `--text-muted`→`--text-tertiary`, `--editor-text`→`--text-primary`, `--bg-primary`→`--fill-surface`, `--bg-tertiary`·`--editor-bg-subtle`→`--fill-surface-alt`, `--editor-hover-bg`→`--fill-hover`, `--daquv-blue`(·`-10`·`-20`)→ 칠하는 자리에 따라 `--text-brand`·`--border-brand(-weak)`·`--fill-brand(-weak)`, 빨강·호박·초록은 danger·warning·success 토큰, `--radius-lg`→`--radius-card`, `--radius-md`·`--radius-base`→`--radius-control`, `--radius-full`→`--radius-pill`, `--font-size-xs`·`-sm`→`--type-caption`·`--type-body`(간격·굵기·전환 시간은 값으로).
+ *
+ * 표·칩·스위치·모달·탭은 부품이다. 여기는 이 판에만 있는 것 — 머리 줄, 답 분포 칩 줄, Training Run 결과의 작은 표 — 만 둔다.
+ * 거터는 Node 판(.framed-list__panel)이 이미 건다.
+ */
+
+.dt-panel {
+    margin-top: 1.5rem;
+}
+
+.dt-scope {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dt-scope__title {
+    font-size: var(--type-heading);
+}
+
+/* Node 안내 — 아래 조건 줄과 붙지 않게 아래에만 띄운다. */
+.dt-notice {
+    flex: 0 0 auto;
+    margin: 0.75rem 0 0;
+}
+
+.dt-muted {
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+
+.dt-time {
+    font-size: var(--type-caption);
+    white-space: nowrap;
+}
+
+/* 답 분포 — 지금 거른 것과 무관하게 이 Training Set 전체의 수다. */
+.dt-distribution {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.dt-distribution:empty {
+    display: none;
+}
+
+/* Training Run 결과 — 모달 안의 작은 표라 폭을 내용만큼만 쓴다. */
+.dt-result {
+    width: auto;
+    margin-top: 0.25rem;
+}
+
+.dt-counts {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-caption);
+}
+
+/* 답과 Decision Head 가 고른 것이 같은 칸 — 맞힌 수. */
+.dt-confusion__hit {
+    background: var(--fill-brand-weak);
+    font-weight: 600;
+}
+
+/* 줄 머리(사람이 고른 답)는 칸 머리(Decision Head 가 고른 것)와 같은 무게로 선다. */
+.dt-confusion th[scope="row"] {
+    font-weight: 600;
+    text-align: left;
+}
+
+/* 안쪽 탭 줄 — 위 줄들과 간격을 둔다. */
+.dt-panel > .tabs {
+    margin-top: 0.75rem;
+}
+
+/* Linking 결과 — 기본으로 고른 Threshold 줄과, 견주어 보는 줄(후보 전부). */
+.dt-linking {
+    width: 100%;
+}
+
+.dt-linking__default td {
+    background: var(--fill-brand-weak);
+}
+
+.dt-linking__reference td {
+    color: var(--text-tertiary);
+}
+
+/* 한 turn 의 후보 묶음(Schema Linking) — 묶음 줄이 질문을 한 번 보이고, 후보 줄은 그 아래에 들여 선다. */
+.dt-turn td {
+    background: var(--fill-surface-alt);
+}
+
+.dt-turn__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dt-turn__question {
+    min-width: 0;
+    max-width: 40rem;
+}
+
+.dt-turn__item .dt-turn__table {
+    padding-left: 1.5rem;
+}
+
+/* Training Example 창 — 판정할 대상. Column 하나를 판정하는 Node 는 column → Column Label 한 줄, 질문을 판정하는 Node 는 질문이 크게 선다. */
+.dt-subject {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* 윗줄은 이름, 아랫줄은 값 — 두 값과 화살표가 한 기준선에 선다. */
+.dt-subject__pair {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.125rem;
+    align-items: baseline;
+}
+
+.dt-subject__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.dt-subject__label {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.dt-subject__value {
+    font-size: var(--type-heading);
+    font-weight: 600;
+    line-height: var(--type-leading-ui);
+    overflow-wrap: anywhere;
+}
+
+/* 판정 대상의 짝 — column 은 라벨이 붙은 자리라 라벨보다 한 단계 조용하다. */
+.dt-subject__value--quiet {
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.dt-subject__text {
+    font-size: var(--type-body);
+    line-height: var(--type-leading-body);
+}
+
+.dt-subject__arrow {
+    color: var(--text-tertiary);
+}
+
+/* 앞선 질문 — 질문 하나가 한 줄(전문은 title)이고 점으로 줄이 갈린다. 전역 reset 이 목록 점을 지우므로 여기서 다시 단다. */
+.dt-subject__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.dt-subject__list > li {
+    min-width: 0;
+}
+
+/* 앞선 질문이 학습에 실리지 않는다는 표식. 라벨과 i 뒤에 선다. */
+.dt-subject__tag {
+    margin-left: 0.5rem;
+}
+
+/* 참고 — 답 바로 아래의 조용한 한 줄. */
+.dt-reference {
+    font-size: var(--type-caption);
+}
+
+.dt-reference__name {
+    margin-right: 0.5rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+}
+
+/* 맥락 — 칸마다 [펼침 표시 · 이름 · 값] 한 줄. 표시 열은 펼칠 수 없는 줄에도 비워 둔다.
+   static 칸(.form__static)은 flex 줄이라 그대로 두면 내용만큼 줄어든다 — 예제마다 카드 폭이 달라지지 않게 칸 폭을 다 쓴다. */
+.dt-context {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.dt-context__row {
+    display: grid;
+    grid-template-columns: 0.875rem 9rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: baseline;
+    font-size: var(--type-body);
+    line-height: var(--type-leading-ui);
+}
+
+summary.dt-context__row {
+    list-style: none;
+    cursor: pointer;
+}
+
+summary.dt-context__row::-webkit-details-marker {
+    display: none;
+}
+
+.dt-context__fold > summary .dt-context__marker::before {
+    content: "\25B8";
+    display: inline-block;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dt-context__fold[open] > summary .dt-context__marker::before {
+    transform: rotate(90deg);
+}
+
+.dt-context__label {
+    font-size: var(--type-label);
+    font-weight: 600;
+}
+
+.dt-context__value {
+    min-width: 0;
+    color: var(--text-secondary);
+}
+
+/* 맥락의 질문 — 접는 줄들 위에 선 카드. */
+.dt-context__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-card);
+    background-color: var(--fill-surface-alt);
+}
+
+/* 펼치면 요약은 본문과 겹친다. */
+.dt-context__fold[open] > summary .dt-context__value {
+    visibility: hidden;
+}
+
+.dt-context__text {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-card);
+    background-color: var(--fill-surface-alt);
+    font-size: var(--type-body);
+    line-height: var(--type-leading-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 펼친 전문은 이름 열부터 — 표시 열만큼 들여 줄의 이름과 왼쪽 선을 맞춘다. */
+.dt-context__body {
+    margin: 0.5rem 0 0.25rem calc(0.875rem + 0.5rem);
+}
+
+/* 표는 카드 위에 얹어 읽는다 — 머리 줄은 회색, 본문은 흰 바탕. 판정하는 column 의 줄만 진하고 나머지 줄은 옆 열로 흐리게 선다. */
+.dt-context__body > .admin-table-scroll {
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-card);
+    background-color: var(--fill-surface);
+}
+
+.dt-columns th {
+    background-color: var(--fill-surface-alt);
+}
+
+.dt-columns td {
+    color: var(--text-tertiary);
+}
+
+.dt-columns .dt-columns__current td {
+    font-weight: 600;
+    color: var(--text-primary);
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        색인 실패의 종류·횟수·다음 시도 시각 — 실패가 일시적이면 간격을 늘려 다시 쓰고, 문장을 고쳐야 하는 실패는
+        문장이 바뀔 때까지 기다린다. 값 집합은 application enum 이 진다(CHECK 없음).
+    -->
+
+    <changeSet id="v2.18.2-document-add-index-retry-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_document" columnName="index_failure_kind"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_document">
+            <column name="index_failure_kind" type="VARCHAR(20)"/>
+            <column name="index_attempts" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="next_attempt_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

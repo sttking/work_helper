@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        의미 계층에서 비정형 지정의 자리를 걷는다 (ADR 0146). 행 키·갱신시각·담당자는 이제 문서 문장의
+        출력 계약과 문장 행에 산다 — 002 가 옮긴 뒤다.
+    -->
+
+    <changeSet id="v2.12.5-drop-model-unstructured-row-key-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_model" columnName="unstructured_row_key_columns"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_model" columnName="unstructured_row_key_columns"/>
+        <rollback>
+            <addColumn tableName="quvi_semantic_model">
+                <column name="unstructured_row_key_columns" type="VARCHAR(1000)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.5-drop-model-unstructured-updated-at-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_model" columnName="unstructured_updated_at_column"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_model" columnName="unstructured_updated_at_column"/>
+        <rollback>
+            <addColumn tableName="quvi_semantic_model">
+                <column name="unstructured_updated_at_column" type="VARCHAR(255)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.5-drop-element-unstructured-operator-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_element" columnName="unstructured_operator_user_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_element" columnName="unstructured_operator_user_id"/>
+        <rollback>
+            <addColumn tableName="quvi_semantic_element">
+                <column name="unstructured_operator_user_id" type="VARCHAR(100)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

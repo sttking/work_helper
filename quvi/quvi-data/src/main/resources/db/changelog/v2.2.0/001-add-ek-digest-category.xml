@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK catalog projection (ADR 0041 / docs/spec/_drafts/ek_catalog_projection.md).
+        digest 에 coarse category(emergent, 트리 아님) 컬럼 추가 — catalog faceted 필터 축.
+        nullable — 기존 배포분(구 digest)은 미저작 상태로 남고 description/body FTS 로 검색된다.
+    -->
+    <changeSet id="v2.2.0-add-ek-digest-category" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_external_knowledge_digest"/>
+                <not><columnExists tableName="quvi_external_knowledge_digest" columnName="category"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_digest">
+            <column name="category" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

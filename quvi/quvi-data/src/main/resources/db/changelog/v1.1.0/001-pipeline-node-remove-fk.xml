@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. description 컬럼 추가 -->
+    <changeSet id="v1.1.0-001-add-prompt-description-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_pipeline_node" columnName="user_prompt_description"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_node">
+            <column name="user_prompt_description" type="VARCHAR(255)"/>
+            <column name="system_prompt_description" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 2. 기존 FK에서 description 데이터 마이그레이션 -->
+    <changeSet id="v1.1.0-002-migrate-prompt-descriptions" author="claude">
+        <validCheckSum>9:51f18d9b8205148b18bdb4b0214ce868</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="user_prompt_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET user_prompt_description = (
+                SELECT p.description FROM quvi_prompt p WHERE p.prompt_id = quvi_pipeline_node.user_prompt_id
+            )
+            WHERE quvi_pipeline_node.user_prompt_id IS NOT NULL
+        </sql>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET system_prompt_description = (
+                SELECT p.description FROM quvi_prompt p WHERE p.prompt_id = quvi_pipeline_node.system_prompt_id
+            )
+            WHERE quvi_pipeline_node.system_prompt_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <!-- 3. FK constraint 제거 -->
+    <changeSet id="v1.1.0-003-drop-fk-user-prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_user_prompt_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_user_prompt_fkey"/>
+    </changeSet>
+    <changeSet id="v1.1.0-004-drop-fk-system-prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_system_prompt_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_system_prompt_fkey"/>
+    </changeSet>
+    <changeSet id="v1.1.0-005-drop-fk-response-format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_response_format_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_response_format_fkey"/>
+    </changeSet>
+
+    <!-- 4. 인덱스 제거 -->
+    <changeSet id="v1.1.0-006-drop-idx-user-prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_pipeline_node_user_prompt_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline_node" indexName="idx_pipeline_node_user_prompt_id"/>
+    </changeSet>
+    <changeSet id="v1.1.0-007-drop-idx-system-prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_pipeline_node_system_prompt_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline_node" indexName="idx_pipeline_node_system_prompt_id"/>
+    </changeSet>
+    <changeSet id="v1.1.0-008-drop-idx-response-format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_pipeline_node_response_format_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline_node" indexName="idx_pipeline_node_response_format_id"/>
+    </changeSet>
+
+    <!-- 5. FK 컬럼 제거 -->
+    <changeSet id="v1.1.0-009-drop-col-user-prompt-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="user_prompt_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="user_prompt_id"/>
+    </changeSet>
+    <changeSet id="v1.1.0-010-drop-col-system-prompt-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="system_prompt_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="system_prompt_id"/>
+    </changeSet>
+    <changeSet id="v1.1.0-011-drop-col-response-format-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="response_format_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="response_format_id"/>
+    </changeSet>
+
+    <!-- 6. Oracle에서 누락된 FK 보정 -->
+    <changeSet context="with-fk" id="v1.1.0-012-add-fk-code-value-mapping" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="FK_CODE_VALUE_MAPPING" foreignKeyTableName="quvi_code_value"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_value" baseColumnNames="code_mapping_id"
+            referencedTableName="quvi_code_mapping" referencedColumnNames="id"
+            constraintName="fk_code_value_mapping" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.1.0-013-add-fk-code-mapping-db-connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="FK_CODE_MAPPING_DB_CONNECTION" foreignKeyTableName="quvi_code_mapping"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_mapping" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_code_mapping_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- 7. node_alias 컬럼 제거 (nodeType.name()으로 대체) -->
+    <changeSet id="v1.1.0-014-drop-col-node-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="node_alias"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="node_alias"/>
+    </changeSet>
+
+</databaseChangeLog>

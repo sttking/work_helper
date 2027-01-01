@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        ⚠️ 여기부터 절단이다 (ADR 0087 D7). db_connection_id 에 걸린 객체를 먼저 걷는다 —
+        컬럼 drop 이 의존 객체를 자동으로 치우는지는 벤더마다 다르고, PostgreSQL 은 index 를
+        말없이 지우지만 Oracle 은 제약이 남아 있으면 거부한다. 순서를 명시로 갖는다.
+
+        preConditions 로 각 객체의 실재를 확인하는 이유: 이 이름들은 v1.0.0~v2.7.3 에 걸쳐 쌓였고
+        중간에 drop/재생성을 여러 번 거쳤다. 배포마다 실물이 다를 수 있어(엔터프라이즈 배포는
+        LIQUIBASE_CONTEXTS=no-fk 로 FK 를 아예 안 걸기도 한다) 없으면 조용히 넘어간다.
+    -->
+
+    <changeSet id="v2.9.4-drop-fk-quvi_layer_version_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_layer_version"
+                                        foreignKeyName="fk_layer_version_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_layer_version"
+                                  constraintName="fk_layer_version_db_connection"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-fk-quvi_code_mapping_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_code_mapping"
+                                        foreignKeyName="fk_code_mapping_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_mapping"
+                                  constraintName="fk_code_mapping_db_connection"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-fk-quvi_test_sql_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_test_sql"
+                                        foreignKeyName="fk_test_sql_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_sql"
+                                  constraintName="fk_test_sql_db_connection"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-fk-quvi_setting_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting"
+                                        foreignKeyName="fk_quvi_setting_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting"
+                                  constraintName="fk_quvi_setting_db_connection"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- UNIQUE — 재-key 는 004 에서. 옛 술어를 먼저 걷어야 컬럼을 지울 수 있다. -->
+
+    <changeSet id="v2.9.4-drop-uq-quvi_layer_version_db_connection_id_branch_name_version" author="claude">
+        <dropUniqueConstraint tableName="quvi_layer_version"
+                              constraintName="uq_quvi_layer_version_db_connection_id_branch_name_version"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_ek_origin_db_connection_id_name" author="claude">
+        <!-- v2.7.3 이 옛 제약 때문에 건너뛴 DB(Oracle 신규 설치)엔 없다 -->
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_ek_origin"
+                                    constraintName="uq_quvi_ek_origin_db_connection_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_ek_origin"
+                              constraintName="uq_quvi_ek_origin_db_connection_id_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_ek_knowledge_unit_db_connection_id_name" author="claude">
+        <dropUniqueConstraint tableName="quvi_ek_knowledge_unit"
+                              constraintName="uq_quvi_ek_knowledge_unit_db_connection_id_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_test_sql_db_connection_id_display_no" author="claude">
+        <dropUniqueConstraint tableName="quvi_test_sql"
+                              constraintName="uq_sql_test_dbconn_display_no"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_code_mapping_version_id_db_connection_id_column_hint" author="claude">
+        <dropUniqueConstraint tableName="quvi_code_mapping"
+                              constraintName="uq_code_mapping_version"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- INDEX -->
+
+    <changeSet id="v2.9.4-drop-index-quvi_layer_version_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_layer_version" indexName="idx_qlv_db_connection"/>
+        </preConditions>
+        <dropIndex tableName="quvi_layer_version" indexName="idx_qlv_db_connection"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_layer_version_db_connection_id_status_branch_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_layer_version" indexName="idx_qlv_branch"/>
+        </preConditions>
+        <dropIndex tableName="quvi_layer_version" indexName="idx_qlv_branch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_code_mapping_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_code_mapping" indexName="idx_code_mapping_db_connection_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_code_mapping" indexName="idx_code_mapping_db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_setting_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_setting" indexName="idx_quvi_setting_db_conn_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_db_conn_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_test_sql_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_test_sql" indexName="idx_quvi_test_sql_db_conn"/>
+        </preConditions>
+        <dropIndex tableName="quvi_test_sql" indexName="idx_quvi_test_sql_db_conn"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_sql_novelty_db_connection_id_gold_verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_gold"/>
+        </preConditions>
+        <dropIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_gold"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_sql_novelty_db_connection_id_novelty_verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_verdict"/>
+        </preConditions>
+        <dropIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_verdict"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_ek_commit_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_ek_commit" indexName="idx_ek_commit_conn"/>
+        </preConditions>
+        <dropIndex tableName="quvi_ek_commit" indexName="idx_ek_commit_conn"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_ek_digest_edit_db_connection_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_ek_digest_edit" indexName="idx_ek_digest_edit_conn"/>
+        </preConditions>
+        <dropIndex tableName="quvi_ek_digest_edit" indexName="idx_ek_digest_edit_conn"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_ek_blob_event_db_connection_id_created_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_ek_blob_event" indexName="idx_ek_blob_event_conn"/>
+        </preConditions>
+        <dropIndex tableName="quvi_ek_blob_event" indexName="idx_ek_blob_event_conn"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!--
+        아래 넷은 이름이 표 이름을 안 따른다 — v2.5.4 의 `quvi_external_knowledge_*` → `quvi_ek_*`
+        rename 이 표만 바꾸고 제약·색인 이름은 그대로 뒀기 때문이다. 표 이름으로 훑으면 안 잡힌다.
+    -->
+
+    <changeSet id="v2.9.4-drop-uq-quvi_ek_digest_db_connection_id_name" author="claude">
+        <dropUniqueConstraint tableName="quvi_ek_digest" constraintName="uq_ek_digest_dbconn_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_ek_structured_table_db_connection_id_table_name" author="claude">
+        <dropUniqueConstraint tableName="quvi_ek_structured_table"
+                              constraintName="uq_ek_structured_table_dbconn_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-uq-quvi_ek_origin_db_connection_id_name-legacy" author="claude">
+        <dropUniqueConstraint tableName="quvi_ek_origin" constraintName="uq_ek_origin_dbconn_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-index-quvi_ek_review_db_connection_id_status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_ek_review" indexName="idx_ek_review_dbconn_status"/>
+        </preConditions>
+        <dropIndex tableName="quvi_ek_review" indexName="idx_ek_review_dbconn_status"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

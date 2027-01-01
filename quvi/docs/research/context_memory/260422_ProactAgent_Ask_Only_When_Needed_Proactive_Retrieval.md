@@ -1,0 +1,18 @@
+# Ask Only When Needed: Proactive Retrieval from Memory and Skills for Experience-Driven Lifelong Agents
+
+**Source** arXiv preprint · 2026-04-22 · [original](https://arxiv.org/abs/2604.20572) · Yuxuan Cai, Wei Li, Jie Zhou, Qin Chen, Xin Li, Bo Zhang, Liang He (East China Normal University; Shanghai AI Laboratory)
+**Difficulty** L3 · **Verdict** CORE
+> **Version note.** This document was written from **v1** and its title was v1's ("…Lifelong **Learning**"; v2 says "…Lifelong **Agents**"). v2 **rewrote the abstract**: where v1 led with absolute success rates (73.50% SciWorld / 71.28% AlfWorld), v2 leads with **"up to 32% relative improvement in success rate and over 33% reduction in interaction rounds"** and adds a code-release promise. The absolute figures did not change — they moved from the abstract into §1 and Table 1 — so nothing here is refuted by the revision, but the headline claim the authors now choose to make is the *relative* one.
+
+## Abstract
+Retrieval in online lifelong-learning agents is usually a passive operation triggered only at task start or step end.
+**Going beyond [RAGognizer(260417)](260417_RAGognizer_Hallucination_Aware_Fine_Tuning_Detection_Head.md), which separated hallucination into a distinct detection signal to catch faulty generation after the fact, this paper RL-learns retrieval itself as an explicit policy action to actively decide "when and what to retrieve" — reaching 73.50% on SciWorld and 71.28% on AlfWorld while drastically cutting retrieval overhead.**
+As a result, the agent cannot identify a knowledge gap during interaction and retrieve in a timely manner. ProactAgent (1) advances policy updates and memory refinement simultaneously via Experience-Enhanced Online Evolution (ExpOnEvo), organizing historical interaction into three typed repositories — factual·episodic·skill. (2) Proactive RL-based Retrieval (ProactRL) models retrieval as an explicit policy action and learns "when and what to retrieve" with a paired-branch process reward — using the outcome difference, with vs without retrieval from the same prefix, as a step-level supervision signal. It reaches 73.50% on SciWorld and 71.28% on AlfWorld while greatly reducing retrieval overhead, and on StuLife it attains performance the authors call *competitive with proprietary models* — 12.35% SR, against 7.34% for the best memory-only baseline, which is the level StuLife's difficulty puts on the table.
+
+The framing figure (Fig. 1) sets three retrieval regimes against each other: **static initialization** (memory injected once at episode onset — fails when task dynamics shift), **continuous retrieval** (query every step — redundancy and context overload), and **proactive retrieval** (learned trigger). The paper's diagnosis of prior work is not that retrieval is absent but that it is *triggered by pre-defined positions, external rules, or a separate gating module rather than learned as an intrinsic capability of the agent*.
+
+## Progression
+- **prev** [RAGognizer: Hallucination-Aware Fine-Tuning via Detection Head Integration](260417_RAGognizer_Hallucination_Aware_Fine_Tuning_Detection_Head.md) · 260417
+- **next** [Does RAG Know When Retrieval Is Wrong? Diagnosing Context Compliance under Knowledge Conflict](260514_Paper_Does_RAG_Know_When_Retrieval_Is_Wrong_Context_Compliance_Knowledge_Conflict.md) · 260514
+- **next** [Trust or Abstain? A Self-Aware RAG Approach](260520_Paper_Trust_Or_Abstain_Self_Aware_RAG_SABER.md) · 260520
+- **see also** [When Should Memory Stay Silent: Measuring Memory-Use Boundaries in Memory-Augmented Conversational Agents](260605_Paper_When_Should_Memory_Stay_Silent_Measuring_Memory_Use_Boundaries_Conversational_Agents.md) · 260605

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Data Endpoint 는 source=ENDPOINT 인 Saved SQL 행 하나다 — 소유자·실행 소스·시각·질문 제목은 그 행이 이미 든다. 그 행에 없던
+     endpoint 만의 짧은 값(밖에서 부르는 id, 도구 이름·제목, 쓰기 승인 상태)을 그 행의 컬럼으로 둔다(DL-I20). endpoint 가 아닌 행은
+     모두 NULL 이다. 밖의 id 로 찾으므로 endpoint_id 에 index 를 둔다 — NULL 이 여럿이라 UNIQUE 는 걸지 않는다(MSSQL 은 NULL 하나만
+     받는다). 옛 text_store(REPORT_MCP_QUERY) 칸과 소유자 색인 칸은 기동 보정이 옮기고 지운다(DataEndpointColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-endpoint_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="endpoint_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="endpoint_id" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="endpoint_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-tool_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="tool_name"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="tool_name" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="tool_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-tool_title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="tool_title"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="tool_title" type="VARCHAR(400)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="tool_title"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-write_state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="write_state"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="write_state" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="write_state"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-write_state_since" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="write_state_since"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="write_state_since" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="write_state_since"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-write_approved_by" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="write_approved_by"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="write_approved_by" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="write_approved_by"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-write_approved_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="write_approved_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="write_approved_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="write_approved_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-idx-quvi_sql_bookmark-endpoint_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_sql_bookmark_endpoint_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_sql_bookmark_endpoint_id" tableName="quvi_sql_bookmark">
+            <column name="endpoint_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

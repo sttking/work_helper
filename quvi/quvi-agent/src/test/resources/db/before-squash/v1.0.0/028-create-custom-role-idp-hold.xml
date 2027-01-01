@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/028-create-custom-role-idp-hold.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi 의 Custom Role 소유 줄(quvi_custom_role_member) 가운데 IdP 로그인이 준 것 — 한 줄이 소유 줄 하나다. 여기 없는 소유는
+        사람이 준 것이고, 사람의 다음 IdP 로그인은 여기 있는 줄만 갈아 끼운다. 역할·사람 칸은 그 사람·그 역할의 표시를 줄 id 없이 찾으려고
+        같이 둔다.
+    -->
+    <changeSet id="v1.0.0-create-quring-custom-role-idp-hold" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_custom_role_idp_hold"/></not>
+        </preConditions>
+        <createTable tableName="quring_custom_role_idp_hold">
+            <column name="custom_role_member_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="custom_role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_custom_role_idp_hold"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-custom-role-idp-hold" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_custom_role_idp_hold"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_custom_role_idp_hold" columnNames="custom_role_member_id"
+                       constraintName="pk_quring_custom_role_idp_hold"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-custom-role-idp-hold-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_custom_role_idp_hold_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_custom_role_idp_hold_user_id"
+                     tableName="quring_custom_role_idp_hold">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-custom-role-idp-hold-custom-role-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_custom_role_idp_hold_custom_role_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_custom_role_idp_hold_custom_role_id"
+                     tableName="quring_custom_role_idp_hold">
+            <column name="custom_role_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

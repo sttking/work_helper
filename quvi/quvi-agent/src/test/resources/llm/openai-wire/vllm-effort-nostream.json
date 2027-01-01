@@ -1,0 +1,67 @@
+{
+  "chat_template_kwargs": {
+    "enable_thinking": true
+  },
+  "max_tokens": 1024,
+  "messages": [
+    {
+      "content": "sys",
+      "role": "system"
+    },
+    {
+      "content": "q",
+      "role": "user"
+    },
+    {
+      "content": "thinking out loud",
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "extra_content": {
+            "google": {
+              "thought_signature": "sig"
+            }
+          },
+          "function": {
+            "arguments": "{\"sql\":\"SELECT 1\"}",
+            "name": "ExecuteSql"
+          },
+          "id": "c1",
+          "type": "function"
+        }
+      ]
+    },
+    {
+      "content": "rows",
+      "role": "tool",
+      "tool_call_id": "c1"
+    }
+  ],
+  "model": "m",
+  "parallel_tool_calls": false,
+  "reasoning_effort": "high",
+  "response_format": {
+    "json_schema": {
+      "name": "out",
+      "schema": {
+        "type": "object"
+      },
+      "strict": true
+    },
+    "type": "json_schema"
+  },
+  "temperature": 0.2,
+  "tool_choice": "required",
+  "tools": [
+    {
+      "function": {
+        "description": "run",
+        "name": "ExecuteSql",
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "type": "function"
+    }
+  ]
+}

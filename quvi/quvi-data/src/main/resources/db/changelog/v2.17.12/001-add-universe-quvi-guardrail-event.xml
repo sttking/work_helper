@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Guardrail 정책이 배포 규칙과 Universe 규칙 두 층이 되면서 이벤트가 어느 Universe 의 것인지를 든다.
+
+        universe_id      — 호출한 사람의 Universe. 그 Universe 의 운영자는 이 값이 자기 것인 이벤트만 본다. Universe 가 없는 호출과
+                           이 칸이 생기기 전의 이벤트는 null 이고 System Admin 에게만 보인다.
+        rule_universe_id — 잡은 규칙이 Universe 규칙이면 그 Universe, 배포 규칙이면 null. 규칙 id 는 두 층에서 겹칠 수 있다.
+        Universe 에 FK 를 두지 않는다 — 기록은 Universe 가 지워져도 감사 근거로 남는다.
+    -->
+    <changeSet id="v2.17.12-add-guardrail-event-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_guardrail_event" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_guardrail_event">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_guardrail_event" columnName="universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.12-add-guardrail-event-rule-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_guardrail_event" columnName="rule_universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_guardrail_event">
+            <column name="rule_universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_guardrail_event" columnName="rule_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Universe 운영자의 이벤트 목록과 규칙별 탐지 수. -->
+    <changeSet id="v2.17.12-idx-quvi-guardrail-event-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_guardrail_event_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_guardrail_event_universe_id" tableName="quvi_guardrail_event">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

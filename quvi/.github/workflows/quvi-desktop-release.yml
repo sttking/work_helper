@@ -1,0 +1,238 @@
+# quvi-desktop release — the desktop app's installers (Windows, macOS).
+#
+# Everything runs on our own Linux runners, the macOS app too (quvi-desktop/README.md, Build).
+#
+# A tag `native-v<semver>` builds both installers and publishes one GitHub Release carrying them. When the macOS job fails, the release goes out for Windows alone and the run stays red: "Re-run failed jobs" adds the macOS files to
+# that release. Until then a deployment serves macOS updates from the last release that has them. A deployment's quring-agent reads the
+# newest such release (`quvi.agent.native.release-repo`, tag prefix `native-v` by default) and its console offers the files. The tag
+# is deliberately not `v*`: release.yml (the product's release) reacts to `v*` and checks the tag against quvi-data/pom.xml, and a glob
+# `native-v*` never matches `v*` nor the other way round (same reason as quvllm-v* in quvllm-plugin-release.yml).
+#
+# The installers are of the SHELL alone. A company-internal extension is built in by that company's own repository from this tree; it is
+# never in this release.
+#
+# A server address is baked into a build (the server the app opens, and where its updates come from): a tag build takes it from the
+# repository variable QUVI_DESKTOP_SERVER_URL and stops when it is not set, so no installer goes out pointing at a default nobody chose.
+#
+# The installed app's name is the repository variable QUVI_DESKTOP_PRODUCT_NAME, "quring" when it is not set. It is this repository's own
+# deployment's name, never a customer's: whoever reads the repository reads its variables and its runs.
+#
+# A pull request that changes quvi-desktop/ builds both installers and uploads nothing, so a packaging break shows before the merge. A
+# manual run (workflow_dispatch) builds both for a given address and keeps them as run artifacts for a day; it publishes nothing. Builds are
+# unsigned; macOS is ad-hoc signed only so Apple Silicon starts it. Not here: signing, and who cuts the tag (control-plane: a person, or
+# scripts/quring_desktop_follow.py when it is on).
+name: quvi-desktop release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quvi-desktop/**'
+      - '.github/workflows/quvi-desktop-release.yml'
+      - '.github/actions/gh/**'
+  push:
+    tags: ['native-v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version stamped into the trial build (no tag, no release)'
+        default: '0.0.0'
+      server_url:
+        description: 'The server address baked into the trial build (https://...)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quvi-desktop-release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# A tag's jobs run where main's image builds do (the repository variable MAIN_BUILD_RUNS_ON, see build-images.yml), so that a release does not
+# queue behind pull-request checks, once per job; the jobs of seconds on the small slots (LIGHT_RUNS_ON). A pull request's and a manual run's
+# packaging stays on the shared runners.
+jobs:
+  version:
+    # Where no build goes before it (see pr-check.yml detect-changes): `windows` waits for these seconds. `draft` and `release` too.
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    outputs:
+      semver: ${{ steps.v.outputs.semver }}
+      server: ${{ steps.v.outputs.server }}
+    steps:
+      - id: v
+        env:
+          # Through env, not ${{ }} in the script: an input is text someone typed.
+          TRIAL_VERSION: ${{ inputs.version }}
+          TRIAL_SERVER: ${{ inputs.server_url }}
+          TAG_SERVER: ${{ vars.QUVI_DESKTOP_SERVER_URL }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch) v="$TRIAL_VERSION"; s="$TRIAL_SERVER" ;;
+            push) v="${GITHUB_REF_NAME#native-v}"; s="$TAG_SERVER" ;;
+            *) v="0.0.0"; s="https://example.invalid" ;;   # a pull request only checks that it packages
+          esac
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must be <major>.<minor>.<patch>"; exit 1; }
+          [[ "$s" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || { echo "the server address must be https://<host>[:port]; set the repository variable QUVI_DESKTOP_SERVER_URL for a tag build"; exit 1; }
+          echo "semver=$v" >> "$GITHUB_OUTPUT"
+          echo "server=$s" >> "$GITHUB_OUTPUT"
+
+  # The tag's release as a draft, for the platform jobs to upload to. Kept if it is there already (a re-run).
+  draft:
+    if: github.event_name == 'push'
+    needs: version
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/gh
+      - name: the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SEMVER: ${{ needs.version.outputs.semver }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "Desktop app $SEMVER" \
+              --notes "Desktop app (Windows, macOS). Unsigned builds."
+
+  windows:
+    needs: [version, draft]
+    # The draft is skipped on a pull request and a manual run: build all the same once the version is known.
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.draft.result != 'failure' }}
+    permissions:
+      contents: write
+    # On Linux: quvi-desktop/scripts/linux/wine does the one step that electron-builder needs Windows for.
+    runs-on: ${{ fromJSON(github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: quvi-desktop
+    env:
+      QUVI_SERVER_URL: ${{ needs.version.outputs.server }}
+      QUVI_PRODUCT_NAME: ${{ vars.QUVI_DESKTOP_PRODUCT_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-fund --no-audit
+      - run: npm version --no-git-tag-version --allow-same-version "${{ needs.version.outputs.semver }}"
+      # The programs the app runs held (quvi-desktop/hold). Built here and never committed. The runner's own builder keeps the layers,
+      # so only a change of theirs builds them again.
+      - name: The programs that run held
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create --name "$BUILDER" --driver docker-container --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 --bootstrap
+          docker buildx build --builder "$BUILDER" --output type=local,dest=hold/out hold
+      - run: npm run dist:win:linux
+      - uses: ./.github/actions/gh
+        if: github.event_name == 'push'
+      - name: onto the release (a tag)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" release/*.exe release/*.exe.blockmap release/latest.yml --clobber -R "$GITHUB_REPOSITORY"
+      - name: a run artifact (a trial build)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            quvi-desktop/release/*.exe
+            quvi-desktop/release/*.exe.blockmap
+            quvi-desktop/release/latest.yml
+          # A day: a trial build is downloaded the day it runs. Kept longer they fill the Actions artifact quota.
+          retention-days: 1
+
+  mac:
+    needs: [version, draft]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.draft.result != 'failure' }}
+    permissions:
+      contents: write
+    # On Linux: quvi-desktop/scripts/linux does the steps that electron-builder needs a Mac for.
+    runs-on: ${{ fromJSON(github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: quvi-desktop
+    env:
+      QUVI_SERVER_URL: ${{ needs.version.outputs.server }}
+      QUVI_PRODUCT_NAME: ${{ vars.QUVI_DESKTOP_PRODUCT_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-fund --no-audit
+      - run: npm version --no-git-tag-version --allow-same-version "${{ needs.version.outputs.semver }}"
+      # As the programs that run held, above: built here, never committed, the layers kept by the runner's own builder.
+      - name: The tools that stand in for a Mac's
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create --name "$BUILDER" --driver docker-container --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 --bootstrap
+          docker buildx build --builder "$BUILDER" --output type=local,dest=scripts/linux/mac-tools/out scripts/linux/mac-tools
+      # Its last step checks the files as an installed app would (scripts/macSeal.mjs), and fails the job.
+      - run: npm run dist:mac:linux
+      - uses: ./.github/actions/gh
+        if: github.event_name == 'push'
+      - name: onto the release (a tag)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The index last: the release may be public already, and an app that reads the index asks for the zip at once.
+        run: |
+          gh release upload "$GITHUB_REF_NAME" release/*.dmg release/*.zip --clobber -R "$GITHUB_REPOSITORY"
+          gh release upload "$GITHUB_REF_NAME" release/latest-mac.yml --clobber -R "$GITHUB_REPOSITORY"
+      - name: a run artifact (a trial build)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: |
+            quvi-desktop/release/*.dmg
+            quvi-desktop/release/*.zip
+            quvi-desktop/release/latest-mac.yml
+          retention-days: 1
+
+  release:
+    needs: [version, windows, mac]
+    # A pull request and a manual run publish nothing. A failed macOS job does not hold Windows back.
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.version.result == 'success' && needs.windows.result == 'success' }}
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    permissions:
+      contents: write
+    steps:
+      # The whole history without the files' contents: the notes list what was merged since the version before.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/gh
+      - name: publish what was built
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAC: ${{ needs.mac.result }}
+        run: |
+          assets() { gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name'; }
+          wants=('\.exe$' '\.exe\.blockmap$' '^latest\.yml$')
+          platforms="Windows, macOS"
+          if [ "$MAC" = success ]; then
+            wants+=('\.dmg$' '\.zip$' '^latest-mac\.yml$')
+          else
+            platforms="Windows"
+            echo "::warning::no macOS build ($MAC) - released for Windows alone; re-run the failed jobs to add macOS"
+            # What a broken upload left would be offered as a macOS release.
+            for part in $(assets | grep -E '\.dmg$|\.zip$|^latest-mac\.yml$' || true); do
+              gh release delete-asset "$GITHUB_REF_NAME" "$part" --yes -R "$GITHUB_REPOSITORY"
+            done
+          fi
+          have=$(assets)
+          for want in "${wants[@]}"; do
+            grep -qE "$want" <<<"$have" || { echo "missing an asset matching $want - not published"; exit 1; }
+          done
+          gh release list -R "$GITHUB_REPOSITORY" --exclude-drafts --limit 200 --json tagName -q '.[].tagName' > "$RUNNER_TEMP/published"
+          python3 script/desktop_release_notes.py "$GITHUB_REF_NAME" "$platforms" < "$RUNNER_TEMP/published" > "$RUNNER_TEMP/notes.md"
+          gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft=false --notes-file "$RUNNER_TEMP/notes.md"

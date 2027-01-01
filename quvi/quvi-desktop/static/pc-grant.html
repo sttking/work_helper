@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="grant.title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <h1 id="heading"></h1>
+  <dl class="rows">
+    <dt data-t="common.conversation"></dt><dd id="conversation"></dd>
+    <dt id="said-label" data-t="grant.said"></dt><dd id="said"></dd>
+    <dt data-t="grant.look"></dt><dd id="look"></dd>
+    <dt data-t="grant.why"></dt><dd id="why"></dd>
+  </dl>
+  <p id="problem" data-names="names of files and folders of this PC" class="warning" role="alert" hidden></p>
+
+  <ul id="offers" data-names="names of files and folders of this PC" class="picker-list"></ul>
+  <p id="none" data-hints class="note" hidden data-t="grant.none"></p>
+  <div class="buttons">
+    <button id="folder" type="button" data-t="grant.pickFolder"></button>
+    <button id="file" type="button" data-t="grant.pickFile"></button>
+  </div>
+
+  <h2 data-t="grant.scope"></h2>
+  <label class="check"><input id="subfolders" type="checkbox"> <span data-t="grant.subfolders"></span></label>
+  <label class="check"><input id="conversation-scope" name="scope" type="radio"> <span data-t="grant.conversationOnly"></span></label>
+  <label id="standing-box" class="check"><input id="standing-scope" name="scope" type="radio"> <span id="standing-label"></span></label>
+  <p id="third" data-hints class="note" hidden data-t="grant.often"></p>
+
+  <h2 data-t="grant.ifOpen"></h2>
+  <p id="where" class="note"></p>
+  <p id="viewers" class="warning" hidden></p>
+  <p class="note" data-t="grant.note"></p>
+
+  <div class="buttons">
+    <span class="spacer"></span>
+    <button id="no" type="button" data-answers="reject" data-t="grant.no"></button>
+    <button id="yes" type="button" class="primary" data-answers="approve" data-t="common.open"></button>
+  </div>
+</main>
+<script src="pc-grant.js"></script>
+</body>
+</html>

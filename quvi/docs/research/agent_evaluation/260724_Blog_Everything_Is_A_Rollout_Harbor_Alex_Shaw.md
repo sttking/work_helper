@@ -1,0 +1,15 @@
+# Everything Is a Rollout — Alex Shaw + Ryan Marten, Terminal-Bench, Harbor, Laude Institute
+
+**Source** AI Engineer (Alex Shaw, Laude Institute / Harbor) · 2026-07-24 · [original](https://youtu.be/jRCpXUjz4CI) · Alex Shaw (Laude Institute — Terminal-Bench, Harbor) — talk on the "AI Engineer" YouTube channel (Ryan Marten is co-credited in the video title but does not appear in the recording; every claim below is Shaw's)
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+- Agent development is closer to machine learning than to software engineering, so borrow ML's tools and its pitfalls — agent performance itself is the black-box artifact.
+- The mapping is the content: environments are training data, evals are environments, prompts and tools are the weights, a pull request is the gradient step, reward hacking is overfitting.
+- Everything is a rollout — instruction plus sandbox plus verifier yields a trajectory and a reward — so eval, SFT collection, RL and agentic map-reduce differ only in aggregation.
+
+## Progression
+This is the first-party counterpart to 「Harbor × LangChain: A Unified Stack for Evaluating Agents」, which described Harbor from the integrator's side — trials in fresh sandboxes, `test.sh` verification, LangSmith as the observability binding. What the maintainers add is the *why*: the ML-to-agent-development mapping that motivates the abstraction, and the claim that the same rollout serves evaluation, training-data collection and production batch work. That last point converges exactly with [「RL without Verifiable Rewards」](../model_training/260731_Blog_Reinforcement_Learning_Without_Verifiable_Rewards_Will_Brown.md), which states the same identity a week later — "environments and evals are really the same thing," usable for SFT data, RL, on-policy distillation and prompt optimization — reached independently from the reward side rather than the tooling side. Against 「The Prime Intellect Stack」's task-set / harness / runtime decomposition it is the competing answer to the same interoperability problem: Prime Intellect makes any *harness* pluggable via an interception server, Harbor standardizes the *environment directory* so environments themselves become portable artifacts. It also supplies the platform context for [「Do Agent Optimizers Compound? A Continual-Learning Evaluation on Terminal-Bench 2.0」](260715_Paper_Do_Agent_Optimizers_Compound_Continual_Learning_Evaluation_On_Terminal_Bench_2.md), whose benchmark this team maintains.
+
+- **peer** [Reinforcement Learning without Verifiable Rewards — Will Brown, Prime Intellect](../model_training/260731_Blog_Reinforcement_Learning_Without_Verifiable_Rewards_Will_Brown.md) · 260731 · [Do Agent Optimizers Compound? A Continual-Learning Evaluation on Terminal-Bench 2.0](260715_Paper_Do_Agent_Optimizers_Compound_Continual_Learning_Evaluation_On_Terminal_Bench_2.md) · 260715
+- **see also** [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](../context_memory/250725_Paper_GEPA_Reflective_Prompt_Evolution_Outperform_RL.md) · 250725

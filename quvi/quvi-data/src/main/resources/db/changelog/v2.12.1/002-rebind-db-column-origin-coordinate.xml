@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        비정형 컬럼 원천의 좌표를 요소 id 에서 물리 좌표로 옮긴다 (#1392).
+
+        벤더중립 SQL 로 쓸 수 없어 customChange 다 — 옛 좌표가 JSON 문자열이라 파싱이 필요하고,
+        id 가 이미 끊긴 행은 원천 이름으로 되짚어야 한다.
+
+        ⚠️ 이 changeset 이 배포되면 FQCN 이 고정된다 — 아래 클래스는 개명할 수 없다.
+    -->
+
+    <changeSet id="v2.12.1-rebind-db-column-origin-coordinate" author="claude">
+        <customChange class="com.daquv.quvi.migration.DbColumnOriginCoordinateMigration"/>
+    </changeSet>
+
+</databaseChangeLog>

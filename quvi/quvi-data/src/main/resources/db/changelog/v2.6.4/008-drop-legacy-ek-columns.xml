@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옛 표면 제거 — 새 경로가 전부 선 뒤.
+
+        같은 릴리스에 넣는 이유: 이 재편은 **통째로만 되돌아간다.** 옛 컬럼을 남겨두는 식의 부분 후퇴는
+        작동하지 않는다 — duckdb_ref 를 살려둬도 그걸 읽던 코드가 이미 없으므로 되돌아갈 곳이 없다.
+        어중간하게 남기면 얻는 건 화석뿐이다.
+
+        ✖ origin.duckdb_ref       파일 좌표는 도메인에서 나온다(db_connection 하나 = 파일 하나)
+        ✖ origin.storage_backend  본문 거처가 항상 blob 하나라 구분할 것이 없다
+        ✖ origin.blob_key         키가 내용에서 나오므로 별도 key 컬럼이 없다
+        ✖ origin.content_checksum raw_hash 로 통합 — 같은 sha256 을 두 컬럼에 들 이유가 없다
+        ✖ commit.digest_count     entry_count 로 대체(담는 대상이 digest 만이 아니다)
+        ✖ quvi_ek_commit_digest   quvi_ek_commit_entry 로 대체
+
+        ⚠️ text_store 의 EK_DIGEST_BODY 행은 지우지 않는다 — 읽기 경로의 lazy backfill 이 아직 그것을
+        끌어올린다. 잔여가 정리되면 그때 지운다(data changeset 이 아니라 운영 작업).
+    -->
+
+    <changeSet id="v2.6.4-drop-ek-origin-duckdb-ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="duckdb_ref"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="duckdb_ref"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-ek-origin-storage-backend" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="storage_backend"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="storage_backend"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-ek-origin-blob-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="blob_key"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="blob_key"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-ek-origin-content-checksum" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="content_checksum"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="content_checksum"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-ek-commit-digest-count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit" columnName="digest_count"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_commit" columnName="digest_count"/>
+    </changeSet>
+
+    <!-- FK 를 먼저 떼야 with-fk 배포에서 테이블이 지워진다. no-fk 배포에선 MARK_RAN 으로 지나간다. -->
+    <changeSet id="v2.6.4-drop-fk-ek-commit-digest-commit" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_ek_commit_digest_commit"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_ek_commit_digest"
+                                  constraintName="fk_ek_commit_digest_commit"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-ek-commit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_commit_digest"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_commit_digest"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-drop-seq-ek-commit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_digest"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_commit_digest"/>
+    </changeSet>
+
+</databaseChangeLog>

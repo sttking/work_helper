@@ -1,0 +1,11 @@
+{
+  "type": "agentMessage",
+  "id": "i4",
+  "text": "Two tables changed.",
+  "phase": "final",
+  "author": {
+    "kind": "agent",
+    "id": "agent-c-1",
+    "name": "default"
+  }
+}

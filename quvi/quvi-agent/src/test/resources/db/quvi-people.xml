@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        시험 DB 에 quvi가 먼저 만들어 둔 사람 표 — 배포에서는 quvi 의 체인이 만든다. quvi 의 체인을 끝까지 적용해 남는
+        모양(칸·NOT NULL·기본값·sequence·PK·UNIQUE)을 옮겨 적었다. quvi 의 사람 표가 바뀌면 여기도 바꾼다: quring 이 넣지 않는
+        NOT NULL 칸이 생기면 quring 의 INSERT 가 깨지는데, 이 사본이 그 모양을 지니고 있어야 시험이 그것을 본다.
+    -->
+
+    <changeSet id="fixture-quvi-people-sequences" author="claude">
+        <createSequence sequenceName="seq_quvi_user_role" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="seq_quvi_role_idp_mapping" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="seq_quvi_custom_role" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="seq_quvi_custom_role_member" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="seq_quvi_signup_code" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="fixture-quvi-user" author="claude">
+        <createTable tableName="quvi_user">
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_user"/></column>
+            <column name="user_pwd" type="VARCHAR(4000)"/>
+            <column name="user_nm" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="llm_override" type="VARCHAR(4000)"/>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="must_change_password" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="ui_language" type="VARCHAR(10)"/>
+            <column name="ui_theme" type="VARCHAR(10)"/>
+            <column name="expires_at" type="TIMESTAMP"/>
+            <column name="revoked_at" type="TIMESTAMP"/>
+            <column name="issue_reason" type="VARCHAR(1000)"/>
+            <column name="signup_code_id" type="BIGINT"/>
+            <column name="link_entry_allowed" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="effort_preset_default" type="VARCHAR(16)"/>
+            <column name="deleted_at" type="TIMESTAMP"/>
+            <column name="prospector_overlay" type="VARCHAR(4000)"/>
+            <column name="ui_probe_allowed" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="password_changed_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="fixture-quvi-user-role" author="claude">
+        <createTable tableName="quvi_user_role">
+            <column name="user_role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_user_role"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="role_cd" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="source_cd" type="VARCHAR(10)"><constraints nullable="false"/></column>
+            <column name="granted_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="granted_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_user_role" columnNames="user_id,role_cd,source_cd"
+                             constraintName="uq_quvi_user_role_user_id_role_cd_source_cd"/>
+    </changeSet>
+
+    <changeSet id="fixture-quvi-role-idp-mapping" author="claude">
+        <createTable tableName="quvi_role_idp_mapping">
+            <column name="role_idp_mapping_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_role_idp_mapping"/>
+            </column>
+            <column name="role_cd" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="attr_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="attr_value" type="VARCHAR(200)"><constraints nullable="false"/></column>
+            <column name="created_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_role_idp_mapping" columnNames="role_cd,attr_name,attr_value"
+                             constraintName="uq_quvi_role_idp_mapping_role_cd_attr_name_attr_value"/>
+    </changeSet>
+
+    <changeSet id="fixture-quvi-custom-role" author="claude">
+        <createTable tableName="quvi_custom_role">
+            <column name="custom_role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_custom_role"/>
+            </column>
+            <column name="role_nm" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="created_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_custom_role" columnNames="role_nm" constraintName="uq_quvi_custom_role_role_nm"/>
+        <createTable tableName="quvi_custom_role_member">
+            <column name="custom_role_member_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_custom_role_member"/>
+            </column>
+            <column name="custom_role_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="granted_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="granted_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_custom_role_member" columnNames="custom_role_id,user_id"
+                             constraintName="uq_quvi_custom_role_member_custom_role_id_user_id"/>
+    </changeSet>
+
+    <changeSet id="fixture-quvi-signup-code" author="claude">
+        <createTable tableName="quvi_signup_code">
+            <column name="signup_code_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_signup_code"/>
+            </column>
+            <column name="code_hash" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="max_uses" type="INT"><constraints nullable="false"/></column>
+            <column name="used_count" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="expires_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="revoked_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="roles" type="VARCHAR(200)"/>
+            <column name="account_expires_at" type="TIMESTAMP"/>
+            <column name="issue_reason" type="VARCHAR(1000)"/>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_signup_code" columnNames="code_hash" constraintName="uq_quvi_signup_code_code_hash"/>
+    </changeSet>
+
+    <!--
+        quvi-data 의 Universe 와 그 설정 가운데 quring 이 읽는 칸만 — 첫 기동의 id·이름·상태와 Assignment Condition(PID-I33), 계정에 Universe 를 적을 때의 상태.
+    -->
+    <changeSet id="fixture-quvi-universe" author="claude">
+        <createTable tableName="quvi_universe">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_universe"/></column>
+            <column name="name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="quvi_universe_config">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_universe_config"/></column>
+            <column name="assignment_condition" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <!-- 시작 질문 평가가 턴마다 읽는 칸 — 그 Universe 의 수확 Operator. quvi-data 의 칸과 같은 폭이다. -->
+    <changeSet id="fixture-quvi-universe-config-harvest-operator" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_draw_operator_user_id" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 로그인 세션을 열 때 읽는 배포 행의 두 칸 — 유휴 시간(분)과 계정당 동시 로그인 한도. quvi-data 의 칸과 같은 모양이다. -->
+    <changeSet id="fixture-quvi-universe-config-login-terms" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="login_idle_minutes" type="INT"/>
+            <column name="login_concurrent_limit" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 첫 기동이 개수만 세는 옛 설정 칸 — Prospector 켬과 Conversation Trigger 한도 셋. quvi-data 의 칸과 같은 모양이다. -->
+    <changeSet id="fixture-quvi-universe-config-unmoved-settings" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="prospector_enabled" type="INT"/>
+            <column name="trigger_min_cron_interval_minutes" type="INT"/>
+            <column name="trigger_api_min_interval_seconds" type="INT"/>
+            <column name="trigger_api_max_per_hour" type="INT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

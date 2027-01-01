@@ -1,0 +1,12 @@
+# State Compression in Two-Agent LLM Relays: A Closed-World Study of Constraint Preservation
+
+**Source** arXiv preprint · 2026-05-20 · [original](https://arxiv.org/abs/2607.18265) · Anantha Sharma, Sheeba Elizabeth John, Kaarthik Senthil Kumar, Saratsuhas Vijayababu ("all authors contributed equally"; no affiliation given in the preprint)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Long-running LLM agents accumulate large intermediate traces — audits, eliminations, numeric calculations — that in practice get **compressed before hand-off** to a downstream decision step, creating an information bottleneck where small omissions break strict numeric or categorical constraints. This paper measures that bottleneck in a **closed world** where ground truth is exhaustively enumerable: a two-agent travel-planning relay in which a **Researcher** audits a fixed inventory of hotels and flights across 50 goal instances, and a **Booker** selects a hotel–flight pair using *only* the goal and the hand-off payload, with the inventory withheld. Four hand-off conditions are compared: no compression, narrative summarization, schema-constrained JSON extraction, and embedding-based pruning. Because the inventory is fixed, exhaustive enumeration provides **exact feasible and optimal labels** rather than a judge's opinion. The result inverts the intuition that smaller is better: **narrative summarization produces the smallest payload and the worst downstream feasibility (0.48)**, JSON extraction achieves the best (**0.96**), and embedding-based pruning matches the uncompressed control (**0.88**) with no additional generative call.
+
+⚠️ **One separation carries the paper, and it is not the one the ranking implies.** On paired McNemar tests, narrative summarization is significantly worse than all three other conditions (**p<0.001**, Bonferroni-corrected) — that result is solid. But **JSON extraction does not significantly differ from the uncompressed control** (**p=0.2891**), and the paper says so outright. Read 0.96-vs-0.88 as a suggestive point estimate with overlapping CIs, not as evidence that structured extraction beats raw context. Both agents are **GPT-4.1-nano**, and the authors state the small-model configuration "likely amplified differences that could be smaller under stronger downstream models."
+
+## Progression
+- **peer** [The Sleeping Agent: What Gist-Based Context Compression Loses and Why](260812_Paper_The_Sleeping_Agent_What_Gist_Based_Context_Compression_Loses_And_Why.md) · 260812

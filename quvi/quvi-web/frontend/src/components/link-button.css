@@ -1,0 +1,18 @@
+/* 링크 모양 버튼 — 글 속 링크처럼 보이지만 이동이 아니라 조작(창 열기 따위)을 한다. 밑줄이 "누르면 더 나온다" 를 말한다. */
+.link-button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--border-brand-weak);
+  outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}

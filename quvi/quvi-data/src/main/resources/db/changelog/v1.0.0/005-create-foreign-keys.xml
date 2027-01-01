@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk2qnq3hsa10jp74npnyhoxtton" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk2qnq3hsa10jp74npnyhoxtton"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_generation" baseColumnNames="node_id"
+            referencedTableName="quvi_node" referencedColumnNames="node_id"
+            constraintName="fk2qnq3hsa10jp74npnyhoxtton"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_code_value_mapping" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_value_mapping"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_value" baseColumnNames="code_mapping_id"
+            referencedTableName="quvi_code_mapping" referencedColumnNames="id"
+            constraintName="fk_code_value_mapping"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_predict_time_metadata_connection" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_predict_time_metadata_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_predict_time_metadata" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_predict_time_metadata_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qaa_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaa_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_axis" baseColumnNames="context_id"
+            referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+            constraintName="fk_qaa_context" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qaa_ref" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaa_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_axis" baseColumnNames="ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qaa_ref" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qac_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qac_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_qac_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qaca_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaca_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_anchor" baseColumnNames="context_id"
+            referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+            constraintName="fk_qaca_context" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qaca_ref" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaca_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_anchor" baseColumnNames="ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qaca_ref" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qacm_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacm_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_measure" baseColumnNames="context_id"
+            referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+            constraintName="fk_qacm_context" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qacm_ref" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacm_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_measure" baseColumnNames="ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qacm_ref" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qacrm_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacrm_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_related_metric" baseColumnNames="context_id"
+            referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+            constraintName="fk_qacrm_context" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qacrm_ref" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacrm_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analysis_context_related_metric" baseColumnNames="ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qacrm_ref" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qae_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qae_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analytic_edge" baseColumnNames="context_id"
+            referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+            constraintName="fk_qae_context" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qae_driver" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qae_driver"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analytic_edge" baseColumnNames="driver_ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qae_driver" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qae_target" author="claude" failOnError="false">
+        <validCheckSum>9:0a7ebfdfeae30ecaaa8805a87e174f33</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qae_target"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analytic_edge" baseColumnNames="target_ref_id"
+            referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+            constraintName="fk_qae_target"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qaep_edge" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaep_edge"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analytic_edge_param" baseColumnNames="edge_id"
+            referencedTableName="quvi_analytic_edge" referencedColumnNames="edge_id"
+            constraintName="fk_qaep_edge" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qar_version" author="claude" failOnError="false">
+        <validCheckSum>9:2c616eacd9704d605776620347ddcab4</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qar_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_analytic_ref" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_qar_version"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qse_model" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qse_model"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_semantic_element" baseColumnNames="model_id"
+            referencedTableName="quvi_semantic_model" referencedColumnNames="model_id"
+            constraintName="fk_qse_model" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qsj_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsj_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_semantic_join" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_qsj_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qsm_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsm_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_semantic_model" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_qsm_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qsmc_model" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsmc_model"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_semantic_model_column" baseColumnNames="model_id"
+            referencedTableName="quvi_semantic_model" referencedColumnNames="model_id"
+            constraintName="fk_qsmc_model" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_qsx_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsx_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_semantic_expression" baseColumnNames="version_id"
+            referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+            constraintName="fk_qsx_version" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_api_key_user" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_api_key_user"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_api_key" baseColumnNames="user_id"
+            referencedTableName="quvi_user" referencedColumnNames="user_id"
+            constraintName="fk_quvi_api_key_user" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_log_workflow" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_log_workflow"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_log" baseColumnNames="workflow_id"
+            referencedTableName="quvi_workflow" referencedColumnNames="workflow_id"
+            constraintName="fk_quvi_log_workflow"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_node_workflow" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_node_workflow"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_node" baseColumnNames="workflow_id"
+            referencedTableName="quvi_workflow" referencedColumnNames="workflow_id"
+            constraintName="fk_quvi_node_workflow"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_setting_bot_pipeline" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_bot_pipeline"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="bot_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="fk_quvi_setting_bot_pipeline"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_setting_db_connection" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_quvi_setting_db_connection" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_setting_pipeline" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_pipeline"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="workflow_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="fk_quvi_setting_pipeline" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_quvi_setting_user" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_user"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="user_id"
+            referencedTableName="quvi_user" referencedColumnNames="user_id"
+            constraintName="fk_quvi_setting_user" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-fk_seed_group_db_connection" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_seed_group_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_code_mapping" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_seed_group_db_connection" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_edge_pipeline_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_edge_pipeline_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_edge" baseColumnNames="pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_pipeline_edge_pipeline_fkey" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_edge_source_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_edge_source_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_edge" baseColumnNames="source_node_id"
+            referencedTableName="quvi_pipeline_node" referencedColumnNames="id"
+            constraintName="quvi_pipeline_edge_source_fkey" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_edge_target_fkey" author="claude" failOnError="false">
+        <validCheckSum>9:5dc74237adab35d81c01014629b0f419</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_edge_target_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_edge" baseColumnNames="target_node_id"
+            referencedTableName="quvi_pipeline_node" referencedColumnNames="id"
+            constraintName="quvi_pipeline_edge_target_fkey"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_pipeline_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_pipeline_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node" baseColumnNames="pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_pipeline_node_pipeline_fkey"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_response_format_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_response_format_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node" baseColumnNames="response_format_id"
+            referencedTableName="quvi_response_format" referencedColumnNames="id"
+            constraintName="quvi_pipeline_node_response_format_fkey" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_system_prompt_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_system_prompt_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node" baseColumnNames="system_prompt_id"
+            referencedTableName="quvi_prompt" referencedColumnNames="prompt_id"
+            constraintName="quvi_pipeline_node_system_prompt_fkey" onDelete="SET NULL"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_tool_node_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_tool_node_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node_tool" baseColumnNames="pipeline_node_id"
+            referencedTableName="quvi_pipeline_node" referencedColumnNames="id"
+            constraintName="quvi_pipeline_node_tool_node_fkey" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_tool_tool_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_tool_tool_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node_tool" baseColumnNames="tool_id"
+            referencedTableName="quvi_tool" referencedColumnNames="id"
+            constraintName="quvi_pipeline_node_tool_tool_fkey" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_pipeline_node_user_prompt_fkey" author="claude" failOnError="false">
+        <validCheckSum>9:598585d8ec4dc378f6426868b295517d</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_user_prompt_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_pipeline_node" baseColumnNames="user_prompt_id"
+            referencedTableName="quvi_prompt" referencedColumnNames="prompt_id"
+            constraintName="quvi_pipeline_node_user_prompt_fkey"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_setting_agent_pipeline_id_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_setting_agent_pipeline_id_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="agent_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_setting_agent_pipeline_id_fkey"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-quvi_test_sql_target_db_fkey" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_test_sql_target_db_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_test_sql" baseColumnNames="target_db"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="quvi_test_sql_target_db_fkey" onDelete="CASCADE" onUpdate="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.0.0-fk-semantic_test_target_db_fkey" author="claude" failOnError="false">
+        <validCheckSum>9:0068e4ff8e776c2813ff207ed75312c9</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="semantic_test_target_db_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_test_smq" baseColumnNames="target_db"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="semantic_test_target_db_fkey"/>
+    </changeSet>
+
+</databaseChangeLog>

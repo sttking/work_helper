@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja 판정에서 실행계획(plan) 축을 폐기하며 남은 컬럼을 정리한다 (ADR 0078).
+
+        <b>왜 지우는가</b>: 유사도 판정이 SQL 구조만 보게 확정되면서 EXPLAIN 수집 경로가 통째로
+        사라졌다. 이 컬럼들은 그 경로의 스위치·기록이라 읽는 코드가 하나도 남지 않았다. 설정
+        컬럼을 소비자 없이 남겨 두면 운영자가 화면 밖 경로로 값을 넣고 "설정했는데 왜 동작이
+        안 바뀌지"를 겪는다 — 값이 조용히 무시되는 상태가 최악이다.
+
+        <b>gate_mode</b> 는 라이브 게이트가 질의마다 고객 DB 에 EXPLAIN 을 칠지 정하던 스위치,
+        <b>plan_source</b> 는 그 회차의 plan 수집 경로("oracle"/"postgres") 기록이다.
+        <b>explain_gate_enabled·explain_timeout_ms·max_per_entry</b> 는 그보다 앞서 은퇴한
+        EXPLAIN dry-run binder 시절의 설정으로, 이번 정리 전에 **이미 읽는 코드가 없었다**.
+
+        <b>연결별 야간 창</b>({@code start_time}/{@code end_time})도 함께 지운다 — 이 창을 강제하던
+        유일한 지점이 metadata 단계였고(연결 단위 step row), 그 단계가 사라지면서 값을 읽는 코드가
+        없어졌다. 쓰는 코드는 애초에 없었다(운영 UI 도 전역 창만 편집한다).
+
+        <b>text_store 의 plan 스냅샷</b>: SQL 별 최신 EXPLAIN 행(JSON)을 담던 field 라 읽는 쪽이
+        사라진 지금은 고아 데이터다. 스키마가 아니라 행이므로 dropColumn 이 아니라 delete 로
+        지운다 — 남겨 두면 text_store 크기만 차지하고, 나중에 plan 을 다시 쓰게 돼도 그때의
+        데이터 상태를 반영하지 않은 낡은 스냅샷이라 재사용 가치가 없다.
+    -->
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-gate-mode" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="gate_mode"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="gate_mode"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-explain-gate-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="explain_gate_enabled"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="explain_gate_enabled"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-explain-timeout-ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="explain_timeout_ms"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="explain_timeout_ms"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-max-per-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="max_per_entry"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="max_per_entry"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-execution-plan-source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_execution" columnName="plan_source"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_execution" columnName="plan_source"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-delete-yaja-plan-rows-text-store" author="claude">
+        <delete tableName="quvi_text_store">
+            <where>entity_type = 'YAJA_SQL' AND field_name = 'plan_rows'</where>
+        </delete>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-start-time" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="start_time"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="start_time"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-yaja-connection-setting-end-time" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_connection_setting" columnName="end_time"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_connection_setting" columnName="end_time"/>
+    </changeSet>
+
+</databaseChangeLog>

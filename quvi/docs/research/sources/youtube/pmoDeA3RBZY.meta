@@ -1,0 +1,7 @@
+{
+  "title": "Dark Factory: OpenClaw Ships Faster Than You Can Read the Diff — Vincent Koc, OpenClaw",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-05T09:00:06-07:00",
+  "description": "OpenClaw hit 3,000 commits in a single day. Vincent Koc's commit history shows exactly when he goes to sleep and when he wakes up. He and Peter Steinberger ran roughly 60 to 70 agents between them during the great refactor: 2,700 commits, close to a million lines of code changed, 82% of the core codebase touched in one night, plugin architecture shipped by morning.\\n\\nThe talk covers how you actually manage this at scale: swim lanes of 15 to 20 parallel coding sessions organized by type, when to nuke a session versus let it run, and what he calls reading the reasoning tokens. The skill is not prompting. It is knowing when an agent is bullshitting you. 2025 was about token maxing. 2026 is about not wasting them.\\n\\nSpeaker info:\\n- https://x.com/vincent_koc",
+  "url": "https://www.youtube.com/watch?v=pmoDeA3RBZY"
+}

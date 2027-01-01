@@ -1,0 +1,12 @@
+# AutoGraph-R1: End-to-End Reinforcement Learning for Knowledge Graph Construction
+
+**Source** arXiv preprint · 2025-10-17 · [original](https://arxiv.org/abs/2510.15339) · Hong Ting Tsang¹, Jiaxin Bai¹ (corresponding), Haoyu Huang¹, Qiao Xiao², Tianshi Zheng¹, Baixuan Xu¹, Shujie Liu³, Yangqiu Song¹ (¹The Hong Kong University of Science and Technology, ²Cornell University, ³Microsoft Research)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+Building a knowledge graph (KG) for RAG is central to advancing question-answering (QA) systems, but it carries a fundamental disconnect: the KG construction process is decoupled from the downstream application, so a graph that is "good" by intrinsic metrics (precision, coverage) often turns out to be "useless" for the end-task. Exhaustive extraction in pursuit of completeness can instead produce noisy, fragmented graphs that dilute relevance signals or sever reasoning paths. This paper proposes **AutoGraph-R1** — the first framework to directly optimize KG construction for task performance using reinforcement learning. It frames graph generation as a policy-learning problem and trains an LLM constructor with a reward derived from the graph's **functional utility** inside a RAG pipeline. The core is the design of two task-aware reward functions: one that treats the graph as a knowledge **carrier**, and one that treats it as a knowledge **index**. Across five QA benchmarks, AutoGraph-R1 consistently improves graph-RAG performance over task-agnostic baseline graphs. This work closes the loop between construction and application, shifting the paradigm from building "intrinsically good" graphs to building "demonstrably useful" graphs. It brings the extrinsic turn of summarization evaluation ([Is Summary Useful or Not (230524)](230524_Paper_Is_Summary_Useful_Or_Not_Extrinsic_Human_Evaluation_Downstream_Tasks.md)) into the graph domain.
+
+## Progression
+- **peer** [Is Summary Useful or Not? An Extrinsic Human Evaluation of Text Summaries on Downstream Tasks](230524_Paper_Is_Summary_Useful_Or_Not_Extrinsic_Human_Evaluation_Downstream_Tasks.md) · 230524
+- **see also** [COSMIC: Mutual Information for Task-Agnostic Summarization Evaluation](240229_Paper_COSMIC_Mutual_Information_Task_Agnostic_Summarization_Evaluation.md) · 240229 · [LongSumEval: Question-Answering Based Evaluation and Feedback-Driven Refinement for Long Document Summarization](260428_Paper_LongSumEval_QA_Based_Evaluation_Feedback_Driven_Refinement_For_Long_Document_Summarization.md) · 260428

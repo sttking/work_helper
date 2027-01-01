@@ -1,0 +1,116 @@
+# 제품이 주는 skill — 그 작업을 할 때만 본문이 실리는 절차. 이름·적용 조건만 목록에 서고 본문은 Skill 로 당긴다.
+# 제품 소유라 운영자가 고치지 않으며, 배포의 classpath 에서 그대로 읽힌다(업그레이드 = 갱신).
+# 배포마다 다른 절차는 여기가 아니라 custom skill 로 둔다. 일부 업무 domain 만 쓰는 능력의 절차(federation 등)도 여기 둔다 —
+# 본문은 그 작업을 할 때만 실리고 목록에는 이름과 적용 조건 한 줄만 서므로, 안 쓰는 배포가 치르는 값은 그 한 줄이다.
+# nodes: 실릴 node(NodeType 이름). 생략 = 그 agent 의 node 전부. BOT 은 사람이 모는 quviBot 과 혼자 도는 prospector 가
+#   함께 있어, 운영자와 함께 하는 절차는 QUVI_BOT 에 묶는다.
+# mcpOnly: 안의 agent 에게는 싣지 않고 MCP 서버가 운영 도구를 받는 밖의 agent 에게만 내는 skill — 값은 그 skill 이 따르는 도구
+#   묶음(evalTools = Eval 도구)이고 agentTypes 는 비운다. 케이스마다 새 맥락을 띄울 수 있는 client 를
+#   전제하는 절차라 운영자용 agent·Prospector 는 받지 않는다.
+# ORCHESTRATOR: 데이터 표면(/mcp/data)이 밖의 agent 에게 내는 skill 의 표지다.
+# dataSurfaceFile: 데이터 표면이 밖의 agent 에게 낼 때 file 대신 쓰는 본문 — 그 agent 에게 없는 도구(Canvas·Bash·WriteFile)를 부르는 skill 에만
+#   두고, 데이터 쪽 절차만 적는다. 생략 = file 그대로.
+#   데이터 표면은 늘 영어 판을 낸다(도구 설명과 같은 언어).
+# 언어 판(quvi.seed.prompt-language): name·when·file 이 한국어 판이고, 다른 언어 판은 항목의 <언어>.name·<언어>.when 과
+#   skills/<언어>/ 아래 같은 이름의 본문이다. 한 판이라도 빠지면 그 언어를 고른 배포는 기동하지 않는다 — 함께 고친다.
+skills:
+  - name: Code Mapping 진단·작성
+    when: "사용자가 이름·label 로 말한 값이 column 에는 코드로 저장돼 있어 조회가 빗나갔는지 볼 때, 또는 Code Mapping 을 새로 만들거나 고칠 때"
+    en:
+      name: Code Mapping Diagnosis and Authoring
+      when: "When a value the user named by its name or label is stored as a code in the column and the query may have missed because of it, or when creating or fixing a Code Mapping"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/code_mapping.md
+  - name: Gold SQL 작성
+    when: "Eval Case 의 Gold SQL 을 새로 쓰거나 고칠 때, 또는 실패한 Eval Case 가 Gold 쪽 문제인지 가릴 때"
+    en:
+      name: Gold SQL Authoring
+      when: "When writing or fixing an Eval Case's Gold SQL, or when telling whether a failed Eval Case is a problem on the Gold side"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/gold_sql.md
+  - name: 분석 답변 리뷰
+    when: "분석가가 끝난 turn 의 분석 답변(원인·비교·추세를 묻는 질문의 답)을 같이 보며 믿고 써도 되는지, 어디서 걸리는지 말하고 그 리뷰를 기록하려 할 때 — '이 turn 리뷰하자'·'이 답변 같이 봐줘'·'이 분석 믿어도 돼?'·'리뷰 카드 줘' 처럼 workflowId 나 turn 을 짚어 말하면 이 skill 이다. 일반 trace 조회나 첨부 파일 열기가 아니다"
+    en:
+      name: Analysis Answer Review
+      when: "When an analyst goes through a finished turn's analysis answer (the answer to a question about causes, comparisons or trends) to say whether it can be relied on and where it caught, and wants that review recorded — 'let's review this turn', 'look at this answer with me', 'can this analysis be trusted?', 'give me the review card' naming a workflowId or a turn mean this skill, not a plain trace lookup or opening an attachment"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/analysis_review.md
+  - name: Eval Case 변형
+    when: "운영자가 기존 Eval Case 를 바탕으로 새 Eval Case 를 만들자고 할 때 — 뜻은 같고 말만 바꾼 질문(표현 변형)이나, Gold SQL 의 조건 하나를 바꾼 질문(SQL 변형). 질문 변형·Eval Case 증강·케이스 늘리기"
+    en:
+      name: Eval Case Variation
+      when: "When the operator asks to make new Eval Cases from an existing one — a question with the same meaning in different words (wording variation), or a question with one condition of the Gold SQL changed (SQL variation). Question variation, Eval Case augmentation, adding more cases"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/eval_case_variation.md
+  - name: 받은 SQL 가공
+    when: "운영자가 고객에게 받은 SQL(또는 고객이 쓰던 SQL)을 붙여 넣거나 첨부해, Gold SQL 을 쓸 초안으로 가공해 달라고 할 때 — 코드 테이블 join·권한 조건·코드값·날짜·되풀이되는 업무 정의를 Code Mapping·Access Rule·Expression·날짜 template 으로 나누고 남은 SQL 을 줄인다. 등록하지 않고 참고용 초안만 준다"
+    en:
+      name: Received SQL Breakdown
+      when: "When the operator pastes or attaches SQL received from a customer (or SQL the customer used) and asks to turn it into a draft for writing a Gold SQL — split code table joins, permission conditions, code values, dates and recurring business definitions into Code Mappings, Access Rules, Expressions and date templates, and cut down the remaining SQL. Registers nothing; gives a draft for reference only"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/raw_sql_breakdown.md
+  - name: Column Label 정리
+    when: "운영자가 답의 표에 보인 결과 열 이름이 틀렸다고 하거나, 열 이름을 바꾸거나 내리라고 하거나, 쌓인 Column Label 을 훑어보거나 여러 개를 한 번에 승인·거절·비활성하자고 하거나, 누가 언제 바꿨는지 물을 때"
+    en:
+      name: Column Label Cleanup
+      when: "When the operator says a result column name shown in an answer's table is wrong, asks to rename or remove a column name, asks to look over the accumulated Column Labels or to approve, reject or deactivate several at once, or asks who changed a label and when"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/column_label.md
+  - name: Survey
+    when: "운영자가 Semantic Layer 를 실제 DB 값과 대조해 보자고 할 때 — table·column 의 정의가 값과 맞는지 집계 SQL 로 재고, 값이 정하는 것은 고치고 정하지 못하는 것(두 column 중 어느 뜻인가, 매핑 안 된 코드값, 짝이 안 맞는 Join, 단위·기준일)은 묻는다. 가져온 Branch 를 merge 전에 점검할 때, Conversation Trigger 가 Survey 를 하라고 연 turn 도 여기다"
+    en:
+      name: Survey
+      when: "When the operator asks to check the Semantic Layer against the actual DB values — measure with aggregate SQL whether table and column definitions match the values, fix what the values decide, and ask about what they cannot decide (which of two columns is meant, unmapped code values, Joins whose pairs do not match, units and reference dates). Also when checking an imported Branch before merge, and a turn a Conversation Trigger opened to do a Survey"
+    agentTypes: [BOT]
+    nodes: [QUVI_BOT]
+    file: skills/survey.md
+  - name: 보고서·차트 만들기
+    when: "사용자가 보고서·차트·대시보드·그래프·화면을 만들거나 고쳐 달라고 할 때 — 데이터를 조회해 Data Endpoint 로 등록하고 HTML/CSS/JS 로 그려 Canvas 에 열거나 파일로 준다"
+    en:
+      name: Reports and Charts
+      when: "When the user asks to make or fix a report, chart, dashboard, graph or screen — query the data, register it as a Data Endpoint, draw it in HTML/CSS/JS and open it in the Canvas or give it as a file"
+    agentTypes: [ORCHESTRATOR]
+    file: skills/report_chart.md
+    dataSurfaceFile: skills/report_chart_data.md
+  - name: 데이터 분석·예측
+    when: "사용자가 데이터 위에 계산을 올려 달라고 할 때 — '왜 줄었나·어디서 빠졌나' 같은 변동·기여도 분해, 0/1 결과의 요인·확률, 추세·회귀·검정·군집·생존곡선·시계열 예측. 계산은 `ExecuteSql` 의 SQL(집계·변동 분해·회귀·검정·요인 확률·군집·생존·예측)이 하고, 숫자를 도구가 내게 한다. 보고서·차트는 다른 skill 이라 여기 아니다"
+    en:
+      name: Data Analysis and Forecasting
+      when: "When the user asks for a calculation on top of data — decomposing a change or contribution such as 'why did it drop, where did it fall', factors and probabilities of a 0/1 outcome, trend, regression, tests, clustering, survival curves, time-series forecasts. The calculation is done by `ExecuteSql`'s SQL (aggregation, change decomposition, regression, tests, factor probabilities, clustering, survival, forecasts), so the numbers come from the tools. Reports and charts are a different skill, not this one"
+    agentTypes: [ORCHESTRATOR]
+    file: skills/data_analysis.md
+  - name: Analysis Functions
+    when: "질문이 p값·회귀·0/1 결과의 확률·군집·생존·시계열 예측을 요구해 서버의 분석 함수(분포 함수, 로지스틱·선형·Cox 적합, k-means)를 SQL 에서 불러야 할 때 — 어디서 돌고 어떻게 부르며 결과를 어떻게 쓰는지"
+    en:
+      name: Analysis Functions
+      when: "When a question needs p-values, regression, the probability of a 0/1 outcome, clustering, survival or a time-series forecast, so the system's analysis functions (distribution functions, logistic, linear and Cox fits, k-means) must be called from SQL — where they run, how to call them and how to use their results"
+    agentTypes: [NL2SQL, ORCHESTRATOR]
+    file: skills/analysis_functions.md
+  - name: Federation Query
+    when: "필요한 테이블이 GetTableSchema 응답에서 묶음 둘 이상에 걸쳐 한 문장에 함께 넣을 수 없을 때 — 묶음마다 자기 방언으로 조회해 load 로 보관하고, 보관 표끼리 DuckDB 문법으로 합친다"
+    en:
+      name: Federation Query
+      when: "When the needed tables span two or more groups in the GetTableSchema response and cannot go into one statement together — query each group in its own dialect, store the results with load, and combine the stored tables in DuckDB syntax"
+    agentTypes: [NL2SQL, ORCHESTRATOR]
+    file: skills/federation_query.md
+  - name: Document Search
+    when: "질문의 근거가 고객 DB 의 산문(상담 기록·규정·회의록·의견서 같은 문서)에 있어 이름과 설명으로 문서를 찾고 본문을 읽어야 할 때 — DOCUMENT_SEARCH 로 후보를 찾고 DOCUMENT_READ 로 읽는다"
+    en:
+      name: Document Search
+      when: "When the grounds for a question are in prose in the customer DB (documents such as consultation records, regulations, meeting minutes, opinions), so Documents must be found by name and description and their bodies read — find candidates with DOCUMENT_SEARCH and read them with DOCUMENT_READ"
+    agentTypes: [NL2SQL]
+    file: skills/document_search.md
+  - name: Eval
+    when: "운영자가 이 Universe 의 Eval Case 로 agent 를 시험하자고 할 때 — Eval Run 을 열어 케이스마다 새 맥락에서 질문에 답하게 하고, 답할 SQL 을 내어 서버의 판정을 받고, 이전 run 과 견주어 한 번에 한 가지씩 고친다. 정답률·회귀·held-out·잡음·비용을 묻는 것도 여기다"
+    en:
+      name: Eval
+      when: "When the operator asks to test an agent on this Universe's Eval Cases — open an Eval Run, have each question answered in a fresh context, submit the SQL each answer would use for the server's verdict, compare with the previous run and improve one change at a time. Questions about the success rate, regressions, held-out cases, noise or cost belong here too"
+    agentTypes: []
+    mcpOnly: evalTools
+    file: skills/eval.md

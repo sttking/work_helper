@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 자기 PC 에서 연 자리의 서버 사본 — 앱이 알린 것이고, 어느 자리인지는 없다. grant_id 는 앱이 지은 id, session_id 가 비면 계속 허용이다.
+        end_reason 은 withdrawn(대화에서 거뒀다)·app(앱이 끝났다고 알렸다)이다. 끝난 줄은 다시 서지 않는다.
+    -->
+    <changeSet id="v1.2.11-create-quring-pc-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_pc_grant"/></not>
+        </preConditions>
+        <createTable tableName="quring_pc_grant">
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="grant_id" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)"/>
+            <column name="changes" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="device" type="${quring.human.varchar}(128)"/>
+            <column name="given_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="end_reason" type="VARCHAR(32)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="v1.2.11-pk-quring-pc-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_pc_grant"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_pc_grant" columnNames="user_id, grant_id" constraintName="pk_quring_pc_grant"/>
+    </changeSet>
+</databaseChangeLog>

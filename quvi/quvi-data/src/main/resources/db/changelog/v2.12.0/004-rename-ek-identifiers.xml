@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        표와 컬럼을 개명했으니 그 위의 식별자도 {접두}_{테이블명}_{컬럼} 으로 다시 짓는다. 이름이
+        유도 가능해야 다음 정비자가 인덱스 하나를 보고 무엇에 걸린 것인지 알 수 있다.
+        (idx_ek_digest_edit_digest 처럼 사람이 요약해 지은 옛 이름들도 여기서 함께 갚는다.)
+
+        PK 는 drop+add 가 아니라 RENAME CONSTRAINT 다 — drop 하면 그 PK 를 가리키는 FK 가 함께
+        무너져 with-fk 배포에서만 실패한다. MySQL 은 PK 이름이 항상 PRIMARY 로 고정이라 대상이 아니다.
+
+        FK 는 drop+add 한 묶음을 하나의 changeset 에 둔다. 둘로 가르면 no-fk 배포에서 drop 만 돌고
+        add 가 안 돌아 제약이 조용히 사라진다. 새 FK 는 규약대로 NO ACTION 이며 context="with-fk" 다.
+
+        인덱스와 UNIQUE 는 drop+create 로 옮긴다 — 이름 변경 구문이 방언마다 갈리는 데 반해 이쪽은
+        liquibase 기본 change 라 벤더 중립이고, 이 표들은 재생성 비용이 문제 되는 크기가 아니다.
+    -->
+
+    <!-- PK 이름 -->
+
+    <changeSet id="v2.12.0-rename-pk-origin" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_origin" tableName="quvi_origin"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_origin RENAME CONSTRAINT pk_quvi_ek_origin TO pk_quvi_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-clip" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_knowledge_unit" tableName="quvi_clip"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_clip RENAME CONSTRAINT pk_quvi_ek_knowledge_unit TO pk_quvi_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_digest" tableName="quvi_note"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note RENAME CONSTRAINT pk_quvi_ek_digest TO pk_quvi_note</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-clip" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_digest_knowledge_unit" tableName="quvi_note_clip"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_clip RENAME CONSTRAINT pk_quvi_ek_digest_knowledge_unit TO pk_quvi_note_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-edit" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_digest_edit" tableName="quvi_note_edit"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_edit RENAME CONSTRAINT pk_quvi_ek_digest_edit TO pk_quvi_note_edit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-review" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_review" tableName="quvi_note_review"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_review RENAME CONSTRAINT pk_quvi_ek_review TO pk_quvi_note_review</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-commit" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_commit" tableName="quvi_note_commit"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_commit RENAME CONSTRAINT pk_quvi_ek_commit TO pk_quvi_note_commit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-commit-entry" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_commit_entry" tableName="quvi_note_commit_entry"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_commit_entry RENAME CONSTRAINT pk_quvi_ek_commit_entry TO pk_quvi_note_commit_entry</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-generation" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_generation" tableName="quvi_note_generation"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_generation RENAME CONSTRAINT pk_quvi_ek_generation TO pk_quvi_note_generation</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-note-scheduler-lock" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_assayer_lock" tableName="quvi_note_scheduler_lock"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_note_scheduler_lock RENAME CONSTRAINT pk_quvi_ek_assayer_lock TO pk_quvi_note_scheduler_lock</sql>
+    </changeSet>
+
+    <!-- UNIQUE 제약 -->
+
+    <changeSet id="v2.12.0-rename-uq-origin-universe-id-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_origin" constraintName="uq_quvi_ek_origin_universe_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_origin" constraintName="uq_quvi_ek_origin_universe_id_name"/>
+        <addUniqueConstraint tableName="quvi_origin" columnNames="universe_id, name" constraintName="uq_quvi_origin_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_origin" constraintName="uq_quvi_origin_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-uq-clip-universe-id-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_clip" constraintName="uq_quvi_ek_knowledge_unit_universe_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_clip" constraintName="uq_quvi_ek_knowledge_unit_universe_id_name"/>
+        <addUniqueConstraint tableName="quvi_clip" columnNames="universe_id, name" constraintName="uq_quvi_clip_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_clip" constraintName="uq_quvi_clip_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-uq-note-universe-id-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_note" constraintName="uq_quvi_ek_digest_universe_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_note" constraintName="uq_quvi_ek_digest_universe_id_name"/>
+        <addUniqueConstraint tableName="quvi_note" columnNames="universe_id, name" constraintName="uq_quvi_note_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_note" constraintName="uq_quvi_note_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-uq-note-clip-note-id-clip-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_note_clip" constraintName="uq_quvi_ek_digest_knowledge_unit_digest_id_knowledge_unit_id"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_note_clip" constraintName="uq_quvi_ek_digest_knowledge_unit_digest_id_knowledge_unit_id"/>
+        <addUniqueConstraint tableName="quvi_note_clip" columnNames="note_id, clip_id" constraintName="uq_quvi_note_clip_note_id_clip_id"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_note_clip" constraintName="uq_quvi_note_clip_note_id_clip_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-uq-note-scheduler-lock-lock-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_note_scheduler_lock" constraintName="uk_quvi_ek_scheduler_lock_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_note_scheduler_lock" constraintName="uk_quvi_ek_scheduler_lock_name"/>
+        <addUniqueConstraint tableName="quvi_note_scheduler_lock" columnNames="lock_name" constraintName="uq_quvi_note_scheduler_lock_lock_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_note_scheduler_lock" constraintName="uq_quvi_note_scheduler_lock_lock_name"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        FK 는 먼저 전부 떼고, 인덱스를 옮긴 다음 새 이름으로 다시 건다. 한 changeset 에 묶지 않는
+        이유: H2·MySQL 에서 FK 는 backing 인덱스를 소유하므로, FK 가 걸린 채로 그 인덱스를 drop 하면
+        "index belongs to constraint" 로 막힌다. 셋 다 context="with-fk" 라 no-fk 배포에서는 통째로
+        건너뛰고, 그 배포에는 애초에 뗄 FK 도 없다.
+    -->
+
+    <changeSet id="v2.12.0-drop-fk-clip-origin-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_clip" foreignKeyName="fk_quvi_ek_knowledge_unit_origin_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_clip" constraintName="fk_quvi_ek_knowledge_unit_origin_id"/>
+        <!-- 옛 이름을 되돌리는 rollback 을 두지 않는다 — 규약을 벗어난 이름이라
+             IdentifierNamingConventionTest 가 막는다. 이 묶음의 후퇴는 수작업이다. -->
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-fk-note-clip-note-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_note_clip" foreignKeyName="fk_quvi_ek_digest_knowledge_unit_digest_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_note_clip" constraintName="fk_quvi_ek_digest_knowledge_unit_digest_id"/>
+        <!-- 옛 이름을 되돌리는 rollback 을 두지 않는다 — 규약을 벗어난 이름이라
+             IdentifierNamingConventionTest 가 막는다. 이 묶음의 후퇴는 수작업이다. -->
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-fk-note-clip-clip-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_note_clip" foreignKeyName="fk_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_note_clip" constraintName="fk_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/>
+        <!-- 옛 이름을 되돌리는 rollback 을 두지 않는다 — 규약을 벗어난 이름이라
+             IdentifierNamingConventionTest 가 막는다. 이 묶음의 후퇴는 수작업이다. -->
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-fk-note-commit-entry-commit-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_note_commit_entry" foreignKeyName="fk_ek_commit_entry_commit"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_note_commit_entry" constraintName="fk_ek_commit_entry_commit"/>
+        <!-- 옛 이름을 되돌리는 rollback 을 두지 않는다 — 규약을 벗어난 이름이라
+             IdentifierNamingConventionTest 가 막는다. 이 묶음의 후퇴는 수작업이다. -->
+        <rollback><empty/></rollback>
+    </changeSet>
+    <changeSet id="v2.12.0-drop-fk-note-review-note-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_note_review" foreignKeyName="fk_ek_review_digest"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_note_review" constraintName="fk_ek_review_digest"/>
+        <!-- 옛 이름을 되돌리는 rollback 을 두지 않는다 — 규약을 벗어난 이름이라
+             IdentifierNamingConventionTest 가 막는다. 이 묶음의 후퇴는 수작업이다. -->
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- 인덱스 -->
+
+    <changeSet id="v2.12.0-rename-idx-clip-origin-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_knowledge_unit_origin_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_clip" indexName="idx_quvi_ek_knowledge_unit_origin_id"/>
+        <createIndex tableName="quvi_clip" indexName="idx_quvi_clip_origin_id">
+            <column name="origin_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_clip" indexName="idx_quvi_clip_origin_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-clip-clip-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_clip" indexName="idx_quvi_ek_digest_knowledge_unit_knowledge_unit_id"/>
+        <createIndex tableName="quvi_note_clip" indexName="idx_quvi_note_clip_clip_id">
+            <column name="clip_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_clip" indexName="idx_quvi_note_clip_clip_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-edit-note-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_ek_digest_edit_digest"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_edit" indexName="idx_ek_digest_edit_digest"/>
+        <createIndex tableName="quvi_note_edit" indexName="idx_quvi_note_edit_note_id">
+            <column name="note_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_edit" indexName="idx_quvi_note_edit_note_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-edit-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_digest_edit_universe_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_edit" indexName="idx_quvi_ek_digest_edit_universe_id"/>
+        <createIndex tableName="quvi_note_edit" indexName="idx_quvi_note_edit_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_edit" indexName="idx_quvi_note_edit_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-review-universe-id-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_review_universe_id_status"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_review" indexName="idx_quvi_ek_review_universe_id_status"/>
+        <createIndex tableName="quvi_note_review" indexName="idx_quvi_note_review_universe_id_status">
+            <column name="universe_id"/>
+            <column name="status"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_review" indexName="idx_quvi_note_review_universe_id_status"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-commit-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_commit_universe_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_commit" indexName="idx_quvi_ek_commit_universe_id"/>
+        <createIndex tableName="quvi_note_commit" indexName="idx_quvi_note_commit_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_commit" indexName="idx_quvi_note_commit_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-commit-entry-commit-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_ek_commit_entry_commit"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_commit_entry" indexName="idx_ek_commit_entry_commit"/>
+        <createIndex tableName="quvi_note_commit_entry" indexName="idx_quvi_note_commit_entry_commit_id">
+            <column name="commit_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_commit_entry" indexName="idx_quvi_note_commit_entry_commit_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-note-commit-entry-content-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_ek_commit_entry_hash"/>
+        </preConditions>
+        <dropIndex tableName="quvi_note_commit_entry" indexName="idx_ek_commit_entry_hash"/>
+        <createIndex tableName="quvi_note_commit_entry" indexName="idx_quvi_note_commit_entry_content_hash">
+            <column name="content_hash"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_note_commit_entry" indexName="idx_quvi_note_commit_entry_content_hash"/>
+        </rollback>
+    </changeSet>
+
+    <!-- FK 를 새 이름으로 다시 건다 — 규약대로 NO ACTION, context="with-fk" -->
+
+    <changeSet id="v2.12.0-add-fk-clip-origin-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_clip" foreignKeyName="fk_quvi_clip_origin_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_clip" baseColumnNames="origin_id"
+                                 referencedTableName="quvi_origin" referencedColumnNames="origin_id"
+                                 constraintName="fk_quvi_clip_origin_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_clip" constraintName="fk_quvi_clip_origin_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-add-fk-note-clip-note-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_note_clip" foreignKeyName="fk_quvi_note_clip_note_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_note_clip" baseColumnNames="note_id"
+                                 referencedTableName="quvi_note" referencedColumnNames="note_id"
+                                 constraintName="fk_quvi_note_clip_note_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_note_clip" constraintName="fk_quvi_note_clip_note_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-add-fk-note-clip-clip-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_note_clip" foreignKeyName="fk_quvi_note_clip_clip_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_note_clip" baseColumnNames="clip_id"
+                                 referencedTableName="quvi_clip" referencedColumnNames="clip_id"
+                                 constraintName="fk_quvi_note_clip_clip_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_note_clip" constraintName="fk_quvi_note_clip_clip_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-add-fk-note-commit-entry-commit-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_note_commit_entry" foreignKeyName="fk_quvi_note_commit_entry_commit_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_note_commit_entry" baseColumnNames="commit_id"
+                                 referencedTableName="quvi_note_commit" referencedColumnNames="id"
+                                 constraintName="fk_quvi_note_commit_entry_commit_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_note_commit_entry" constraintName="fk_quvi_note_commit_entry_commit_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-add-fk-note-review-note-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_note_review" foreignKeyName="fk_quvi_note_review_note_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_note_review" baseColumnNames="note_id"
+                                 referencedTableName="quvi_note" referencedColumnNames="note_id"
+                                 constraintName="fk_quvi_note_review_note_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_note_review" constraintName="fk_quvi_note_review_note_id"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        H2 는 시퀀스를 rename 하지 못해 002 에서 drop+create 했다. 그러면 id 컬럼의 DEFAULT 가
+        없어진 옛 시퀀스를 가리킨 채 문자열로 남아, id 를 생략한 INSERT 가 "sequence not found" 로
+        죽는다. 런타임은 Hibernate 가 늘 id 를 실어 보내 안 걸리지만, 마이그레이션·테스트 fixture 는
+        DEFAULT 에 기댄다. 여기서 새 이름으로 다시 맨다.
+
+        PostgreSQL·Oracle 은 ALTER SEQUENCE ... RENAME 이 참조를 따라가므로 대상이 아니다.
+    -->
+
+    <changeSet id="v2.12.0-repoint-default-origin" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_origin"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_origin" columnName="origin_id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-clip" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_clip"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_clip" columnName="clip_id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note" columnName="note_id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note-clip" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note_clip"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note_clip" columnName="id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note-edit" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note_edit"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note_edit" columnName="id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note_edit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note-review" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note_review"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note_review" columnName="review_id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note_review"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note-commit" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note_commit"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note_commit" columnName="id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note_commit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-note-commit-entry" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_note_commit_entry"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_note_commit_entry" columnName="id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_note_commit_entry"/>
+    </changeSet>
+
+</databaseChangeLog>

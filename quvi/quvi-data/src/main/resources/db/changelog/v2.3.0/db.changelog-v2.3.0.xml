@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- graph→SL rename 잔재인 vestigial quvi_semantic_element.is_custom 컬럼 정리 -->
+    <include file="db/changelog/v2.3.0/001-drop-is-custom-from-semantic-element.xml"/>
+
+</databaseChangeLog>

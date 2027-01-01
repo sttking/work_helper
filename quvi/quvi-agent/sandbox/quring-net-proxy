@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+"""quring-net-proxy — the sandbox's local proxy for the network through the person's PC (docs/spec/sandbox.md SBX-I14).
+
+It listens on 127.0.0.1 and is named in HTTPS_PROXY/HTTP_PROXY of the container. A connection to an address that is not public goes to
+the server over a WebSocket (QUVI_NET_RELAY_URL, the conversation's QUVI_NET_TOKEN), which opens it from the person's PC; every other
+connection leaves the sandbox directly, as it would without the proxy. In an orchestrator's container the model provider is met
+through a proxy of its own: a connection is offered to that proxy first, and what it does not carry goes the way it would in any other
+sandbox - whether it gets out is the wall's to say, not this proxy's. A name is sent to the PC as a name — the PC resolves it. TLS stays
+between the client and the address: this sees CONNECT's bytes, not their meaning. Only the Python standard library is used.
+
+Settings, from the environment:
+  QUVI_NET_RELAY_URL   ws://host:port of the server's door (no path). Empty: nothing goes to the PC.
+  QUVI_NET_TOKEN       the conversation's token.
+  QUVI_NET_DIRECT      comma-separated host names that always go directly (the package mirror, the door itself, the GitHub relay).
+  QUVI_NET_UPSTREAM    http://host:port of the model provider's proxy, asked before going out directly. Empty: there is none.
+  QUVI_NET_PROXY_PORT  where to listen (default 18480).
+"""
+import asyncio
+import base64
+import ipaddress
+import os
+import socket
+import ssl
+import struct
+import sys
+import urllib.parse
+
+LISTEN_HOST = "127.0.0.1"
+HEAD_MAX = 64 * 1024
+CHUNK = 64 * 1024
+PRIVATE_V4 = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10")]
+PRIVATE_V6 = ipaddress.ip_network("fc00::/7")
+HOP = {"proxy-connection", "proxy-authorization", "connection", "keep-alive"}
+
+
+def classify(text):
+    """An IP address -> 'private' (what goes through the PC), 'local' (never), 'public' (directly), or None when it is not one."""
+    try:
+        ip = ipaddress.ip_address(text.split("%")[0].strip("[]"))
+    except ValueError:
+        return None
+    if ip.version == 6 and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    if ip.is_loopback or ip.is_link_local or ip.is_unspecified or (ip.version == 4 and ip.packed[0] == 0):
+        return "local"
+    if ip.version == 4:
+        return "private" if any(ip in n for n in PRIVATE_V4) else "public"
+    return "private" if ip in PRIVATE_V6 else "public"
+
+
+def listed(host, names):
+    h = host.lower().rstrip(".")
+    return any(h == n or h.endswith("." + n) for n in names)
+
+
+def decide(host, relay, direct, resolve=None, upstream=""):
+    """'pc', 'direct' or 'upstream' for one connection.
+
+    Behind an upstream a name is not looked up first: the provider's names are the upstream's to resolve, and a wall that answers no
+    lookup would hold every connection to it. It is offered to the upstream, and judged here (without one) when that refuses it.
+    """
+    out = "upstream" if upstream else "direct"
+    h = host.strip("[]").lower().rstrip(".")
+    if listed(h, direct):
+        return "direct"
+    if not relay:
+        return out
+    kind = classify(h)
+    if kind is not None:
+        return {"private": "pc", "local": "direct"}.get(kind, out)
+    if upstream:
+        return "upstream"
+    try:
+        infos = (resolve or (lambda n: [a[4][0] for a in socket.getaddrinfo(n, None)]))(h)
+    except OSError:
+        infos = []
+    kinds = [classify(a) for a in infos]
+    if not kinds:
+        return "pc"  # a name only the PC's network knows
+    return "pc" if all(k == "private" for k in kinds) else "direct"
+
+
+def parse_authority(text, default_port=None):
+    s = text.strip()
+    if s.startswith("["):
+        end = s.find("]")
+        if end < 0:
+            return None
+        host, rest = s[1:end], s[end + 1:]
+        port = default_port if rest == "" else (rest[1:] if rest.startswith(":") else None)
+    else:
+        if s.count(":") > 1:
+            return None
+        host, _, port = s.partition(":")
+        port = port or default_port
+    if not host or port is None or not str(port).isdigit() or not 1 <= int(port) <= 65535:
+        return None
+    return host.lower(), int(port)
+
+
+# ---- a small WebSocket client: binary frames only ----
+
+class Closed(Exception):
+    def __init__(self, code, reason):
+        super().__init__(reason)
+        self.code, self.reason = code, reason
+
+
+def encode_frame(opcode, payload):
+    head = bytes([0x80 | opcode])
+    n = len(payload)
+    mask = os.urandom(4)
+    if n < 126:
+        head += bytes([0x80 | n])
+    elif n < 65536:
+        head += bytes([0x80 | 126]) + struct.pack(">H", n)
+    else:
+        head += bytes([0x80 | 127]) + struct.pack(">Q", n)
+    return head + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+
+
+async def read_frame(reader):
+    """(fin, opcode, payload) of one frame from the server (unmasked)."""
+    b0, b1 = await reader.readexactly(2)
+    n = b1 & 0x7F
+    if n == 126:
+        n = struct.unpack(">H", await reader.readexactly(2))[0]
+    elif n == 127:
+        n = struct.unpack(">Q", await reader.readexactly(8))[0]
+    mask = await reader.readexactly(4) if b1 & 0x80 else None
+    payload = await reader.readexactly(n)
+    if mask:
+        payload = bytes(b ^ mask[i % 4] for i, b in enumerate(payload))
+    return bool(b0 & 0x80), b0 & 0x0F, payload
+
+
+async def open_ws(relay, token, host, port):
+    """The upgraded (reader, writer), or raises Refused(status, line)."""
+    u = urllib.parse.urlparse(relay)
+    tls = ssl.create_default_context() if u.scheme == "wss" else None
+    rport = u.port or (443 if tls else 80)
+    reader, writer = await asyncio.open_connection(u.hostname, rport, ssl=tls)
+    key = base64.b64encode(os.urandom(16)).decode()
+    query = urllib.parse.urlencode({"host": host, "port": port})
+    writer.write((f"GET /net-relay?{query} HTTP/1.1\r\nHost: {u.hostname}:{rport}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                  f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer {token}\r\n\r\n").encode())
+    await writer.drain()
+    head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 30)
+    lines = head.decode("latin-1").split("\r\n")
+    status = int(lines[0].split()[1])
+    if status != 101:
+        length = 0
+        for line in lines[1:]:
+            if line.lower().startswith("content-length:"):
+                length = min(int(line.split(":", 1)[1]), 1024)
+        body = await reader.read(length) if length else await reader.read(1024)
+        writer.close()
+        raise Refused(status, body.decode("utf-8", "replace").strip() or "the server refused this connection")
+    return reader, writer
+
+
+async def open_upstream(upstream, host, port):
+    """A tunnel to host:port through the upstream proxy: (reader, writer), or raises Refused(status, line)."""
+    u = urllib.parse.urlparse(upstream)
+    reader, writer = await asyncio.wait_for(asyncio.open_connection(u.hostname, u.port or 80), 30)
+    at = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    try:
+        writer.write(f"CONNECT {at} HTTP/1.1\r\nHost: {at}\r\n\r\n".encode())
+        await writer.drain()
+        head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 30)
+        status = int(head.split(b" ", 2)[1])
+    except (OSError, ValueError, IndexError, asyncio.TimeoutError, asyncio.IncompleteReadError, asyncio.LimitOverrunError) as e:
+        writer.close()
+        raise Refused(502, f"the proxy did not answer for {host}:{port}: {e}")
+    if not 200 <= status < 300:
+        writer.close()
+        raise Refused(status, f"the proxy does not let {host}:{port} out")
+    return reader, writer
+
+
+class Refused(Exception):
+    def __init__(self, status, line):
+        super().__init__(line)
+        self.status, self.line = status, line
+
+
+# ---- one client connection ----
+
+async def pipe(src, dst):
+    try:
+        while True:
+            data = await src.read(CHUNK)
+            if not data:
+                break
+            dst.write(data)
+            await dst.drain()
+    except (ConnectionError, asyncio.IncompleteReadError, OSError):
+        pass
+    finally:
+        try:
+            dst.close()
+        except OSError:
+            pass
+
+
+async def through_pc(creader, cwriter, relay, token, host, port, first=b""):
+    try:
+        wreader, wwriter = await open_ws(relay, token, host, port)
+    except Refused as e:
+        return e
+    if first:
+        wwriter.write(encode_frame(0x2, first))
+
+    async def up():
+        try:
+            while True:
+                data = await creader.read(CHUNK)
+                if not data:
+                    break
+                wwriter.write(encode_frame(0x2, data))
+                await wwriter.drain()
+        except (ConnectionError, OSError):
+            pass
+        finally:
+            try:
+                wwriter.write(encode_frame(0x8, struct.pack(">H", 1000)))
+                await wwriter.drain()
+            except (ConnectionError, OSError):
+                pass
+
+    async def down():
+        try:
+            while True:
+                fin, op, payload = await read_frame(wreader)
+                if op in (0x0, 0x2):
+                    cwriter.write(payload)
+                    await cwriter.drain()
+                elif op == 0x9:
+                    wwriter.write(encode_frame(0xA, payload))
+                elif op == 0x8:
+                    code = struct.unpack(">H", payload[:2])[0] if len(payload) >= 2 else 1005
+                    if code == 1008:
+                        print("net-proxy: refused:", payload[2:].decode("utf-8", "replace"), file=sys.stderr, flush=True)
+                    break
+        except (asyncio.IncompleteReadError, ConnectionError, OSError):
+            pass
+        finally:
+            try:
+                cwriter.close()
+            except OSError:
+                pass
+
+    await asyncio.gather(up(), down())
+    wwriter.close()
+    return None
+
+
+def refusal(status, line):
+    body = (line.replace("\r", " ").replace("\n", " ") + "\n").encode()
+    reason = {400: "Bad Request", 401: "Unauthorized", 403: "Forbidden"}.get(status, "Bad Gateway")
+    return f"HTTP/1.1 {status if status in (400, 401, 403) else 502} {reason}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode() + body
+
+
+def parse_head(text):
+    lines = text.split("\r\n")
+    parts = lines[0].split(" ")
+    if len(parts) != 3 or not parts[2].startswith("HTTP/1."):
+        return None
+    headers = []
+    for line in lines[1:]:
+        if line == "":
+            continue
+        if ":" not in line:
+            return None
+        k, _, v = line.partition(":")
+        headers.append((k.strip(), v.strip()))
+    return parts[0], parts[1], parts[2], headers
+
+
+async def handle(creader, cwriter, relay, token, direct, upstream=""):
+    try:
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = await asyncio.wait_for(creader.read(CHUNK), 30)
+            if not chunk:
+                return
+            buf += chunk
+            if len(buf) > HEAD_MAX:
+                cwriter.write(refusal(400, "the request head is too large"))
+                return
+        head_bytes, _, rest = buf.partition(b"\r\n\r\n")
+        head = parse_head(head_bytes.decode("latin-1"))
+        if head is None:
+            cwriter.write(refusal(400, "this is not an HTTP proxy request"))
+            return
+        method, target, version, headers = head
+        if method == "CONNECT":
+            dest = parse_authority(target)
+            first = rest
+            plain = None
+        else:
+            u = urllib.parse.urlsplit(target)
+            if u.scheme != "http" or not u.hostname:
+                cwriter.write(refusal(400, "only absolute http:// addresses and CONNECT are proxied"))
+                return
+            dest = parse_authority(f"{u.hostname}:{u.port or 80}")
+            path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+            kept = "".join(f"{k}: {v}\r\n" for k, v in headers if k.lower() not in HOP)
+            plain = f"{method} {path} {version}\r\n{kept}Connection: close\r\n\r\n".encode() + rest
+            first = plain
+        if dest is None:
+            cwriter.write(refusal(400, "the address (host and port) cannot be read"))
+            return
+        host, port = dest
+        loop = asyncio.get_running_loop()
+        way = await loop.run_in_executor(None, decide, host, relay, direct, None, upstream)
+        opened = None
+        if way == "upstream":
+            try:
+                opened = await open_upstream(upstream, host, port)
+            except (OSError, asyncio.TimeoutError, Refused):
+                way = await loop.run_in_executor(None, decide, host, relay, direct)
+        if way == "direct":
+            try:
+                opened = await asyncio.wait_for(asyncio.open_connection(host, port), 30)
+            except (OSError, asyncio.TimeoutError) as e:
+                cwriter.write(refusal(502, f"could not connect to {host}:{port}: {e or 'no answer'}"))
+                return
+        if opened is not None:
+            rreader, rwriter = opened
+            if plain is None:
+                cwriter.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                if rest:
+                    rwriter.write(rest)
+            else:
+                rwriter.write(plain)
+            await asyncio.gather(pipe(creader, rwriter), pipe(rreader, cwriter))
+            return
+        if plain is None:
+            cwriter.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+        refused = await through_pc(creader, cwriter, relay, token, host, port, first)
+        if refused is not None:
+            if plain is None:
+                # A tunnel already said 200; the reason is for the log, and the client sees the connection end.
+                print(f"net-proxy: {host}:{port} refused ({refused.status}): {refused.line}", file=sys.stderr, flush=True)
+            else:
+                cwriter.write(refusal(refused.status, refused.line))
+    except (ConnectionError, asyncio.IncompleteReadError, asyncio.TimeoutError, OSError):
+        pass
+    finally:
+        try:
+            cwriter.close()
+        except OSError:
+            pass
+
+
+async def main():
+    relay = os.environ.get("QUVI_NET_RELAY_URL", "").strip()
+    token = os.environ.get("QUVI_NET_TOKEN", "").strip()
+    direct = [h.strip().lower() for h in os.environ.get("QUVI_NET_DIRECT", "").split(",") if h.strip()]
+    upstream = os.environ.get("QUVI_NET_UPSTREAM", "").strip()
+    port = int(os.environ.get("QUVI_NET_PROXY_PORT", "18480"))
+    if relay and urllib.parse.urlparse(relay).hostname:
+        direct.append(urllib.parse.urlparse(relay).hostname.lower())  # the door itself is never sent through itself
+    server = await asyncio.start_server(lambda r, w: handle(r, w, relay if token else "", token, direct, upstream), LISTEN_HOST, port)
+    async with server:
+        await server.serve_forever()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

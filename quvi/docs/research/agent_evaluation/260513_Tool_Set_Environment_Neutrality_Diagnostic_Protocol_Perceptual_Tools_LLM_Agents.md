@@ -1,0 +1,12 @@
+# Tool-Set Environment Neutrality: A Diagnostic Protocol for Evaluating Perceptual Tools in LLM Agents
+
+**Source** Anonymous preprint · 2026-05-13 · [original]((not) · Anonymous Submission provided — anonymous submission)
+**Difficulty** L4 · **Verdict** CORE
+- **Local source**: ⚠️ `tsen_revised_render.pdf` — **no longer present.** Absent from the repo, from `git log --all` (never committed), and from every parent directory. No public version exists as of 2026-08-01.
+> ⚠️ **Durability warning — this is the archive's highest-stakes unverifiable document.** It is the only entry whose subject *is QUVI itself*, and it is the sole cited basis for two live product claims: that `convertSmqToSql` is **fully substitutable**, and that "**the product moat is the semantic model registry, not the SMQ-to-SQL translator**" (attributed to §7.3). Every number below — the 667 instances, the TSEN indices, the 5-condition design, the three §9 limitations — is now **unauditable**. Two consequences follow. **(a)** Do not cite this document as evidence in a product or roadmap decision until the PDF is recovered; treat its claims as *recorded assertions*, not verified findings. **(b)** Recovering the artifact is the fix — it is an internal paper, so a copy should exist with its authors. Until then this entry is a candidate for a durability note rather than for `rm`: the content is too consequential to discard, and too unverified to rely on.
+
+## Abstract
+
+Existing LLM agent tool evaluation relies on ablation — removing one tool, measuring the performance drop, and attributing it to that tool's contribution. This paper formalizes the failure mode where this assumption breaks. **When a tool doubles as the agent's perceptual channel**, removing it changes the task's informational structure itself, so attribution becomes confounded. This paper defines this phenomenon as **Tool-Set Environment Neutrality (TSEN)** and proposes a full(A) / substitution(B) / ablation(C) 3-condition diagnostic + 2×2 matrix. Applying the Semantic Model Query (SMQ) agent to 667 Spider 2.0-Snow + Spider 2.0-Lite tasks, the central perceptual tool `convertSmqToSql` falls in the **fully-substitutable** regime — TSEN(A,B) ≥ 0.94 at every tier, TSEN(A,B2) ≥ 0.98, and pure ablation retains ≥ 83% at every tier. Conclusion: tool necessity cannot be inferred from ablation alone and must be established with TSEN-aware evaluation.
+
+## Progression

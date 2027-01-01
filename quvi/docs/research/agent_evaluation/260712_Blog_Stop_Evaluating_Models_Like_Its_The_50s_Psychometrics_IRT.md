@@ -1,0 +1,18 @@
+# Stop Evaluating Models Like It's the 50s
+
+**Source** AI Engineer · 2026-07-12 · [original](https://youtu.be/EfcfUB2uprc) · Alejandro Vidal (Mindmakers) — AI Engineer — ⚠️ **removed by the uploader**; the talk is re-posted on the same channel at https://www.youtube.com/watch?v=O3FEoMYvUf8 (2026-07-13), which is the source verified against
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+- LLM evaluation is stuck in Classical Test Theory — count the right answers, weight every item equally, trust the percentage — while psychometrics spent a century building better tools.
+- Item Response Theory keeps the full model×item response matrix and estimates item difficulty and discrimination jointly with model ability, on one shared scale with error bars.
+- It therefore weights *which* items were answered, not how many: two models two raw points apart can sit nearly a full standard deviation apart in ability.
+
+## Progression
+Extends the [「Automated Benchmark Auditing for AI Agents and Large Language Models」](260525_Automated_Benchmark_Auditing_For_AI_Agents_And_Large_Language_Models.md) node on the agent-evaluation-methodology line: where that automated audit finds broken items procedurally, this talk imports a *principled* psychometric toolkit (IRT item parameters) to grade every item's quality and localize mislabeled gold answers. It is a rival/complementary camp to [「Statistically Reliable LLM-Based Ranking Evaluation via Prediction-Powered Inference」](260603_Paper_Statistically_Reliable_LLM_Based_Ranking_Evaluation_Via_Prediction_Powered_Inference.md) — both replace point-accuracy with statistically-grounded estimates that carry confidence intervals, PPI via prediction-powered inference over judge labels, this via latent-ability IRT over the response matrix. Its contamination-detection application is the general-benchmark analogue of [「SPENCE: A Syntactic Probe for Detecting Contamination in NL2SQL Benchmarks」](../nl2sql/260420_SPENCE_Syntactic_Probe_Contamination_NL2SQL_Benchmarks.md)'s NL2SQL-specific leakage probe — SPENCE probes syntax, this probes person-fit residuals. It sits beside 「Building Better AI Benchmarks: How Many Raters Are Enough (260331)」 as the measurement-rigor branch of the same line. *(Source-fidelity note, 2026-08-01: an earlier version of this paragraph credited the talk with citing **tinyBenchmarks** as the IRT-shrinking prior — it does not; the only paper it names is **Meta-Benchmark**, cited for merging benchmarks to improve each other's estimates.)*
+
+- **prev** [Automated Benchmark Auditing for AI Agents and Large Language Models](260525_Automated_Benchmark_Auditing_For_AI_Agents_And_Large_Language_Models.md) · 260525 — IRT imports a principled psychometric toolkit onto the benchmark-auditing node; audits item quality + localizes mislabeled gold vs procedural auditing
+- **prev** [Do Automated Evals Work?](260711_Blog_Do_Automated_Evals_Work.md) · 260711 — complementary half a day later: IRT grades the criteria (items) a human already wrote, where this shows a machine cannot originate them
+- **rival** [Statistically Reliable LLM-Based Ranking Evaluation via Prediction-Powered Inference](260603_Paper_Statistically_Reliable_LLM_Based_Ranking_Evaluation_Via_Prediction_Powered_Inference.md) · 260603 — both replace point-accuracy with statistically-grounded ability estimates + confidence intervals; PPI over judge labels vs latent-ability IRT over the response matrix
+- **peer** [SPENCE: A Syntactic Probe for Detecting Contamination in NL2SQL Benchmarks](../nl2sql/260420_SPENCE_Syntactic_Probe_Contamination_NL2SQL_Benchmarks.md) · 260420
+- **see also** [Evals Are Broken, Use Them Anyway](260606_Blog_Evals_Are_Broken_Use_Them_Anyway_Cline.md) · 260606

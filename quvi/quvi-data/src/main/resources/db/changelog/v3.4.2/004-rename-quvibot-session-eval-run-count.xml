@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        QuviBot session 이 센 Test Run 수 → Eval Run 수 (#10905). quvi_quvibot_session_state.test_run_count →
+        eval_run_count. NULL 을 허용하는 칸이라 MySQL 의 NOT NULL 재걸기가 없다.
+    -->
+
+    <changeSet id="v3.4.2-rename-column-quvi_quvibot_session_state-eval_run_count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_quvibot_session_state" columnName="test_run_count"/>
+        </preConditions>
+        <renameColumn tableName="quvi_quvibot_session_state" oldColumnName="test_run_count" newColumnName="eval_run_count" columnDataType="INT"/>
+    </changeSet>
+
+</databaseChangeLog>

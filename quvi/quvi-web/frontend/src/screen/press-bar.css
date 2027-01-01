@@ -1,0 +1,2 @@
+.press-bar { padding-left: 8px; }
+.press-bar .press-bar__do { display: flex; align-items: center; gap: 6px; width: auto; margin-right: 8px; padding: 0 12px; font-weight: 600; }

@@ -1,0 +1,1322 @@
+A lot of us on the team have stopped
+using plan mode because the model just
+thinks correctly. The agents and the
+models overall are much more intelligent
+than maybe even right now we're
+utilizing them. If you were to freeze
+model development right now, you'd
+probably still be figuring out new
+capability overhang for another 6 or 12
+months. Some people will look at you
+when you're making a startup and be
+like, why are you doing this? It's not
+the safe thing to do anymore. And it was
+for a long time at Silicon Valley. You
+just have to be excited about the
+expiration and uncertainty.
+Many of you uh maybe have met Dark when
+he has come back uh and spent some time
+during our like AI startup school demos
+which have been awesome but it was so
+great that we wanted to give you like a
+full hour just for conversation and Q&A
+but as I mentioned a member now alum and
+kind of one of the faces of cloud code.
+Um but let's spend a little time kind of
+bringing people up to speed on your your
+journey almost your minus one journey
+and your time at Anthropics. you joined
+a year ago and we haven't actually
+talked about this like what went into
+that decision what brought you there and
+then we'll get a into a little bit of
+what the last year has been like which
+I'm sure has been fascinating.
+>> Yeah, totally. So I ran a VCbacked
+gaming company for 5 years before
+joining SBC. Um and I had always sort of
+I was like trying to make it into an AI
+gaming company and my co-founders could
+not like would not do it. And so around
+2024, I um I like had uh decided to shut
+down the company and return funds and I
+was debating between joining like a I I
+was talking to the cursor team a lot cuz
+I'd like actually been using cursor. Uh
+but then I was like no I am going to try
+and start a new company and uh I joined
+South Park Commons and um yeah I think
+that I actually really felt that was
+like a really pivotal moment for me uh
+especially because of the the small
+groups. So um we were like in a little
+squad and in that squad I met Tom who
+now runs Goodfire and Sawyer who uh is
+like a just one of the smartest AI
+engineers I know.
+>> Fire squad.
+>> Yeah. Yeah. Yeah.
+>> So, I was just sort of going through it,
+you know, I was sort of mourning my old
+company and trying to figure out like
+what uh like could I make another
+company or like was I good at this AI
+stuff or something, you know, and
+talking to Tom who had like sort of led
+interpretability at DeepMind and sent me
+these papers and I was like, "Oh yeah,
+like I it's not that hard, you know,
+like I can start like uh you know, doing
+work here and contributing." And so I
+worked for Tom's company for about 3
+months. Yeah. Uh so after SPC I worked
+for Tom's company and then um while I
+was doing that and wrapping that up
+Sawyer text me being like dude have you
+used cloud code. Um what month?
+>> This was like March 2025 I think. Yeah.
+Um and he's like Opusport just came out.
+It's so much better than cursor. And uh
+I was like no I I I have it. But I got
+into it and I was immediately just like
+really really hooked. Um and uh I was
+like I yeah I need to like sort of join
+Anthropic and uh I like doesn't matter
+what they want me to do there I'll I'll
+do it you know I think initially I
+joined as like a what do they call it
+like a a demo designer on the design
+team and I was just like dude like if
+you think that's what I can do like sure
+you know what I mean um and then
+ultimately like very quickly found
+myself on the cloud code team. Yeah.
+>> Um I guess on that note you have sort of
+become one of the faces of cloud code.
+Uh, was that intentional, organic? I
+mean, I think you've historically like
+technical writing, but like how did that
+come about?
+>> Yeah, I mean, I I think that my like
+specific interest was sort of like
+trying to increase the like
+communication bandwidth between humans
+and agents and and so I feel that like
+the agents and this models overall are
+are much more intelligent than maybe
+even right now we're utilizing them.
+When I joined the cloud code team, one
+of the first features I introduced was
+this thing called um ask user questions.
+So like during the flow, especially
+during planning, cloud code might be
+like, hey, let's stop and like clarify
+what you're trying to do, right? And I
+think previous to this like people would
+just sort of like it was very dependent
+on the user to in detail explain what
+they want and know the unknown unknowns
+for example. And so that was like
+something where I felt has become one of
+the most popular features in cloud code.
+Really change how people interact with
+the the agent. But I also felt the more
+time I've spent on it, I actually feel
+like it's more important to educate
+humans than improve the agent UX
+sometimes. Um because as the models get
+smarter, there's just way more stuff
+that they can do. And like how do you
+build a mental model of how to prompt
+Claude is like uh really like maybe more
+valuable or like I'm better at it than
+like you know uh doing more product
+work. I'd be curious being on the inside
+and we'll get into like we we'll unpack
+you know how [snorts] to get the most
+out of Claude uh in a sec but I think a
+lot of us had this moment in February of
+this year with 4.6 six that was kind of
+this ocean moment where the model got
+significantly better and the long
+horizon reasoning was [snorts] at a
+point where you could actually see
+yourself doing like really meaningful
+big work
+internally when was that moment for you
+guys or for you personally where you're
+like obviously you you saw that in March
+of 2025 with four but was there a moment
+in between in advance of when we saw it
+publicly where it kind of hit you?
+>> Yeah, I mean this is a good question. I
+I think that yeah, for me the moment was
+Opus 4. Not that it Opus 4.5 was not
+better at doing longunning tasks, but I
+just think you could sort of see the
+progression of it. And I think I was
+actually surprised by how popular Opus
+4.5 was kind of like I I thought it was
+a jump but I I don't think I realized
+how much it like I think there are
+subtle things where like if you're good
+enough at prompting maybe the previous
+generation of models can do it but like
+then the next generation just does it
+automatically you know and so uh I think
+it it feels a lot like
+it doesn't feel to me like a single
+Eureka moment. I think it's like you
+spend time with the models all the time
+and you sort of develop these habits and
+sometimes you find things that like you
+know we've sort of like been exposed to
+for a while and then we release to the
+world and and people forget how big the
+jump can be sometimes. Yeah.
+>> So one last like quick hit intro. What
+was the first thought that came to mind
+when you heard that Karpathy was
+joining? [laughter]
+>> And when was that?
+>> I mean uh I'm excited. I don't do
+pre-training, you know, so I uh um I I
+think it's obvious obviously like a good
+signal in the sense that like Kaparthi,
+you know, cares about education a lot,
+but also is a great researcher and like
+where do you spend your time especially
+like automating pre-training? Yeah. I
+mean, like if he thinks that's the best
+place to spend his time. I think that's
+a strong signal.
+>> Yeah. I mean, I think a lot of you have
+heard like a phrase we use here, but you
+know, best founders being super talent
+greedy. And when I saw it, I was like,
+they're talent greedy. That's amazing
+and magnetic to be able to land Andre
+there. Um, that's awesome. Well, let's
+get kind of into the uh sort of a little
+more of the the technical discussion and
+something you've tweeted about, but also
+I know Claude has talked about is sort
+of like avoiding the capability overhang
+and like making sure that you're
+building sort of on the exponential.
+Let's spend a couple minutes like why
+don't you expand on that but I think
+what's most interesting maybe this
+audience especially given where you sit
+is to the extent that you can sort of
+bring forward some live examples of of
+you guys building it's very meta you
+guys are building claude to then allow
+us to use claude but like in the ways
+that you build how you actively think
+about those two concepts. Yeah. So
+capability overhang is like when we
+think the models are smarter and more
+intelligent than maybe the harness or
+the interaction with the user like
+allows them to express basically. And I
+think that uh this is probably like a
+forever problem in the models. I I think
+like if you were to freeze model
+development right now and like we'd
+probably still be like figuring out new
+capability overhang for like another
+like 6 or 12 months. You know the key
+thing to note I think is that the models
+do get smarter. They are getting smarter
+with every generation, but they get
+smarter in these like spiky
+non-intuitive ways. I think it's like a
+really exciting problem to try and
+figure out how to do it or how to how to
+like utilize that. So, for example, like
+in 2024, the common like thesis was
+like, oh, the way that models will get
+really good at coding is that our
+context windows will get really huge,
+right? There'll be like 100 million
+token context windows and like you just
+fit the entire codebase in it and then
+it just solves it, right? [snorts] But
+then you know with cloud code you're
+like oh no actually what if the models
+can build their own context right and if
+they can build their own context then
+they'll be able to solve this problem in
+a different way but if you didn't have
+that realization like you would have
+just been waiting for the 100 million
+context window right the models get
+better in these like hard to explain
+ways that are like you just have to
+grock internally so one one thing I've
+been thinking about a lot recently is
+plan mode right and so plan mode when it
+first came out was like a kind of an
+opus poor feature I'd say where you're
+like hey I need the model to think very
+clearly ahead of time about the plan and
+then execute it because like it's not
+smart enough if I just ask a question to
+do it um and now a lot of us on the team
+have stopped using plan mode because the
+model just like thinks correctly right
+um and it just like knows how to execute
+something if you give it enough detail
+um but then the problem is still like
+okay well if the model's that smart like
+why is it not perfect you know like what
+are the reasons people are not able to
+like fully utilize it. Um, and some
+examples are uh okay that there's a lot
+of ambiguity. So I I wrote a lot about
+HTML recently and a way of like trying
+to understand how how can you understand
+what they're doing more so that you can
+be sure that this is what you want,
+right? Um I think another like feature
+that we released just today is called
+workflows. And workflows are an
+interesting uh way of you know like
+addressing the capability overhang uh
+because it essentially creates a custom
+harness on the fly. An example of a
+custom harness is like deep research for
+example like uh deep research is a task
+where you need to maybe search do a
+hundred different search results right
+um and before what we do is we'd
+manually code that up and like have a
+have a harness that does it. uh now with
+workflows, Claude makes that harness on
+the fly and then executes it. And so
+it's a way of like that us utilizing
+that capability overhang where if we had
+just prompted cloud code like oh hey
+like uh spend a lot of time thinking
+about this research or like it will not
+be able to do it within its context
+window or even with sub agents but if
+you create like this custom harness on
+the fly it can right and so does
+somebody plan for that because I um opus
+4.8 I came out today and I'm a little
+bit behind so I actually don't even know
+what was released there. But if we use
+that as an example of workflows, how
+would somebody plan ahead of time in
+terms of making sure that they're
+whatever they're building, whether or
+not it's the prompts or the skills or
+the agents are going to be well
+positioned to take advantage of like the
+next leap versus then having to go back
+and sort of like rebuilding it or or
+overfitting for like what you think the
+capabilities are today.
+>> Yeah. I mean, I I think this is like
+just a really hard problem. Um, I think
+that like practically we rewrite a lot
+of the cloud code harness all the time.
+Um, and I think that like in order to
+stay on the frontier, you probably have
+to, you know, um I think that
+um I one way of thinking about it is
+like you're trying to consume end like
+outcomes, right? And so like you can
+sort of plan for the outcomes to get
+better even though you don't know
+exactly how
+>> like that process will work.
+>> Maybe we're jumping ahead because I I
+did want to touch on so early May you
+guys had a developer conference. Show of
+hands. Who was who was there? Couple
+people. Uh and there were a lot of good
+videos. Uh you guys actually do a pretty
+good job with content. Um but one of the
+key principles for at least agent design
+is sort of this like eval [snorts] for
+hill climbing. And I'd be curious how
+recursive
+uh anthropics development is where
+there's a new model you're sort of
+discovering like what are the new
+capabilities. Do you apply that
+principle to like I built this thing now
+let's switch out the model now let's
+like run a bunch of evals very quickly
+and then have it sort of recursively
+figure out how to change itself so it
+takes advantage of the new capabilities
+or let's maybe touch a little bit on
+like that concept but also this broader
+concept of like how do you just allow
+the system to continue to improve
+>> and specifically has an entropic to it
+all um I I think so I think aparthy put
+out auto research a couple months ago
+right which is like this example of a
+harness that given a goal like reduce
+the loss function is just like iterates
+until it does it and um it does like
+some weird stuff sometimes but it like
+usually like it works right um so I
+think that's the like concept of like
+okay I think the models have gotten
+better at this like verifiable result
+thing um I think recently Jared from bun
+rewrote uh bun into rust and this is
+another example of like something where
+if you just give the model a really
+intense test suite for example it can
+just like do the task uh and so yeah I
+think that like when you have like I
+think this is a new model capability I I
+think eval we don't often use them for
+new feature development you know what I
+mean so like for example for workflows
+uh we wouldn't we wouldn't like be like
+okay we have this like long horizon task
+eval uh and like let's like build the
+workflows feature and just like figure
+out if it works I I think eval are not a
+zero to one thing. Uh, and so like for
+me, a lot of startups maybe uh should
+not be making eval and and just sort of
+like be iterating fast and building
+intuition for if they're like uh if it's
+working. Is it at scale or at at the
+point where it's like there's a bunch of
+stuff that you can now ship that is like
+largely alpha and you're just
+experimenting which you wouldn't take
+the time to build a bunch of evals for
+that but like once it's baked in
+>> and you need to maintain improve that's
+probably where you invest in kind of a
+good
+>> maybe I I think that there is a
+challenge that a lot of founders run
+into in that like they build the first
+system and then they need to manage
+people to build the next system or to
+continue it and then eval become a way
+of legibility into that I don't think
+that's necessarily the same as driving a
+result. Do you know what I mean? Like I
+I think like yes like if you have an
+eval you can manage against that eval
+but I I think honestly it's kind of an
+art uh quite even quite late into the
+process I think. Yeah.
+>> Even at anthropic
+>> for some parts of it. Yeah. Yeah. One
+other concept um that I think people are
+still coming around to and it's like
+obviously this is we're literally
+talking about four points like coming
+out in February. So not a lot of time
+has elapsed but people are starting to
+think about like how do you decompose
+especially with agents themselves
+whether or not you're building them
+internally or as part of your product
+for customers. How do you get really
+smart about structuring agents and
+decomposing them? And there's been a lot
+of chatter around at what point do you
+start to break these up uh as sub aents
+and there are a lot of reasons to do
+that. Um love for you to expand a little
+bit on like the current thinking at
+Anthropic, but also maybe a couple
+examples of where you guys are building
+this stuff internally and you've sort of
+hit these moments where you either
+that was sort of like the foundation for
+that principle and then obviously
+sharing with others or where it was
+really important to do cuz I think a lot
+of us and I think we've shared we're
+building a lot of this internally at
+SBC. So we're like live having these
+debates around when is this too bloated?
+When do I sort of like refactor it? So
+it's multiple skills, multiple sub
+aents.
+>> Yeah, this is really really hard. I I
+think uh I think that the art of like
+this like harness engineering which is
+can be the harness, it can be skills, it
+can be how you prompt um is like a
+really rare skill right now and that
+like it's hard to know if you're even
+good at it or not sometimes, you know,
+because
+>> is it still like is there still is this
+still mostly human taste even with
+anthropic? Are you starting to do a lot
+of this recursively where you would try
+to imbue meta agents to help kind of get
+everybody to do this properly.
+>> Yeah. Well, so I mean anthropic is not
+like a single like you know uh
+monolithic entity and so everyone has
+different opinions, right? And I think
+that this like
+>> self-recursive like harness thing is
+some people are into it. I think other
+people are not. You know what I mean?
+And I think that like uh it's uh
+>> the cloud code team.
+>> Uh it's a mix. Okay.
+>> Yeah. Yeah. Yeah. I I think we try and
+see what works. But I think like
+something like workflows for example,
+which I think is huge and uh I think I'm
+excited for everyone to try it out, is
+definitely something where we saw it
+internally just do really well and we're
+like, "Oh this is just sick." Um
+and uh it did help drive some results
+like the rust rewrite. But um yeah, also
+we like you know we're we use the models
+every day and and it was better. So,
+yeah,
+>> switching gears a little bit, and by the
+way, uh, as I mentioned, if you have a
+burning question already, just raise
+your hand and we'll kind of get you in
+and I'll continue to ask. Um, I see
+Jason there, so we'll have you queue up.
+One quick one while Richard listening to
+that is like when you came to startup
+school, um, you shared some of your
+favorite prompts, like they were kind of
+meta prompts, right? The the types of
+things that you can ask the model to
+make you better at your building. Uh,
+can you share some of those again cuz I
+thought it was helpful. or some of the
+the new ones. Uh, and I forget
+specifically this the specific one you
+shared at startup school, but I I I I
+love that line of thinking of just like
+what are the meta prompts that that are
+useful.
+>> Yeah. I I'm trying to work on a post
+about this as well. I I think that like
+>> follow Tar on Twitter. He's already what
+you like 250,000 followers now. It's a
+big deal.
+>> Yeah. Yeah. Um, I I think that like the
+way I think about it is okay, when you
+have a task, you have like known knowns,
+like like you know you want this and but
+like maybe is it in the prompt or not?
+Like did you write it down, you know?
+Then you have unknown uh knowns, you
+know? So you're like uh you
+you think you want it, but like you
+don't know it until you see it, you know
+what I mean? And then you have like
+unknown unknowns where you just like
+don't know that this is possible, you
+know?
+um and you like don't understand the
+system well enough or something, right?
+And then you have like known unknowns
+where you're like, "Oh, I I don't know
+how this works, you know, but I would
+like to figure it out, right?" And and
+so I I think for every problem,
+analyzing it along those dimensions uh
+helps me pull out like, okay, this is
+how I should prompt the model, right?
+And so for example like if I'm just
+being lazy about prompting uh sometimes
+what I like to ask a model is like hey
+like uh interview me about this problem
+you know so like here is my idea um let
+me like uh interview me uh using the ask
+user question tool and then I'll answer.
+So like uh that's one example uh is
+sometimes if it's like okay I'm working
+on a design and I know what I I'll I'll
+know it when I see it you know I'll ask
+it to like do a bunch of explorations
+and so I'll be like okay um explore this
+design and make a bunch of mockups in
+HTML and show it to me. Um and then of
+those like whatever four then I might
+ask it to do more like exploration
+there. But like again it's like in my
+head I like I I have some preference but
+I don't know yet, right? Um and uh I
+think a meta prompting technique there
+is like if you're still figuring
+something out you want to do it in a
+cheap way. So like you know if you're
+doing UI it's cheaper to do it in HTML
+because it's fake you know like you're
+not rewriting the state and the like you
+know all this other wiring up stuff
+right like if you ask a model to add a
+button in HTML it's just a button but in
+like inside of your app like maybe
+there's a new route there's a new like
+reducer all of this stuff right and so
+um in the same way that like you can do
+this for like backend endpoints and
+testing and things like that too just
+like what's the cheapest way to figure
+out like is this the thing that want,
+right? So, um, yeah. Jason,
+>> do you have any advice around whether we
+should say thank you because it it does
+I'm imagining it probably is a good
+signal of like you did good, you know,
+it's like yay or is it like just a
+complete absolute waste of tokens? This
+is actually like an interpretability
+question which I like, you know, I I
+learned a lot about at Goodfire. Um, I
+think that like probably it it's hard to
+say. I don't think we run like a thank
+you eval, you know. Um but we have done
+some research recently about like
+emotions in claude and uh like you know
+if you are mean to it it does activate
+this like person is being mean to it
+feature you know and it does guide
+results in some way. Um I I think that
+like I don't think we've done like three
+bench against like meanness or something
+you know. Um but yeah I am generally
+like positive for the models. I think in
+the same way that you should be like,
+you know, nice to most things, you know,
+um and uh in the very least so that
+you're not embarrassed to share your
+transcript with me [laughter]
+because I definitely get run into bugs
+sometimes. I'm like, "Oh, great. I I can
+help you. Just like send me the
+transcript." And they're like,
+[laughter]
+>> it reveals you're a terrible person.
+>> Yeah. [laughter]
+But I've literally had people be like,
+"Please don't judge me for this. It was
+like a really long and tough night." I'm
+like, "Okay, I got it. I got it. Yeah.
+>> I have a quick question about how you
+think about the design of uh claw code
+and the harnesses. Um one of the things
+that is kind of emerging across the
+landscape is that we're seeing um
+convergence across things like different
+skills or approaches. And I'm wondering
+internally if there is any type of
+debate around that whether they're going
+to be different architectural approaches
+across the different platforms or
+whether you believe that there's going
+to be one unified way to do maybe a
+couple things or even everything. Like
+are you asking across models like if the
+same skills across like Opus and GPT or
+like just um things like uh memory
+learning uh questions planning um they
+they were a little staggered in terms of
+roll out and uh different different
+platforms uh and harnesses picked it up
+but the thinking behind it is is
+probably quite similar in terms of what
+needs to be true to make something work.
+>> Yeah, memory is a great one. Like I I
+think that memory is extremely extremely
+high dimensional problem you know and
+like how do you do it right like some
+people like like do you do in rag like
+we do in file search like do you do it
+in training like what are your RL
+environments like all of these things I
+I think that like it is I will say very
+very fun to build for example like a
+custom memory system I think the thing
+that I see sometimes with like startups
+is like the founders build a v1 or
+something for a certain set of
+capabilities and they're never able to
+hire someone to build the V2, you know,
+and so your memory system is just like
+whatever you did initially for like Opus
+4 or something and then like because
+harness engineering is so rare, it's
+like like they can't and it might even
+outperform like our memory stuff, right?
+because it's your own specific problem.
+Um, or you might have a specific
+insight, but then like how do you stay
+on it is really tough. And I I think
+that like generally I try and like like
+I think it's good to build scaffolding,
+but I think like deleting stuff is
+really important and just being like
+okay like hey the model is good at this
+now. Um I think Opus 4.7 and 4.8 are
+really good at writing and reading
+memory uh via files and you know that's
+how we sort of expect our memory to to
+be done. Um, and so I think like once
+there's sort of a consensus, I think
+it's like unusual to like uh keep your
+like bespoke scaffolding in the same way
+that like I think like rag especially
+for context search is now like maybe an
+anti-attern, you know, um, and that you
+should use like grap instead. Uh, but if
+I know plenty of startups that built a
+rag indexing thing in like 2024, you
+know, um, and so yeah, I think that's
+one of the difficulties of like scaling
+your startup. I have a question around
+running a longunning task versus smaller
+scope task running them in parallel
+because if you are running a long
+running task then you are dependent on a
+lot of autoco compaction and then how do
+you have the right validations for that
+so what's your opinion on that
+>> yeah I mean I again across the cloud
+code team there are different people
+with different opinions um some people
+are very very longunning task build I am
+like I I think that for me I prefer
+somewhat shorter task uh unless there's
+something clearly ambitious that I need
+to do um that I can like spec out all up
+front. Um I think that it's sort of a
+preference thing. I I do think that like
+a lot of times when I see people who are
+for example running into limits on the
+max 20x plan, it's sort of like turning
+things into longrunning tasks when maybe
+they don't need to be, you know, or like
+not like interrogating like, hey, do I
+know everything about this problem or
+something? Um and uh I I think you can
+definitely set up a problem where you're
+like, "Oh, like my task is I do the
+prompt and there are five verification
+agents and then the ver like then we fix
+the problems of the verification agents
+running and then it's running for 12
+hours but uh maybe you didn't need the
+12 hours." This is a little bit of a
+corlary/ like related question like to
+what extent um and I think this was
+hinted at maybe in the developer uh
+daily you guys did but like to what
+extent is there a vision that like cloud
+code should become more of like an actor
+as opposed to like a sort of a session
+machine. Um so like essentially like you
+know one single session continuously
+compounding or compacting like having
+memory essentially feeling more like
+tactile like a like an open claw.
+>> Yeah. Like proactiveness. Um I I think
+that's definitely something we're
+working towards right. I I think
+proactiveness um is another example of
+like how how does it unlock in the
+capability overhang is actually like
+hard to say. Um I think that like yeah
+is it one cloud that just like you never
+worry about compact or context and it
+just spins off sub agents as needed. Um
+is it is there like an orchestration
+workflow more maybe more like workflows
+or is it like a UX thing or something?
+So um I think there's a lot to figure
+out there and but yeah we're thinking a
+lot about it.
+>> Two questions for you. You mentioned
+that eval are more of like an art than a
+science and it's kind of or maybe it's a
+little bit of both. Objectively it can
+be a science but over time it's still an
+art right because it's so
+nondeterministic and and flexible. So
+I'm curious how you guys know when
+something is ready like what type of
+eval you guys are running to know
+something is truly ready. And then the
+second question I have is that anthropic
+the pace that you guys are moving is so
+fast right and the quality is so high.
+So I'm curious how you would describe
+the way you guys work whether it's in
+product development or even across the
+organization that's very different than
+likely how other organizations are
+working and what your advice might be.
+>> Yeah I mean uh so on the first part I
+think harness engineering overall is an
+art you know what I mean like I think
+eval are a little bit more of a science
+because like you can you know hill climb
+against them. Um, I I do think like
+designing evals is very very hard. Like
+I don't know if you guys saw the like
+Japanese guy who's like annotated like
+millions of images with bounding boxes
+or something. You know, it's got kind of
+viral on Twitter, but it's like this guy
+who spent 3 years just like going
+through millions of images and drawing
+very specific bounding boxes around like
+the eyes of people and mouths and like
+the skeletons and stuff. and his like
+setup now like outperforms every other
+like you know skeleton recognition and
+face recognition thing but he's just
+like it's mindn numbing work you know
+what I mean and it's even hard to like
+outsource because uh you know like it's
+very high skill too you know and so I I
+think eval are one of these things where
+yeah it's actually almost hard to buy
+them even right because like you need
+like very high skill people to do very
+honestly boring work you know um and So
+uh yeah, you can't have an EAL for
+everything and and for example like
+let's say that someone people are always
+like okay cloud code feels dumber you
+know what I mean like uh in order for us
+to like if we run cloud code against
+bench or swbench pro or whatever um that
+will measure like software engineering
+performance but like maybe what people
+are saying is that like sometimes cloud
+stops early you know what I mean when I
+think it should continue uh then we need
+a stop early eval right but how would we
+know we need that eval until we see the
+like the the problem, you know, and so I
+I think there's like this like you can't
+have an eval for any possible problem
+that cloud could run into, you know,
+it's it's hard. I I think um and evals
+are very very valuable. I I think like
+this is one of those problems where I
+sort of point people at sometimes when
+they're like, "Hey, like I want to get
+into AI. I want to do something." Um and
+I'm like, "Okay, great. Choose something
+low status and not like sexy or
+interesting." and like eval are like
+easily it, you know. Um, and then, uh,
+on your second point about stuff that
+Enthropic does, um, obviously like Em
+said like the talent is very high. I
+think a particular thing I've
+appreciated about, um, like Dario's
+approach is that he I think sometimes
+you can say reasonable things about
+trade-offs, you know, you can be like,
+okay, like here, pick two, like good,
+fast, cheap, you know, or something,
+right? And it's like that makes sense,
+right? like it's very reasonable that
+you would have to pick two out of these
+three things. Um but then it's like well
+no what if we did all of them actually
+you know what I mean? Um and like I
+think sometimes you can sort of have
+this like reasonable product brain where
+you're like hey let's just prioritize
+these things and let's just like do the
+highly prioritized things. Um, but like
+maybe you're wrong, like you know, maybe
+you can do all these things, right? And
+I think that like forcing reality to
+show you like, oh no, these are the real
+trade-offs and how things trade-off
+against each other is sometimes
+unintuitive. Um, and it's better to be
+like maybe like somewhat unreasonable
+and just be like, hey, like, yeah, we
+can do like we can build a safe AI that
+also makes a lot of revenue and, you
+know, like brings um, you know, a lot of
+like value to the world and we can race
+to the top. So, um, yeah, I think that's
+something I've really appreciated. And
+>> let's spend a little more time here
+because I think this is one of the
+topics we wanted to talk about was like
+how AI is changing org design. And I
+think like examining how it's changed
+the cloud code or is interesting as like
+a
+maybe as a suggestion for how many of
+people's companies will eventually
+change. Like if you compare how you guys
+build a year ago to now with the new
+capabilities, are there specific things
+that come to mind in terms of like the
+ways you build feel very different to a
+year ago or maybe to like past lives
+building stuff that you would highlight
+as like this is probably the new way
+given that we have these new
+capabilities?
+>> Yeah, I mean I I do want to say that I I
+don't think there's one pattern for org
+management and it's not even clear to me
+that the cloud code team should be the
+pattern because we are very like dog
+food oriented, right? like we get like
+we're literally building the product to
+build the product, right? And so that
+has like a different feedback loop than
+maybe other organizations might. So, um
+I'm hesitant to say that the cloud code
+team is a model for like you know how
+other organizations should work, but I
+think that like you can sort of think
+through some like first practices of
+like how do you turn productivity into
+more honestly revenue, you know, is like
+ultimately the goal, right? And I
+definitely talk to customers who I'm
+like if you doubled your PRs, you
+probably wouldn't even change your
+revenue at all, you know, like you just
+are not able to turn that into increased
+revenue because there's so much of or
+design is for example like buy in, you
+know, and uh deciding what to do or like
+do people even want this? Is the market
+saturated or not or something, right?
+Um, and like uh you know most things
+fail and so like you don't actually make
+more money if you fail faster
+necessarily, you know, as long unless
+you find the thing that that really
+works. Um, so I I think that the prompt
+I you use is like, okay, let's say that
+you're running a car dealership in like
+1995
+and email comes out. One thing you can
+do is like you can give your
+receptionist and your team email and
+they can communicate a little bit faster
+and they're going to be more productive.
+But I don't know if you'll sell more
+cars or you could like uh let people
+order cars via email, you know, um and
+like and via the web, right? And
+hopefully that will like drive more
+revenue. And so I think trying to find
+that analogy for your specific problem,
+I think is one way to think about it.
+>> Are there specific things that are um
+super extreme or heretical that maybe
+have become normalized to you, but if
+like somebody were to drop into the
+cloud code team as like member technical
+staff, they'd be like, "This is totally
+different." Um
+um probably some stuff I can't talk
+about. Yeah. Yeah. I think I think one
+thing I've observed is because it's so
+cheap to create, I've been trying to
+wrap my head around what is how do
+people prioritize now? Uh and how do you
+prioritize work? Because you can kind of
+just spin up everything in parallel. And
+I think there's this weird tension with
+I'm not really sure kind of the old ways
+in which you might like t-shirt size
+something. Like why even bother with
+that? And I just curious like how that's
+changed internally.
+>> Yeah. I mean I I think that it still
+takes a lot of tenacity to make
+something, you know, and I I don't think
+that amount has decreased almost at all,
+you know, and I I think that when I see
+things that work at Enthropic like Claw
+Design, um I was as soon as I met Nate,
+I'm like, "Dude, this guy has it." You
+know what I mean? And I'm like, he will
+like he really wants this to happen and
+he will make it happen, you know? And I
+think that like yeah like it's cheaper
+to make things but now you have to get
+buy in you have to believe in it right
+and so I think that like it should
+increase your exploration phase but
+you're the one who has to decide hey I
+think this is it you know like this is
+the direction um so
+>> yeah one additional question on or then
+I don't know who's next with a mic uh
+you can pipe in um
+>> hiring is probably pretty different now
+in sort of what you look for are there
+specific questions or exercises that
+like are net new to Anthropic that
+probably other people should adopt when
+we're looking to hire really talented
+engineers.
+>> Um I think anthropic is probably a very
+different place for hiring right now
+just because of demand. I also don't do
+much like interviewing myself these
+days. I think it's a hard problem like
+obviously you want people who are
+technical and understand the concepts
+but you also want to know that they are
+good at AI and these are two separate
+things and sometimes you can find
+someone who's good at one and not the
+other and you need both. Um you guys
+probably honestly have more insight
+there. Yeah.
+>> Yeah. There's sort of this orthog
+there's tension with like somebody who's
+actually really experienced sometimes is
+probably doesn't have the
+neuroplasticity to actually build in
+this new way and I'm Yeah, I'm sure
+we're all learning on the fly what that
+looks like. uh question here.
+>> So, how are the people or how how's the
+cloud code team using cloud code or how
+are you using cloud code? Uh are you
+still like babysitting agents like what
+I'm doing as we're speaking? Are you
+like using ID? Are you using some kind
+of like special internal tool to manage
+the word trees? Are you using word trees
+at all?
+>> Everyone does things differently
+basically.
+>> What's your what's your setup?
+>> Um I tend to I tend to be in terminal.
+I've been using cloud agents recently. I
+tend to have at most maybe two or three
+things that I'm doing. Um I tend to do a
+lot of exploration. Um and so um I I I
+tend to multitask less I think than the
+rest of the team. Um
+yeah, I I think that uh it's like
+everyone is so completely different from
+each other. Like I know some people who
+like uh use GitHub as like a source of
+state and so their agents will write to
+the issue and then um like when they
+wake it up again they'll read from the
+issue and leave comments there and
+things like that and they use it as a
+communication medium for example you
+know like there's so many different
+setups and uh yeah
+>> I guess on that note we'll go right over
+here is like it's such wild west with
+how people are doing things
+is is it just wild west even within in
+the anthropic teams or is there a lot of
+shared
+there's like a process for sharing
+knowledge and best practices?
+>> I mean there is but you also um yeah
+everyone's always you know experimenting
+and trying to find things as well. Yeah
+maybe two questions factor in one. So to
+what extent do you think harness design
+is domain specific? Um and to what like
+what are crazy things you've seen people
+use cloud code for that you did not
+expect it to work for? Um, so like auto
+research when it came out is kind of
+like maybe you guys were already doing
+it, but to me it was new. It was cool.
+Um, but maybe completely different
+domains or um, yeah, use cases.
+>> Yeah. Is harness design. Um, is tricky.
+I I think like I I think you could
+probably imagine like like before I came
+to Enthropic I I built a spreadsheet
+agent that was a codegen harness of
+myself and I do think that that would
+outperform cloud code at the specific
+spreadsheet like work but would it
+outperform it in a way that's worth it
+in the sense that the cloud code harness
+is getting more on the exponential and I
+would need to continue to update this
+harness myself I I don't know you know
+so Um yeah and uh so your second
+question oh like like crazy things
+people have done with cloud code. Um
+yeah I mean I there was a interesting
+company I saw recently that does it like
+material discovery. And so basically
+what they do is like you know you can
+write code to simulate the properties of
+a material object. And um kind of like
+you know a couple years ago there was
+this like LK99 superconductor thing uh
+that turned out to be fake. But like
+what if you could simulate a bunch of
+these and then figure out like from the
+simulations what should I test in the
+lab and uh you know go test them. So uh
+I thought that was like one of my
+favorite like you know new ways to use
+cloud code. Yeah.
+>> I wanted to get your opinion on the 7x
+usage gap. So with research saying that
+power users are getting up to seven
+times more advanced reasoning
+capabilities out of Frontier models than
+the average users who are kind of merely
+using it as a search engine. As a
+builder, how are you thinking about
+designing the cloud code interface in a
+way to kind of stop that? And can we
+have a UX design that stops that
+capability overhang by teaching the
+users to do more multi-step agentic
+tasks?
+Yeah, I think there's both there like
+like like you know this is definitely
+like an interest I have in particular. I
+think it's both we have to improve the
+agent UX and I think that teaching
+people is very valuable you know and so
+there's a lot of work to do in both
+ways. I I think that like I
+am uh
+like I think there is some fatigue from
+people in like oh like I need to learn
+this new thing all the time you know and
+I think that kind of sucks. Um, and I
+think ideally it should be Claude's job
+to do things for you and proactively and
+know exactly the right amount of things.
+It's a hard problem, right? Because like
+let's say that I have a request and
+Boris has a request, for example, like
+Boris knows the codebase like in in and
+out. If I'm like, "Hey, could you make
+this change?" Maybe Claude should be
+like, "Okay, well, do you know that this
+change would have this follow-on
+effect?" You know what I mean? Um, and
+I'd be like, "No, I didn't actually."
+But like Boris might be like, "Actually,
+yeah, I did. Why are you asking me?" You
+know what I mean? Um, and so I think
+there's this like the model is very
+complicated. It's not just model and
+harness. It's model harness user and
+like the world as well, right? Like what
+is possible? What codebase are you
+operating in? What does the user know?
+And how does the user like model like
+both the world and the harness? And so
+um yeah, I think this is like one of the
+biggest problems in AI right now. Yeah.
+So, we have 10 minutes left and I'm
+going to sneak this in because we were
+chatting about it on text is I think a
+lot of people are familiar with like the
+the Sauron notion, but because we have
+somebody who is at Sauron, it's worth
+asking. Uh, and obviously that was I
+mean admittedly last time we were up
+here talking about it, it was kind of a
+very clickbaity type phrase. There's a
+lot that you can build that's still very
+interesting and modes can be built, but
+like just a couple comments on from the
+inside and you don't have to like share
+specifics.
+How would you advise a friend, your
+friends who are here at SBC of
+navigating what is coming with models,
+how to actually build in a way that
+takes advantage of models versus getting
+steamrolled
+specific areas where like you be like I
+don't know buddy like not a good one to
+start. I I think AI is one of these
+things that is like
+um it's unpredictable for all of us. You
+know what I mean? and and at anthropic
+like Dario's talked about how for
+example we have to pre-allocate how much
+compute we need to buy years ahead of
+time you know what I mean and it's very
+risky right like cuz we need to buy
+billions and billions of dollars of
+compute um and we need to hope that we
+will make that revenue the way I think
+of it is that this is like kind of an
+age of exploration you know like I think
+everyone including the frontier models
+labs are like figuring out what is
+possible now and uh it is like really
+exciting. There's so many unknown
+unknowns about yeah where is the
+direction going? How do you hire? How do
+you build? How do you organize a team?
+Um and it's like I think some people
+look at you when you're making a startup
+and be like this is like why are you
+doing this? You know like it's like
+extremely like everything is changing
+all the time like how do you know it's
+going to work? Like what you know like
+yeah isn't anthropic isn't open going to
+do this? So um I I think at a high level
+like I think you just have to be excited
+about the exploration and uncertainty
+and like be like no I can do it you know
+like I really believe that I can do it
+um and have that sort of like internal
+confidence I think is the most important
+thing cuz it's not I think the safe
+thing to do anymore and it was for a
+long time at Silicon Valley um or the
+high status thing to do. So, um I think
+that's one I think specific areas of
+like how to think about it. Again, like
+dude, I haven't going to get
+steamrolled. School of beans.
+>> Look, I'm not no one's an expert, you
+know what I mean? Like I I I haven't
+made a successful startup, you know what
+I mean? Um I I think that um probably
+one way to think about it is can you be
+complimentary to like the model lab uh
+thing. So for example, like so much of
+the world is not meant for agents right
+now. So agents can't access it like an
+agent could not access your health data,
+your you know like your banks, whatever,
+right? Like can you make that more
+legible to the agents? Um there might be
+different payment mechanisms that need
+to happen there. But like the more you
+can take this like locked data source
+and turn it into something that you know
+the agents can use that's like extremely
+I think helpful and valuable. Um, how do
+you like disperse AI into like specific
+niches that may be more regulated or
+like you know like need like have some
+like regulatory capture or something I I
+think is like extremely helpful. Um I
+think thinking about boiling the ocean.
+So instead of like putting AI in your
+product, can you use the AI product
+capabilities to do things that have like
+were just too ambitious to do before?
+You know, like I I think that um one of
+my like like I I know Chang who made
+pretext a little and um it's like this
+like custom text rendering library that
+you know he used to work on the React
+team and he had all these problems with
+like text rendering on the browser and
+then he was like wait I can I would
+never have been able to do this before
+but now I can just do it you know and I
+think that like this idea of like what's
+the thing where like if you could write
+what was a problem that needed like 20
+million lines of code or 500 million
+lines of code or something um and Can
+you solve that?
+>> Yeah, your first point is resonant I
+think with one of the things we were
+saying which is like when building is
+cheap kind of the modes are found in a
+lot of the human problems and trying to
+access data is a human problem. It's
+like how do you convince somebody to
+give you access and like going through
+all the red tape and that I do think
+that is like one one area of exploration
+to explore where you can be a little bit
+out of the quote unquote eye, right?
+because it's still going to require
+somebody with like a lot of tenacity who
+just go and sell it and get in there um
+and access whatever the data and the
+like these kind of legacy workflows that
+need to be uh transformed.
+>> Yeah, definitely. But I mean you you
+never know you could maybe make a coding
+harness that's better than us, you know,
+like I like um you just have to believe
+in it, you know. So yeah,
+>> I used to use one example like let's say
+like uh I use conductor a lot. I think
+it's pretty popular. just raise the big
+series A just not speaking on behalf of
+Enthropic but just as a person who looks
+at that would you be like in a previous
+world you as a dev tool you're like
+that's interesting there's a lot of
+pickup people are liking this let's just
+go run after that there's time you can
+kind of figure out how to build a big
+business but now in this day and age is
+a product like that something you like
+squint at or what is your reaction
+>> I think every product has like a bet on
+like where you know the capabil ities
+are going. I think Conductor is a good
+bet on models we'll commoditize out. Um,
+and maybe also S-curve out a little bit.
+Um, I I like Charlie. I think he's like
+really talented and I think there are
+lots of good outcomes for like when you
+make something people love, you know? I
+mean, so I I think you don't have to
+overthink it like is this strategically
+the right thing, you know? Like I think
+people love conductor and I think
+they're going to do great no matter
+what. Models keep getting cheaper as
+well. So, um, yeah, there like I think
+you need to take a bet and it's not
+clear, you know, which one will win.
+>> Let's wrap there. Um, so many questions
+and we're lucky to have Thark uh as part
+of the community. Thanks for coming back
+for a little longer deep dive. Uh, and
+we hope to have you back for more demos
+and whatnot. And and you're always
+obviously welcome to kind of hang uh you
+know, when lunches are. Um, I'm sure
+lunches at Enthropic are pretty good,
+too. Um
+uh uh welcoming just round of applause
+for Dark. Thank you. That was rapping.

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        003 이 전역 잔여 행까지 걷었으므로 이 셋에는 축 없는 행이 남지 않는다 — 컬럼을 NOT NULL 로
+        올린다. 앱 부팅과 무관하게 changelog 안에서 순서가 보장되므로 같은 릴리스에서 닫는다.
+
+        ⛔ quvi_agent_custom_context 는 여기 없다. 그 표는 NULL 이 정상값이다 — 개인 소유 규칙이
+        버전 축 밖이라는 것이 컬럼의 의미다(ADR 0096 D3). 'owner_type=GLOBAL ⇔ version_id IS NOT NULL'
+        은 app 이 지킨다.
+
+        선행조건을 다는 이유: 재-anchoring 을 지난 배포에서는 축 없는 행이 남을 수 없지만, 남는다면
+        업그레이드가 부팅에서 막히는 것보다 제약을 건너뛰고 로그를 남기는 편이 낫다. 그 상태는 이미
+        다른 곳에서 깨져 있다는 신호이므로, 데이터를 고친 뒤 별도 changeset 으로 닫는다.
+    -->
+
+    <changeSet id="v2.9.11-not-null-quvi_prompt_main-version_id" author="claude">
+        <validCheckSum>9:8b291e5957ff55600a62e2287a9fe0b9</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_prompt_main WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_prompt_main" indexName="idx_quvi_prompt_main_version_id"/>
+        <dropUniqueConstraint tableName="quvi_prompt_main" constraintName="uq_quvi_prompt_main_version_id_prompt_name_description"/>
+        <addNotNullConstraint tableName="quvi_prompt_main" columnName="version_id"
+                              columnDataType="BIGINT"/>
+        <addUniqueConstraint tableName="quvi_prompt_main" columnNames="version_id, prompt_name, description" constraintName="uq_quvi_prompt_main_version_id_prompt_name_description"/>
+        <createIndex tableName="quvi_prompt_main" indexName="idx_quvi_prompt_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_prompt_main" columnName="version_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-not-null-quvi_tool_main-version_id" author="claude">
+        <validCheckSum>9:e213a93736baf37c0fb4d5f3af73750e</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_tool_main WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_tool_main" indexName="idx_quvi_tool_main_version_id"/>
+        <dropUniqueConstraint tableName="quvi_tool_main" constraintName="uq_quvi_tool_main_version_id_tool_name"/>
+        <addNotNullConstraint tableName="quvi_tool_main" columnName="version_id"
+                              columnDataType="BIGINT"/>
+        <addUniqueConstraint tableName="quvi_tool_main" columnNames="version_id, tool_name" constraintName="uq_quvi_tool_main_version_id_tool_name"/>
+        <createIndex tableName="quvi_tool_main" indexName="idx_quvi_tool_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_tool_main" columnName="version_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-not-null-quvi_response_format_main-version_id" author="claude">
+        <validCheckSum>9:0b7ce5fd83d35045c7b8ccca3bc4b385</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_response_format_main WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_response_format_main" indexName="idx_quvi_response_format_main_version_id"/>
+        <dropUniqueConstraint tableName="quvi_response_format_main" constraintName="uq_quvi_response_format_main_version_id_format_name"/>
+        <addNotNullConstraint tableName="quvi_response_format_main" columnName="version_id"
+                              columnDataType="BIGINT"/>
+        <addUniqueConstraint tableName="quvi_response_format_main" columnNames="version_id, format_name" constraintName="uq_quvi_response_format_main_version_id_format_name"/>
+        <createIndex tableName="quvi_response_format_main" indexName="idx_quvi_response_format_main_version_id">
+            <column name="version_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_response_format_main" columnName="version_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

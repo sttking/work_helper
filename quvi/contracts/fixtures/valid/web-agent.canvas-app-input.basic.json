@@ -1,0 +1,7 @@
+{
+  "page": "dash/index.html",
+  "id": "sales-board",
+  "name": "Sales board",
+  "visibility": "USERS",
+  "sharedWith": ["user2"]
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_test_sql 테이블에 성능 임계값 컬럼 추가.
+         모두 nullable — null이면 해당 axis 검증을 스킵한다.
+         Process/Result/Time 3축 평가 모델 도입의 일부.
+         ============================================================ -->
+
+    <changeSet id="v1.7.0-add-quvi_test_sql-max_nl2sql_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="max_nl2sql_time_ms"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="max_nl2sql_time_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_test_sql-max_sql_exec_time_ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="max_sql_exec_time_ms"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="max_sql_exec_time_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.0-add-quvi_test_sql-max_total_tool_calls" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="max_total_tool_calls"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="max_total_tool_calls" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

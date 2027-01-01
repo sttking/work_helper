@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- turn 행과 NL2SQL 결과 행에 딸린 짧은 값 — 한 행에 속하고 한 컬럼에 들어가며 없으면 기본값이라 text_store 칸이 아니라 그 행의
+     컬럼이다(DL-I20). turn 이 만든 보고서·다룬 보고서·Column Label 을 정한 SQL 항목 번호, 결과를 at-rest 암호화했다는 표시와
+     열람자별(일반 사용자·운영자 화면) 봉인 표시. 표시는 섰을 때만 TRUE 이고 아니면 NULL 이다. 옛 text_store(WORKFLOW 의
+     reportMade·reportDataRef·decidedColumnLabelsIndex, NL2SQL_RESULT 의 sealed·sealedUsers·sealedOperators) 칸은 기동 보정이
+     옮긴다(WorkflowOwnedColumnsMigration·Nl2sqlResultOwnedColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_workflow-made_report_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="made_report_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="made_report_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="made_report_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_workflow-subject_report_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="subject_report_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="subject_report_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="subject_report_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_workflow-decided_labels_index" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="decided_labels_index"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="decided_labels_index" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="decided_labels_index"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_nl2sql_result-sealed" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_nl2sql_result"/>
+                <not><columnExists tableName="quvi_nl2sql_result" columnName="sealed"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_nl2sql_result">
+            <column name="sealed" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_nl2sql_result" columnName="sealed"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_nl2sql_result-sealed_for_users" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_nl2sql_result"/>
+                <not><columnExists tableName="quvi_nl2sql_result" columnName="sealed_for_users"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_nl2sql_result">
+            <column name="sealed_for_users" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_nl2sql_result" columnName="sealed_for_users"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_nl2sql_result-sealed_for_operators" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_nl2sql_result"/>
+                <not><columnExists tableName="quvi_nl2sql_result" columnName="sealed_for_operators"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_nl2sql_result">
+            <column name="sealed_for_operators" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_nl2sql_result" columnName="sealed_for_operators"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

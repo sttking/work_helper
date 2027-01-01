@@ -1,0 +1,13 @@
+{
+  "seq": 9,
+  "type": "workflow.completed",
+  "workflowId": "t1",
+  "status": "failed",
+  "error": {
+    "code": "workflow.failed",
+    "message": "x"
+  },
+  "usage": {
+    "in": 1
+  }
+}

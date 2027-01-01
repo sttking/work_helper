@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사용자 산출물 3표의 옛 축 절단 — bookmark · custom_report · dashboard_config.
+
+        ⚠️ 이 파일이 도는 순간 옛 이미지로의 롤백은 이 3표에서 깨진다(옛 코드가 없는 컬럼을 읽는다).
+        코드만 먼저 내보내고 절단을 한 릴리스 미루려면 master 에서 이 include 만 빼면 된다 —
+        나머지 v2.9.6 은 이 파일에 의존하지 않는다.
+
+        대시보드 유일성은 사용자당 하나가 아니라 (사용자, 세계) 당 하나다(ADR 0092 D5).
+        세계를 안 받은 사용자는 universe_id 가 null 이라 UNIQUE 가 걸리지 않는다(SQL 표준: NULL 끼리는
+        서로 다르다) — 그 배타성은 setDashboard 의 delete-then-insert 가 든다.
+    -->
+
+    <changeSet id="v2.9.6-drop-idx-custom-report-user-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_custom_report_user_domain"/>
+        </preConditions>
+        <dropIndex tableName="quvi_custom_report" indexName="idx_custom_report_user_domain"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-idx-sql-bookmark-user-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_sql_bookmark_user_domain"/>
+        </preConditions>
+        <dropIndex tableName="quvi_sql_bookmark" indexName="idx_sql_bookmark_user_domain"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-uq-dashboard-config-user-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_dashboard_config"
+                                    constraintName="uq_dashboard_config_user_domain"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_dashboard_config"
+                              constraintName="uq_dashboard_config_user_domain"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-uq-dashboard-config-user-universe" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_dashboard_config"
+                                         constraintName="uq_quvi_dashboard_config_user_id_universe_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_dashboard_config"
+                             columnNames="user_id, universe_id"
+                             constraintName="uq_quvi_dashboard_config_user_id_universe_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-idx-custom-report-user-universe" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_custom_report_user_id_universe_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_custom_report"
+                     indexName="idx_quvi_custom_report_user_id_universe_id">
+            <column name="user_id"/>
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-domain-name-sql-bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_sql_bookmark" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-domain-name-custom-report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_custom_report" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_custom_report" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-domain-name-dashboard-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_dashboard_config" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_dashboard_config" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,116 @@
+/* 토스트 — 순간 알림 한 장. markup 은 showAlert() 만 낸다. 화면 안에 머무는 경고는 `.alert`. */
+
+/* 우하단 고정 — 위쪽은 머리 줄의 [저장]·[삭제] 가 서는 자리라 알림이 떠 있는 몇 초 동안 이어 누를 것을 덮는다.
+   폭은 화면 안쪽 여백 안으로 가둔다 — 좁은 창에서도 카드가 화면 밖으로 걸치지 않는다.
+   아래 끝에 제 줄(탭 줄 등)을 둔 틀은 `--toast-offset-bottom` 으로 그 위에 세운다. */
+.toast-container {
+  position: fixed;
+  bottom: var(--toast-offset-bottom, 1rem);
+  right: 1rem;
+  max-width: calc(100vw - 2rem);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+/* 데스크톱 앱이 페이지 위에 제 화면을 그리는 동안(desktop/nativeView.ts)은 그 화면이 비운 머리 줄에, 보이스 로고 왼쪽에 선다. */
+html[data-native-view] .toast-container { top: 0.5rem; bottom: auto; right: calc(20px + 56px + 0.75rem); max-width: calc(100vw - 7rem); }
+
+/* 바탕·테두리는 종류와 상관없이 테마의 brand 색을 옅게 섞는다. 종류의 색은 아이콘에만 둔다 — 바탕까지 칠하면 색 면이 화면 귀퉁이에서 가장 큰 소리가 된다. */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: max-content;
+  max-width: min(420px, 100%);
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--fill-brand) 28%, var(--border-line));
+  border-radius: var(--radius-sheet);
+  background: color-mix(in srgb, var(--fill-brand) 7%, var(--fill-surface));
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
+  font-size: var(--type-body);
+  line-height: var(--type-leading-ui);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  animation: toast-slide-in 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toast--removing {
+  animation: toast-slide-out 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.toast__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--fill-brand) 20%, transparent);
+  /* 옅은 원 위에서도 갈리게 본문 색을 조금 섞는다. */
+  color: color-mix(in srgb, var(--text-primary) 25%, var(--text-brand));
+}
+
+.toast__icon > .icon { width: 1.125rem; height: 1.125rem; }
+.toast--error .toast__icon { background: color-mix(in srgb, var(--fill-danger) 22%, transparent); color: color-mix(in srgb, var(--text-primary) 25%, var(--text-danger)); }
+.toast--warning .toast__icon { background: color-mix(in srgb, var(--fill-warning) 18%, transparent); color: color-mix(in srgb, var(--text-primary) 25%, var(--text-warning)); }
+
+.toast__words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.toast__message { font-weight: 600; }
+.toast__detail { font-size: var(--type-label); color: color-mix(in srgb, var(--text-primary) 15%, var(--text-secondary)); }
+
+.toast__message:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 누르면 가리키는 곳이 열린다 — 글이 링크임을 올렸을 때 밑줄로만 알린다. */
+.toast--link .toast__message:hover { text-decoration: underline; }
+.toast--link .toast__message:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}
+
+.toast__action {
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+.toast__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.toast__close:hover { background: var(--fill-hover); color: var(--text-primary); }
+
+/* 폰 폭에서는 단추가 글 아래로 내려간다 — 한 줄에 두면 글에 낱말 두셋 폭만 남는다. */
+@media (max-width: 480px) {
+  .toast--action { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0.5rem; }
+  .toast--action > .toast__close { grid-area: 1 / 3; }
+  .toast--action > .toast__action { grid-area: 2 / 2; justify-self: start; }
+}
+
+@keyframes toast-slide-in {
+  from { opacity: 0; transform: translateX(1rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes toast-slide-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(1rem); }
+}

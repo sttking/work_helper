@@ -1,0 +1,32 @@
+{
+  "type": "question",
+  "id": "i4",
+  "kind": "ask",
+  "prompt": "Send this mail?",
+  "fields": [
+    {
+      "name": "Send"
+    },
+    {
+      "name": "Do not send"
+    }
+  ],
+  "state": "open",
+  "origin": "model",
+  "questions": [
+    {
+      "header": "Send",
+      "question": "Send this mail?",
+      "options": [
+        {
+          "label": "Send",
+          "description": "To team@example.com",
+          "preview": "Subject: Monthly report\n\nHello,\n\nThe report for March is ready.\n  - Sales by region\n  - Open items\n\nBest regards,\nuser1"
+        },
+        {
+          "label": "Do not send"
+        }
+      ]
+    }
+  ]
+}

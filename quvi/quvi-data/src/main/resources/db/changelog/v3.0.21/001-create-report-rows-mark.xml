@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 거둘 보고서 dataset 행 칸의 표시 — text_store(CUSTOM_REPORT_DATA_ROWS, "T:{ref}", "mark") 칸에서 행 칸마다의 행으로.
+     정리가 상태와 시각으로 고르고, 저장이 "이미 거두는 중인가"를 한 문장으로 묻는다. FK 없이 정리가 다 비운 칸의 표시를 지운다.
+     옛 칸은 기동 보정이 옮기고 지운다(ReportRowsMarkTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.21-create-quvi-report-rows-mark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_rows_mark"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_rows_mark">
+            <column name="rows_ref" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="state" type="VARCHAR(10)"><constraints nullable="false"/></column>
+            <column name="marked_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_rows_mark" columnNames="rows_ref"
+                       constraintName="pk_quvi_report_rows_mark"/>
+        <createIndex indexName="idx_quvi_report_rows_mark_state_marked_at" tableName="quvi_report_rows_mark">
+            <column name="state"/>
+            <column name="marked_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK 무인 auto-alchemist 토글·재점검 mode. 한 행 = 한 연결
+        (source_kind + source_id)에 대한 무인 라이프사이클 정책. source_id 는 EkFileSource.id(FILE_SOURCE)
+        또는 EkSourceConnection.connectionId(GOOGLE_CONNECTION)를 가리키는 소프트 참조 — 두 부모라 DB FK
+        없음(app-owned 참조무결성). enabled = 무인 저작 on/off, mode = 재점검 트리거
+        (on-change | sweep | both). Phase 1 은 enabled + mode='on-change' 만 실효(sweep/both 는 Phase 2).
+        walk cursor·cost cap 등 폴러 클러스터 컬럼은 해당 기능과 함께 additive.
+    -->
+
+    <changeSet id="v2.2.3-seq-ek-auto-ingest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_auto_ingest"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_auto_ingest" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.3-create-ek-auto-ingest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_auto_ingest"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_auto_ingest">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_auto_ingest">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 연결 종류: FILE_SOURCE(→EkFileSource.id) | GOOGLE_CONNECTION(→EkSourceConnection.connectionId) -->
+            <column name="source_kind" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 대상 연결 PK (소프트 참조, FK 없음 — 두 부모라 DB FK 불가) -->
+            <column name="source_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 무인 저작 on/off (BooleanIntegerConverter — 0/1). default 0 = OFF(opt-in) -->
+            <column name="enabled" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 재점검 mode: on-change | sweep | both. Phase 1 은 on-change 만 실효 -->
+            <column name="mode" type="VARCHAR(16)" defaultValue="on-change">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.3-pk-ek-auto-ingest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_auto_ingest"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_auto_ingest"
+                       columnNames="id"
+                       constraintName="pk_quvi_ek_auto_ingest"/>
+    </changeSet>
+
+    <!-- 한 연결당 정책 1행 -->
+    <changeSet id="v2.2.3-uq-ek-auto-ingest" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_auto_ingest"
+                             columnNames="source_kind, source_id"
+                             constraintName="uq_quvi_ek_auto_ingest_source"/>
+    </changeSet>
+
+</databaseChangeLog>

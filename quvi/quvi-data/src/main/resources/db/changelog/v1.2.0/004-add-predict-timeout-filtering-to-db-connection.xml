@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_db_connections 테이블에 타임아웃 예측 게이팅 토글 컬럼 추가.
+         PredictTimeoutGateService가 이 값을 보고 게이팅 적용 여부 결정.
+         기본 false — 명시적으로 켠 DB에만 게이팅 적용.
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-add-quvi_db_connections-predict_timeout_filtering_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="predict_timeout_filtering_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="predict_timeout_filtering_enabled" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

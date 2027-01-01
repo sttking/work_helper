@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_semantic_element.is_custom 폐기 (vestigial dead column 정리).
+
+        v1.0.0/002 가 만든 이 컬럼(INT DEFAULT 0 NOT NULL)은 원래 graph 기능의
+        SemanticGraphElement.isCustom 이 매핑해 "0=information_schema auto-import,
+        1=사용자 정의" 를 구분하던 값이었다. graph→semantic layer rename(5eaf200cc)
+        때 SemanticGraphElement → SemanticElement 로 넘어오며 isCustom 필드만 탈락했고,
+        DB 컬럼 정리는 따라가지 않아 남았다. 현재 SemanticElement 는 이 컬럼을 매핑하지
+        않고 quvi/web_quvi 어느 코드도 read/write 하지 않는다(무해하지만 죽은 컬럼).
+        SlImportService.importFromDb 등 모든 INSERT 가 컬럼을 생략해 DEFAULT 0 만 채워
+        전 행이 0 으로 고정돼 있으므로 데이터 손실 없이 drop 한다.
+
+        index/constraint/FK 의존 없음(v1.0.0 003/004/005 확인) → 단순 dropColumn.
+        drop 은 멱등(columnExists 가드). rollback 은 원본 정의(INT DEFAULT 0 NOT NULL)
+        재생성 — 기존 행은 DEFAULT 0 으로 복원된다.
+    -->
+
+    <changeSet id="v2.3.0-001-drop-is-custom-from-quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_element"/>
+                <columnExists tableName="quvi_semantic_element" columnName="is_custom"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_element" columnName="is_custom"/>
+        <rollback>
+            <addColumn tableName="quvi_semantic_element">
+                <column name="is_custom" type="INT" defaultValueNumeric="0">
+                    <constraints nullable="false"/>
+                </column>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

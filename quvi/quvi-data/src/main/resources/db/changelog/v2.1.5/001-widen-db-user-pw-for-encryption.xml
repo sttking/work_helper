@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- db_user_pw at-rest 암호화(SecretCipher, ADR 0024 / docs/spec/secret_at_rest.md).
+         암호문 = base64(IV(12)‖cipher‖tag(16)) 라 평문보다 길어 VARCHAR(255)로는 넘친다
+         (255자 평문 → ~380자 암호문). 1000 으로 확장 — 평문 ~720자까지 수용.
+         modifyDataType 은 Liquibase 의 vendor-neutral primitive (PG/Oracle/MySQL/MSSQL/H2 안전). -->
+    <changeSet id="v2.1.5-widen-db-user-pw-for-encryption" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="db_user_pw"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_db_connections"
+                        columnName="db_user_pw"
+                        newDataType="VARCHAR(1000)"/>
+    </changeSet>
+
+</databaseChangeLog>

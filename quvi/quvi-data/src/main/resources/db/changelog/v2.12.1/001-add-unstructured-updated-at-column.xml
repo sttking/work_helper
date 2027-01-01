@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        비정형 지정이 받는 두 값 중 하나(갱신시각 컬럼)를 요소 행으로 옮긴다.
+
+        지금까지 이 값은 지식 원천의 좌표에만 살았다. 그런데 지정은 브랜치에서만 할 수 있고(main 은
+        쓰기 불가) 원천은 merge 로 발효하므로, 브랜치에서 고른 갱신시각 컬럼이 앉을 자리가 없다 —
+        버전 축을 타고 main 까지 실려 와야 merge 가 그것을 읽어 원천을 세운다.
+
+        길이는 물리 컬럼 이름의 상한을 넉넉히 덮는다(PostgreSQL 63 · Oracle 128).
+    -->
+
+    <changeSet id="v2.12.1-add-unstructured-updated-at-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element"
+                               columnName="unstructured_updated_at_column"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="unstructured_updated_at_column" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_element"
+                        columnName="unstructured_updated_at_column"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

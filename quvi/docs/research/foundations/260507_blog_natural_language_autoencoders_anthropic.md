@@ -1,0 +1,20 @@
+# Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations
+
+**Source** Anthropic · 2026-05-07 · [original](https://transformer-circuits.pub/2026/nla/) · Kit Fraser-Taliente, Subhash Kantamneni, Euan Ong, Dan Mossing, Christina Lu, Paul C. Bogdan, Emmanuel Ameisen, James Chen, Dzmitry Kishylau, Adam Pearce, Julius Tarng, Alex Wu, Jeff Wu, Yang Zhang, Daniel M. Ziegler, Evan Hubinger, Joshua Batson, Jack Lindsey, Samuel Zimmerman, Samuel Marks (Anthropic Interpretability)
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+- Anthropic's Natural Language Autoencoder explains LLM activations in plain text with no human labels, by reducing "is this explanation accurate" to "can the activation be rebuilt from it alone".
+- Two copies of the target model — a verbalizer that writes the explanation, a reconstructor that reads it back — train jointly on a single reconstruction error, reaching FVE 0.6–0.8.
+- It reads out cognition the model never verbalizes, such as unspoken evaluation awareness, and was used in practice to diagnose why an early Opus 4.6 answered English questions in Russian.
+
+## Progression
+[「Towards Monosemanticity: Decomposing Language Models With Dictionary Learning」](231004_blog_towards_monosemanticity_anthropic.md) established interpretable-feature extraction via sparse autoencoder (SAE) based dictionary learning, [「Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet」](240521_blog_scaling_monosemanticity_anthropic.md) scaled it to a production model, and [「Tracing the thoughts of a large language model」](250327_blog_tracing_thoughts_of_language_model_anthropic.md) advanced to the stage of tracing causal connections between features (circuits). This work **replaces the representation bottleneck itself** of this lineage: the SAE family could only express interpretations as a "weighted sum of atoms from a fixed feature dictionary," but NLA uses natural language itself as the bottleneck, securing unsupervised discovery (reconstruction objective) and readability (natural-language bottleneck) at once. It reproduces the lineage's discoveries in a form humans can read directly — for instance, NLA reconfirms in textual explanation the rhyme planning-ahead that Tracing-thoughts discovered as a circuit. Meanwhile, unlike the supervised family (Activation Oracles), which trains an activation explainer with ground-truth labels, it requires no labels, thereby avoiding the problems of a narrow training distribution and dependence on generalization.
+
+- **prev** [Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet](240521_blog_scaling_monosemanticity_anthropic.md) · 240521 — SAE's fixed feature dictionary → a natural-language bottleneck
+- **prev** [Tracing the thoughts of a large language model](250327_blog_tracing_thoughts_of_language_model_anthropic.md) · 250327 — Reconfirms, in NLA text, the planning seen through circuits
+- **prev** [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](231004_blog_towards_monosemanticity_anthropic.md) · 231004 — The SAE dictionary-learning starting point → a natural-language bottleneck
+- **next** [Notational Intelligence, Linus Lee | Compile 26](260629_Blog_Notational_Intelligence_Linus_Lee.md) · 260629
+- **next** [Understanding the inner thoughts of AI](260710_Blog_Understanding_The_Inner_Thoughts_Of_AI.md) · 260710
+- **peer** [Retrieval is Enough: Training-Free Interpretability with a Tool-Using Agent](260717_Paper_Retrieval_Is_Enough_Training_Free_Interpretability_With_A_Tool_Using_Agent.md) · 260717
+- **see also** [Interpretability: Understanding how AI models think](250815_anthropic_interpretability_understanding_how_ai_models_think.md) · 250815 · [Toy Models of Superposition](220914_Toy_Models_Of_Superposition.md) · 220914 · [When Activation Oracles Learn Not to Read: Concept-Specific Blind Spots in Fine-Tuned Oracles](260725_Paper_When_Activation_Oracles_Learn_Not_To_Read_Concept_Specific_Blind_Spots_In_Fine_Tuned_Oracles.md) · 260725

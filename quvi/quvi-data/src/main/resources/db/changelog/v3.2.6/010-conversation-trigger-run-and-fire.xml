@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Conversation Trigger 의 실행 상태와 API 발화 기록을 text_store(CONVERSATION_TRIGGER) 의 Universe 목록 밖, 자기 표로 옮긴다(DL-I20).
+     정의(이름·시각·질문)와 실패 사유 본문은 그대로 text_store 에 있다.
+     - quvi_conversation_trigger_run: Trigger 마다 한 행. 다음 turn 을 어느 instance 가 시작할지 한 문장이 가르고, 그 turn 을 연
+       instance 와 그 기동을 owner_instance_id·owner_boot_id 에 적는다(1행).
+     - quvi_conversation_trigger_fire: API 호출이 turn 을 시작한 시각(DB 시각), 시작마다 한 행. 한 시간 창 밖의 행은 범위 DELETE 로
+       지운다(2행).
+     옛 칸은 기동 보정이 옮기고 지운다(ConversationTriggerRunTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-create-quvi_conversation_trigger_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_conversation_trigger_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_conversation_trigger_run">
+            <column name="trigger_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="revision" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="run_id" type="VARCHAR(36)"/>
+            <column name="owner_instance_id" type="VARCHAR(255)"/>
+            <column name="owner_boot_id" type="VARCHAR(36)"/>
+            <column name="run_started_at" type="TIMESTAMP"/>
+            <column name="last_attempt_at" type="TIMESTAMP"/>
+            <column name="last_workflow_id" type="VARCHAR(255)"/>
+            <column name="last_result" type="VARCHAR(20)"/>
+            <column name="skipped_since_last_run" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="last_called_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_conversation_trigger_run" columnNames="trigger_id"
+                       constraintName="pk_quvi_conversation_trigger_run"/>
+        <rollback>
+            <dropTable tableName="quvi_conversation_trigger_run"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-idx_quvi_conversation_trigger_run_universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_conversation_trigger_run"/>
+                <not><indexExists tableName="quvi_conversation_trigger_run" indexName="idx_quvi_conversation_trigger_run_universe_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex indexName="idx_quvi_conversation_trigger_run_universe_id" tableName="quvi_conversation_trigger_run">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_conversation_trigger_run" indexName="idx_quvi_conversation_trigger_run_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_conversation_trigger_fire" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_conversation_trigger_fire"/></not>
+        </preConditions>
+        <createTable tableName="quvi_conversation_trigger_fire">
+            <column name="run_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="trigger_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+            <column name="fired_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_conversation_trigger_fire" columnNames="run_id"
+                       constraintName="pk_quvi_conversation_trigger_fire"/>
+        <rollback>
+            <dropTable tableName="quvi_conversation_trigger_fire"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-idx_quvi_conversation_trigger_fire_universe_id_fired_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_conversation_trigger_fire"/>
+                <not><indexExists tableName="quvi_conversation_trigger_fire" indexName="idx_quvi_conversation_trigger_fire_universe_id_fired_at"/></not>
+            </and>
+        </preConditions>
+        <createIndex indexName="idx_quvi_conversation_trigger_fire_universe_id_fired_at" tableName="quvi_conversation_trigger_fire">
+            <column name="universe_id"/>
+            <column name="fired_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_conversation_trigger_fire" indexName="idx_quvi_conversation_trigger_fire_universe_id_fired_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-idx_quvi_conversation_trigger_fire_trigger_id_fired_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_conversation_trigger_fire"/>
+                <not><indexExists tableName="quvi_conversation_trigger_fire" indexName="idx_quvi_conversation_trigger_fire_trigger_id_fired_at"/></not>
+            </and>
+        </preConditions>
+        <createIndex indexName="idx_quvi_conversation_trigger_fire_trigger_id_fired_at" tableName="quvi_conversation_trigger_fire">
+            <column name="trigger_id"/>
+            <column name="fired_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_conversation_trigger_fire" indexName="idx_quvi_conversation_trigger_fire_trigger_id_fired_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

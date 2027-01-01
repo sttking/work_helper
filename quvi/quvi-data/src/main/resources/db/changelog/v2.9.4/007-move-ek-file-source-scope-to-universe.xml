@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_ek_file_source.db_connection_id 는 anchor 가 아니라 <b>가시성 스코프</b>다 —
+        "이 소스 설정을 어느 도메인이 쓸 수 있나", null = 전역. 006 의 절단 대상이 아니었던 이유가
+        그것인데, 도메인을 가르는 축이 Universe 로 바뀐 뒤로는 이 컬럼만 옛 축에 남아 있었다.
+
+        anchor 와 다르게 다뤄야 하는 칸이 하나 있다: <b>null 이 값이다.</b> "아직 안 정해짐"이 아니라
+        "전역"이라, NOT NULL 로 조이지 않고 백필도 null 을 그대로 둔다(전역은 전역으로 남는다).
+
+        binding 이 없는 연결을 가리키던 행은 백필에서 null 이 되어 전역으로 넓어진다 — 그 연결은
+        Universe 도 없어 어차피 아무도 그 스코프로 조회하지 못하던 행이고, 넓어지는 쪽이 조용히
+        사라지는 쪽보다 낫다(전역 소스는 폴러가 건너뛰므로 무인 등록이 저절로 일어나지도 않는다).
+    -->
+
+    <changeSet id="v2.9.4-add-universe-id-quvi_ek_file_source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_file_source" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_file_source">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.4-backfill-universe-id-quvi_ek_file_source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_file_source" columnName="universe_id"/>
+                <columnExists tableName="quvi_ek_file_source" columnName="db_connection_id"/>
+            </and>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_file_source SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_file_source.db_connection_id)
+             WHERE universe_id IS NULL AND db_connection_id IS NOT NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_file_source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_file_source" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_file_source" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_file_source" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

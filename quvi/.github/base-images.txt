@@ -1,0 +1,9 @@
+# The Docker Hub images the Dockerfiles build FROM, one `name:tag` per line (docker.io/library/<name>:<tag>).
+# mirror-base-images.yml copies each to ghcr.io/daquv-core/mirror/<name>:<tag> every week; CI builds FROM that copy when it
+# has every one of them (.github/actions/base-mirror). Keep this in step with the FROM lines of quvi-data/Dockerfile,
+# quvi-web/Dockerfile and quvi-agent/Dockerfile. linux/amd64 only - the runners.
+maven:3.10-eclipse-temurin-17
+eclipse-temurin:17-jre
+node:20-alpine
+node:20-bookworm-slim
+docker:29-cli

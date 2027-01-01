@@ -1,0 +1,77 @@
+# Installs quvi-data's changelog into an empty database of the DBMSs it is installed on, and applies it a second time
+# (script/db_validation/test_liquibase.sh). The unit tests apply it to H2 only, which skips every dbms-gated changeset.
+#
+# - Every night on main: PostgreSQL, SQL Server and Oracle. A failure reaches quring through quring-main-ci.yml, which knows
+#   this workflow by its name.
+# - On a pull request that changes the changelog: PostgreSQL and SQL Server. Oracle took 30 to 85 minutes, so it is the night's.
+#   A failure fails the check, and so holds the merge queue: quring runs the newest main, so a changelog that does not
+#   install would be in production right after its merge.
+# - By hand on any branch: what the night runs.
+#
+# A failure says its stage. What is not the changelog's (a runner, a repository that limits requests) says so, and is not
+# tried again by itself: it is seen, and run again by hand.
+name: Install test
+
+on:
+  schedule:
+    # 16:17 UTC = 01:17 KST. GitHub starts a schedule late, by hours at times: early, so that Oracle ends before the working day.
+    - cron: '17 16 * * *'
+  pull_request:
+    branches: [main]
+    paths: ['quvi-data/src/main/resources/db/changelog/**']
+  workflow_dispatch:
+
+# A new push replaces the run of the one before; a night's run is never cut off.
+concurrency:
+  group: install-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.dbms }}
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    # Longer than the step's own limit: a job that reaches its limit ends as cancelled, which tells nobody.
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job, one runner: PostgreSQL and SQL Server take turns.
+        dbms: ${{ fromJSON(github.event_name == 'pull_request' && '["pg mssql"]' || '["pg mssql", "oracle"]') }}
+    env:
+      LQIT_PROJECT: install-test-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"; fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Install into an empty database, twice
+        timeout-minutes: 150
+        shell: bash
+        env:
+          DBMS: ${{ matrix.dbms }}
+        run: |
+          rc=0
+          script/db_validation/test_liquibase.sh replay $DBMS 2>&1 | tee "$RUNNER_TEMP/install-test.log" || rc=$?
+          results=$(grep '^LIQUIBASE-IT-RESULT: ' "$RUNNER_TEMP/install-test.log" || true)
+          printf '```\n%s\n```\n' "${results:-no result: see the log}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" != 0 ]; then
+            title="The test could not run - this says nothing about the changelog"
+            if grep -q ' FAIL \[컴파일\]' <<< "$results"; then title="The code or the test does not compile"; fi
+            if grep -q ' FAIL \[설치 시험\]' <<< "$results"; then title="The changelog does not install"; fi
+            echo "::error title=$title::$(grep ' FAIL' <<< "$results" | tr '\n' ' ')"
+          fi
+          exit "$rc"
+      - name: Take the databases down
+        if: always()
+        run: docker compose -p "$LQIT_PROJECT" -f docker-compose.liquibase-it.yml down -v --rmi local --remove-orphans

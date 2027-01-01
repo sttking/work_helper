@@ -1,0 +1,16 @@
+# Track, Rank, Crack: Epistemic Working Memory Scales Multi-Hop Reasoning in Language Agents
+
+**Source** arXiv preprint (cs.LG) · 2026-07-14 · [original](https://arxiv.org/abs/2607.12267) · Ning Liu — **Independent Researcher** (`ningliu@umich.edu`)
+**Difficulty** L3 · **Verdict** KEEP
+
+## Abstract
+
+Language agents that interleave reasoning and tool use degrade sharply as reasoning chains lengthen, even when each individual step is easy. The paper traces this to **context dilution**: an agent's investigative state — what it has confirmed, what it suspects, and what it still needs — lives only implicitly in a growing context window, where early discoveries are buried under later retrievals. It introduces **SLEUTH**, which makes this state explicit and actionable through a structured **epistemic working memory**: the agent maintains *Confirmed Facts* grounded to sources, *Active Hypotheses* ranked by evidence, and *Open Questions* that directly drive its next action. Across five multi-hop benchmarks and five established baselines, SLEUTH's advantage **grows with difficulty**, from +5 points on HotpotQA to +11 on 4-hop chains, surpassing Reflexion without multiple episodes. The remaining gap is attributed to an **evidence sufficiency problem** — agents often find the answer but fail to commit, exhausting their budget on needless verification — and a lightweight commitment trigger fixes it, but *only* when structured state already exists. Enforcing protocol adherence on a weaker model recovers up to +19 points on the hardest problems, arguing that how an agent organizes its reasoning, not raw model capability, is the active ingredient for scaling multi-hop reasoning.
+
+## Progression
+- **prev** [Bayesian Uncertainty Propagation for Agentic RAG Pipelines: A Proof-of-Concept Study on Multi-Hop Question Answering](260701_Paper_Bayesian_Uncertainty_Propagation_Agentic_RAG_Pipelines_Multi_Hop_QA.md) · 260701 — multi-hop QA state tracking: uncertainty vs epistemic content
+- **prev** [MemReread: Enhancing Agentic Long-Context Reasoning via Memory-Guided Rereading](260511_MemReread_Memory_Guided_Rereading_Agentic_Long_Context_Reasoning.md) · 260511 — long-context memory: reread raw vs materialize typed state
+- **prev** [LightThinker++: From Reasoning Compression to Memory Management](260404_LightThinkerPP_From_Reasoning_Compression_To_Memory_Management.md) · 260404 — reasoning->memory compression vs epistemic-role structuring
+- **next** [Intent-Driven Situation Tracking for User-Centric Multi-Turn Agents](260816_Paper_Intent_Driven_Situation_Tracking_For_User_Centric_Multi_Turn_Agents.md) · 260816 — typed epistemic state moved from single-question multi-hop into drifting-intent multi-turn
+- **next** [Recursive Experiential-Working Memory Evolution for Long-Horizon Agent Harnesses](260825_Paper_Recursive_Experiential_Working_Memory_Evolution_For_Long_Horizon_Agent_Harnesses.md) · 260825 — CE-20 typed working state for reasoning; here it keys skill invocation
+- **rival** [Reflexion: Language Agents with Verbal Reinforcement Learning](../agent_engineering/230320_Reflexion_Language_Agents_With_Verbal_Reinforcement_Learning.md) · 230320 — in-episode structured state vs cross-episode verbal retry

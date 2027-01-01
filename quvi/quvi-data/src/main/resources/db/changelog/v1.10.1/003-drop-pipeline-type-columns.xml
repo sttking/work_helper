@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v1.10.1/002 backfill 후 단일 pipeline_type 컬럼을 제거.
+        runtime / 저장 경로 가 이미 junction 만 참조하도록 v1.10.1 entity/service
+        변경이 함께 배포된 시점에 적용된다.
+    -->
+
+    <changeSet id="v1.10.1-drop-quvi_tool-pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_tool" columnName="pipeline_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_tool" columnName="pipeline_type"/>
+    </changeSet>
+
+    <changeSet id="v1.10.1-drop-quvi_prompt-pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_prompt" columnName="pipeline_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_prompt" columnName="pipeline_type"/>
+    </changeSet>
+
+    <changeSet id="v1.10.1-drop-quvi_response_format-pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_response_format" columnName="pipeline_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_response_format" columnName="pipeline_type"/>
+    </changeSet>
+
+</databaseChangeLog>

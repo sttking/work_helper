@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        개인 컨텍스트 도메인 전체의 활성 토글 (BooleanIntegerConverter — INT 0/1).
+
+        기본 0(꺼짐)이 계약이다 — 이미 배포된 환경의 답이 업그레이드만으로 달라지면 안 된다
+        (docs/spec/agent_context.md I3). 규칙이 실제로 프롬프트에 실리려면 이 토글이 켜져 있고
+        그 노드 프롬프트에 주입 자리가 있어야 한다. 둘은 서로를 대체하지 않는다: 토글은 운영자의
+        의사를, 주입 자리는 어느 노드에 실을지를 인코딩한다.
+
+        꺼져 있으면 규칙 조회도 발동 판정도 일어나지 않는다 — 비용이 0 이지 "계산 후 버림" 이 아니다.
+    -->
+
+    <changeSet id="v2.7.1-add-quvi_setting-agent_context_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_context_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_context_enabled" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

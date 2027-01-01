@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v1.12.0/001-mcp-auth-mode.xml"/>
+    <include file="db/changelog/v1.12.0/002-mcp-oauth-config.xml"/>
+    <include file="db/changelog/v1.12.0/003-create-mcp-user-grant.xml"/>
+    <include file="db/changelog/v1.12.0/004-create-mcp-auth-state.xml"/>
+</databaseChangeLog>

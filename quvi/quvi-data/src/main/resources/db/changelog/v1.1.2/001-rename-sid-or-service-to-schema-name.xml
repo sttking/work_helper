@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- quvi_db_connections.sid_or_service → schema_name
+         필드 이름이 Oracle SID/Service Name을 시사하지만 실제로는 PG/MSSQL/MySQL의
+         기본 스키마 홀더로 사용되어 왔음. 의미에 맞게 정돈. -->
+    <changeSet id="v1.1.2-db-connections-rename-sid-or-service" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="sid_or_service"/>
+        </preConditions>
+        <renameColumn tableName="quvi_db_connections"
+                      oldColumnName="sid_or_service"
+                      newColumnName="schema_name"
+                      columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+</databaseChangeLog>

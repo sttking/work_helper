@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        predict_timeout 모델 dispatch 축 격상: (db_connection_id, model_kind) → (db_connection_id, plan_source, model_kind).
+        plan_source 는 학습 row 의 EXPLAIN PLAN 원천 — "oracle" (Oracle PLAN_TABLE) | "calcite" (Apache Calcite logical plan).
+        기존 row 는 모두 Oracle PLAN_TABLE 출처 — default 'oracle' 로 backfill.
+    -->
+    <changeSet id="v2.0.1-add-plan-source-to-predict-timeout-model-artifact" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_predict_timeout_model_artifact" columnName="plan_source"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_predict_timeout_model_artifact">
+            <column name="plan_source" type="VARCHAR(20)" defaultValue="oracle">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

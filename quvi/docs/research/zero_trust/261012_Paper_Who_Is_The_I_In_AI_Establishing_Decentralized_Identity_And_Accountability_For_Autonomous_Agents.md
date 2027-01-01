@@ -1,0 +1,12 @@
+# Who is the "I" in AI? Establishing Decentralized Identity and Accountability for Autonomous Agents
+
+**Source** arXiv preprint · 2026-10-12 · [original](https://arxiv.org/abs/2610.17126) · Ahammod Munim Ramil, Khalid Al Kafi, M. A. Abdullahis Sany, Muktadirul Islam Nibir, Md Yeasin Ali, Md Sadek Ferdous (BRAC University); Mohammad Zavid Parvez (Charles Sturt University)
+**Difficulty** L4 · **Verdict** KEEP
+⚠️ The paper criticises a prior scheme for treating modelHash as inert metadata, yet concedes (Remark 1) that its own on-chain modelHash cannot be re-verified live because raw weights are never re-disclosed; tampering is caught only through Layer B behaviour, and only if the swap shifts a monitored metric beyond tolerance. There is no implementation or empirical evaluation; the contribution is a formal model, proofs under stated assumptions, and one worked example.
+
+## Abstract
+
+Proposes the ABCD Framework for decentralized AI agent identity on self-sovereign identity (SSI) principles. A formal model partitions human users and AI agents into disjoint entity sets, giving each class its own verification logic under one identity calculus. Identity is split into four layers: (A) Algorithmic Fingerprint, a model hash and provenance attributes; (B) Behavioural Fingerprint, runtime metrics checked over a time window against the declared Layer A values; (C) Cryptographic Identity, a DID with signature-based proof of control; (D) Delegation, a human-owner-issued Verifiable Credential granting scoped, time-bounded permissions that can be revoked early. Three theorems are proved under explicit assumptions: tampering detection holds if a model swap is behaviourally sensitive beyond a tolerance; impersonation is negligible given signature unforgeability; delegated actions execute if and only if ownership, a matching delegation, the time window and non-revocation all hold, enforced by a smart-contract wallet on a BFT ledger. A corollary adds a mandatory challenge window longer than ledger finality latency so revocation beats a pending action. The authors state that verification in Layer B is statistical, and that the framework proves attribution, not enforcement.
+
+## Progression
+- **peer** [Agent Authenticator: Passkey-Grade, Hardware-Bound Authentication for AI Agents](261114_Paper_Agent_Authenticator_Passkey_Grade_Hardware_Bound_Authentication_for_AI_Agents.md) · 261114 · [AgentDID: Trustless Identity Authentication for AI Agents](260428_Paper_AgentDID_Trustless_Identity_Authentication_for_AI_Agents.md) · 260428

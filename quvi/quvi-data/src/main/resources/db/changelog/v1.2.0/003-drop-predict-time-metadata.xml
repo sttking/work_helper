@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         v1.0.0의 quvi_predict_time_metadata 테이블·시퀀스 제거.
+         이 테이블의 역할은 v1.2.0의 quvi_yaja_metadata가 대체.
+         스케줄링이 활성화된 적 없어 운영 데이터 미보존 — drop 안전.
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-drop-fk_predict_time_metadata_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_predict_time_metadata_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="quvi_predict_time_metadata"
+            constraintName="fk_predict_time_metadata_connection"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-drop-table-quvi_predict_time_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_predict_time_metadata"/>
+        </preConditions>
+        <dropTable tableName="quvi_predict_time_metadata" cascadeConstraints="true"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-drop-seq-seq_quvi_predict_time_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_time_metadata"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_predict_time_metadata"/>
+    </changeSet>
+
+</databaseChangeLog>

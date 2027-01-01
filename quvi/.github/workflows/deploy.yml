@@ -1,0 +1,34 @@
+name: Build & Deploy to GHCR
+
+# Every image of .github/images.json except those with a run of their own (deploy-quring-agent.yml,
+# deploy-quring-web.yml). How an image is built, and which run builds it, is build-images.yml.
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/v*'
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - '.vscode/**'
+  workflow_dispatch:
+
+# A running build of a branch is never cancelled: it finishes, so the branch gets a completed build every build-length
+# however fast merges arrive. A newer push replaces only the *queued* run, so at most one waits and it is the latest
+# commit. Nothing is lost by skipping the commits in between, because `plan` diffs against the last *successful* run of
+# this workflow on this branch, not the previous push, so the next run that succeeds rebuilds whatever the skipped (or
+# failed) runs did not get to. Cancelling the running build on every push meant a build completed only when merges paused
+# longer than a build (29 of 400 on main, 2026-11-18~19; none once the gaps fell under ~8 min) — quvi #5320. Merging never
+# waits on this: whether a PR may merge has nothing to do with CI.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    uses: ./.github/workflows/build-images.yml

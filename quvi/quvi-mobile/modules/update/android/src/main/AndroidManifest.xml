@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <queries>
+    <!-- Android's own question before an install: seen only when named here. -->
+    <intent><action android:name="android.content.pm.action.CONFIRM_INSTALL" /></intent>
+  </queries>
+  <application>
+    <!-- ⚠ Never exported: another app could hand it an intent of its own to open in this app's name. -->
+    <receiver android:name=".UpdateResult" android:exported="false" />
+    <receiver android:name=".UpdateAlarm" android:exported="false" />
+    <receiver android:name=".UpdateStarter" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

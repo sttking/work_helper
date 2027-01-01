@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_semantic_join.join_type 컬럼 제거 (spec: docs/spec/semantic_layer.md §5).
+
+      배경: 이전엔 `expr` (ON-boolean) + `joinType` enum (LEFT/INNER/RIGHT/FULL) 로 join 을 표현하고
+      prompt builder 가 `joinType + " ON " + expr` 로 조립했다. 그러나 join 은 룰베이스 조립이 아니라
+      agent context hint 이므로 CROSS / USING / NATURAL / LATERAL / APPLY / 비-equi predicate 등 모든
+      SQL join 표현을 포괄해야 한다. 이를 위해 `expr` 의 의미를 "FROM 절 뒤에 그대로 붙는 join 절 SQL
+      fragment 한 줄" 로 확장하면서 `joinType` 컬럼은 dead column 이 되었다 — 이 changeset 에서 제거.
+
+      코드는 이미 `joinType` 참조를 모두 정리한 상태 (entity field 폐기, prompt builder 단순화,
+      tool DTO/handler 정리). 이 changeset 은 DB 잔존 컬럼만 정리.
+    -->
+
+    <changeSet id="v1.6.3-drop-quvi-semantic-join-join-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="join_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="join_type"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quring 이 실행을 맡은 승인된 호출(password 도메인의 원격 디렉토리 호출)을 실행하기 시작한 때(quvi#11558, RD-I31). 조건부 갱신 한 번으로만
+        서서, 두 장치·두 인스턴스가 함께 청해도 하나만 실행한다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.5-add-quring-pc-call-started-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="started_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="started_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

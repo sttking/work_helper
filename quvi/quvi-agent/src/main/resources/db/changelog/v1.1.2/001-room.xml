@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람의 방 — room_kind 가 direct(1:1) · group(단체방) · notice(공지방)인 Session 이고 비면 AI 대화다. 값은 앱이 정한다.
+        audience_group_id 는 공지방의 참가자가 따라가는 Group, agents_closed_at 은 에이전트가 읽지 않는 방이 된 때(비면 읽는다)다.
+    -->
+    <changeSet id="v1.1.2-add-quring-session-room-kind" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="room_kind"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="room_kind" type="VARCHAR(16)"/>
+            <column name="audience_group_id" type="BIGINT"/>
+            <column name="agents_closed_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+    <!-- 공지방 맞추기와 방의 보관 정리가 종류로 고른다. -->
+    <changeSet id="v1.1.2-idx-quring-session-room-kind" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_room_kind"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_room_kind" tableName="quring_session">
+            <column name="room_kind"/>
+        </createIndex>
+    </changeSet>
+    <!--
+        방에서 그 사람의 자리 — 모두 그 방의 workflow_seq 다. joined_seq 는 들어올 때의 마지막 말(그 앞은 안 읽음이 아니다),
+        read_seq 는 읽은 마지막 말, hidden_seq 는 목록에서 지울 때의 마지막 말(그 뒤에 새 말이 오면 다시 나온다)이다. 시각으로 견주지
+        않는 것은 소수 초가 없는 DBMS 에서 같은 초의 두 말이 갈리지 않아서다. writer_at 은 공지방에 쓸 사람으로 정해진 때다.
+    -->
+    <changeSet id="v1.1.2-add-quring-session-member-read-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session_member" columnName="read_seq"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session_member">
+            <column name="joined_seq" type="INTEGER"/>
+            <column name="read_seq" type="INTEGER"/>
+            <column name="hidden_seq" type="INTEGER"/>
+            <column name="writer_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+    <!-- 방의 말을 고친 때와 회수한 때. 회수한 말은 줄만 남고 글과 파일은 없다. -->
+    <changeSet id="v1.1.2-add-quring-workflow-recalled-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_workflow" columnName="recalled_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_workflow">
+            <column name="edited_at" type="TIMESTAMP"/>
+            <column name="recalled_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

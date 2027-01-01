@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        deployed_version_id 컬럼 제거.
+        사실상 active main version의 캐시된 사본으로, 모든 사용처를
+        LayerVersion 테이블의 active main 직접 조회로 교체하였으므로 불필요.
+    -->
+    <changeSet id="v1.0.7-drop-deployed-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="deployed_version_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_db_connections" columnName="deployed_version_id"/>
+    </changeSet>
+
+</databaseChangeLog>

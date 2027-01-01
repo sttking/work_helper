@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- conversation session: 한 사용자의 chat thread (conversation.md §2 vocabulary).
+         이전 chat_quvi.Session 엔티티에서 이전.
+         sessionId는 클라이언트 발급 (UUID 권장) — conversation.md I3은 *workflowId*만 서버 발급.
+         sessionId는 클라이언트 자유. -->
+    <changeSet id="v1.8.0-create-quvi_session" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_session"/></not>
+        </preConditions>
+        <createTable tableName="quvi_session">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="session_start" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_end" type="TIMESTAMP"/>
+            <column name="session_question" type="VARCHAR(4000)"/>
+            <column name="session_status" type="VARCHAR(20)" defaultValue="active">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_session"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.8.0-add-idx-quvi_session-user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_session"/>
+                <not><indexExists indexName="idx_quvi_session_user_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_session" indexName="idx_quvi_session_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_session" indexName="idx_quvi_session_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- conversation message: session 내의 한 발화 기록. append-only (conversation.md I5). -->
+    <changeSet id="v1.8.0-create-quvi_message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_message"/></not>
+        </preConditions>
+        <createTable tableName="quvi_message">
+            <column name="message_id" type="BIGINT" autoIncrement="true">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="VARCHAR(4000)"/>
+            <column name="role" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_message"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.8.0-add-idx-quvi_message-session_id-created_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_message"/>
+                <not><indexExists indexName="idx_quvi_message_session_created_at"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_message" indexName="idx_quvi_message_session_created_at">
+            <column name="session_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_message" indexName="idx_quvi_message_session_created_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

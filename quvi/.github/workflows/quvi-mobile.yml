@@ -1,0 +1,199 @@
+# quvi-mobile — the phone app's shell (quvi-mobile/, React Native): typecheck, tests, and a trial APK anyone can install,
+# its notification link taken through an emulator, only when quvi-mobile/ changes. A run by hand also takes it through a sign-in.
+#
+# Its own deployment unit, as quvi-desktop/ is: no image, and not a part of deploy.yml or pr-check.yml. The trial APK has its own
+# app id and is signed with React Native's public debug key — good for trying a change, never for release. It has no server
+# address built in: the app asks for one the first time it opens.
+name: quvi-mobile
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'quvi-mobile/**'
+      - '.github/workflows/quvi-mobile.yml'
+      - '.github/actions/android-sdk/**'
+  push:
+    branches: [main]
+    paths:
+      - 'quvi-mobile/**'
+      - '.github/workflows/quvi-mobile.yml'
+      - '.github/actions/android-sdk/**'
+  # The only way `walk` runs.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quvi-mobile-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: quvi-mobile
+
+jobs:
+  test:
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-fund --no-audit
+      - run: npm run typecheck
+      - run: npx vitest run
+
+  android:
+    # Our own runner has a JDK and no Android SDK.
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 60
+    permissions:
+      contents: write   # the trial pre-release
+    env:
+      QUVI_MOBILE_TRIAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/android-sdk
+      - run: npm ci --no-fund --no-audit
+      - run: npm run prebuild -- --platform android
+      - name: APK
+        working-directory: quvi-mobile/android
+        # arm64 is the phones, x86_64 the emulator below. The host has 48 processors and the container 16 GB: the native build
+        # starts one compiler for each processor it sees.
+        run: taskset -c 0-7 ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+      - run: mv android/app/build/outputs/apk/release/app-release.apk quring-trial.apk && ls -l quring-trial.apk
+      - name: when a received version goes in
+        working-directory: quvi-mobile/android
+        run: taskset -c 0-7 ./gradlew :update:testDebugUnitTest --no-daemon
+      - name: one version later, for the emulator to update itself to
+        working-directory: quvi-mobile/android
+        run: |
+          sed -i -E 's/versionCode 1$/versionCode 2/; s/versionName "0\.0\.0"/versionName "0.0.2"/' app/build.gradle
+          grep -q 'versionCode 2$' app/build.gradle
+          taskset -c 0-7 ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+          mv app/build/outputs/apk/release/app-release.apk ../quring-next.apk
+      - name: the phones' half of it, without what only the emulator runs
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          cp quring-trial.apk arm.apk
+          zip -qd arm.apk 'lib/x86_64/*'
+          "$tools/zipalign" -P 16 -f 4 arm.apk quring-trial-arm64.apk
+          "$tools/apksigner" sign --ks android/app/debug.keystore --ks-pass pass:android quring-trial-arm64.apk
+          "$tools/apksigner" verify quring-trial-arm64.apk
+          ls -l quring-trial-arm64.apk
+      # A pre-release and not a run artifact: the organization's artifact storage can be full, and a release's files do not count in
+      # it. Nothing that hands out the released app reads a pre-release or this tag.
+      - name: the trial APK, for whoever tries the change, and the emulator's
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          releases="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases"
+          api() { curl -fsS --retry 3 -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
+          release=$(api "$releases/tags/mobile-trial" || jq -n '{tag_name:"mobile-trial",name:"Phone app, trial build",prerelease:true,make_latest:"false",
+            body:"For trying a change only: signed with a key anyone has. Never hand it out; the app for people is a mobile-v release."}' | api "$releases" -d @-)
+          put() {
+            for old in $(jq --arg f "$2" '.assets[]|select(.name==$f)|.id' <<<"$release"); do api -X DELETE "$releases/assets/$old"; done
+            api -H "Content-Type: application/octet-stream" --data-binary "@$1" "$(jq -r '.upload_url|split("{")[0]' <<<"$release")?name=$2" | jq -r '.browser_download_url'
+          }
+          put quring-trial-arm64.apk "quring-trial-${SHA:0:7}.apk"
+          put quring-trial.apk "emulator-${SHA:0:7}.bin"
+          put quring-next.apk "emulator-next-${SHA:0:7}.bin"
+
+  link:
+    # The phone's link through sleep, Doze, an update and a restart. Slow, but on our own runner: see the script.
+    needs: android
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 100
+    env:
+      TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: ./.github/actions/android-sdk
+      - name: the APK, and the one a version later
+        run: |
+          get() { curl -fsSL --retry 3 -H "Authorization: Bearer $TOKEN" "$@"; }
+          for name in emulator emulator-next; do
+            url=$(get "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/mobile-trial" | jq -r --arg f "$name-${SHA:0:7}.bin" '.assets[]|select(.name==$f)|.url')
+            get -H "Accept: application/octet-stream" -o "$RUNNER_TEMP/$name.apk" "$url"
+          done
+      - run: e2e/slow-emulator.sh "$RUNNER_TEMP/emulator.apk" "$RUNNER_TEMP/emulator-next.apk"
+
+  walk:
+    # By hand only (Actions > quvi-mobile > Run workflow, on the branch). It needs the virtualization GitHub's own runner has and ours do
+    # not, and the organization's free minutes there are few (quvi-desktop-release.yml): with none left it fails unstarted.
+    needs: android
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: gh release download mobile-trial -R "$GITHUB_REPOSITORY" -p "emulator-${SHA:0:7}.bin" -O quring-trial.apk
+      - name: let the emulator use the machine's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: a sign-in, a file, back, the keyboard, a restart and a server that is away
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          working-directory: quvi-mobile
+          script: node e2e/smoke.mjs quring-trial.apk com.daquv.quring.trial
+      # The organization's artifact storage can be full; that says nothing about the change, and the step still shows it.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: phone-screens
+          path: quvi-mobile/e2e/shots
+          retention-days: 1
+
+  clean:
+    # Kept when a walk fails, so that it alone can be run again.
+    needs: [link, walk]
+    if: ${{ !cancelled() && needs.link.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.walk.result) }}
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    permissions:
+      contents: write   # takes the emulator's file off the trial pre-release
+    env:
+      TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - run: |
+          api() { curl -fsS --retry 3 -H "Authorization: Bearer $TOKEN" "$@"; }
+          api "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/mobile-trial" | jq -r --arg s "${SHA:0:7}" '.assets[]|select(.name=="emulator-\($s).bin" or .name=="emulator-next-\($s).bin")|.id' |
+            while read -r id; do api -X DELETE "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/assets/$id"; done

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Approval Rule — Universe 가 승인이 필요한 동작 하나마다 정하는 방법. 한 Universe 의 한 동작에 한 줄이고 그 유일성은 unique 가
+     결정한다. 승인 방식·승인할 사람의 허용 값은 application 의 enum 이 진다. FK 는 with-fk 맥락이고, 없어도 Custom Role 을 지우는
+     쪽이 이 규칙이 그 Custom Role 을 가리키는지 먼저 본다. Universe 쪽은 FK 가 없다 — Universe 해체가 이 행을 지운다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.0-create-seq-quvi-approval-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_approval_rule"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_approval_rule" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-create-quvi-approval-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_approval_rule"/></not>
+        </preConditions>
+        <createTable tableName="quvi_approval_rule">
+            <column name="approval_rule_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="action_cd" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="source_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="approver_kind_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="custom_role_id" type="BIGINT"/>
+            <column name="max_days" type="INT"><constraints nullable="false"/></column>
+            <column name="updated_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_approval_rule" columnNames="approval_rule_id"
+                       constraintName="pk_quvi_approval_rule"/>
+        <rollback>
+            <dropTable tableName="quvi_approval_rule"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.0-uq-quvi-approval-rule-universe-id-action-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_approval_rule"
+                                         constraintName="uq_quvi_approval_rule_universe_id_action_cd"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_approval_rule" columnNames="universe_id, action_cd"
+                             constraintName="uq_quvi_approval_rule_universe_id_action_cd"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-idx-quvi-approval-rule-custom-role-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_approval_rule_custom_role_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_approval_rule_custom_role_id" tableName="quvi_approval_rule">
+            <column name="custom_role_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.0-fk-quvi-approval-rule-custom-role-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_approval_rule"
+                                             foreignKeyName="fk_quvi_approval_rule_custom_role_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_approval_rule" baseColumnNames="custom_role_id"
+                                 referencedTableName="quvi_custom_role" referencedColumnNames="custom_role_id"
+                                 constraintName="fk_quvi_approval_rule_custom_role_id"/>
+    </changeSet>
+
+</databaseChangeLog>

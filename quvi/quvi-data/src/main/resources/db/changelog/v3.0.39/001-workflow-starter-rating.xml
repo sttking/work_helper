@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- turn 의 문장이 받은 STARTER_HARVEST 평가 — turn 행 하나에 딸려 한 번 쓰이는 짧은 값 묶음(점수·두 표시·날짜 표현·프롬프트
+     지문·모델·길)이고 없으면 그 turn 은 평가가 없는 것이라 text_store 가 아니라 그 행의 컬럼이다(DL-I20). NULL = 평가하지 않았거나
+     정하지 못한 turn. 값은 JSON 글이고 애플리케이션이 이 폭(byte) 안에서만 쓴다. 옛 text_store(WORKFLOW, starterRating) 칸은 기동
+     보정이 옮긴다(WorkflowStarterRatingColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.39-add-quvi_workflow-starter_rating" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="starter_rating"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="starter_rating" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="starter_rating"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

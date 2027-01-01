@@ -1,0 +1,77 @@
+# quvi-desktop — the desktop app's shell (quvi-desktop/, Electron): typecheck, tests and the bundle build, only when
+# quvi-desktop/ changes — or the server's copy of the command rules, which the app's copy is held equal to.
+#
+# Kept apart from deploy.yml and pr-check.yml on purpose: the app is its own deployment unit, not a container image, and an
+# app change must not build or push any image (deploy.yml's images.json paths do not name quvi-desktop/), nor an image change
+# run these — but for the command rules, whose two copies one case corpus keeps equal, so a change to either runs both
+# suites. The installers are built and released by quvi-desktop-release.yml (tag `native-v*`); this workflow only says
+# whether the tree is sound.
+name: quvi-desktop
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'release/v*'
+    paths:
+      - 'quvi-desktop/**'
+      # the server's copy of the base rules: the app's copy and the case corpus must still agree with it (RD-I2a)
+      - 'quvi-agent/src/main/java/com/daquv/quviagent/commandrule/**'
+      # built into the app: the product's name in a sentence, and the voice's small window
+      - 'quvi-web/frontend/src/i18n/product.ts'
+      - 'quvi-web/frontend/src/voice/orb.ts'
+      - 'quvi-web/frontend/src/voice/press.ts'
+      - 'quvi-web/frontend/src/voice/smallView.ts'
+      - 'quvi-web/frontend/src/voice/small-window.css'
+      - 'quvi-web/frontend/src/session/clock.ts'
+      - 'quvi-web/frontend/src/components/loading.css'
+      # the job is defined here — a change to it must run it, or its steps are never exercised before merge
+      - '.github/workflows/quvi-desktop.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'quvi-desktop/**'
+      - 'quvi-agent/src/main/java/com/daquv/quviagent/commandrule/**'
+      - 'quvi-web/frontend/src/i18n/product.ts'
+      - 'quvi-web/frontend/src/voice/orb.ts'
+      - 'quvi-web/frontend/src/voice/press.ts'
+      - 'quvi-web/frontend/src/voice/smallView.ts'
+      - 'quvi-web/frontend/src/voice/small-window.css'
+      - 'quvi-web/frontend/src/session/clock.ts'
+      - 'quvi-web/frontend/src/components/loading.css'
+      - '.github/workflows/quvi-desktop.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quvi-desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # On main where main's image builds run (the repository variable MAIN_BUILD_RUNS_ON, see build-images.yml): a release of the app can wait for
+    # this run, and it would queue behind pull-request checks. A pull request stays on the shared runners.
+    runs-on: ${{ fromJSON(github.event_name == 'push' && vars.MAIN_BUILD_RUNS_ON || startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: quvi-desktop
+    steps:
+      - uses: actions/checkout@v4
+      # quvi-desktop/package.json `engines`: Node >= 24.15
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install
+        run: npm ci --no-fund --no-audit
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npx vitest run
+      # The bundle builds with the server address baked in; nothing is published.
+      - name: Bundle
+        run: npm run build
+        env:
+          QUVI_SERVER_URL: https://quring.example

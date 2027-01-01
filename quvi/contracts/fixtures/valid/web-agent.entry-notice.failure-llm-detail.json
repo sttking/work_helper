@@ -1,0 +1,9 @@
+{
+  "type": "notice",
+  "id": "failure-5e6f7a8b",
+  "level": "error",
+  "code": "failure.llm.provider",
+  "text": "LLM (gemini): server error (400) — maxOutputTokens must be at most 1048576",
+  "source": "gemini",
+  "detail": "maxOutputTokens must be at most 1048576"
+}

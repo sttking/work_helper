@@ -1,0 +1,87 @@
+/* 결과 미리보기 — 쿼리 결과 표. 200px 안에서 스크롤, 머리는 sticky. 일부 열만 비교한 결과는 열마다 `__col--compared`·`__col--skipped`. */
+.result-preview {
+  margin-top: 0.75rem;
+}
+
+.result-preview__header {
+  margin-bottom: 0.375rem;
+}
+
+.result-preview__label {
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.result-preview__table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.result-preview__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-caption);
+  white-space: nowrap;
+}
+
+.result-preview__table th,
+.result-preview__table td {
+  padding: 0.25rem 0.625rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-line);
+  border-right: 1px solid var(--border-line);
+}
+
+/* 결과 격자는 칸 선을 남긴다(값을 칸마다 맞춰 읽는 표다) — 머리만 관리 표와 같은 말투로 가볍게. */
+.result-preview__table th {
+  background-color: var(--fill-surface-alt);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.result-preview__table td {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 비교에 쓰인 열 — 머리 윗변의 띠가 열을 세로로 이어 읽게 한다. */
+.result-preview__table th.result-preview__col--compared {
+  color: var(--text-brand);
+  /* 배경색을 바꿔 끼우면 sticky 머리 밑으로 행이 비칠 수 있다 — 불투명 바탕 위에 덧칠한다. */
+  background-image: linear-gradient(var(--fill-brand-weak), var(--fill-brand-weak));
+  box-shadow: inset 0 2px 0 var(--border-brand);
+}
+
+.result-preview__table td.result-preview__col--compared {
+  background-color: var(--fill-brand-weak);
+}
+
+/* 비교하지 않은 열 — 값은 읽히게 두고(투명도를 걸면 글자까지 옅어진다) 색만 뺀다. */
+.result-preview__table .result-preview__col--skipped {
+  color: var(--text-tertiary);
+}
+
+.result-preview__col-tag {
+  display: block;
+  font-size: var(--type-micro);
+  font-weight: 400;
+}
+
+.result-preview__empty {
+  padding: 0.5rem 0.75rem;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  border: 1px dashed var(--border-line);
+  border-radius: var(--radius-chip);
+  text-align: center;
+}

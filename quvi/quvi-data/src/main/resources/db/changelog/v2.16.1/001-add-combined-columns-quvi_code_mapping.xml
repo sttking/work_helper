@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        코드값이 여러 column 을 이어 붙인 것일 때 그 column 들과 순서(`테이블.컬럼` 을 쉼표로). 결과 표의
+        역매핑이 이어 붙인 식을 이 mapping 에 잇는 근거다. 비어 있으면 지금처럼 Column Hint 한 column 이다.
+    -->
+
+    <changeSet id="v2.16.1-add-combined-columns-quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_code_mapping" columnName="combined_columns"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_code_mapping">
+            <column name="combined_columns" type="VARCHAR(1000)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

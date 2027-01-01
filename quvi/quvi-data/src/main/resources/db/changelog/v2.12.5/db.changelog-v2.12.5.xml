@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 순서가 계약이다: 문장 표를 만들고, 지정을 그리로 옮기고, 옮긴 뒤에야 옛 자리를 걷는다. -->
+    <include file="db/changelog/v2.12.5/001-create-document-query.xml"/>
+    <include file="db/changelog/v2.12.5/002-unstructured-designation-to-document-query.xml"/>
+    <include file="db/changelog/v2.12.5/003-drop-unstructured-designation-columns.xml"/>
+    <include file="db/changelog/v2.12.5/004-narrow-element-type-check.xml"/>
+
+</databaseChangeLog>

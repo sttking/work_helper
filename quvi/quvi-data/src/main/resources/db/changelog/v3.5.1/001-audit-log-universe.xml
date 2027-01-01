@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Audit Log 줄에 그 호출 때 행위자가 선 Universe 를 싣는다. 계정을 지우면 배정이 비므로, 줄이 들고 있지 않으면 지운 계정의
+        데이터 표면 읽기가 어느 Universe 의 질의였는지 알 길이 없다.
+
+        NULL 허용이다 — MCP 로 받은 도구 호출이 아닌 줄과 이 changeset 이전의 줄은 값이 없다. 기존 줄을 채우지 않는다.
+        Universe 를 지워도 줄은 남으므로 FK 를 두지 않는다.
+    -->
+
+    <changeSet id="v3.5.1-add-quvi_audit_log-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_audit_log"/>
+                <not><columnExists tableName="quvi_audit_log" columnName="universe_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_audit_log">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_audit_log" columnName="universe_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

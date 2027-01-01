@@ -1,0 +1,17 @@
+# Persona Engineering: A Field Guide to AI Synthetic Personas — Ishan Anand, InsightSciences.ai
+
+**Source** AI Engineer (Ishan Anand, Insight Sciences) · 2026-07-29 · [original](https://youtu.be/YnNF55QV0zs) · Ishan Anand (Chief AI Officer, Insight Sciences) — talk on the "AI Engineer" YouTube channel
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+- A field guide to synthetic personas built on one analogy: they are weather forecasts, not people — valid only within a regime, and trustworthy only when validated against reality.
+- Three failure modes carry it: a model missing context invents confounders, order bias can wash a result to 50/50 noise, and the say–do gap means attitudes predict far better than behaviors.
+- You cannot buy statistical significance with more synthetic samples, so compare distributions on correlation and shape — and estimate the noise floor first, or no score is interpretable.
+
+## Progression
+This joins the collection's *persona and simulated-human evaluation* thread as its methodological field guide. [「The Miranda Hypothesis: How Hamilton Poisoned Persona Evals」](260625_Blog_The_Miranda_Hypothesis_How_Hamilton_Poisoned_Persona_Evals.md) argued that persona benchmarks measure **convincingness** and therefore structurally cannot detect the dominant failure; this supplies the *quantitative* form of the same complaint — order bias, invented confounders, and distribution shape are all failures a fluency-oriented score cannot see — and, unlike that piece, proposes concrete instruments (paired correlation + shape metrics, and a split-half noise floor). Its closest content peer is 「Simulating Humans at Scale — Simile's Joon Sung Park」, which is the *practitioner-principal's* account of the same field: both cite the same 1,000-person interview study (Park reports ~85%, this ~83%, both normalized against human self-replication), both name the **say–do gap** as the structural limit, and both insist evaluation must compare distributions rather than score answers. Read together they are complementary rather than redundant — Park is building the instrument and reaches for TVD thresholds and convergent-vs-divergent simulation, while this is a buyer-facing guide to *how the instrument fails*. On the noise-floor question it operationalizes 「Building Better AI Benchmarks: How Many Raters Are Enough? (260331)」 for a setting where the ground truth is human opinion, and its durability testing is the persona-side analogue of the validated user simulator in 「SWE-Together: Evaluating Coding Agents on Interactive User Sessions」, which established its simulator with a Turing pass rate rather than asserting it.
+
+- **prev** [Generative Agents: Interactive Simulacra of Human Behavior](../context_memory/230401_generative_agents.md) · 230401 — origin artifact of the simulated-human line, before the question became how accurate the simulation is
+- **next** [One Frozen Simulator Is Not Enough: Simulator Collapse in Multi-Agent RL](260812_Paper_One_Frozen_Simulator_Is_Not_Enough_Simulator_Collapse_In_Multi_Agent_RL.md) · 260812
+- **peer** [The Miranda Hypothesis: How Hamilton Poisoned Persona Evals](260625_Blog_The_Miranda_Hypothesis_How_Hamilton_Poisoned_Persona_Evals.md) · 260625
+- **see also** [PRISM-X: Experiments on Personalised Fine-Tuning with Human and Simulated Users](../model_training/260513_Paper_PRISM_X_Personalised_Fine_Tuning_Human_Simulated_Users.md) · 260513 · 「Building Persona-Based Agents On Demand: Tailoring Multi-Agent Workflows to User Needs」 · 260430

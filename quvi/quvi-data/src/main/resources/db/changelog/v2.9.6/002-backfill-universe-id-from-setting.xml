@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        백필 — 오늘의 상태를 그대로 옮긴다. 새 사실을 만들지 않는다.
+
+        도메인 문자열을 경유하지 않는다. 이 네 표는 user_id 를 들고, quvi_setting 은
+        UNIQUE(user_id) 라 사용자당 Universe 가 하나다 — user_id → setting.universe_id 사상이
+        정확하다. domain_name 을 거치면 오히려 "같은 도메인의 사용자들이 서로 다른 연결에 매핑된"
+        배포에서 사상이 모호해진다.
+
+        ⚠️ 라벨 계열(quvi_column_label · quvi_column_label_candidate)은 여기 없다.
+        그 두 표는 user_id 가 없어 도메인 경유가 불가피한데, 그 표에서 universe_id = NULL 은
+        "아직 안 옮김"이 아니라 "전역 기본 라벨"이라는 값이다(ADR 0092 D6). 모호한 행을 NULL 로
+        남기면 조용히 전역 라벨로 승격되므로, 부분 백필이 안전한 중간 상태가 아니다.
+        한 도메인이 Universe 여럿에 대응하는 배포가 실재하는지 센 뒤에 별도 changeset 으로 간다
+        (복제 — ADR 0092 D7). 그때까지 읽기는 domain_name 축에 그대로 남는다.
+
+        universe_id 를 못 받는 행이 남을 수 있다 — 그 사용자의 Setting 이 universe 를 안 든
+        경우다. NOT NULL 은 여기서 걸지 않으므로 실패가 아니라 셀 수 있는 수로 남는다.
+    -->
+
+    <changeSet id="v2.9.6-backfill-universe-id-quvi_session" author="claude">
+        <validCheckSum>9:40057f38b6026461fcf74277527da536</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_session" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_session
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.user_id = quvi_session.user_id)
+             WHERE quvi_session.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_setting s
+                            WHERE s.user_id = quvi_session.user_id AND s.universe_id IS NOT NULL)
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.6-backfill-universe-id-quvi_sql_bookmark" author="claude">
+        <validCheckSum>9:83e23bc8c2726bba9a742c7764de8e5a</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_sql_bookmark
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.user_id = quvi_sql_bookmark.user_id)
+             WHERE quvi_sql_bookmark.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_setting s
+                            WHERE s.user_id = quvi_sql_bookmark.user_id AND s.universe_id IS NOT NULL)
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.6-backfill-universe-id-quvi_custom_report" author="claude">
+        <validCheckSum>9:3107231a56edac0bb21b00eee34d9c4c</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_custom_report" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_custom_report
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.user_id = quvi_custom_report.user_id)
+             WHERE quvi_custom_report.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_setting s
+                            WHERE s.user_id = quvi_custom_report.user_id AND s.universe_id IS NOT NULL)
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.6-backfill-universe-id-quvi_dashboard_config" author="claude">
+        <validCheckSum>9:0867742bd59418ba7b56eac43fd615c0</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_dashboard_config" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_dashboard_config
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.user_id = quvi_dashboard_config.user_id)
+             WHERE quvi_dashboard_config.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_setting s
+                            WHERE s.user_id = quvi_dashboard_config.user_id AND s.universe_id IS NOT NULL)
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

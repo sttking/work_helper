@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        text_store 의 entity_type 은 enum 이름이 문자열로 저장된다 — 개명과 같은 묶음에서 UPDATE
+        하지 않으면 검수 큐에 달린 교정안 본문이 전부 고아가 된다 (v2.5.4 선례).
+
+        NOTE_REVIEW_PROPOSAL = 20자로 entity_type VARCHAR(30) 안이다.
+    -->
+
+    <changeSet id="v2.12.0-migrate-text-store-entity-type-note-review-proposal" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="NOTE_REVIEW_PROPOSAL"/>
+            <where>entity_type = 'EK_REVIEW_PROPOSAL'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_text_store">
+                <column name="entity_type" value="EK_REVIEW_PROPOSAL"/>
+                <where>entity_type = 'NOTE_REVIEW_PROPOSAL'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

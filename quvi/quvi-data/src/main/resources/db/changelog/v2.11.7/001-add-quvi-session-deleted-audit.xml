@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사용자의 "대화 삭제"(숨김) 가 남기는 흔적을 상태값 하나에서 행위자·시각으로 늘린다.
+
+        session_status='deleted' 만으로는 두 가지를 못 읽는다. (1) 누가 지웠나 — 지금은 본인만
+        지울 수 있어 user_id 로 추정되지만, 관리자 삭제나 API key 경유 삭제가 생기는 순간 그
+        추정이 조용히 틀린다. (2) 언제 지웠나 — session_end 를 재사용하면 이미 닫힌 세션에는
+        close 시각이 있어 삭제 시각이 아예 안 남는다.
+
+        deleted_at 이 생기면서 session_end 는 원래 뜻(대화 종료) 만 지킨다. 그래서 active→deleted
+        는 session_end 가 NULL 로 남고 closed→deleted 는 close 시각이 남아, 지우기 전에 닫혀
+        있었는지도 두 컬럼의 조합으로 읽힌다.
+
+        deleted_by 는 quvi_user.user_id 와 같은 모양(VARCHAR(100))이되 FK 는 걸지 않는다 —
+        참조무결성은 app 소유이고, 지운 사람의 계정이 나중에 사라져도 감사 기록은 남아야 한다.
+        인덱스도 없다: 운영자 콘솔의 "지운 대화만 보기" 는 session_status 로 거른다.
+    -->
+
+    <changeSet id="v2.11.7-add-deleted_at-quvi_session" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_session" columnName="deleted_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="deleted_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-deleted_by-quvi_session" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_session" columnName="deleted_by"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="deleted_by" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="deleted_by"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

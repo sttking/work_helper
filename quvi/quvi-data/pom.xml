@@ -1,0 +1,651 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>com.daquv</groupId>
+    <artifactId>quvi</artifactId>
+    <version>4.0.0-SNAPSHOT</version>
+    <packaging>jar</packaging> <!-- WAR: jar → war 로 변경 -->
+    
+    <name>QUVI</name>
+    <description>QUVI</description>
+    
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- parent(3.5.16)가 관리하는 jackson-bom 은 2.21.4 인데 CVE-2026-54515 가
+             2.21 라인에서 2.21.5 부터 수정된다. BOM property 를 덮어써야 전이까지 잡힌다.
+             보안 점검(2026-09-10)에서 2.21.6, 점검(2026-10-20)에서 CVE-2026-91777/89425 로 2.21.7 요구. -->
+        <jackson-bom.version>2.21.7</jackson-bom.version>
+        <!-- 아래 5개는 parent(3.5.16)가 관리하는 값이 그대로 보안 점검(2026-09-10) 지적분이다
+             (tomcat 10.1.55 / netty 4.1.135.Final / log4j2 2.24.3 / logback 1.5.34 /
+             postgresql 42.7.11). 전부 starter 경유 전이라 property 를 덮어쓰는 것이 유일한 레버. -->
+        <tomcat.version>10.1.60</tomcat.version>
+        <netty.version>4.1.138.Final</netty.version>
+        <log4j2.version>2.25.5</log4j2.version>
+        <logback.version>1.5.35</logback.version>
+        <postgresql.version>42.7.14</postgresql.version>
+        <!-- 유닛(surefire)만 끄는 스위치 — Failsafe 러너(dialect-it / sqlglot-it)가 쓴다.
+             -DskipTests · -Dmaven.test.skip.exec 는 Failsafe 도 읽어 통합 테스트까지 꺼지므로 쓸 수 없다.
+             surefire 의 skipTests 를 이 값에 묶으면 -DskipTests 가 surefire 에 직접 닿지 않으므로
+             기본값을 skipTests 로 두어 build.sh 의 테스트 생략 옵션을 그대로 살린다. -->
+        <skipTests>false</skipTests>
+        <skipUnitTests>${skipTests}</skipUnitTests>
+        <!-- 유닛 테스트 fork 의 힙 상한. 없으면 JVM 이 보이는 메모리의 1/4 을 잡는데, CI 러너 슬롯 여럿이 한 머신에서
+             동시에 돌면 그 합이 머신 메모리를 넘어 fork 가 137 로 죽는다. 2g 에서는 전체 suite 가 힙 OOM 으로 깨진다. -->
+        <surefire.heap>4g</surefire.heap>
+</properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- grpc-netty-shaded 1.56.1 이 shading 해 넣은 netty 에 CVE 가 있다.
+                 shaded 사본이라 parent 의 netty.version 으로는 못 고치고 grpc 자체를 올려야 한다.
+                 개별 artifact 만 올리면 다른 grpc 모듈과 버전이 갈리므로 BOM 으로 통째 정렬한다.
+                 (grpc 는 전이 의존성 — pom 에 직접 선언된 곳이 없어 dependencyManagement 가 유일한 레버)
+                 보안 점검(2026-09-10)은 1.79.3 이상을 요구했는데 그 버전은 발행된 적이 없다
+                 (1.79.0 다음이 1.80.0) — 조건을 만족하는 최소 릴리스로 1.80.0 을 쓴다. -->
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-bom</artifactId>
+                <version>1.80.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- google-cloud-bigquery 2.71.0 이 opentelemetry-api 1.49.0 을 끌고 온다
+                 (같은 계열 opentelemetry-common 은 이미 1.62.0). CVE-2026-45292 가 1.62.0 에서 수정되어
+                 BOM 으로 계열 전체를 정렬한다. (점검 2026-10-20) -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>1.62.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- WAR: 아래 주석 해제 (외장 톰캣 사용 시 내장 톰캣 제외) -->
+        <!--
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+            <!-- 리액티브 웹 애플리케이션 개발용 (비동기 처리) -->
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <!-- JPA를 통한 데이터베이스 접근 및 ORM -->
+        </dependency>
+
+        <!-- 시큐리티 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- JSON 처리 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-yaml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.cloud</groupId>
+            <artifactId>google-cloud-bigquery</artifactId>
+            <!-- arrow / protobuf / org.json / flatbuffers / grpc 취약점이 전부 이 의존성을
+                 타고 전이로 들어온다. 보안 점검(2026-09-10) 대응으로 2.31.1 → 2.71.0. -->
+            <version>2.71.0</version>
+            <exclusions>
+                <!-- Spring Boot는 spring-jcl을 사용하여 로깅을 처리합니다.
+                     commons-logging.jar가 classpath에 있으면 충돌이 발생할 수 있으므로 제외합니다.
+                     경고 메시지: "Standard Commons Logging discovery in action with spring-jcl:
+                     please remove commons-logging.jar from classpath in order to avoid potential conflicts" -->
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- 공통 유틸리티 -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>1.14.0</version>
+        </dependency>
+
+        <!-- JS 파서. Orchestrator 가 쓴 JS 를 브라우저에 보내기 전에 서버에서 파싱해 보기 위한 것이라, 실행
+             엔진(Context/Scriptable)은 쓰지 않고 org.mozilla.javascript.Parser 만 쓴다. Rhino 의 ECMAScript
+             지원은 완전하지 않다 — WorkspaceJsSyntax 가 부팅 시 문법별 probe 를 돌려 스스로 검사 범위를 좁히므로
+             이 버전을 올려도 내려도 동작이 깨지지 않고 잡는 범위만 달라진다. -->
+        <dependency>
+            <groupId>org.mozilla</groupId>
+            <artifactId>rhino</artifactId>
+            <version>1.9.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 알림 메일의 SMTP 경계를 진짜 프로토콜로 검증하는 in-process 서버. -->
+        <dependency>
+            <groupId>com.icegreen</groupId>
+            <artifactId>greenmail-junit5</artifactId>
+            <version>2.1.5</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 도구 결과가 그 도구의 MCP outputSchema 에 맞는지 재는 JSON Schema 검사기. 시험에만 쓴다. -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>1.5.9</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- dialect-it 전용 드라이버들. 배포물에는 넣지 않는다 — 번들 여부는 별도 결정(DbType 4열이 false 인 이유). -->
+        <dependency>
+            <groupId>com.ibm.db2</groupId>
+            <artifactId>jcc</artifactId>
+            <version>11.5.9.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.vertica.jdbc</groupId>
+            <artifactId>vertica-jdbc</artifactId>
+            <version>24.4.0-0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.trino</groupId>
+            <artifactId>trino-jdbc</artifactId>
+            <version>455</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.ibm.informix</groupId>
+            <artifactId>jdbc</artifactId>
+            <version>4.50.10.1</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- SLF4J API -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- HikariCP Connection Pool -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL JDBC Driver -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+
+        <!-- MSSQL JDBC Driver -->
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>12.10.2.jre11</version>
+        </dependency>
+
+        <!-- MySQL JDBC Driver. MariaDB 도 이 드라이버로 붙는다 — Oracle 이 공식 지원을 표방하지 않아
+             실측으로 확인했다: MariaDB 10.6 / 10.11 / 11.4 (LTS 3개 라인) 에서 연결·스키마 조회·코멘트
+             조회·브라우즈·row-by-row 스트리밍·setMaxRows 까지 관통(2026-08-08).
+             갈릴 만한 지점이 서버 버전 문자열 관례였는데(10.x 는 "5.5.5-" 접두, 11.x 는 접두 없음)
+             양쪽 다 통과했다. ⚠️ MariaDB 를 별도 드라이버로 분리하게 되면 URL 조립·드라이버 해석만
+             갈아선 안 된다 — 스키마 설정·코멘트 조회·스트리밍·야간 실행 경로가 전부 MySQL 과 같은
+             case 에 얹혀 있어, 거기 남겨두면 접속만 되고 나머지가 조용히 MySQL 경로로 돈다. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.3.0</version>
+        </dependency>
+
+        <!-- Oracle JDBC Driver -->
+        <dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc11</artifactId>
+            <version>23.26.3.0.0</version>
+        </dependency>
+
+        <!-- ClickHouse JDBC Driver (HTTP 인터페이스). 분류자 all 은 쓰지 않는다 — 0.6.5 의 all jar 는
+             ClickHouseClient 가 빠져 있어 드라이버 정적 초기화가 죽고, DriverManager 가 ServiceLoader 로
+             훑는 순간 다른 모든 DataSource 생성까지 끌고 내려간다(2026-09-08). 분류자 없는 jar 은 client·
+             data 를 이미 품고 있고 나머지 의존은 전부 provided 라 이것 하나로 붙는다. -->
+        <dependency>
+            <groupId>com.clickhouse</groupId>
+            <artifactId>clickhouse-jdbc</artifactId>
+            <version>0.6.5</version>
+        </dependency>
+
+        <!-- Snowflake JDBC Driver. 의존성을 shade 해 넣은 단일 jar(약 98MB)를 쓴다 — thin jar 는 AWS·GCS·
+             Azure SDK·netty·grpc 를 그대로 끌어와 BigQuery 클라이언트와 같은 artifact 를 다른 버전으로
+             반입하게 된다. -->
+        <dependency>
+            <groupId>net.snowflake</groupId>
+            <artifactId>snowflake-jdbc</artifactId>
+            <version>4.4.0</version>
+        </dependency>
+
+        <!-- CUBRID JDBC Driver. 공식 드라이버가 Central 에 없어 아래 <repositories> 의
+             maven.cubrid.org 에서 온다 — 배포물에 들어가는 유일한 non-Central 아티팩트이므로
+             air-gap .m2 추출(script/deploy/extract-m2.sh)이 이 호스트에 닿을 수 있어야 한다.
+             드라이버·인터페이스 모듈은 BSD 다(엔진 GPL 과 라이선스가 갈린다). -->
+        <dependency>
+            <groupId>cubrid</groupId>
+            <artifactId>cubrid-jdbc</artifactId>
+            <version>11.3.2.0053</version>
+        </dependency>
+
+        <!-- SQLite JDBC Driver. 버전은 Spring Boot 가 관리한다. 엔진이 드라이버 안에 들어 있고(네이티브 lib 를
+             플랫폼별로 품어 런타임에 풀어 쓴다) 서버가 없어 이것 하나로 붙는다. 3.49.1.0 의 linux-x86_64 lib 는
+             GLIBC_2.3 까지만 요구한다(실측) — RHEL7 air-gap 에서도 풀린다. -->
+        <dependency>
+            <groupId>org.xerial</groupId>
+            <artifactId>sqlite-jdbc</artifactId>
+        </dependency>
+
+        <!-- Liquibase (DB 마이그레이션 버전 관리) -->
+        <dependency>
+            <groupId>org.liquibase</groupId>
+            <artifactId>liquibase-core</artifactId>
+        </dependency>
+
+        <!-- H2 Database for Testing -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ArchUnit (아키텍처 룰 검사) -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.3.0</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- QUERY-GUARD-ONLY-START
+             이 마커 블록의 의존성은 Query Guard(quvi.query-guard.enabled) 전용 OSS.
+             war.sh 는 고객사 WAR 빌드 시(WAR_KEEP_QUERY_GUARD 가 true 가 아니면) 모든 QUERY-GUARD-ONLY 블록 안의
+             <dependency> 를 provided 로 바꿔 WEB-INF/lib 에서 제외하고 SBOM 에서도 뺀다.
+             Query Guard 전용 OSS 의존성을 추가/삭제할 때는 QUERY-GUARD-ONLY 마커 안에서만 하면 되고,
+             war.sh 는 고칠 필요 없다.
+
+             현재 비어 있다 — Query Guard 는 지금 quvi 본체 의존성만으로 돈다.
+             마커는 지우지 마라: war.sh 의 patch_pom_drop_query_guard_deps 가 QUERY-GUARD-ONLY-START 부재를
+             에러로 보고 빌드를 중단시킨다(script/deploy/war.sh). 다음 Query Guard 전용 의존성이 들어올 자리다. -->
+        <!-- QUERY-GUARD-ONLY-END -->
+
+        <!-- Google Auth Library (Gemini JSON Key 인증용) -->
+        <dependency>
+            <groupId>com.google.auth</groupId>
+            <artifactId>google-auth-library-oauth2-http</artifactId>
+            <version>1.23.0</version>
+        </dependency>
+
+        <!-- ========== LLM provider SDKs (com.daquv.quvi.llm) ========== -->
+        <!-- google-auth-library-oauth2-http 는 위(Gemini JSON Key 인증)에서 이미 선언됨 -->
+        <!-- Gemini=google-genai, Vertex=google-auth+HTTP -->
+        <!-- Google Gen AI SDK (thinkingBudget 지원) -->
+        <dependency>
+            <groupId>com.google.genai</groupId>
+            <artifactId>google-genai</artifactId>
+            <version>1.28.0</version>
+        </dependency>
+        <!-- Guava JRE variant (google-genai SDK의 ImmutableList.toImmutableList() 등 stream API 필요) -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>33.7.2-jre</version>
+        </dependency>
+
+        <!-- DuckDB JDBC — federation 의 임베디드 조인 substrate.
+             quvi-JVM 안에서 돌아 신규 컨테이너 0 (ADR 0005 §2). fat-jar 라 linux-amd64/arm64·
+             macOS·win 네이티브 lib 를 모두 품고 런타임에 temp 로 풀어 JNI 로드 → .so 별도 반입 불필요.
+             1.0.0 pin = glibc ≥2.14 / GLIBCXX 3.4.19 floor → RHEL7/CentOS7 air-gap 호환(실측).
+             타입 conformance 요구(DECIMAL(p,s)·TIMESTAMPTZ·HUGEINT) 전부 지원. 상위 버전은
+             glibc 2.25 강제(RHEL8+)라 회피. spec: docs/spec/federation.md. -->
+        <dependency>
+            <groupId>org.duckdb</groupId>
+            <artifactId>duckdb_jdbc</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
+        <!-- xlsx 쓰기(테이블 export) — SXSSF 스트리밍 writer 용. 버전은 web_quvi 와 동일하게 맞춘다
+             (두 프로젝트가 같은 artifact 를 서로 다른 버전으로 반입하면 air-gap 반입 목록이 갈린다). -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.4.0</version>
+        </dependency>
+
+        <!-- pdf 텍스트 추출 (ADR 0116). Apache-2.0. pdfbox-io·fontbox 는 전이로 따라온다.
+             BouncyCastle 은 상류에서 optional 이라 안 온다 — 암호 PDF 는 추출 실패로 착지한다
+             (조용히 빈 텍스트가 아니라 extracted=false 신호).
+             commons-logging exclude: 위 google-cloud-bigquery 와 같은 이유 — API 는 spring-jcl 이
+             제공하고, 진짜 commons-logging.jar 가 classpath 에 들어오면 discovery 가 충돌한다. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- POI 가 xlsx(=zip) 를 쓸 때 쓰는 라이브러리. 명시 선언이 필요한 이유:
+             transitive 로만 두면 다른 의존이 먼저 끌어온 1.24.0 이 이겨서(같은 깊이 → 선언 순서)
+             런타임에 `NoSuchMethodError: ZipArchiveOutputStream.putArchiveEntry(ZipArchiveEntry)` 로
+             xlsx 저장이 깨진다 — 1.26 에서 이 시그니처가 좁혀졌고 POI 5.4 는 좁혀진 쪽을 호출한다
+             (2026-07-30 incident: 테이블 xlsx 내려받기 500). quvi 코드가 이 API 를 직접 쓰는 곳은 없고
+             (ZIP 생성은 JDK java.util.zip 사용), web_quvi 가 이미 같은 조합으로 도는 버전이다. -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-compress</artifactId>
+            <version>1.27.1</version>
+        </dependency>
+
+    </dependencies>
+
+    <!-- CUBRID 드라이버 하나 때문에 둔다 — 배포물에 들어가므로 빌드에 필수다. central 을 먼저
+         선언하는 이유: POM 의 저장소는
+         super POM 의 central 보다 앞에 놓이므로, 안 적으면 Central 에 있는 모든 아티팩트의 첫 조회가
+         maven.cubrid.org 로 가서 그 호스트가 느리거나 죽으면 빌드 전체가 끌려간다. -->
+    <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
+        <repository>
+            <id>cubrid</id>
+            <url>https://maven.cubrid.org</url>
+            <releases><enabled>true</enabled></releases>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+    </repositories>
+
+    <build>
+        <plugins>
+            <!-- 컴파일러 플러그인 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.11.0</version>
+                <configuration>
+                    <release>17</release>
+                    <compilerArgs>
+                        <arg>--add-modules</arg>
+                        <arg>java.net.http</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <!-- Spring Boot Maven Plugin (실행 가능한 JAR 생성) -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.daquv.quvi.QuviApplication</mainClass>
+                    <!-- ZIP = PropertiesLauncher. fat jar 밖의 JDBC 드라이버(Central 에 없는 벤더 jar 등)를
+                         실행 시 loader.path 로 올리기 위함이다 — JAR layout 은 외부 classpath 를 받지 않는다.
+                         loader.path 를 안 주면 JAR layout 과 같게 돈다. -->
+                    <layout>ZIP</layout> <!-- WAR: ZIP → WAR 로 변경 -->
+                </configuration>
+                <executions>
+                    <!-- repackage goal 을 여기 다시 쓰지 말 것 — parent(spring-boot-starter-parent)가
+                         id=repackage 로 이미 걸어둔다. 여기에 또 쓰면 id 가 달라 execution 이 둘이 되어
+                         fat jar 를 두 번 굽는다. -->
+                    <execution>
+                        <id>build-info</id>
+                        <goals>
+                            <!-- META-INF/build-info.properties 생성 → BuildProperties 빈으로 project.version 노출 -->
+                            <goal>build-info</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Surefire 플러그인 (테스트 실행) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*Tests.java</include>
+                    </includes>
+                    <!-- failsafe 로 보내는 기준은 이름이 아니라 @Tag 다. 컨테이너가 필요한 test 만 @Tag 로 거르고,
+                         @Tag 없는 *IntegrationTest(H2 SpringBootTest)는 여기서 돈다. 새 @Tag 를 쓰면 이 목록에 더한다. -->
+                    <excludedGroups>dialect,sqlglot,integration,liquibase</excludedGroups>
+                    <skipTests>${skipUnitTests}</skipTests>
+                    <argLine>-Xmx${surefire.heap}</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- Failsafe 플러그인 (통합 테스트 실행) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <includes>
+                        <include>**/*IntegrationTest.java</include>
+                    </includes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Exec 플러그인: main() 실행용 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <!-- test 소스까지 포함 -->
+                    <classpathScope>test</classpathScope>
+                    <!-- java.net.http 모듈 추가 -->
+                    <addModules>java.net.http</addModules>
+                    <options>
+                        <option>--add-modules</option>
+                        <option>java.net.http</option>
+                    </options>
+                </configuration>
+            </plugin>
+
+            <!-- Dependency Plugin: 의존성 다운로드 및 복사용 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <configuration>
+                    <!-- Maven 저장소 레이아웃 유지 (내부망 저장소에 복사하기 위함) -->
+                    <useRepositoryLayout>true</useRepositoryLayout>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+            Liquibase changelog 를 실제 DBMS(Testcontainers)에 적용해 검증하는 IT 전용 프로파일.
+            기존 LiquibaseChangelogTest 는 H2(PostgreSQL 호환 모드)라 dbms="postgresql" 블록이 skip 되고
+            실제 dialect 동작을 못 본다 — 이 프로파일의 ChangelogApplyIT 가 진짜 PostgreSQL 에서 그 공백을 메운다.
+            - 일반 build/surefire/failsafe 는 `*IT.java` 를 안 잡으므로 평상시엔 실행 안 됨.
+            실행: script/db_validation/test_liquibase.sh  (또는 이 모듈에서 mvn -P liquibase-it -Dliquibase.it=true verify)
+            요구: Docker 데몬 + 내부 Maven 저장소. CI/도커 빌드 컨텍스트에서 실행.
+        -->
+        <profile>
+            <id>liquibase-it</id>
+            <build>
+                <plugins>
+                    <!-- liquibase-it 프로파일에선 유닛테스트(surefire) skip — IT(failsafe)만 실행 -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skip>true</skip>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <includes combine.self="override">
+                                <include>**/ChangelogApplyIT.java</include>
+                            </includes>
+                            <groups>liquibase</groups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!--
+            빌드 정보(build-info)에 이 빌드가 나온 자리를 더한다 — 로그인 화면이 quvi·web_quvi 중 나중 커밋의 태그(릴리스
+            빌드) 또는 커밋 해시를 보인다. CI 가 -D 로 넘길 때만 켜진다: 빈 값의 additionalProperties 는 build-info 를
+            실패시키므로(값이 null) 기본값을 두지 않고 profile 로 가른다. 로컬·미리보기 빌드는 둘 다 꺼진 채 지나간다.
+        -->
+        <profile>
+            <id>build-commit</id>
+            <activation>
+                <property>
+                    <name>quvi.commit</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>build-info</id>
+                                <configuration>
+                                    <additionalProperties>
+                                        <commit>${quvi.commit}</commit>
+                                        <!-- epoch 초 — 두 서비스 중 나중 것을 고를 때만 쓰고 화면에는 내지 않는다 -->
+                                        <commitTime>${quvi.commitTime}</commitTime>
+                                    </additionalProperties>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>build-release</id>
+            <activation>
+                <property>
+                    <name>quvi.release</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>build-info</id>
+                                <configuration>
+                                    <additionalProperties>
+                                        <release>${quvi.release}</release>
+                                    </additionalProperties>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

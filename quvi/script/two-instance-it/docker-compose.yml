@@ -1,0 +1,114 @@
+# Two quring-agent instances over one PostgreSQL, a docker daemon of their own and one nginx that sends to the instance the test
+# chose - the shape of a blue-green deploy on one server. Started by run.py, which fills every ${...}.
+x-agent: &agent
+  image: ${IT_AGENT_IMAGE}
+  init: true
+  restart: "no"
+  depends_on:
+    db: {condition: service_healthy}
+    dind: {condition: service_healthy}
+  # A stop that needs a kill would hide what a clean stop records.
+  stop_grace_period: 20s
+  volumes:
+    - agent-workspace:/app/workspace
+    - agent-credentials:/app/credentials
+
+x-agent-env: &agent-env
+  TZ: Asia/Seoul
+  SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/agent
+  SPRING_DATASOURCE_USERNAME: postgres
+  SPRING_DATASOURCE_PASSWORD: it
+  QUVI_AT_REST_KEY: ${IT_AT_REST_KEY}
+  QUVI_AGENT_ISSUER_URL: http://quring.invalid
+  QUVI_AGENT_ISSUER_BROWSER_TOKEN_MINUTES: "60"
+  QUVI_AGENT_BOOTSTRAP_ADMIN_USER_ID: it-admin
+  QUVI_AGENT_BOOTSTRAP_ADMIN_PASSWORD: ${IT_ADMIN_PASSWORD}
+  QUVI_AGENT_INSTANCE_KEY: ${IT_INSTANCE_KEY?}
+  QUVI_AGENT_WORKSPACE_DIR: /app/workspace
+  QUVI_AGENT_CREDENTIALS_POOL_ROOT: /app/credentials
+  QUVI_AGENT_ORCHESTRATOR_RELAY_URL: http://front.it.test:8021/mcp-relay
+  QUVI_AGENT_ORCHESTRATOR_RELAY_PORT: "8021"
+  QUVI_AGENT_SANDBOX_TIER: container
+  QUVI_AGENT_SANDBOX_DOCKER_HOST: tcp://dind:2375
+  QUVI_AGENT_SANDBOX_MEMORY: ${IT_SANDBOX_MEMORY}
+  QUVI_AGENT_SANDBOX_ORCHESTRATOR_IMAGE: ${IT_ORCHESTRATOR_IMAGE}
+  # The provider of Claude Code, played by a script.
+  QUVI_AGENT_SANDBOX_PROVIDER_PROXY: ${IT_PROVIDER_PROXY}
+  QUVI_AGENT_SANDBOX_SHARED: "${IT_SHARED}"
+  QUVI_AGENT_SANDBOX_IMAGE: ${IT_SANDBOX_IMAGE}
+  QUVI_AGENT_SANDBOX_IDLE_TTL_MINUTES: ${IT_IDLE_TTL_MINUTES}
+  QUVI_AGENT_SANDBOX_REAP_MS: "${IT_REAP_MS}"
+  # A network inside dind, whose names come from this project's own when they have a dot; empty is no network at all.
+  QUVI_AGENT_SANDBOX_NETWORK: ${IT_SANDBOX_NETWORK}
+  # In a deployment quring-web stands in between and passes it on as it is.
+  QUVI_AGENT_SANDBOX_REMOTE_DOOR_URL: http://front.it.test:8020
+  QUVI_AGENT_REMOTE_REACH_FILE: /fixture/ssh-reach.json
+  QUVI_AGENT_ORCHESTRATOR_REST_MINUTES: "${IT_REST_MINUTES}"
+  QUVI_AGENT_ORCHESTRATOR_REST_CHECK_MS: "${IT_REST_CHECK_MS}"
+  # Production's clocks, shortened (as they are with `--hours`). The order stays: heartbeat < stale, sweep < stale.
+  QUVI_AGENT_COORDINATION_HEARTBEAT_MS: "${IT_HEARTBEAT_MS}"
+  QUVI_AGENT_COORDINATION_STALE_MS: "${IT_STALE_MS}"
+  QUVI_AGENT_COORDINATION_SWEEP_MS: "${IT_SWEEP_MS}"
+  QUVI_AGENT_TRIGGER_TICK_INTERVAL_MS: "2000"
+  QUVI_AGENT_TRIGGER_INITIAL_DELAY_MS: "2000"
+
+services:
+  # The conversations' containers live here, not in the host's docker: no agent of this test can reach another's container.
+  # Without TLS, on this project's own network only.
+  dind:
+    image: docker:29-dind
+    privileged: true
+    mem_limit: 6g
+    environment: {DOCKER_TLS_CERTDIR: ""}
+    command: ["--insecure-registry", "${IT_INSECURE_REGISTRY:-localhost:5000}"]
+    volumes:
+      - dind:/var/lib/docker
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 1s
+      retries: 90
+
+  db:
+    image: postgres:16-alpine
+    mem_limit: 512m
+    # Thrown away with the run.
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    environment: {POSTGRES_PASSWORD: it, POSTGRES_DB: agent}
+    healthcheck:
+      # TCP, not the socket: the image's init server listens on the socket only, then restarts before it serves.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "agent"]
+      interval: 1s
+      retries: 60
+
+  llm:
+    build: ./llm
+    init: true
+    # The agent itself asks the provider how much of an account is used: with this name nothing of a test gets there.
+    networks: {default: {aliases: [api.anthropic.com, llm.it.test]}}
+    mem_limit: 128m
+
+  nginx:
+    image: nginx:1.31.10
+    networks: {default: {aliases: [front.it.test]}}
+    mem_limit: 128m
+
+  quring-agent-a:
+    <<: *agent
+    image: ${IT_AGENT_IMAGE_A}
+    environment:
+      <<: *agent-env
+      QUVI_INSTANCE_ID: ${IT_ID_A}
+      QUVI_AGENT_INSTANCE_ADDRESS: ${IT_ADDRESS_A?}
+
+  quring-agent-b:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      QUVI_INSTANCE_ID: quring-app-agent-b
+      QUVI_AGENT_INSTANCE_ADDRESS: http://quring-agent-b:8020
+
+volumes:
+  agent-workspace:
+  agent-credentials:
+  dind:
+    name: ${IT_DIND_VOLUME}

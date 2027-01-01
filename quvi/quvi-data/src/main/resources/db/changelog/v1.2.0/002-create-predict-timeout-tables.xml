@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         Sequences
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-seq-seq_quvi_predict_timeout_log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_predict_timeout_log"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_predict_timeout_log" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-seq-seq_quvi_predict_timeout_model_artifact" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_predict_timeout_model_artifact" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Tables
+         가변 텍스트(sql_text 등) + 모델 바이너리(base64 인코딩) 모두 quvi_text_store에 분할 저장.
+         entity_type 예: 'predict_timeout_log', 'predict_timeout_model_artifact'.
+         BLOB 컬럼 직접 매핑 회피 — dialect별 OID/BYTEA/BLOB 차이 제거.
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-table-quvi_predict_timeout_log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_predict_timeout_log"/></not>
+        </preConditions>
+        <createTable tableName="quvi_predict_timeout_log">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_predict_timeout_log">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(255)"/>
+            <column name="user_id" type="VARCHAR(100)"/>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="signature_key" type="VARCHAR(255)"/>
+            <column name="timeout_probability" type="DOUBLE"/>
+            <column name="is_timeout_risk" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="executed" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actual_timeout" type="BOOLEAN"/>
+            <column name="rationale_json" type="VARCHAR(4000)"/>
+            <column name="absorbed_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.2.0-table-quvi_predict_timeout_model_artifact" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_predict_timeout_model_artifact"/></not>
+        </preConditions>
+        <createTable tableName="quvi_predict_timeout_model_artifact">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_predict_timeout_model_artifact">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_kind" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="trained_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_size_bytes" type="BIGINT"/>
+            <column name="metrics_json" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ============================================================
+         Primary Keys
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-pk-quvi_predict_timeout_log_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_predict_timeout_log"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_predict_timeout_log" columnNames="id" constraintName="quvi_predict_timeout_log_pkey"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-pk-quvi_predict_timeout_model_artifact_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_predict_timeout_model_artifact"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_predict_timeout_model_artifact" columnNames="id" constraintName="quvi_predict_timeout_model_artifact_pkey"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Check constraint는 dialect 메타테이블 차이로 멱등 preCondition 불가 → 생략.
+         application에서 model_kind enum 검증.
+         ============================================================ -->
+
+    <!-- ============================================================
+         Foreign Keys
+         ============================================================ -->
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_predict_timeout_log_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_log_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_predict_timeout_log" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_predict_timeout_log_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.2.0-fk-fk_predict_timeout_model_artifact_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_model_artifact_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_predict_timeout_model_artifact" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_predict_timeout_model_artifact_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- ============================================================
+         Indexes
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_log_workflow" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_log_workflow"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_log_workflow" tableName="quvi_predict_timeout_log">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_log_db_signature" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_log_db_signature"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_log_db_signature" tableName="quvi_predict_timeout_log">
+            <column name="db_connection_id"/>
+            <column name="signature_key"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_log_absorbed_at" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_log_absorbed_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_log_absorbed_at" tableName="quvi_predict_timeout_log">
+            <column name="absorbed_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_log_created_at" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_log_created_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_log_created_at" tableName="quvi_predict_timeout_log">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_model_artifact_db_kind" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_model_artifact_db_kind"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_model_artifact_db_kind" tableName="quvi_predict_timeout_model_artifact">
+            <column name="db_connection_id"/>
+            <column name="model_kind"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.2.0-idx-idx_predict_timeout_model_artifact_trained_at" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_predict_timeout_model_artifact_trained_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_predict_timeout_model_artifact_trained_at" tableName="quvi_predict_timeout_model_artifact">
+            <column name="trained_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ============================================================
+         이전 v1.2.0 (BLOB 기반)이 적용됐던 환경 호환:
+         file_blob 컬럼이 있다면 drop, file_size_bytes가 없다면 add.
+         fresh 환경에서는 두 changeset 모두 MARK_RAN (skip).
+         ============================================================ -->
+
+    <changeSet id="v1.2.0-drop-file_blob-legacy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_predict_timeout_model_artifact" columnName="file_blob"/>
+        </preConditions>
+        <dropColumn tableName="quvi_predict_timeout_model_artifact" columnName="file_blob"/>
+    </changeSet>
+
+    <changeSet id="v1.2.0-add-file_size_bytes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_predict_timeout_model_artifact"/>
+                <not><columnExists tableName="quvi_predict_timeout_model_artifact" columnName="file_size_bytes"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_predict_timeout_model_artifact">
+            <column name="file_size_bytes" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

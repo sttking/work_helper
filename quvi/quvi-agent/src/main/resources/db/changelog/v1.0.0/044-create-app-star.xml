@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        별표 앱 — 사람이 한 Universe 에서 로그인하면 열기로 고른 앱 하나. (user_id, universe_id) 가 키라서 한 사람은 한 Universe 에
+        별표를 둘 갖지 못하고, 다른 앱에 별표를 달면 같은 줄의 app_id 가 바뀐다. app_id 는 앱 줄(quring_app)이나 마켓에서 고른
+        앱의 별칭을 가리키지만 FK 를 두지 않는다 — 앱이 지워지거나 공유가 풀려도 줄은 남아 다시 보이면 다시 열린다. 사람의 계정을
+        지우면 앱이 그 줄을 지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-app-star" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_app_star"/></not>
+        </preConditions>
+        <createTable tableName="quring_app_star">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="app_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="starred_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_app_star"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-app-star" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_star"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_star" columnNames="user_id,universe_id"
+                       constraintName="pk_quring_app_star"/>
+    </changeSet>
+</databaseChangeLog>

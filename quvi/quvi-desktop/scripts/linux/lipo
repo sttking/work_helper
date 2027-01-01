@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+// Stands in for Apple's lipo while the macOS app is made on Linux (`npm run dist:mac:linux` puts it on PATH): @electron/universal
+// joins the Intel and the Apple Silicon build of each program with `lipo <a> <b> -create -output <c>`, and that is all this does.
+// A universal file is a table of its parts and the parts themselves, each starting on a page border (Apple, mach-o/fat.h).
+const fs = require("node:fs");
+
+const FAT_MAGIC = 0xcafebabe;
+const MH_MAGIC_64 = 0xfeedfacf;
+/** 16 KB, the page of Apple Silicon: what Apple's lipo aligns both parts of an x86_64 + arm64 file to. */
+const ALIGN = 14;
+
+function join(files) {
+  const parts = files.map((file) => {
+    const data = fs.readFileSync(file);
+    if (data.length < 32 || data.readUInt32LE(0) !== MH_MAGIC_64) throw new Error(`${file} is not a 64-bit program of one architecture`);
+    return { data, type: data.readUInt32LE(4), subtype: data.readUInt32LE(8) };
+  });
+  if (new Set(parts.map((p) => p.type)).size !== parts.length) throw new Error(`the same architecture twice: ${files.join(", ")}`);
+  parts.sort((a, b) => a.type - b.type); // x86_64 first, as Apple's own files have it
+  const page = 1 << ALIGN;
+  const header = Buffer.alloc(8 + 20 * parts.length);
+  header.writeUInt32BE(FAT_MAGIC, 0);
+  header.writeUInt32BE(parts.length, 4);
+  let end = header.length;
+  const out = [header];
+  parts.forEach(({ data, type, subtype }, i) => {
+    const start = Math.ceil(end / page) * page;
+    [type, subtype, start, data.length, ALIGN].forEach((v, k) => header.writeUInt32BE(v, 8 + 20 * i + 4 * k));
+    out.push(Buffer.alloc(start - end), data);
+    end = start + data.length;
+  });
+  if (end > 0xffffffff) throw new Error("too large for a universal file");
+  return Buffer.concat(out);
+}
+
+const [a, b, create, output, target, ...rest] = process.argv.slice(2);
+if (!a || !b || create !== "-create" || output !== "-output" || !target || rest.length > 0) {
+  console.error(`scripts/linux/lipo only takes "<file> <file> -create -output <file>", not: ${process.argv.slice(2).join(" ")}`);
+  process.exit(1);
+}
+try {
+  // Read before it is written: the target is one of the two.
+  fs.writeFileSync(target, join([a, b]));
+} catch (e) {
+  console.error(`lipo: ${e.message}`);
+  process.exit(1);
+}

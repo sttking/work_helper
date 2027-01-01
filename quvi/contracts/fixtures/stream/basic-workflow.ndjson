@@ -1,0 +1,54 @@
+{"seq":1,"type":"session.updated","state":"running","title":"stream sample"}
+{"seq":2,"type":"workflow.started","workflowId":"t1","trigger":"person","at":1790000000000}
+{"seq":3,"type":"message.started","workflowId":"t1","message":{"type":"userMessage","id":"u1","text":"list the tables"}}
+{"seq":4,"type":"message.completed","workflowId":"t1","message":{"type":"userMessage","id":"u1","text":"list the tables"}}
+{"seq":5,"type":"node.started","workflowId":"t1","node":{"type":"toolCall","id":"tc1","name":"ListTables","server":"data","target":"tables","state":"run"}}
+{"seq":6,"type":"node.completed","workflowId":"t1","node":{"type":"toolCall","id":"tc1","name":"ListTables","server":"data","target":"tables","state":"ok","chars":42}}
+{"seq":7,"type":"node.started","workflowId":"t1","node":{"type":"question","id":"q1","kind":"ask","prompt":"[Universe] Which universe?\n1) Sales — orders and invoices\n2) Ops","fields":[{"name":"Sales"},{"name":"Ops"}],"origin":"declared","state":"open","questions":[{"header":"Universe","question":"Which universe?","options":[{"label":"Sales","description":"orders and invoices"},{"label":"Ops"}]}]}}
+{"seq":8,"type":"session.updated","state":"asking"}
+{"seq":9,"type":"node.completed","workflowId":"t1","node":{"type":"question","id":"q1","kind":"ask","prompt":"[Universe] Which universe?\n1) Sales — orders and invoices\n2) Ops","fields":[{"name":"Sales"},{"name":"Ops"}],"origin":"declared","state":"answered","questions":[{"header":"Universe","question":"Which universe?","options":[{"label":"Sales","description":"orders and invoices"},{"label":"Ops"}]}],"answer":"Sales"}}
+{"seq":10,"type":"session.updated","state":"running"}
+{"seq":11,"type":"message.started","workflowId":"t1","message":{"type":"agentMessage","id":"a1","phase":"final","text":""}}
+{"seq":12,"type":"message.delta","messageId":"a1","text":"Three "}
+{"seq":13,"type":"message.delta","messageId":"a1","text":"tables."}
+{"seq":14,"type":"message.completed","workflowId":"t1","message":{"type":"agentMessage","id":"a1","phase":"final","text":"Three tables."}}
+{"seq":15,"type":"usage","context":{"used":1200,"window":200000}}
+{"seq":16,"type":"workflow.completed","workflowId":"t1","status":"completed"}
+{"seq":17,"type":"session.updated","state":"idle","unreadAt":1790000005000}
+{"seq":18,"type":"session.updated","state":"running"}
+{"seq":19,"type":"workflow.started","workflowId":"t2","trigger":"person","at":1790000010000}
+{"seq":20,"type":"message.started","workflowId":"t2","message":{"type":"userMessage","id":"u2","text":"rename column a"}}
+{"seq":21,"type":"message.completed","workflowId":"t2","message":{"type":"userMessage","id":"u2","text":"rename column a"}}
+{"seq":22,"type":"message.started","workflowId":"t2","message":{"type":"userMessage","id":"u3","text":"and column b too","joined":true}}
+{"seq":23,"type":"message.completed","workflowId":"t2","message":{"type":"userMessage","id":"u3","text":"and column b too","joined":true}}
+{"seq":24,"type":"node.started","workflowId":"t2","node":{"type":"confirmation","id":"k1","tool":"EditSemanticLayer","summary":["rename column a"],"rowCap":100,"expiresAt":1790000310000,"origin":"declared","state":"waiting"}}
+{"seq":25,"type":"session.updated","state":"asking"}
+{"seq":26,"type":"node.completed","workflowId":"t2","node":{"type":"confirmation","id":"k1","tool":"EditSemanticLayer","summary":["rename column a"],"rowCap":100,"expiresAt":1790000310000,"origin":"declared","state":"approved"}}
+{"seq":27,"type":"session.updated","state":"running"}
+{"seq":28,"type":"node.started","workflowId":"t2","node":{"type":"confirmation","id":"k2","tool":"EditSemanticLayer","summary":["rename column b"],"rowCap":100,"expiresAt":1790000310000,"origin":"declared","state":"waiting"}}
+{"seq":29,"type":"session.updated","state":"asking"}
+{"seq":30,"type":"node.completed","workflowId":"t2","node":{"type":"confirmation","id":"k2","tool":"EditSemanticLayer","summary":["rename column b"],"rowCap":100,"expiresAt":1790000310000,"origin":"declared","state":"rejected"}}
+{"seq":31,"type":"session.updated","state":"running"}
+{"seq":32,"type":"ping"}
+{"seq":33,"type":"message.started","workflowId":"t2","message":{"type":"agentMessage","id":"a2","phase":"final","text":"Renamed a; left b."}}
+{"seq":34,"type":"message.completed","workflowId":"t2","message":{"type":"agentMessage","id":"a2","phase":"final","text":"Renamed a; left b."}}
+{"seq":35,"type":"workflow.completed","workflowId":"t2","status":"completed"}
+{"seq":36,"type":"session.updated","state":"idle"}
+{"seq":37,"type":"session.updated","state":"running"}
+{"seq":38,"type":"workflow.started","workflowId":"t3","trigger":"person","at":1790000020000}
+{"seq":39,"type":"message.started","workflowId":"t3","message":{"type":"userMessage","id":"u4","text":"scan everything"}}
+{"seq":40,"type":"message.completed","workflowId":"t3","message":{"type":"userMessage","id":"u4","text":"scan everything"}}
+{"seq":41,"type":"node.started","workflowId":"t3","node":{"type":"task","id":"tk1","title":"scan","state":"run"}}
+{"seq":42,"type":"node.completed","workflowId":"t3","node":{"type":"task","id":"tk1","title":"scan","state":"stopped"}}
+{"seq":43,"type":"workflow.completed","workflowId":"t3","status":"interrupted"}
+{"seq":44,"type":"session.updated","state":"idle"}
+{"seq":45,"type":"session.updated","state":"running"}
+{"seq":46,"type":"workflow.started","workflowId":"t4","trigger":"person","at":1790000030000}
+{"seq":47,"type":"node.started","workflowId":"t4","node":{"type":"toolCall","id":"tc2","name":"RunQuery","server":"data","target":"sales by month","state":"run","startedAt":1790000030500}}
+{"seq":48,"type":"tool.progress","workflowId":"t4","nodeId":"tc2","elapsedMs":5000,"at":1790000035500}
+{"seq":49,"type":"tool.progress","workflowId":"t4","nodeId":"tc2","elapsedMs":10000,"at":1790000040500}
+{"seq":50,"type":"node.completed","workflowId":"t4","node":{"type":"toolCall","id":"tc2","name":"RunQuery","server":"data","target":"sales by month","state":"fail","startedAt":1790000030500,"stopReason":"person"}}
+{"seq":51,"type":"message.started","workflowId":"t4","message":{"type":"agentMessage","id":"a2","phase":"final","text":""}}
+{"seq":52,"type":"message.completed","workflowId":"t4","message":{"type":"agentMessage","id":"a2","phase":"final","text":"Stopped the query as asked."}}
+{"seq":53,"type":"workflow.completed","workflowId":"t4","status":"completed"}
+{"seq":54,"type":"session.updated","state":"idle"}

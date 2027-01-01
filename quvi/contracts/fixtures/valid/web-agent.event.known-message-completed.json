@@ -1,0 +1,11 @@
+{
+  "seq": 3,
+  "type": "message.completed",
+  "workflowId": "t1",
+  "message": {
+    "type": "agentMessage",
+    "id": "i2",
+    "text": "hello",
+    "phase": "final"
+  }
+}

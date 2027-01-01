@@ -1,0 +1,138 @@
+/* Slow Log — Trace 의 탭. 목록 골격은 admin-list 부품이 들고, 여기는 칸 폭·시각 칸·펼친 행의 꾸밈만.
+ * web_quvi css/pages/slow-log.css 그대로 — 변수만 토큰으로: `--font-size-xs`→`--type-caption`, `--text-muted`→`--text-tertiary`,
+ * `--bg-tertiary`→`--fill-surface-alt`, `--bg-secondary`→`--fill-surface`, `--daquv-blue`→`--text-brand`. */
+@media (max-width: 767px) {
+    .slow-log__time-extra {
+        display: none;
+    }
+}
+/* 칸 폭은 colgroup 이 정하고 메시지 칸이 나머지를 받는다. auto layout 이면 colspan 인 펼친 행의 원문이 열 폭 계산에
+   끼어 펼칠 때마다 모든 열이 흔들리고, nowrap 인 시각 칸이 메시지 칸 몫을 가져간다. 노트북 폭에서 좁으면 메시지 칸이
+   눌리는 대신 가로로 스크롤한다. 고정 칸에서 잘린 소스·Trace ID 전문은 칸의 title 과 펼친 행에 있다.
+   소스는 신호 알약 아래 줄에, 날짜는 오늘이 아닌 행의 시각 아래 줄에 접혀 그 폭이 메시지 칸으로 간다. */
+.slow-log__table {
+    table-layout: fixed;
+    min-width: 60rem;
+}
+.slow-log__col-expand { width: 3rem; }
+/* trap: 시각 칸의 첫 줄 `12:34:56.789` 는 표 글꼴(14px·tabular-nums)로 약 92px, 칸 안쪽 여백 24px 까지 약 7.3rem 이다 —
+   줄이면 밀리초가 … 로 잘려 같은 초에 찍힌 행이 구별되지 않는다. */
+.slow-log__col-time { width: 8.25rem; }
+/* 가장 긴 알약 `느린 메타데이터 조회` 가 한 줄에 드는 폭. */
+.slow-log__col-signal { width: 10.5rem; }
+.slow-log__col-elapsed { width: 6rem; }
+.slow-log__col-trace { width: 8.75rem; }
+.slow-log__time-date,
+.slow-log__source {
+    margin-top: 4px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.slow-log__source {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* 원인 문구인 메시지는 두 줄까지 보인다(.clip 은 한 줄) — 신호·소스 칸이 이미 두 줄이라 행 높이는 고르다. */
+.slow-log__table .clip {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+/* 폰 폭에서는 신호·소스, 소요 시간, Trace ID 칸을 접어 신호 알약은 시각 아래 줄에, 나머지 값은 메시지 아래 작은 줄에 보이고, 표는 화면 폭에 맞춰 메시지 칸이
+   남은 폭을 받는다 — 칸이 다 서면 표가 화면의 두 배를 넘어 메시지가 옆으로 밀어야 보이는 오른쪽 밖에 선다.
+   trap: 접는 칸을 display:none 으로 빼지 말 것 — colgroup 의 col 은 자리 순서로 칸에 붙어 남은 칸이 엉뚱한 폭을 받고,
+         colspan="6" 인 펼친 행이 칸 없는 열을 만들어 메시지 칸 몫을 나눠 갖는다. 열은 그대로 두고 폭만 0 으로 접는다. */
+.slow-log__row-meta {
+    display: none;
+    margin-top: 4px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.slow-log__table .slow-log__time-pill { display: none; }
+@media (max-width: 767px) {
+    .slow-log__table { min-width: 0; }
+    .slow-log__col-time { width: 6rem; }
+    .slow-log__col-signal,
+    .slow-log__col-elapsed,
+    .slow-log__col-trace { width: 0; }
+    .admin-table .slow-log__fold {
+        padding: 0;
+        overflow: hidden;
+        visibility: hidden;
+    }
+    .slow-log__table .slow-log__time-pill {
+        display: block;
+        width: fit-content;
+        margin-top: 4px;
+        white-space: normal;
+    }
+    /* 덜 중요한 값이 메시지보다 자리를 먹지 않게 한 줄에서 자른다 — 전문은 칸의 title 과 펼친 행에 있다. */
+    .slow-log__row-meta {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+/* 펼치는 손잡이 — 첫 칸의 단추라 키보드로 닿는다. 행 전체 click 도 같은 일을 한다. */
+.slow-log__expand {
+    min-width: 1.5rem;
+}
+/* 펼친 행 — 파싱된 필드 / 원문 / 같은 요청 구간의 다른 신호. 원문·관련 신호는 높이를 묶어 제 안에서 스크롤한다 —
+   펼친 행이 표 높이를 다 차지하면 위아래 다른 신호와 견줄 자리가 없어진다. */
+.admin-table tr.slow-log__detail > td {
+    background: var(--fill-surface-alt);
+    padding: 12px 16px;
+    white-space: normal;
+    max-width: none;
+}
+.slow-log__fields {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 16px;
+    margin: 0 0 10px;
+    font-size: var(--type-caption);
+}
+.slow-log__fields dt {
+    margin: 0;
+    color: var(--text-tertiary);
+}
+.slow-log__fields dd {
+    margin: 0;
+}
+.slow-log__raw {
+    margin: 0 0 10px;
+    padding: 8px;
+    background: var(--fill-surface);
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: var(--type-caption);
+    max-height: 8rem;
+    overflow: auto;
+}
+.slow-log__related-title {
+    margin-bottom: 4px;
+    font-size: var(--type-caption);
+    font-weight: 600;
+}
+.slow-log__related-list {
+    margin: 0 0 6px;
+    padding-left: 18px;
+    font-size: var(--type-caption);
+    max-height: 8rem;
+    overflow: auto;
+}
+.slow-log__related-none {
+    margin: 0 0 6px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.slow-log__hint {
+    margin: 0;
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+/* trace 칸이 그 발화의 Trace 로 가는 링크 — 글자는 로그 그대로다. */
+.slow-log__trace { color: var(--text-brand); text-decoration: none; }
+.slow-log__trace:hover { text-decoration: underline; }

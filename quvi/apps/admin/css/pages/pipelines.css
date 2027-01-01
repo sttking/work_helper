@@ -1,0 +1,135 @@
+/* Pipelines 화면 — 목록 틀(framed-list) 위에 이 화면만의 것: 찾기 줄의 [+], 첫 순서 카드, 그리고 연 Pipeline 의 판(안쪽 탭).
+   Pipeline 이름은 위 탭이 말하므로 판 머리에 다시 쓰지 않는다.
+   web_quvi css/pages/pipelines.css 의 사본이고, web_quvi 의 변수를 토큰으로 바꿨다(`--spacing-6` 은 값으로, `--editor-hover-bg` 는
+   `--fill-hover`). 색은 테마 토큰만 쓴다 — 두 테마를 다 탄다. */
+
+.pipelines__body {
+    padding: 0;
+    gap: 0;
+    min-height: 0;
+}
+
+/* 찾기 칸 옆 [+] — 찾기 띠의 높이 안에 정사각으로 선다(MCP Servers 와 같은 자리) */
+.pipelines__create {
+    flex: none;
+    margin-left: 0.375rem;
+}
+
+.pipelines__create .menu__trigger {
+    width: 1.875rem;
+    height: 1.875rem;
+    min-height: 1.875rem;
+    padding: 0;
+}
+
+.pipelines__create .menu__list {
+    min-width: 16rem;
+}
+
+/* 하나도 없을 때 목록 틀 대신 서는 카드 — 화면 가운데 읽기 폭으로 */
+.pipelines__guide {
+    max-width: 60rem;
+    margin: 1.5rem auto;
+}
+
+/* ── 판 ── 넓은 화면에서 끝없이 늘어나지 않게 폭을 둔다 */
+.pipeline-pane {
+    max-width: 72rem;
+    padding-top: 1rem;
+}
+
+.pipeline-pane__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.625rem;
+}
+
+.pipeline-pane__panel {
+    padding-top: 0.875rem;
+}
+
+.pipeline-pane__alert {
+    margin-bottom: 0.625rem;
+}
+
+.pipeline-pane__alert .alert__message {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pipeline-pane__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.875rem;
+}
+
+.pipeline-pane__actions .menu__list {
+    min-width: 12rem;
+}
+
+.pipeline-pane__card {
+    margin-bottom: 0.875rem;
+    overflow: hidden;
+}
+
+.pipeline-pane__card .card__header {
+    padding: 0.625rem 1rem;
+}
+
+.pipeline-pane__body > .admin-table-wrapper,
+.pipeline-pane__body > .pipeline-pane__empty {
+    margin: 0;
+}
+
+.pipeline-pane__kv {
+    padding: 0.25rem 1rem;
+}
+
+.pipeline-pane__count {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.pipeline-pane__code {
+    font-family: var(--font-mono);
+    font-size: var(--type-caption);
+    overflow-wrap: anywhere;
+}
+
+/* 표 안에서 펼친 줄(Stream 의 칸 표, 실행 하나의 Stream 별 결과) — 펼친 행과 한 덩어리로 읽히게 바탕을 한 단계 옅게 */
+.pipeline-pane__detail > td {
+    padding: 0.75rem 1rem;
+    background-color: var(--fill-hover);
+}
+
+.pipeline-pane__row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.pipeline-pane__empty {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    font-size: var(--type-label);
+    color: var(--text-tertiary);
+}
+
+.pipeline-pane__filters {
+    margin-bottom: 0.625rem;
+}
+
+.pipeline-pane__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.625rem;
+}
+
+.pipeline-pane__foot {
+    margin: 0 0 1rem;
+}

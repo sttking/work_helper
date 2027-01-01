@@ -1,0 +1,11 @@
+# Agentic coding without the cloud: evaluating open-weight large language models on longitudinal data preparation tasks
+
+**Source** arXiv preprint · 2026-07-23 · [original](https://arxiv.org/abs/2607.21482) · Mack Nixon\*, Yevgeniya Kovalchuk (UCL **Centre for Advanced Research Computing**) · Liam Wright, Alison Fang-Wei Wu, Martin Danka, David Bann\* (UCL **Centre for Longitudinal Studies**) · Andy Boyd (UK Longitudinal Linkage Collaboration, University of Bristol) — *corresponding
+**Difficulty** L2 · **Verdict** KEEP
+- **Code**: https://github.com/UCL-ARC/RRBench
+
+## Abstract
+
+The paper starts from a **governance constraint rather than a capability question**: research on personal data typically **prohibits transmission to external services**, which rules out cloud-hosted coding agents outright. **That reframes the right-sizing axis this line has been building: [Frontier Results, On Device (260628)](260628_Blog_Frontier_Results_On_Device.md) picks the smallest good-enough model by measurement and 「Benchmarking Coding Agents on Databricks' Multi-Million-Line Codebase (260708)」 shows cloud-hosted open weights reaching frontier parity at −34% cost — both choose small to save money, where here the cloud is simply unavailable, so the question becomes a floor rather than a frontier.** Locally deployable **open-weight** models are the only admissible alternative, so the question becomes whether they are good enough. The authors release an **open-source evaluation framework** targeting one of the most persistent bottlenecks in longitudinal population research — **data preparation** — comprising a **curated ground-truth dataset** (the cleaning scripts preparing **six sweeps of a British cohort study**), **task definitions** covering work such as category harmonization and multi-wave merging, and **automated routines that evaluate both the LLM-produced R code and the data it outputs**. Benchmarking across the **consumer-grade deployment spectrum** on **20 data preparation tasks (creation of 102 variables)**, current state-of-the-art **31–35B parameter models almost saturate the benchmark, reaching up to 87.9% average task completion**. The conclusion is a viability claim: open-weight models on consumer-grade hardware are a plausible path to AI-assisted data preparation in **governance-restricted** settings.
+
+## Progression

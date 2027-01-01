@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- pool 3종 → "상태를 가진 SQL 하나 + 사건 로그" 재설계 -->
+    <include file="db/changelog/v2.5.5/001-create-yaja-sql-lifecycle.xml"/>
+    <!-- 은퇴 계보·옛 pool 구조 drop + text_store 고아 정리 + 죽은 컬럼 제거 -->
+    <include file="db/changelog/v2.5.5/002-drop-retired-yaja-tables.xml"/>
+
+</databaseChangeLog>

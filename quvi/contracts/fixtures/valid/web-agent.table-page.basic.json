@@ -1,0 +1,12 @@
+{
+  "columns": [
+    { "name": "region", "label": "Region" },
+    { "name": "sales" }
+  ],
+  "rows": [
+    ["North", 120],
+    ["South", null]
+  ],
+  "offset": 0,
+  "rowCount": 2
+}

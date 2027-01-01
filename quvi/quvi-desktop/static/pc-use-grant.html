@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="use.askTitle"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <h1 id="ask"></h1>
+  <dl class="rows">
+    <dt data-t="common.conversation"></dt><dd id="conversation"></dd>
+    <dt id="said-label" data-t="grant.said"></dt><dd id="said"></dd>
+    <dt data-t="grant.why"></dt><dd id="why"></dd>
+  </dl>
+
+  <div id="things"></div>
+
+  <section id="asks-box" hidden>
+    <h2 data-t="use.askHow"></h2>
+    <div id="asks"></div>
+  </section>
+
+  <h2 data-t="use.howLong"></h2>
+  <label class="check"><input id="conversation-scope" name="scope" type="radio"> <span data-t="grant.conversationOnly"></span></label>
+  <label id="standing-box" class="check"><input id="standing-scope" name="scope" type="radio"> <span id="standing-label"></span></label>
+
+  <h2 data-t="use.ifAllowed"></h2>
+  <p id="where" class="note"></p>
+  <p class="note" data-t="use.takeBack"></p>
+  <p id="viewers" class="warning" hidden></p>
+
+  <div class="buttons">
+    <span class="spacer"></span>
+    <button id="no" type="button" data-answers="reject" data-t="use.no"></button>
+    <button id="yes" type="button" class="primary" data-answers="approve" data-t="use.allow"></button>
+  </div>
+</main>
+<script src="pc-use-grant.js"></script>
+</body>
+</html>

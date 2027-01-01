@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        008 이 이 제약을 다시 걸면서 옛 이름을 그대로 썼다. 규약은 {접두}_{테이블명}_{컬럼} 이므로
+        ck_quvi_semantic_element_element_type 이다.
+
+        왜 008 을 고치지 않고 새로 다는가: 008 은 이미 적용된 배포가 있고 배포된 changeset 을 고치면
+        checksum 이 깨진다. 그리고 이 이름이 기계 검사에 안 걸린 이유도 함께 남긴다 —
+        IdentifierNamingConventionTest 는 changeset 의 구조화된 속성을 읽지 raw <sql> 본문은 안 본다.
+        표현식 제약이라 rename 이 없어 drop 후 다시 거는 것 말고는 길이 없다.
+    -->
+
+    <changeSet id="v2.12.0-rename-element-type-check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED', 'UNSTRUCTURED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-element-type-check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED', 'UNSTRUCTURED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

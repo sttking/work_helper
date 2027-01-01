@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        값 집합(enum) CHECK 제약을 전부 걷는다 — 허용 값은 application 의 enum 이 진다(spec data_layer.md I4).
+
+        ⚠️ DBMS 별로 갈라 쓴 것은 의도된 마지막 예외다. 이 제약들은 대부분 실패를 무시하고 만들어져 배포마다
+        있을 수도 없을 수도 있고, CHECK 의 존재를 묻는 방법이 DBMS 마다 달라 "있으면 지운다" 를 한 문장으로
+        쓸 수 없다. 이 정리 뒤로는 값 집합이 바뀌어도 schema 변경이 없으므로 이런 분기가 다시 생기지 않는다.
+
+        역대 CHECK 이름을 전부 싣는다 — 어느 배포에 무엇이 남아 있는지 이 저장소에서는 알 수 없다.
+    -->
+
+    <changeSet id="v2.13.4-drop-ck_qaa_time_axis-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QAA_TIME_AXIS'
+                  AND UPPER(table_name) = 'QUVI_ANALYSIS_AXIS'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analysis_axis DROP CONSTRAINT ck_qaa_time_axis</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_qaa_time_axis-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QAA_TIME_AXIS'
+                  AND TABLE_NAME = 'QUVI_ANALYSIS_AXIS'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analysis_axis DROP CONSTRAINT ck_qaa_time_axis</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_qae_mechanism-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QAE_MECHANISM'
+                  AND UPPER(table_name) = 'QUVI_ANALYTIC_EDGE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analytic_edge DROP CONSTRAINT ck_qae_mechanism</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_qae_mechanism-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QAE_MECHANISM'
+                  AND TABLE_NAME = 'QUVI_ANALYTIC_EDGE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analytic_edge DROP CONSTRAINT ck_qae_mechanism</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_qar_ref_kind-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QAR_REF_KIND'
+                  AND UPPER(table_name) = 'QUVI_ANALYTIC_REF'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analytic_ref DROP CONSTRAINT ck_qar_ref_kind</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_qar_ref_kind-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QAR_REF_KIND'
+                  AND TABLE_NAME = 'QUVI_ANALYTIC_REF'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_analytic_ref DROP CONSTRAINT ck_qar_ref_kind</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-chk_column_label_status-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_COLUMN_LABEL_STATUS'
+                  AND UPPER(table_name) = 'QUVI_COLUMN_LABEL'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_column_label DROP CONSTRAINT chk_column_label_status</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-chk_column_label_status-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_COLUMN_LABEL_STATUS'
+                  AND TABLE_NAME = 'QUVI_COLUMN_LABEL'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_column_label DROP CONSTRAINT chk_column_label_status</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_fix_smq_rule_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_FIX_SMQ_RULE_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_FIX_SMQ_RULE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_fix_smq_rule DROP CONSTRAINT quvi_fix_smq_rule_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_fix_smq_rule_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_FIX_SMQ_RULE_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_FIX_SMQ_RULE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_fix_smq_rule DROP CONSTRAINT quvi_fix_smq_rule_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_pipeline_edge_type_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_PIPELINE_EDGE_TYPE_CHECK'
+                  AND UPPER(table_name) = 'QUVI_PIPELINE_EDGE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_pipeline_edge DROP CONSTRAINT quvi_pipeline_edge_type_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_pipeline_edge_type_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_PIPELINE_EDGE_TYPE_CHECK'
+                  AND TABLE_NAME = 'QUVI_PIPELINE_EDGE'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_pipeline_edge DROP CONSTRAINT quvi_pipeline_edge_type_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_predict_time_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_PREDICT_TIME_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_PREDICT_TIME_METADATA'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_predict_time_metadata DROP CONSTRAINT quvi_predict_time_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_predict_time_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_PREDICT_TIME_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_PREDICT_TIME_METADATA'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_predict_time_metadata DROP CONSTRAINT quvi_predict_time_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_prompt_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_PROMPT_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_PROMPT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_prompt DROP CONSTRAINT quvi_prompt_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_prompt_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_PROMPT_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_PROMPT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_prompt DROP CONSTRAINT quvi_prompt_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_response_format_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_RESPONSE_FORMAT_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_RESPONSE_FORMAT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_response_format DROP CONSTRAINT quvi_response_format_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_response_format_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_RESPONSE_FORMAT_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_RESPONSE_FORMAT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_response_format DROP CONSTRAINT quvi_response_format_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_tool_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_TOOL_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_TOOL'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_tool DROP CONSTRAINT quvi_tool_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_tool_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_TOOL_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_TOOL'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_tool DROP CONSTRAINT quvi_tool_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_workflow_workflow_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_workflow DROP CONSTRAINT quvi_workflow_workflow_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-quvi_workflow_workflow_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_workflow DROP CONSTRAINT quvi_workflow_workflow_status_check</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-chk_qge_element_type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-chk_qge_element_type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_element_type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_element_type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_visibility-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_VISIBILITY'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_visibility</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_visibility-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_VISIBILITY'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_visibility</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_additivity-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_ADDITIVITY'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_additivity</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_semantic_element_additivity-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_ADDITIVITY'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_additivity</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_test_run_result_result_verdict-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_TEST_RUN_RESULT_RESULT_VERDICT'
+                  AND UPPER(table_name) = 'QUVI_TEST_RUN_RESULT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_test_run_result DROP CONSTRAINT ck_quvi_test_run_result_result_verdict</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.4-drop-ck_quvi_test_run_result_result_verdict-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_TEST_RUN_RESULT_RESULT_VERDICT'
+                  AND TABLE_NAME = 'QUVI_TEST_RUN_RESULT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_test_run_result DROP CONSTRAINT ck_quvi_test_run_result_result_verdict</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

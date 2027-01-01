@@ -1,0 +1,16 @@
+# Self-Preference Bias in LLM-as-a-Judge
+
+**Source** NeurIPS 2024 Safe Generative AI Workshop · 2024-10-29 · [original](https://arxiv.org/abs/2410.21819) · Koki Wataoka, Tsubasa Takahashi, Ryokan Ri (**SB Intuitions**)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+As automatic evaluation using LLMs as judges (LLM-as-a-judge) becomes widely used for measuring dialogue-system performance, this paper quantitatively characterizes the **self-preference bias** whereby a judge LLM systematically overrates its own generated outputs. The authors introduce a new quantitative metric for measuring self-preference, and in experiments over 8 LLMs find that GPT-4 exhibits the strongest self-preference — GPT-4's self-preference score is 0.520, with a striking gap between recall on its own outputs that humans preferred (0.945) and recall on its own outputs that humans disfavored (0.425). They then test — and **affirm** — the **perplexity hypothesis** as the mechanism: LLM judges "assign significantly higher evaluations to outputs with lower perplexity than human evaluators, **regardless of whether the outputs were self-generated**", which the authors read as showing "**the essence of the bias lies in perplexity** and that the self-preference bias exists **because** LLMs prefer texts more familiar to them." The reframing matters more than the headline number: what looks like *self*-preference is a **familiarity preference** that merely correlates with self-authorship, since a model's own output is the text it finds least surprising.
+
+## Progression
+- **prev** [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](230609_Paper_Judging_LLM_As_A_Judge_With_MT_Bench_And_Chatbot_Arena.md) · 230609 — The first documentation of self-enhancement bias → Self-Preference quantifies it across 8 LLMs
+- **prev** [RAGAS: Automated Evaluation of Retrieval Augmented Generation](../context_memory/230926_RAGAS_Automated_Evaluation_Retrieval_Augmented_Generation.md) · 230926 — RAGAS names judge bias as a limitation but does not quantify it -> Self-Preference Bias measures the judge-choice effect numerically
+- **next** [A Diagnostic Framework and Multi-Evaluator Audit of Evaluator-Driven Preference Dynamics in Self-Adapting LLM Agents](260629_Paper_Diagnostic_Framework_Multi_Evaluator_Audit_Evaluator_Driven_Preference_Dynamics.md) · 260629 — static self-preference made temporally non-stationary via version drift
+- **empirical_backup** [G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment](230329_Paper_G_Eval_NLG_Evaluation_GPT4_Better_Human_Alignment.md) · 230329
+- **peer** [Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge](241003_Paper_Justice_Or_Prejudice_Quantifying_Biases_In_LLM_As_A_Judge.md) · 241003 · [LLM Evaluators Recognize and Favor Their Own Generations](240415_Paper_LLM_Evaluators_Recognize_And_Favor_Their_Own_Generations.md) · 240415
+- **see also** [MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents](240416_Paper_MiniCheck_Efficient_Fact_Checking_LLMs_On_Grounding_Documents.md) · 240416 · [Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement](240725_Paper_Trust_Or_Escalate_LLM_Judges_Provable_Guarantees_Human_Agreement.md) · 240725

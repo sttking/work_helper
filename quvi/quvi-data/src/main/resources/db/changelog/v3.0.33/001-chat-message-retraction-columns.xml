@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 발화의 철회 시각과 그 발화가 여는 turn — 발화 행 하나에 딸린 시각 하나·짧은 id 하나이고 없으면 기본값(철회되지 않음, 제
+     발화 시각부터 자름)이라 브라우저 채널 text store 가 아니라 그 행의 컬럼이다(DL-I20). 둘 다 NULL 이 기본이다. 옛 text store
+     (MESSAGE, retractedAt·opensTurn) 칸은 기동 보정이 옮긴다(ChatMessageRetractionColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.33-add-quvi_chat_message-retracted_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_chat_message"/>
+                <not><columnExists tableName="quvi_chat_message" columnName="retracted_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_chat_message">
+            <column name="retracted_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_chat_message" columnName="retracted_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.33-add-quvi_chat_message-opens_turn_workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_chat_message"/>
+                <not><columnExists tableName="quvi_chat_message" columnName="opens_turn_workflow_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_chat_message">
+            <column name="opens_turn_workflow_id" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_chat_message" columnName="opens_turn_workflow_id"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

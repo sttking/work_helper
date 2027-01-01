@@ -1,0 +1,169 @@
+/*
+ * flatpickr theme — quvi editor design tokens.
+ * 색은 quring-web 토큰(styles/tokens.css)이라 테마를 따라 바뀐다 — web_quvi 의 --editor-* 이름을 토큰으로 바꿨다.
+ * flatpickr.min.css 뒤에 로드되어 색만 오버라이드.
+ */
+
+.flatpickr-calendar {
+    background: var(--fill-surface-alt);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popover);
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowBottom::before {
+    border-bottom-color: var(--border-line);
+    border-top-color: var(--border-line);
+}
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::after {
+    border-bottom-color: var(--fill-surface-alt);
+    border-top-color: var(--fill-surface-alt);
+}
+
+.flatpickr-months {
+    background: var(--fill-surface-alt);
+    border-bottom: 1px solid var(--border-line);
+}
+
+.flatpickr-months .flatpickr-month,
+.flatpickr-current-month,
+.flatpickr-current-month input.cur-year,
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    color: var(--text-primary);
+    background: transparent;
+    fill: var(--text-primary);
+}
+
+.flatpickr-current-month input.cur-year {
+    font-weight: 500;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+    background: var(--fill-surface-alt);
+    color: var(--text-primary);
+}
+
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    color: var(--text-tertiary);
+    fill: var(--text-tertiary);
+}
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover {
+    color: var(--text-brand);
+    fill: var(--text-brand);
+}
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg {
+    fill: currentColor;
+}
+
+.flatpickr-weekdays,
+span.flatpickr-weekday {
+    background: var(--fill-surface-alt);
+    color: var(--text-tertiary);
+}
+
+.flatpickr-days,
+.dayContainer {
+    background: var(--fill-surface-alt);
+}
+
+.flatpickr-day {
+    color: var(--text-primary);
+    border-radius: var(--radius-chip);
+}
+.flatpickr-day:hover,
+.flatpickr-day:focus {
+    background: var(--fill-hover);
+    border-color: var(--fill-hover);
+    color: var(--text-primary);
+}
+
+.flatpickr-day.today {
+    border-color: var(--border-brand);
+    color: var(--text-brand);
+}
+.flatpickr-day.today:hover,
+.flatpickr-day.today:focus {
+    background: var(--fill-brand-weak);
+    border-color: var(--border-brand);
+    color: var(--text-brand);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange:hover,
+.flatpickr-day.endRange:hover {
+    background: var(--fill-brand);
+    border-color: var(--border-brand);
+    color: var(--text-on-brand);
+}
+
+.flatpickr-day.inRange,
+.flatpickr-day.inRange:hover {
+    background: var(--fill-brand-weak);
+    border-color: var(--fill-brand-weak);
+    color: var(--text-primary);
+    box-shadow: none;
+}
+
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover,
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay,
+.flatpickr-day.notAllowed,
+.flatpickr-day.notAllowed.prevMonthDay,
+.flatpickr-day.notAllowed.nextMonthDay {
+    color: var(--text-tertiary);
+    background: transparent;
+    border-color: transparent;
+}
+
+.numInputWrapper:hover {
+    background: var(--fill-hover);
+}
+.numInputWrapper span.arrowUp::after {
+    border-bottom-color: var(--text-tertiary);
+}
+.numInputWrapper span.arrowDown::after {
+    border-top-color: var(--text-tertiary);
+}
+.numInputWrapper span:hover {
+    background: var(--fill-hover);
+}
+
+.flatpickr-time {
+    background: var(--fill-surface-alt);
+    border-top: 1px solid var(--border-line);
+    color: var(--text-primary);
+}
+.flatpickr-time input,
+.flatpickr-time .flatpickr-am-pm {
+    color: var(--text-primary);
+    background: transparent;
+}
+.flatpickr-time input:focus,
+.flatpickr-time input:hover,
+.flatpickr-time .flatpickr-am-pm:hover,
+.flatpickr-time .flatpickr-am-pm:focus {
+    background: var(--fill-hover);
+}
+.flatpickr-time .flatpickr-time-separator,
+.flatpickr-time .flatpickr-am-pm {
+    color: var(--text-primary);
+}
+
+/* Filter input 으로서의 표시 — native picker indicator 가 안 보이게 */
+.admin-filter-input.flatpickr-input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+.admin-filter-input.flatpickr-input {
+    cursor: pointer;
+}

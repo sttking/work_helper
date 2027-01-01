@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        IdP 의 값 하나가 지닌 Request Attribute 하나가 되는 줄. source_cd 는 SCIM(User 의 속성 경로)·CLAIM(ID token 의 클레임 이름)이고
+        값의 집합은 앱이 쥔다. idp_name 은 그 출처에서의 이름, attribute_nm 은 지니는 이름이다. 줄이 없으면 아무것도 지니지 않는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-idp-attribute-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_idp_attribute_mapping"/></not>
+        </preConditions>
+        <createTable tableName="quring_idp_attribute_mapping">
+            <column name="mapping_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="idp_name" type="${quring.human.varchar}(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attribute_nm" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_idp_attribute_mapping"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-idp-attribute-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_idp_attribute_mapping"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_idp_attribute_mapping" columnNames="mapping_id"
+                       constraintName="pk_quring_idp_attribute_mapping"/>
+    </changeSet>
+</databaseChangeLog>

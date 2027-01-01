@@ -1,0 +1,45 @@
+{
+  "name": "quvi-desktop",
+  "productName": "quring",
+  "version": "0.1.0",
+  "private": true,
+  "description": "quring desktop app: a thin shell around the quring web console, with tray notifications and the ship relay (q-play #1555).",
+  "author": "DAQUV <dev@daquv.com>",
+  "main": "dist/main.js",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "dist:win": "node scripts/holdHelper.mjs && npm run build && electron-builder --config electron-builder.config.cjs --win --x64 --publish never",
+    "dist:win:linux": "PATH=\"$PWD/scripts/linux:$PATH\" npm run dist:win",
+    "dist:mac": "npm run build && electron-builder --config electron-builder.config.cjs --mac --publish never",
+    "dist:mac:linux": "PATH=\"$PWD/scripts/linux:$PWD/scripts/linux/mac-tools/out:$PATH\" CUSTOM_DMGBUILD_PATH=scripts/linux/dmgbuild npm run dist:mac && node scripts/macSeal.mjs release",
+    "dist:dir": "npm run build && electron-builder --config electron-builder.config.cjs --dir --publish never"
+  },
+  "dependencies": {
+    "age-encryption": "0.3.1",
+    "electron-updater": "6.8.11",
+    "ssh2": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "21.1.7",
+    "@types/node": "24.19.2",
+    "@types/ssh2": "1.15.6",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

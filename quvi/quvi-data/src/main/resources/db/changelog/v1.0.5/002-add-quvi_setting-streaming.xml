@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_setting 에 LLM 응답 토큰 스트리밍 on/off 컬럼 추가.
+        BooleanIntegerConverter 와 호환되도록 INT 타입 (0=false, 1=true).
+        기본값 0 (스트리밍 사용 안 함).
+    -->
+    <changeSet id="v1.0.5-add-quvi_setting-llm_streaming" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_setting" columnName="llm_streaming"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="llm_streaming" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.5-quvi_setting-llm_streaming-backfill" author="claude">
+        <sql>
+            UPDATE quvi_setting SET llm_streaming = 0 WHERE llm_streaming IS NULL
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

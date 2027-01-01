@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Analytic Layer 의 미구현 테이블 3종을 걷는다. v1.0.0 changeset 이 만든 뒤로 Java entity /
+        repository / service / API / UI 어디에도 코드가 생긴 적이 없다.
+
+        왜 지금 (a) DROP 인가: 이 셋이 남은 5개 테이블이 따르는 명명 규칙의 유일한 반례다.
+          - quvi_analytic_edge      — analytic_ 접두(=context 무관)인데 context_id 를 갖고, 그나마
+                                      nullable + ON DELETE SET NULL 이라 종속도 아니다
+          - quvi_analytic_edge_param — 부모명 접두를 달았는데 자체 속성과 updated_at 을 갖는다
+                                      (접두 = 무상태 소유물 규칙의 정면 반례)
+        셋을 걷으면 "부모명 접두 = delete-and-recreate 가 안전한 무상태 소유물" 이라는 규칙이 남은
+        전부에 대해 참이 되어 검증 가능해진다. 규칙 본문은 docs/spec/analytic_layer.md §8.1.
+
+        <b>데이터를 지운다 — 되돌릴 수 없다.</b> 세 테이블 모두 삽입 경로가 코드에 없어 정상 배포라면
+        비어 있지만, 덤프 복원·수동 INSERT 로 행이 들어간 배포가 있을 수 있다.
+
+        text_store 고아는 없다 — 세 테이블 다 Java 매핑이 없어 entity_type 을 가진 적이 없다.
+
+        순서: FK → 자식 테이블 → 부모 테이블 → 시퀀스. 인덱스는 테이블과 함께 사라진다.
+    -->
+
+    <!--
+        FK 를 먼저 명시 drop 한다. LIQUIBASE_CONTEXTS=no-fk 배포엔 애초에 제약이 없어 무관하지만,
+        FK 가 있는 배포에서 순서를 어기면 "Cannot drop X because FK depends on it" 으로 멈춘다.
+    -->
+
+    <changeSet id="v2.6.10-drop-fk-qacrm" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qacrm_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric"
+                                  constraintName="fk_qacrm_context"/>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric"
+                                  constraintName="fk_qacrm_ref"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-fk-qae" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qae_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge" constraintName="fk_qae_context"/>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge" constraintName="fk_qae_driver"/>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge" constraintName="fk_qae_target"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-fk-qaep" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaep_edge"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge_param" constraintName="fk_qaep_edge"/>
+    </changeSet>
+
+    <!-- edge_param → edge 순서. param 이 edge 를 참조한다. -->
+
+    <changeSet id="v2.6.10-drop-analytic-edge-param" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analytic_edge_param"/></preConditions>
+        <dropTable tableName="quvi_analytic_edge_param"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-analytic-edge" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analytic_edge"/></preConditions>
+        <dropTable tableName="quvi_analytic_edge"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-context-related-metric" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_analysis_context_related_metric"/>
+        </preConditions>
+        <dropTable tableName="quvi_analysis_context_related_metric"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-dead-analytic-sequences" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analytic_edge_param"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_analytic_edge_param"/>
+        <dropSequence sequenceName="seq_quvi_analytic_edge"/>
+        <dropSequence sequenceName="seq_quvi_analysis_ctx_rm"/>
+    </changeSet>
+
+</databaseChangeLog>

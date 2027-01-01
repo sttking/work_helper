@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 시험의 quvi-data 사본 — 첫 기동이 옛 설정을 한 번 읽는 칸과 표(LLM-I27). quvi-data 의 칸과 같은 모양이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- MySQL·MariaDB 는 한 행의 VARCHAR 합이 65535 바이트를 넘는 표를 만들지 못한다 — 거기서만 줄인다. -->
+    <property name="chat.surface.floors.type" value="VARCHAR(500)" dbms="mysql,mariadb"/>
+    <property name="chat.surface.floors.type" value="VARCHAR(4000)"/>
+
+    <!-- 옛 LLM 설정 — 모델의 종류·주소·이름, 받아쓰기·웹 검색, 허용 목록, 그리고 배포 행의 키 파일 경로·모델 창·호출 정책. -->
+    <changeSet id="fixture-quvi-universe-config-llm" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="llm_url" type="VARCHAR(255)"/>
+            <column name="llm_model_name" type="VARCHAR(255)"/>
+            <column name="llm_model_type" type="VARCHAR(255)"/>
+            <column name="llm_max_tokens" type="INT"/>
+            <column name="dictation_model_name" type="VARCHAR(255)"/>
+            <column name="web_search_backend" type="VARCHAR(50)"/>
+            <column name="web_search_model" type="VARCHAR(255)"/>
+            <column name="web_search_mcp_tool" type="VARCHAR(255)"/>
+            <column name="allowed_llm_models" type="VARCHAR(4000)"/>
+            <column name="llm_json_key_file_path" type="VARCHAR(255)"/>
+            <column name="llm_context_window_tokens" type="INT"/>
+            <column name="llm_call_policy" type="VARCHAR(2000)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 옛 채팅 화면 문구 여섯 칸과 자리별 최소 권한. -->
+    <changeSet id="fixture-quvi-universe-config-chat" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="chat_empty_heading_ko" type="VARCHAR(500)"/>
+            <column name="chat_empty_heading_en" type="VARCHAR(500)"/>
+            <column name="chat_input_placeholder_ko" type="VARCHAR(500)"/>
+            <column name="chat_input_placeholder_en" type="VARCHAR(500)"/>
+            <column name="chat_footnote_ko" type="VARCHAR(500)"/>
+            <column name="chat_footnote_en" type="VARCHAR(500)"/>
+            <column name="chat_surface_floors" type="${chat.surface.floors.type}"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 모델 호출 칸(temperature·thinking budget·verbosity·effort·streaming) 과 병렬 도구 호출 칸. Prospector·Trigger 한도 칸은 quvi-people.xml 이 둔다. -->
+    <changeSet id="fixture-quvi-universe-config-unmoved" author="claude">
+        <addColumn tableName="quvi_universe_config">
+            <column name="llm_temperature" type="DOUBLE"/>
+            <column name="llm_thinking_budget" type="INT"/>
+            <column name="llm_verbosity" type="VARCHAR(20)"/>
+            <column name="llm_effort" type="VARCHAR(20)"/>
+            <column name="llm_parallel_tool_calls" type="BOOLEAN"/>
+            <column name="llm_streaming" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 옛 MCP Server 등록 — 비밀이 든 칸(oauth_client_secret_enc)은 quring 이 읽지 않아 사본에 없다. -->
+    <changeSet id="fixture-quvi-mcp-server" author="claude">
+        <createTable tableName="quvi_mcp_server">
+            <column name="id" type="BIGINT"><constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_mcp_server"/></column>
+            <column name="alias" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="transport" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="endpoint" type="VARCHAR(1000)"><constraints nullable="false"/></column>
+            <column name="enabled" type="BOOLEAN"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

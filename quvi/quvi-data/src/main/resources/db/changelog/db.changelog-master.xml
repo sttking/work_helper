@@ -1,0 +1,546 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v1.0.0/db.changelog-v1.0.0.xml"/>
+    <include file="db/changelog/v1.0.1/db.changelog-v1.0.1.xml"/>
+    <include file="db/changelog/v1.0.2/db.changelog-v1.0.2.xml"/>
+    <include file="db/changelog/v1.0.3/db.changelog-v1.0.3.xml"/>
+    <include file="db/changelog/v1.0.4/db.changelog-v1.0.4.xml"/>
+    <include file="db/changelog/v1.0.5/db.changelog-v1.0.5.xml"/>
+    <include file="db/changelog/v1.0.6/db.changelog-v1.0.6.xml"/>
+    <include file="db/changelog/v1.0.7/db.changelog-v1.0.7.xml"/>
+    <include file="db/changelog/v1.0.8/db.changelog-v1.0.8.xml"/>
+    <include file="db/changelog/v1.0.9/db.changelog-v1.0.9.xml"/>
+    <include file="db/changelog/v1.0.10/db.changelog-v1.0.10.xml"/>
+    <include file="db/changelog/v1.1.0/db.changelog-v1.1.0.xml"/>
+    <include file="db/changelog/v1.1.1/db.changelog-v1.1.1.xml"/>
+    <include file="db/changelog/v1.1.2/db.changelog-v1.1.2.xml"/>
+    <include file="db/changelog/v1.1.3/db.changelog-v1.1.3.xml"/>
+    <include file="db/changelog/v1.2.0/db.changelog-v1.2.0.xml"/>
+    <include file="db/changelog/v1.2.1/db.changelog-v1.2.1.xml"/>
+    <include file="db/changelog/v1.2.2/db.changelog-v1.2.2.xml"/>
+    <include file="db/changelog/v1.3.0/db.changelog-v1.3.0.xml"/>
+    <include file="db/changelog/v1.4.0/db.changelog-v1.4.0.xml"/>
+    <include file="db/changelog/v1.5.0/db.changelog-v1.5.0.xml"/>
+    <include file="db/changelog/v1.5.1/db.changelog-v1.5.1.xml"/>
+    <include file="db/changelog/v1.5.2/db.changelog-v1.5.2.xml"/>
+    <include file="db/changelog/v1.5.3/db.changelog-v1.5.3.xml"/>
+    <include file="db/changelog/v1.5.4/db.changelog-v1.5.4.xml"/>
+    <include file="db/changelog/v1.5.5/db.changelog-v1.5.5.xml"/>
+    <include file="db/changelog/v1.5.6/db.changelog-v1.5.6.xml"/>
+    <include file="db/changelog/v1.5.7/db.changelog-v1.5.7.xml"/>
+    <include file="db/changelog/v1.6.0/db.changelog-v1.6.0.xml"/>
+    <include file="db/changelog/v1.6.1/db.changelog-v1.6.1.xml"/>
+    <include file="db/changelog/v1.6.2/db.changelog-v1.6.2.xml"/>
+    <include file="db/changelog/v1.6.3/db.changelog-v1.6.3.xml"/>
+    <include file="db/changelog/v1.7.0/db.changelog-v1.7.0.xml"/>
+    <include file="db/changelog/v1.7.1/db.changelog-v1.7.1.xml"/>
+    <include file="db/changelog/v1.7.2/db.changelog-v1.7.2.xml"/>
+    <include file="db/changelog/v1.7.3/db.changelog-v1.7.3.xml"/>
+    <include file="db/changelog/v1.7.4/db.changelog-v1.7.4.xml"/>
+    <include file="db/changelog/v1.7.5/db.changelog-v1.7.5.xml"/>
+    <include file="db/changelog/v1.7.6/db.changelog-v1.7.6.xml"/>
+    <include file="db/changelog/v1.7.7/db.changelog-v1.7.7.xml"/>
+    <include file="db/changelog/v1.8.0/db.changelog-v1.8.0.xml"/>
+    <include file="db/changelog/v1.8.1/db.changelog-v1.8.1.xml"/>
+    <include file="db/changelog/v1.8.2/db.changelog-v1.8.2.xml"/>
+    <include file="db/changelog/v1.8.3/db.changelog-v1.8.3.xml"/>
+    <include file="db/changelog/v1.8.4/db.changelog-v1.8.4.xml"/>
+    <include file="db/changelog/v1.8.5/db.changelog-v1.8.5.xml"/>
+    <include file="db/changelog/v1.9.0/db.changelog-v1.9.0.xml"/>
+    <include file="db/changelog/v1.9.1/db.changelog-v1.9.1.xml"/>
+    <include file="db/changelog/v1.9.2/db.changelog-v1.9.2.xml"/>
+    <include file="db/changelog/v1.9.3/db.changelog-v1.9.3.xml"/>
+    <include file="db/changelog/v1.10.0/db.changelog-v1.10.0.xml"/>
+    <include file="db/changelog/v1.10.1/db.changelog-v1.10.1.xml"/>
+    <include file="db/changelog/v1.10.2/db.changelog-v1.10.2.xml"/>
+    <include file="db/changelog/v1.10.3/db.changelog-v1.10.3.xml"/>
+    <include file="db/changelog/v1.10.4/db.changelog-v1.10.4.xml"/>
+    <include file="db/changelog/v1.10.5/db.changelog-v1.10.5.xml"/>
+    <include file="db/changelog/v1.10.6/db.changelog-v1.10.6.xml"/>
+    <include file="db/changelog/v1.10.7/db.changelog-v1.10.7.xml"/>
+    <include file="db/changelog/v1.10.8/db.changelog-v1.10.8.xml"/>
+    <include file="db/changelog/v1.10.9/db.changelog-v1.10.9.xml"/>
+    <include file="db/changelog/v1.10.10/db.changelog-v1.10.10.xml"/>
+    <include file="db/changelog/v1.10.11/db.changelog-v1.10.11.xml"/>
+    <include file="db/changelog/v1.10.12/db.changelog-v1.10.12.xml"/>
+    <include file="db/changelog/v1.11.0/db.changelog-v1.11.0.xml"/>
+    <include file="db/changelog/v1.11.1/db.changelog-v1.11.1.xml"/>
+    <include file="db/changelog/v1.11.2/db.changelog-v1.11.2.xml"/>
+    <include file="db/changelog/v1.12.0/db.changelog-v1.12.0.xml"/>
+    <include file="db/changelog/v1.12.1/db.changelog-v1.12.1.xml"/>
+    <include file="db/changelog/v1.12.2/db.changelog-v1.12.2.xml"/>
+    <include file="db/changelog/v1.12.3/db.changelog-v1.12.3.xml"/>
+    <include file="db/changelog/v1.12.4/db.changelog-v1.12.4.xml"/>
+    <include file="db/changelog/v1.12.5/db.changelog-v1.12.5.xml"/>
+    <include file="db/changelog/v1.12.6/db.changelog-v1.12.6.xml"/>
+    <include file="db/changelog/v2.0.0/db.changelog-v2.0.0.xml"/>
+    <include file="db/changelog/v2.0.1/db.changelog-v2.0.1.xml"/>
+    <include file="db/changelog/v2.0.2/db.changelog-v2.0.2.xml"/>
+    <include file="db/changelog/v2.0.3/db.changelog-v2.0.3.xml"/>
+    <include file="db/changelog/v2.0.4/db.changelog-v2.0.4.xml"/>
+    <include file="db/changelog/v2.0.5/db.changelog-v2.0.5.xml"/>
+    <include file="db/changelog/v2.0.6/db.changelog-v2.0.6.xml"/>
+    <include file="db/changelog/v2.0.7/db.changelog-v2.0.7.xml"/>
+    <include file="db/changelog/v2.0.8/db.changelog-v2.0.8.xml"/>
+    <include file="db/changelog/v2.0.9/db.changelog-v2.0.9.xml"/>
+    <include file="db/changelog/v2.0.10/db.changelog-v2.0.10.xml"/>
+    <include file="db/changelog/v2.1.0/db.changelog-v2.1.0.xml"/>
+    <include file="db/changelog/v2.1.1/db.changelog-v2.1.1.xml"/>
+    <include file="db/changelog/v2.1.2/db.changelog-v2.1.2.xml"/>
+    <include file="db/changelog/v2.1.3/db.changelog-v2.1.3.xml"/>
+    <include file="db/changelog/v2.1.4/db.changelog-v2.1.4.xml"/>
+    <include file="db/changelog/v2.1.5/db.changelog-v2.1.5.xml"/>
+    <include file="db/changelog/v2.1.6/db.changelog-v2.1.6.xml"/>
+    <include file="db/changelog/v2.1.7/db.changelog-v2.1.7.xml"/>
+    <include file="db/changelog/v2.1.8/db.changelog-v2.1.8.xml"/>
+    <include file="db/changelog/v2.1.9/db.changelog-v2.1.9.xml"/>
+    <include file="db/changelog/v2.2.0/db.changelog-v2.2.0.xml"/>
+    <include file="db/changelog/v2.2.1/db.changelog-v2.2.1.xml"/>
+    <include file="db/changelog/v2.2.2/db.changelog-v2.2.2.xml"/>
+    <include file="db/changelog/v2.2.3/db.changelog-v2.2.3.xml"/>
+    <include file="db/changelog/v2.2.4/db.changelog-v2.2.4.xml"/>
+    <include file="db/changelog/v2.3.0/db.changelog-v2.3.0.xml"/>
+    <include file="db/changelog/v2.4.0/db.changelog-v2.4.0.xml"/>
+    <!-- 암호화 컬럼 정책명(enc_key·dec_key). ⚠️ 라인 대응: release/v3.0 의 같은 파일을 경로·changeSet id·본문까지
+         그대로 옮겼다 — release 에서 올라온 DB 는 이미 적용된 것으로 보고, 새 DB 에만 적용된다. 본문을 고치면 checksum 이 갈린다. -->
+    <include file="db/changelog/v2.4.1/db.changelog-v2.4.1.xml"/>
+    <include file="db/changelog/v2.5.0/db.changelog-v2.5.0.xml"/>
+    <include file="db/changelog/v2.5.1/db.changelog-v2.5.1.xml"/>
+    <include file="db/changelog/v2.5.2/db.changelog-v2.5.2.xml"/>
+    <include file="db/changelog/v2.5.3/db.changelog-v2.5.3.xml"/>
+    <include file="db/changelog/v2.5.4/db.changelog-v2.5.4.xml"/>
+    <include file="db/changelog/v2.5.5/db.changelog-v2.5.5.xml"/>
+    <include file="db/changelog/v2.5.6/db.changelog-v2.5.6.xml"/>
+    <include file="db/changelog/v2.5.7/db.changelog-v2.5.7.xml"/>
+    <include file="db/changelog/v2.6.0/db.changelog-v2.6.0.xml"/>
+    <include file="db/changelog/v2.6.1/db.changelog-v2.6.1.xml"/>
+    <include file="db/changelog/v2.6.2/db.changelog-v2.6.2.xml"/>
+    <include file="db/changelog/v2.6.3/db.changelog-v2.6.3.xml"/>
+    <include file="db/changelog/v2.6.4/db.changelog-v2.6.4.xml"/>
+    <include file="db/changelog/v2.6.5/db.changelog-v2.6.5.xml"/>
+    <include file="db/changelog/v2.6.6/db.changelog-v2.6.6.xml"/>
+    <include file="db/changelog/v2.6.7/db.changelog-v2.6.7.xml"/>
+    <include file="db/changelog/v2.6.8/db.changelog-v2.6.8.xml"/>
+    <include file="db/changelog/v2.6.9/db.changelog-v2.6.9.xml"/>
+    <include file="db/changelog/v2.6.10/db.changelog-v2.6.10.xml"/>
+    <include file="db/changelog/v2.7.0/db.changelog-v2.7.0.xml"/>
+    <include file="db/changelog/v2.7.1/db.changelog-v2.7.1.xml"/>
+    <include file="db/changelog/v2.7.2/db.changelog-v2.7.2.xml"/>
+    <include file="db/changelog/v2.7.3/db.changelog-v2.7.3.xml"/>
+    <include file="db/changelog/v2.7.4/db.changelog-v2.7.4.xml"/>
+    <include file="db/changelog/v2.7.5/db.changelog-v2.7.5.xml"/>
+    <include file="db/changelog/v2.7.6/db.changelog-v2.7.6.xml"/>
+    <include file="db/changelog/v2.7.7/db.changelog-v2.7.7.xml"/>
+    <include file="db/changelog/v2.7.8/db.changelog-v2.7.8.xml"/>
+    <include file="db/changelog/v2.7.9/db.changelog-v2.7.9.xml"/>
+    <include file="db/changelog/v2.8.0/db.changelog-v2.8.0.xml"/>
+    <include file="db/changelog/v2.9.0/db.changelog-v2.9.0.xml"/>
+    <include file="db/changelog/v2.9.1/db.changelog-v2.9.1.xml"/>
+    <include file="db/changelog/v2.9.2/db.changelog-v2.9.2.xml"/>
+    <include file="db/changelog/v2.9.3/db.changelog-v2.9.3.xml"/>
+    <include file="db/changelog/v2.9.4/db.changelog-v2.9.4.xml"/>
+    <include file="db/changelog/v2.9.5/db.changelog-v2.9.5.xml"/>
+    <include file="db/changelog/v2.9.6/db.changelog-v2.9.6.xml"/>
+    <include file="db/changelog/v2.9.7/db.changelog-v2.9.7.xml"/>
+    <include file="db/changelog/v2.9.8/db.changelog-v2.9.8.xml"/>
+    <include file="db/changelog/v2.9.9/db.changelog-v2.9.9.xml"/>
+    <include file="db/changelog/v2.9.10/db.changelog-v2.9.10.xml"/>
+    <include file="db/changelog/v2.9.11/db.changelog-v2.9.11.xml"/>
+    <include file="db/changelog/v2.9.12/db.changelog-v2.9.12.xml"/>
+    <include file="db/changelog/v2.10.0/db.changelog-v2.10.0.xml"/>
+    <include file="db/changelog/v2.10.1/db.changelog-v2.10.1.xml"/>
+    <include file="db/changelog/v2.10.2/db.changelog-v2.10.2.xml"/>
+    <include file="db/changelog/v2.10.3/db.changelog-v2.10.3.xml"/>
+    <include file="db/changelog/v2.10.4/db.changelog-v2.10.4.xml"/>
+    <include file="db/changelog/v2.10.5/db.changelog-v2.10.5.xml"/>
+    <include file="db/changelog/v2.10.6/db.changelog-v2.10.6.xml"/>
+    <include file="db/changelog/v2.10.7/db.changelog-v2.10.7.xml"/>
+    <include file="db/changelog/v2.10.8/db.changelog-v2.10.8.xml"/>
+    <include file="db/changelog/v2.10.9/db.changelog-v2.10.9.xml"/>
+    <include file="db/changelog/v2.10.10/db.changelog-v2.10.10.xml"/>
+    <include file="db/changelog/v2.10.11/db.changelog-v2.10.11.xml"/>
+    <include file="db/changelog/v2.10.12/db.changelog-v2.10.12.xml"/>
+    <include file="db/changelog/v2.10.13/db.changelog-v2.10.13.xml"/>
+    <!-- use_cte 은퇴 — smq2sql 시절 변환 스위치. sqlAgent 가 SQL 을 직접 쓰는 지금은 읽는 코드가 없다 -->
+    <include file="db/changelog/v2.10.14/db.changelog-v2.10.14.xml"/>
+
+    <!-- 신호 사건(SignalEvent) — 사람이 남긴 신호를 append-only 로 쌓는다(ADR 0126) -->
+    <include file="db/changelog/v2.11.0/db.changelog-v2.11.0.xml"/>
+
+    <!-- 판정의 단위를 turn 에서 실행된 문장으로 (ADR 0127) -->
+    <!-- 부트스트랩 master 가 자기 비밀번호를 갖기 전임을 계정에 표시 -->
+    <include file="db/changelog/v2.11.1/db.changelog-v2.11.1.xml"/>
+
+    <!-- Gold Digger 폐기 — 배포 DB 에 남은 GOLD_DIGGER 문자열 정리 (ADR 0122) -->
+    <include file="db/changelog/v2.11.2/db.changelog-v2.11.2.xml"/>
+
+    <!-- 발급 코드 — 등급과 범위가 담긴 가입 입장권 -->
+    <include file="db/changelog/v2.11.3/db.changelog-v2.11.3.xml"/>
+
+    <!-- 중복은 판정이 아니라 지문이다 — sql_novelty 개명과 판정 LLM 폐기 (ADR 0131) -->
+    <include file="db/changelog/v2.11.4/db.changelog-v2.11.4.xml"/>
+
+    <!-- 추천 질문 — 빈 채팅 화면이 첫 질문을 대신 써 준다(범위 축) -->
+    <!-- 저장 SQL 을 범위 전체가 함께 쓴다 — 가시성 축 -->
+    <include file="db/changelog/v2.11.5/db.changelog-v2.11.5.xml"/>
+
+    <!-- code mapping 의 version 축 폐기 — 코드 사전은 universe_id 직속 (ColumnLabel 과 같은 자리).
+         ⚠️ 라인 대응: release/v3.0 은 같은 작업을 db_connection_id anchor 로 v2.5.0 에 갖는다. -->
+    <include file="db/changelog/v2.11.6/db.changelog-v2.11.6.xml"/>
+
+    <!-- 보고서를 범위 전체가 함께 본다 — 가시성 축(읽기 전용 공유)
+         + SL 행 정체성 — 모든 SL 행을 (논리 id, version_id) 로 키한다. 복사가 id 를 재발급하지 않게 되어
+         remap 기계가 사라진다 (이슈 #1320)
+         + 대화 삭제(숨김)가 상태값 하나에서 행위자·시각으로 — session_end 재사용을 걷어낸다 -->
+    <include file="db/changelog/v2.11.7/db.changelog-v2.11.7.xml"/>
+
+    <!-- yaja 전이 사유 HUMAN_RESOLVE 를 강등 선언(HUMAN_DECLARE_SLOW)·재실측 요청(HUMAN_REQUEUE)으로 가르고
+         남은 이력을 to_state 로 되메운다 (이슈 #1361) -->
+    <include file="db/changelog/v2.11.8/db.changelog-v2.11.8.xml"/>
+
+    <!-- 지식의 입구가 고객 RDB 의 지정 컬럼 하나로 좁아진다 — 없어진 축의 표를 걷고(ADR 0138),
+         남는 표를 origin / clip / note 어휘로 개명한다 -->
+    <include file="db/changelog/v2.12.0/db.changelog-v2.12.0.xml"/>
+
+    <!-- 비정형 지정이 merge 로 발효한다 — 원천의 좌표가 버전 축을 타지 않는 물리 좌표가 된다 (#1392) -->
+    <include file="db/changelog/v2.12.1/db.changelog-v2.12.1.xml"/>
+
+    <!-- 비정형 원천의 단위가 컬럼에서 행으로 내려간다 — 지정이 그 표의 행 키를 함께 받는다
+         (ADR 0142, #1395) -->
+    <include file="db/changelog/v2.12.2/db.changelog-v2.12.2.xml"/>
+
+    <!-- pipelineTypes 의 옛 조인 테이블 세 개를 걷는다 — 안 읽히는 dead 행이 NO ACTION FK 로
+         부모(*_main)의 삭제를 막고 있었다 (ADR 0141) -->
+    <include file="db/changelog/v2.12.3/db.changelog-v2.12.3.xml"/>
+
+    <!-- 사람이 유발하지 않은 실행에 담당자가 선다 — 비정형 원천 읽기 · 코드 사전 수집 · 야자 실측이
+         신원을 비운 채 고객 DB 로 나가던 것을 닫는다 (ADR 0144, #1394) -->
+    <include file="db/changelog/v2.12.4/db.changelog-v2.12.4.xml"/>
+
+    <!-- 비정형 원천이 요소 지정에서 문서 문장으로 옮겨 간다 — SELECT 하나가 무엇이 문서 하나인지
+         정한다 (ADR 0146) -->
+    <include file="db/changelog/v2.12.5/db.changelog-v2.12.5.xml"/>
+
+    <!-- 신고는 대화다 — 닫기 없이 마지막으로 말한 쪽이 차례를 정한다 (ADR 0148) -->
+    <include file="db/changelog/v2.12.6/db.changelog-v2.12.6.xml"/>
+
+    <!-- 고객 화면의 어느 자리가 어느 등급부터 있는지를 배포가 정한다 — 그 개념이 없는 도메인은
+         자기 사용자의 화면에서 그 자리를 치울 수 있다. 자리 목록은 늘고 줄므로 컬럼이 아니라
+         JSON 한 칸이다 (ADR 0147) -->
+    <include file="db/changelog/v2.12.7/db.changelog-v2.12.7.xml"/>
+
+    <!-- 값이 어느 축으로 합해져도 되는가는 그 값의 성질이다 — 가시성 축의 이름을 축이 보이게 고치고
+         가산성 축을 그 옆에 둔다 (ADR 0151) -->
+    <include file="db/changelog/v2.13.0/db.changelog-v2.13.0.xml"/>
+
+    <!-- DB 는 원본을 주고 quvi 가 남기는 기록에서만 가린다 — 어느 컬럼이 그 대상인지를
+         운영자가 element 한 칸으로 표시한다 (#1411) -->
+    <include file="db/changelog/v2.13.1/db.changelog-v2.13.1.xml"/>
+    <include file="db/changelog/v2.13.2/db.changelog-v2.13.2.xml"/>
+    <include file="db/changelog/v2.13.3/db.changelog-v2.13.3.xml"/>
+    <include file="db/changelog/v2.13.4/db.changelog-v2.13.4.xml"/>
+    <include file="db/changelog/v2.13.5/db.changelog-v2.13.5.xml"/>
+    <include file="db/changelog/v2.13.6/db.changelog-v2.13.6.xml"/>
+    <include file="db/changelog/v2.14.0/db.changelog-v2.14.0.xml"/>
+    <include file="db/changelog/v2.15.0/db.changelog-v2.15.0.xml"/>
+    <include file="db/changelog/v2.15.1/db.changelog-v2.15.1.xml"/>
+    <include file="db/changelog/v2.15.2/db.changelog-v2.15.2.xml"/>
+    <include file="db/changelog/v2.16.0/db.changelog-v2.16.0.xml"/>
+    <include file="db/changelog/v2.16.1/db.changelog-v2.16.1.xml"/>
+    <include file="db/changelog/v2.16.2/db.changelog-v2.16.2.xml"/>
+    <include file="db/changelog/v2.16.3/db.changelog-v2.16.3.xml"/>
+    <include file="db/changelog/v2.16.4/db.changelog-v2.16.4.xml"/>
+    <include file="db/changelog/v2.16.5/db.changelog-v2.16.5.xml"/>
+    <include file="db/changelog/v2.16.6/db.changelog-v2.16.6.xml"/>
+    <include file="db/changelog/v2.16.7/db.changelog-v2.16.7.xml"/>
+    <include file="db/changelog/v2.16.8/db.changelog-v2.16.8.xml"/>
+    <include file="db/changelog/v2.16.9/db.changelog-v2.16.9.xml"/>
+
+    <!-- Analytic Layer 를 걷는다 — Analysis Context 는 같은 version 의 Semantic Context Skill 이 된다 -->
+    <include file="db/changelog/v2.17.0/db.changelog-v2.17.0.xml"/>
+
+    <!-- Agent Test 비교 option codeLabelEquivalent -->
+    <include file="db/changelog/v2.17.1/db.changelog-v2.17.1.xml"/>
+    <include file="db/changelog/v2.17.2/db.changelog-v2.17.2.xml"/>
+
+    <!-- 옛 등급(master/admin/customer)을 걷는다 — 계정·Signup Code·Chat 화면 하한선이 역할로 선다 -->
+    <include file="db/changelog/v2.17.3/db.changelog-v2.17.3.xml"/>
+
+    <!-- Note · Clip · Alchemist 를 걷고 quvi_origin 이 Document 행이 된다 (ADR hm7e04) -->
+    <include file="db/changelog/v2.17.4/db.changelog-v2.17.4.xml"/>
+
+    <!-- 표 quvi_origin 을 quvi_document 로 — Origin 은 은퇴한 이름이다 -->
+    <include file="db/changelog/v2.17.5/db.changelog-v2.17.5.xml"/>
+
+    <!-- 2차 인증 등록(TOTP)과 복구 코드 -->
+    <include file="db/changelog/v2.17.6/db.changelog-v2.17.6.xml"/>
+
+    <!-- 판정측 safe pool 의 연결별 세대 — 인스턴스 간 pool 갱신 신호 (YJ-Q017) -->
+    <include file="db/changelog/v2.17.7/db.changelog-v2.17.7.xml"/>
+
+    <!-- Audit Log 줄의 출처 — 접속 IP · 채널 · 요청 ID · 단말 (감사 표준 필드) -->
+    <include file="db/changelog/v2.17.8/db.changelog-v2.17.8.xml"/>
+
+    <!-- MCP Guardrail 이벤트 — 마스킹된 미리보기만 둔다 -->
+    <include file="db/changelog/v2.17.9/db.changelog-v2.17.9.xml"/>
+
+    <!-- 비정상 조회 알림 (#2740) -->
+    <include file="db/changelog/v2.17.10/db.changelog-v2.17.10.xml"/>
+
+    <!-- 계정 만료·회수·발급 사유 -->
+    <include file="db/changelog/v2.17.11/db.changelog-v2.17.11.xml"/>
+
+    <!-- Guardrail 이벤트의 Universe -->
+    <include file="db/changelog/v2.17.12/db.changelog-v2.17.12.xml"/>
+
+    <!-- API Key 해시 저장 -->
+    <include file="db/changelog/v2.17.13/db.changelog-v2.17.13.xml"/>
+
+    <!-- 질의·Test Run 의 owner 인스턴스 -->
+    <include file="db/changelog/v2.17.14/db.changelog-v2.17.14.xml"/>
+
+    <!-- 첫 호출 tool_choice 설정 제거 -->
+    <include file="db/changelog/v2.18.0/db.changelog-v2.18.0.xml"/>
+
+    <!-- v2.18.1 이 중간에 멈춘 배포를 다시 돌 수 있게 되돌린다 — v2.18.1 보다 먼저 돌아야 해서 순서를 거슬러 여기 둔다 -->
+    <include file="db/changelog/v2.18.5/db.changelog-v2.18.5.xml"/>
+
+    <!-- workflow·node id 길이 정리 (MSSQL·MySQL key 한도) -->
+    <include file="db/changelog/v2.18.1/db.changelog-v2.18.1.xml"/>
+    <include file="db/changelog/v2.18.2/db.changelog-v2.18.2.xml"/>
+
+    <!-- 남은 SET NULL FK 를 NO ACTION 으로 -->
+    <include file="db/changelog/v2.18.3/db.changelog-v2.18.3.xml"/>
+
+    <!-- Document 의 쓴 항목 표 개명 (부모 이름 접두 제거) -->
+    <include file="db/changelog/v2.18.4/db.changelog-v2.18.4.xml"/>
+
+    <!-- 관측이 캡에 막혔는지(capped) — 완주한 timeout 을 지금 임계로 다시 파생 -->
+    <include file="db/changelog/v2.18.6/db.changelog-v2.18.6.xml"/>
+
+    <!-- Model·Element → Semantic Table·Semantic Column 식별자 -->
+    <include file="db/changelog/v2.19.0/db.changelog-v2.19.0.xml"/>
+
+    <!-- 쓰는 곳 없는 quvi_semantic_model_column 표·시퀀스 걷기 -->
+    <include file="db/changelog/v2.19.1/db.changelog-v2.19.1.xml"/>
+
+    <!-- 쓰는 곳 없는 quvi_custom_report.workflow_id 걷기 -->
+    <include file="db/changelog/v2.19.2/db.changelog-v2.19.2.xml"/>
+
+    <!-- 재검증이 실측 없이 끝난 시도 시각(quvi_yaja_sql.revalidation_attempted_at) -->
+    <include file="db/changelog/v2.19.3/db.changelog-v2.19.3.xml"/>
+
+    <!-- quvi_workflow.parent_workflow_id — 하위 Workflow 의 부모를 컬럼으로 -->
+    <include file="db/changelog/v2.19.4/db.changelog-v2.19.4.xml"/>
+
+    <!-- quvi_yaja_pipeline_run.metrics_json — 컬럼에서 quvi_text_store 로 -->
+    <include file="db/changelog/v2.19.5/db.changelog-v2.19.5.xml"/>
+
+    <!-- quvi_yaja_pool_generation PK 이름 — 컬럼부를 뗀다 -->
+    <include file="db/changelog/v2.19.6/db.changelog-v2.19.6.xml"/>
+
+    <!-- quvi_agent_custom_context.description — skill 적용 조건 1024 자 -->
+    <include file="db/changelog/v2.19.7/db.changelog-v2.19.7.xml"/>
+
+    <!-- quvi_document.index_failed_at — 생성이 실패한 시각을 확인 시각과 따로 -->
+    <include file="db/changelog/v2.19.8/db.changelog-v2.19.8.xml"/>
+
+    <!-- Decoding Rule (Version 축) · Column Profile (관측, 공유) -->
+    <include file="db/changelog/v2.20.0/db.changelog-v2.20.0.xml"/>
+
+    <!-- quvi_column_label (universe_id, status) index — 결과 헤더 라벨 조회를 한 Universe 로 좁힌다 -->
+    <include file="db/changelog/v2.20.1/db.changelog-v2.20.1.xml"/>
+
+    <!-- Decision Node 학습 — Training Example · Training Run · Decision Head (Universe 축) -->
+    <include file="db/changelog/v3.0.0/db.changelog-v3.0.0.xml"/>
+
+    <!-- text_store 정돈과 다중 인스턴스 table (#7096) -->
+    <include file="db/changelog/v3.0.1/db.changelog-v3.0.1.xml"/>
+
+    <!-- Training Example 의 운영 판정을 text_store 에서 행의 컬럼으로 (#7169 후속) -->
+    <include file="db/changelog/v3.0.2/db.changelog-v3.0.2.xml"/>
+
+    <!-- Notification 메일 서식 — quvi_universe_config.notification_mail_style (JSON 한 칸) -->
+    <include file="db/changelog/v3.0.3/db.changelog-v3.0.3.xml"/>
+
+    <!-- 배포에 하나뿐인 비밀(MCP OAuth 서명 키·복구 코드 키)을 text_store 에서 기본키가 이긴 쪽을 가르는 table 로,
+         Semantic Layer branch 에 쓴 사람 — quvi_sl_branch_writer (text_store 의 칸에서 옮김),
+         방치 branch 자동 닫기의 마지막 정리 시각을 text_store 에서 Universe 설정 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.4/db.changelog-v3.0.4.xml"/>
+
+    <!-- 읽는 자리가 없던 "DB 날짜 형식" 설정 컬럼 제거 — quvi_universe_config.prompt_formatter_db_date -->
+    <include file="db/changelog/v3.0.5/db.changelog-v3.0.5.xml"/>
+
+    <!-- 쓰는 자리가 없던 cache epoch 표 제거 — quvi_cache_epoch -->
+    <include file="db/changelog/v3.0.6/db.changelog-v3.0.6.xml"/>
+
+    <!-- 대화에서 고른 Effort Preset 을 quvi_session 의 컬럼으로 -->
+    <include file="db/changelog/v3.0.7/db.changelog-v3.0.7.xml"/>
+
+    <!-- 계정 기본 Effort Preset·turn 이 돈 단계·Test Case 의 Pass 단계·Test Run 이 돈 단계를 text_store 가 아니라 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.8/db.changelog-v3.0.8.xml"/>
+
+    <!-- Training Example 이 쓰는 Version 의 id 목록 — 예제 본문은 한 번만 저장하고 Version 은 목록만 갖는다 -->
+    <include file="db/changelog/v3.0.9/db.changelog-v3.0.9.xml"/>
+
+    <!-- Decision Head 가 학습한 때의 Semantic Layer 지문 — 달라졌을 때 화면이 다시 학습을 권한다 -->
+    <include file="db/changelog/v3.0.10/db.changelog-v3.0.10.xml"/>
+
+    <!-- Decision Head 의 쓰지 않는 enabled 컬럼 — 이미 만든 DB 에서만 지운다. v3.0.0 의 changeset 은 배포된 것이라 고치지 않는다 -->
+    <include file="db/changelog/v3.0.11/db.changelog-v3.0.11.xml"/>
+
+    <!-- MCP client 에 내준 권한의 지금 refresh id 를 text_store 에서 조건부 갱신 한 문장이 이긴 쪽을 가르는 table 로 — quvi_mcp_oauth_grant -->
+    <include file="db/changelog/v3.0.12/db.changelog-v3.0.12.xml"/>
+
+    <!-- 끝난 기동 보정의 표시를 text_store 에서 제 table 로 — quvi_startup_correction -->
+    <include file="db/changelog/v3.0.13/db.changelog-v3.0.13.xml"/>
+
+    <!-- Notification 장부(오늘 보낸 수·발송 지문·보류 건수) — text_store 한 칸에서 받는 곳마다의 행으로 -->
+    <include file="db/changelog/v3.0.14/db.changelog-v3.0.14.xml"/>
+
+    <!-- Test Case 의 Test Profile 이름·Starter Question 뽑기 제외 — text_store 칸에서 Test Case 행의 컬럼으로 -->
+    <!-- Universe 마다 Detection 읽기·Prospector 가 훑은 자리를 text_store 한 칸에서 Universe 설정 행의 컬럼으로 -->
+    <!-- 분석 근거 tag — text_store 의 tag 줄에서 turn·tag 마다의 행으로 -->
+    <include file="db/changelog/v3.0.15/db.changelog-v3.0.15.xml"/>
+
+    <!-- QuviBot 채널의 Branch 포인터 — text_store 두 칸에서 사람·Universe 마다의 행으로 -->
+    <include file="db/changelog/v3.0.16/db.changelog-v3.0.16.xml"/>
+
+    <!-- Prospector 가 사람마다 읽은 자리 — text_store 칸에서 Universe·사람마다의 행으로 -->
+    <include file="db/changelog/v3.0.17/db.changelog-v3.0.17.xml"/>
+
+    <!-- semantic table 의 Unverified 표시 — text_store 칸에서 semantic table 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.18/db.changelog-v3.0.18.xml"/>
+
+    <!-- version 을 가로지르는 tool 이름 조회가 index 만 훑게 — quvi_tool_main(status, tool_name) -->
+    <include file="db/changelog/v3.0.19/db.changelog-v3.0.19.xml"/>
+
+    <!-- 중단된 workflow 를 이어 간 횟수·시각 — text_store 두 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.20/db.changelog-v3.0.20.xml"/>
+
+    <!-- 거둘 보고서 dataset 행 칸의 표시 — text_store 칸에서 행 칸마다의 행으로 -->
+    <include file="db/changelog/v3.0.21/db.changelog-v3.0.21.xml"/>
+
+    <!-- 사람의 답을 QuviBot 이 고쳐 온 Branch — text_store 칸에서 Universe·사람마다의 행으로 -->
+    <!-- 발화 뽑기 수확의 읽은 지점·마지막 시작 시각 — text_store 칸에서 Universe 설정 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.22/db.changelog-v3.0.22.xml"/>
+
+    <!-- 자동 UI 점검의 계정마다 허락 — quvi_user.ui_probe_allowed (0 꺼짐 · 1 읽기 전용 · 2 전체) -->
+    <include file="db/changelog/v3.0.23/db.changelog-v3.0.23.xml"/>
+
+    <!-- 사용자가 멈춘 turn 표시 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <!-- Expression 의 부를 수 있음 표시 — text_store 칸에서 expression 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.24/db.changelog-v3.0.24.xml"/>
+
+    <!-- 철회된 turn 의 철회 시각·질문만 남긴 표시 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.25/db.changelog-v3.0.25.xml"/>
+
+    <!-- 답으로 고치는 run 의 Issue·Branch·Branch 에 쓴 표시 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.26/db.changelog-v3.0.26.xml"/>
+    <!-- 조회 목적 — Universe 설정, 사람이 고른 기록, turn 이 물은 고른 기록 -->
+    <include file="db/changelog/v3.0.27/db.changelog-v3.0.27.xml"/>
+
+    <!-- Training Run 의 Semantic Layer 지문 — text_store 칸에서 run 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.28/db.changelog-v3.0.28.xml"/>
+
+    <!-- turn 이 받은 분석 의도 판정 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.29/db.changelog-v3.0.29.xml"/>
+
+    <!-- 대화를 연 channel 의 표지 — text_store 칸에서 대화 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.30/db.changelog-v3.0.30.xml"/>
+
+    <!-- Test Run 결과의 Test Profile 이름과 Masking 재료 필요 표시 — text_store 칸에서 결과 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.31/db.changelog-v3.0.31.xml"/>
+
+    <!-- 재작성 제안이 문장마다 하나라는 판정 — text_store 의 칸 충돌에서 문장마다의 행으로 -->
+    <include file="db/changelog/v3.0.32/db.changelog-v3.0.32.xml"/>
+
+    <!-- 발화의 철회 시각과 그 발화가 여는 turn — 브라우저 채널 text store 칸에서 발화 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.33/db.changelog-v3.0.33.xml"/>
+
+    <!-- Support Call 이 대상으로 한 turn — text_store 의 두 칸(호출 쪽 정본·대상 쪽 색인)에서 호출마다의 행으로 -->
+    <include file="db/changelog/v3.0.34/db.changelog-v3.0.34.xml"/>
+
+    <!-- 보고서 자동 갱신의 정책과 실행 상태 — text_store 의 한 칸(JSON)에서 보고서마다의 행으로 -->
+    <include file="db/changelog/v3.0.35/db.changelog-v3.0.35.xml"/>
+
+    <!-- custom context 제목 유일성 — 이름 길이 때문에 뺐던 소유 유형을 가르는 집합에 되돌린다 -->
+    <include file="db/changelog/v3.0.36/db.changelog-v3.0.36.xml"/>
+
+    <!-- 비밀번호가 마지막으로 바뀐 시각 — 그보다 앞서 선 session 을 거절한다 -->
+    <include file="db/changelog/v3.0.37/db.changelog-v3.0.37.xml"/>
+
+    <!-- 조회 목적 기록의 사유·목적 이름 — byte 로 재는 DBMS 에서도 앱이 받는 글자 수가 들어가게 넓힌다 -->
+    <include file="db/changelog/v3.0.38/db.changelog-v3.0.38.xml"/>
+
+    <!-- turn 의 문장이 받은 STARTER_HARVEST 평가 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.39/db.changelog-v3.0.39.xml"/>
+
+    <!-- Universe 설정 「병합 후 가중치 자동 적용」이 걷혀 그 값을 담던 컬럼을 뺀다 -->
+    <include file="db/changelog/v3.0.40/db.changelog-v3.0.40.xml"/>
+
+    <!-- 데이터 표면의 AskData 로 시작한 turn 이라는 표시 — text_store 칸에서 turn 행의 컬럼으로 -->
+    <include file="db/changelog/v3.0.41/db.changelog-v3.0.41.xml"/>
+
+    <!-- DB Source 의 쓰기 설정 — 켜짐 하나, 꺼짐이 기본 -->
+    <include file="db/changelog/v3.1.0/db.changelog-v3.1.0.xml"/>
+    <!-- DB Source 의 statement rule 집합 — 켜 둔 규칙 키, null 이 기본 -->
+    <include file="db/changelog/v3.1.1/db.changelog-v3.1.1.xml"/>
+    <!-- MCP 채널의 Branch 포인터 — text_store 칸에서 사람·Universe 마다의 행으로 -->
+    <include file="db/changelog/v3.1.2/db.changelog-v3.1.2.xml"/>
+    <!-- turn 을 연 요청의 접속 IP·채널 -->
+    <include file="db/changelog/v3.1.3/db.changelog-v3.1.3.xml"/>
+    <!-- 조회 목적의 시점·산출물 설정, 선언 없이 받은 질문의 표시, 질문이 아닌 조회의 기록 -->
+    <include file="db/changelog/v3.1.4/db.changelog-v3.1.4.xml"/>
+    <!-- 열린 version 들의 tool 이름 조회가 index 만 훑게 — quvi_tool_main(version_id, status, tool_name) -->
+    <include file="db/changelog/v3.1.5/db.changelog-v3.1.5.xml"/>
+    <!-- 승인이 필요한 동작의 틀 — Custom Role·Approval Rule·Approval Request -->
+    <include file="db/changelog/v3.2.0/db.changelog-v3.2.0.xml"/>
+    <!-- DB Source 의 결과 행 상한 — 넘는 결과는 통째로 거절 -->
+    <include file="db/changelog/v3.2.1/db.changelog-v3.2.1.xml"/>
+    <!-- Linear Probe 의 Training Set·Training Run -->
+    <include file="db/changelog/v3.2.2/db.changelog-v3.2.2.xml"/>
+    <!-- web UI 로그인 자동 종료 시간·계정당 동시 로그인 수와 그 수를 세는 로그인 세션 기록 -->
+    <include file="db/changelog/v3.2.3/db.changelog-v3.2.3.xml"/>
+    <!-- Guard Rule — DB Source 마다 거는 규칙 한 줄씩 -->
+    <include file="db/changelog/v3.2.4/db.changelog-v3.2.4.xml"/>
+    <!-- Saved SQL 행의 작은 값과 Data Endpoint 의 값을 text_store 칸에서 quvi_sql_bookmark 컬럼으로 -->
+    <include file="db/changelog/v3.2.5/db.changelog-v3.2.5.xml"/>
+    <!-- text_store 에 있던 짧은 값·경쟁·만료 값을 주인 행의 컬럼과 자기 표로 (DL-I20) -->
+    <include file="db/changelog/v3.2.6/db.changelog-v3.2.6.xml"/>
+    <!-- 실패한 LLM 호출 행에 그 호출이 무엇으로 끝났는지 -->
+    <include file="db/changelog/v3.2.7/db.changelog-v3.2.7.xml"/>
+    <!-- Pipeline 을 데이터 적재에 넘기며 Query Guard 실행 기록 테이블 이름을 옮긴다 -->
+    <include file="db/changelog/v3.3.0/db.changelog-v3.3.0.xml"/>
+    <!-- Data Endpoint 공유 범위와 지정 공유의 받는 사람 -->
+    <include file="db/changelog/v3.3.1/db.changelog-v3.3.1.xml"/>
+    <!-- Pipeline — 원천에서 받아 대상 DB Source 에 Stream 여럿을 싣는 정의·실행, Stream 마다의 실행 결과·격리한 레코드·cursor, 만든 것의 목록 -->
+    <include file="db/changelog/v3.3.2/db.changelog-v3.3.2.xml"/>
+    <!-- Pipeline — 행 조건이 거른 레코드 수를 실행 기록에 -->
+    <include file="db/changelog/v3.3.3/db.changelog-v3.3.3.xml"/>
+    <!-- Pipeline — 숫자 칸의 넘침 정책이 반올림한·NULL 로 둔 레코드 수를 실행 기록에 -->
+    <include file="db/changelog/v3.3.4/db.changelog-v3.3.4.xml"/>
+    <!-- Pipeline — 응답 규칙이 레코드 없이 끝낸 받기 수를 실행 기록에 -->
+    <include file="db/changelog/v3.3.5/db.changelog-v3.3.5.xml"/>
+    <!-- Audit Log — 줄이 실은 access token 의 id 와 대신 부른 client, quring 의 기록과 잇는 열쇠 -->
+    <include file="db/changelog/v3.4.0/db.changelog-v3.4.0.xml"/>
+    <!-- Eval — Test Case 의 train·held-out split, 결과마다 밖의 agent 가 밝힌 token 수, 그 run 의 마지막 답 시각 -->
+    <include file="db/changelog/v3.4.1/db.changelog-v3.4.1.xml"/>
+    <!-- Eval — Agent Test·Test Case·Test Run 의 표·컬럼·식별자 이름을 Eval 로 (도메인마다 한 file) -->
+    <include file="db/changelog/v3.4.2/db.changelog-v3.4.2.xml"/>
+    <!-- Eval — 읽는 곳이 없어진 batch 크기 칸을 걷는다 -->
+    <include file="db/changelog/v3.4.3/db.changelog-v3.4.3.xml"/>
+    <!-- Data Endpoint — 예약 갱신의 마지막 watermark 칸 -->
+    <include file="db/changelog/v3.4.4/db.changelog-v3.4.4.xml"/>
+    <!-- QuviBot — 쓰는 곳도 읽는 곳도 없어진 진행 사건 표를 걷는다 -->
+    <include file="db/changelog/v3.4.5/db.changelog-v3.4.5.xml"/>
+    <!-- Agent — 없어진 Deep think 스위치의 칸을 걷는다 -->
+    <include file="db/changelog/v3.5.0/db.changelog-v3.5.0.xml"/>
+    <!-- Audit Log — MCP 로 받은 도구 호출의 줄에 그때 행위자가 선 Universe -->
+    <include file="db/changelog/v3.5.1/db.changelog-v3.5.1.xml"/>
+
+</databaseChangeLog>

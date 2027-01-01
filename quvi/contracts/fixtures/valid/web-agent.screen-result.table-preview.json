@@ -1,0 +1,17 @@
+{
+  "result": {
+    "schema": "sales",
+    "tableName": "orders",
+    "columns": [
+      { "name": "region", "dataType": "VARCHAR", "numeric": false, "comment": "Sales region", "nativeType": "varchar(20)", "nullable": true, "defaultValue": null },
+      { "name": "amount", "dataType": "DECIMAL(18,2)", "numeric": true, "comment": null, "nativeType": "numeric(18,2)", "nullable": false, "defaultValue": "0" }
+    ],
+    "rows": [["East", "1200.00"], ["West", "830.50"]],
+    "truncated": true,
+    "accessApplied": true,
+    "accessNotices": ["Counted within the rows your access allows."],
+    "accessRules": [
+      { "table": "orders", "type": "where", "description": "Sales staff see their own regions" }
+    ]
+  }
+}

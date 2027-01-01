@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        커스텀 컨텍스트의 축을 소유 × kind 둘로 접는다 (ADR 0113).
+
+        scope(PRESENTATION/STRATEGY)는 "무엇을 지시할 수 있는가"를 선언했으나 집행하는 코드가
+        없었고, 실제로 갈리던 일곱 정책(등록·편집 권한, 평가 포함, 토글 종속, 개수·본문 상한,
+        허용 kind)은 전부 "배포의 동작인가 한 사람의 선호인가"로 수렴한다 — 그 질문에는 소유 축이
+        이미 답한다. 그리고 owner_type 의 GLOBAL 은 실제 범위가 배포 전체가 아니라 그 Universe 라
+        이름이 사실과 달랐다.
+
+        @Enumerated(STRING) 이라 자바 상수명이 그대로 저장된다 — 코드 개명과 <b>같은 PR</b>로 가야
+        하며, 따로 가면 옛 값을 읽는 순간 IllegalArgumentException 으로 부팅이 죽는다.
+
+        "changeset 으로 context 데이터를 INSERT/UPDATE/DELETE 하지 말 것"(CLAUDE.md)의 예외다.
+        그 규칙이 막는 것은 운영자가 저작한 내용(본문·설명)을 배포가 덮어쓰는 일이고, 여기서
+        건드리는 owner_type 은 코드(enum)에 종속된 값이다 — v2.10.11 의 kind 개명과 같은 근거.
+
+        status 를 내리는 두 changeset(1·2)은 다르다 — 저작 대상인 켜짐 여부를 건드린다. 근거는
+        아래 각각에 적었고, 요지는 "성격이 조용히 바뀌는 행을 그대로 실어 보내지 않는다"이다.
+        지운 뒤에는 어느 행이 그 조합이었는지 알 방법이 없으므로 <b>컬럼 삭제보다 먼저</b> 온다.
+
+        멱등: 구 값만 매칭하므로 재실행은 0행, 신규 배포도 no-op. portable ANSI SQL.
+    -->
+
+    <!--
+        USER × STRATEGY — "한 사람에게만 실리는 배포 동작"이라 새 축에 정확한 대응이 없다.
+        그냥 두면 성격이 조용히 바뀐다: 그 사용자가 편집할 수 있게 되고, 개인 토글에 종속되고,
+        상한이 좁아진다. 안 실리고 운영자가 발견해 다시 켜는 편이 낫다. 행과 본문은 남는다.
+    -->
+    <changeSet id="v2.10.12-deactivate-agent-custom-context-user-strategy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="scope"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="status" value="DEACTIVE"/>
+            <where>scope = 'STRATEGY' AND owner_type = 'USER' AND status = 'ACTIVE'</where>
+        </update>
+    </changeSet>
+
+    <!--
+        GLOBAL × PRESENTATION — 반대 방향의 같은 전환이다. 지금은 개인 컨텍스트 토글이 꺼진 배포에서
+        안 실리는데, 새 축에서는 universe 소유라 토글과 무관하게 실린다. 운영자가 켠 적 없는
+        배포에서 지시가 새로 실리는 것이 이 마이그레이션의 유일한 확대 방향이라 여기서 막는다.
+    -->
+    <changeSet id="v2.10.12-deactivate-agent-custom-context-global-presentation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="scope"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="status" value="DEACTIVE"/>
+            <where>scope = 'PRESENTATION' AND owner_type = 'GLOBAL' AND status = 'ACTIVE'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.10.12-rename-agent-custom-context-owner-type-global-to-universe" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_agent_custom_context"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="owner_type" value="UNIVERSE"/>
+            <where>owner_type = 'GLOBAL'</where>
+        </update>
+    </changeSet>
+
+    <!--
+        TEAM 은 어휘만 예약돼 있었고 만들 수 있는 경로가 없었다 — 정상 배포에는 0행이다. 그럼에도
+        옮기는 이유는 enum 에서 값이 사라지기 때문이다: 손으로 넣은 행이 하나라도 있으면 그 행을
+        읽는 순간 부팅이 죽는다. ownerKey 가 팀 식별자라 어느 사용자와도 매칭되지 않아 USER 로
+        옮겨도 실리지 않지만, 그래도 꺼 둔다 — 운영자가 발견할 자리를 남긴다.
+    -->
+    <changeSet id="v2.10.12-retire-agent-custom-context-owner-type-team" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_agent_custom_context"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="owner_type" value="USER"/>
+            <column name="status" value="DEACTIVE"/>
+            <where>owner_type = 'TEAM'</where>
+        </update>
+    </changeSet>
+
+    <!--
+        인덱스 이름에 컬럼이 들어가는 규약이라 재사용할 수 없다. scope 를 뺀 앞 세 컬럼은
+        v2.7.9 의 idx_quvi_agent_custom_context_owner_type_owner_key_status 가 이미 덮으므로
+        다시 만들지 않는다.
+    -->
+    <changeSet id="v2.10.12-drop-idx-agent-custom-context-status-owner-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_agent_custom_context"
+                    indexName="idx_quvi_agent_custom_context_status_owner_type_owner_key_scope"/>
+        </preConditions>
+        <dropIndex tableName="quvi_agent_custom_context"
+                   indexName="idx_quvi_agent_custom_context_status_owner_type_owner_key_scope"/>
+    </changeSet>
+
+    <!--
+        컬럼을 남기고 무시하지 않는다 — 다음 사람이 그것을 "아직 안 쓰는 기능"으로 읽는다.
+    -->
+    <changeSet id="v2.10.12-drop-agent-custom-context-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_custom_context" columnName="scope"/>
+        </preConditions>
+        <dropColumn tableName="quvi_agent_custom_context" columnName="scope"/>
+    </changeSet>
+
+</databaseChangeLog>

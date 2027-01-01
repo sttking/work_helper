@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 집합(aggregator) 전용이다. 어느 모듈의 parent 도 아니고, 의존성 관리·플러그인·속성을 두지 않으며,
+         어떤 산출물에도 들어가지 않는다(Dockerfile 은 자기 모듈의 pom.xml 만 COPY 한다).
+         이 version 은 아무도 읽지 않는다 — release 태그 라인은 quvi-data/pom.xml 이 정한다. -->
+    <groupId>com.daquv</groupId>
+    <artifactId>quvi-root</artifactId>
+    <version>4.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>QUVI ROOT</name>
+
+    <modules>
+        <module>quvi-data</module>
+        <module>quvi-agent</module>
+        <module>quvi-web</module>
+    </modules>
+</project>

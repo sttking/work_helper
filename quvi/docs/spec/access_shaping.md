@@ -1,0 +1,1075 @@
+# Access Shaping — Business Intent
+
+> ID prefix: AS
+> Related: ADR 0161 (quvi-data fills values), 0162 (`deny`), j9rmf9 (no table refusal from permission
+>   tables), 990twr (fragments are post-processed), 0133 (old names on the wire),
+>   [dk71fl](../adr/dk71fl-resources-and-users-keep-their-own-version.md) (where the name mapping is versioned);
+>   [`proxy.md`](proxy.md) (the gateway that fills and runs).
+
+## 1. Purpose / Why
+
+Customers have permission rules saying **the rows and columns you see depend on who asks**: row-level
+security (RLS) and column-level security (CLS). quvi-data **does not enforce them itself**. It **shapes** the SQL
+it generates so that the customer's gateway or proxy can insert permissions easily, and permission
+*judgment* stays in the customer's environment, because on-prem customers already hold identity and policy
+in their own systems. **Values are taken, not judged**: if the caller passed Request Attributes with its
+identity, quvi-data fills the slots with them, and otherwise hands them to a filler as before (AS-I4, ADR 0161).
+This domain fixes what that shape cooperation expresses and what it does not. It is called **access
+shaping**, not RLS or CLS, because its unit is neither a row nor a column but **one semantic table source slot**:
+what fills that slot decides row permission (WHERE), column permission (SELECT list) or physical address
+(relation form), and a fourth kind does not rewrite the slot but **refuses** (`deny`, AS-I15). The four are
+kinds of one rule list; RLS names one of them, not the whole. Shaping is deterministic post-processing that
+rewrites one FROM source slot of the generated SQL with permission fragments, and it handles *shape only,
+never value judgment*, so as not to repeat **the SMQ-era assembly stage that inserted permissions behind the
+agent's back and cut its self-correction and debugging loop**.
+
+## 2. Vocabulary
+
+### States
+
+| State | Meaning |
+|---|---|
+| MANDATORY | The rule must apply; if it cannot, the query is rejected (fail-closed, AS-I7). |
+| BEST_EFFORT | The rule should apply; if it cannot, it is skipped (fail-open, AS-I7). |
+| pre-shaping text | SQL as written, before shaping. The form stored for re-execution (AS-I12). |
+| shaped | SQL after shaping. It is never shaped again and may hold placeholder tokens that cannot be reparsed (AS-I3, AS-I11). |
+
+### Actions
+
+| Action | Meaning |
+|---|---|
+| shape | Rewrite one FROM source slot of a semantic table reference by its Access Rules: wrap it in an inline view whose WHERE and SELECT list the rules fill, or rewrite it into relation form; in a dialect with no query in FROM, AND its predicates into the WHERE of the SELECT that reads it (AS-A16). |
+| fill | Replace a placeholder with this request's Request Attribute value (AS-I3a, AS-I3b, AS-I3c). |
+| hand off | Leave a placeholder token in the SQL for a downstream filler. |
+| skip | Leave out a BEST_EFFORT rule that cannot be applied, and go on (fail-open). |
+| reject | Refuse to run the query because a rule cannot be applied (`access_rejected`, fail-closed). |
+| block | Answer with a policy response of the `access_column_denied` grade: neither a rule-application failure nor a tool failure (AS-I14, AS-I16). |
+| refuse | Do not save a rule or a mapping at registration. |
+| resolve | Turn Semantic Layer names into physical names in the grammar of the source the statement goes to. |
+| transcribe | Read another DB Source first and splice its answer into a fragment as a value list (AS-I18). |
+| narrow | Remove what is closed to this requester from what a surface hands the agent (AS-I17). |
+| notify | Attach the Access Rule notice and rule name tags in a field separate from the answer `text` (AS-I9, AS-C2). |
+| suggest | Offer column names as SQL editor autocomplete candidates. |
+
+### Other terms
+
+- **Access Rule**: a rule an operator registers on a semantic table that rewrites that semantic table's one source slot.
+  One rule = one row, of one of four **types**: `where` (row permission, RLS), `column` (column permission,
+  CLS), `relation` (physical address, not a permission, AS-I8) and `deny` (table refusal, no rewrite,
+  AS-I15). Storing, editing, exporting and shaping all work on this one list (`access_rules`).
+- **shaping fragment**: the source text of a permission shape an operator registers per semantic table; possibly an
+  opaque mix of literals and placeholders.
+- **placeholder**: a `{{variable}}` token in a fragment. quvi-data fills it when this request's Request Attributes
+  hold the same name; otherwise a downstream filler does (AS-I4). **It is written unquoted.** Shaping
+  replaces placeholders with quoted sentinel literals before parsing the fragment, so an author who quotes it
+  (`lower('{{sender}}')`) gets double quotes and a parse failure (for a MANDATORY rule, rejection per AS-I7).
+- **filler**: whoever replaces a placeholder with the real permission value. Three: **quvi-data itself** (when the
+  request carried Request Attributes), the caller receiving a NO_EXECUTION hand-off, and the customer proxy
+  the SQL is delegated to.
+- **Request Attribute**: name-value pairs the caller passes with the identity: organization attributes such
+  as department code, team and branch, and group memberships. **Request scope only**; quvi-data stores none. They
+  come from IdP claims, SAML assertions or directory attributes the login adapter received, or a system
+  caller sets them directly. quvi-data does not interpret their meaning (AS-I1). Eval's Eval Profile is a
+  test input of the same shape that stands in only for Eval Case runs and the Access Rule preview (AS-A4).
+- **predicate shaping**: replacing the semantic table's source reference with an **inline view** that applies a
+  predicate: `FROM t` → `FROM (SELECT * FROM t WHERE predicate) AS t`. The predicate is a permission-value
+  condition (`dept = {{dept}}`) or an existence check against a permission table (EXISTS semi-join).
+- **projection (column) shaping**: filling the **SELECT list** of the same inline view with a permission
+  fragment: `FROM t` → `FROM (SELECT {{cols}} FROM t) t`. Rules come in two shapes: **columns to hide** with
+  a condition on who sees them (AS-I20), and a plain list of **visible columns**.
+- **relation form shaping**: writing the semantic table's physical reference in `name(args)` function form; the
+  physical address of a semantic table reachable only through a parameterized view or table function.
+- **enforcement level**: whether a rule *must* apply (MANDATORY) or *should* apply (BEST_EFFORT).
+- **RLS / CLS**: row / column level security, made by `type: where` / `type: column` rules. They fill
+  different clauses of the same inline view: rows the WHERE, columns the SELECT list (AS-I5).
+
+## 3. Invariants
+
+#### AS-I1 · quvi-data does not judge permission
+- **Applies to**: every permission value quvi-data handles
+- **Rule**: quvi-data does not decide who may see what and owns no permission policy or decision table. It plugs
+  received values into fragments and splices fragments, without interpreting what the values mean. Before
+  plugging, a fragment goes only through name resolution, encryption marking and transcribing another DB
+  Source's answer (AS-I18); none of these changes the meaning of the operator's condition. **It does not
+  store Request Attributes**: they arrive in request scope and leave with the request. The inquiry purpose is the one value kept, as the person's
+  recorded choice rather than as an attribute (IP-A1).
+- **Why**: on-prem customers already hold permission policy and identity. Moving judgment into quvi-data makes a
+  second copy that drifts with every reorganization and breaks the "business logic stays outside" boundary
+  of `proxy.md` §6. *Substitution* does not cross it: the IdP and the customer still decide who is in which
+  department, and quvi-data writes the answer down. This is the line ADR 0161 drew; widening the ban to
+  substitution would let per-requester permissions stand only in deployments with a gateway.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShapingService#shape` · `McpOAuthGrantStore` · `PlaceholderFiller` · `RequestAttributeContext`
+- **Tests**: none
+<!-- /generated -->
+
+#### AS-I2 · Shaping runs outside the generation loop
+- **Applies to**: every permission shape
+- **Rule**: shaping is deterministic post-processing *outside* the generating agent loop. Whatever the agent
+  writes, the permission shape goes in afterwards.
+- **Why**: enforcing permission must not depend on generation quality or agent judgment.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShapingService#shape` · `SemanticSqlGateway#shape`
+- **Tests**: none
+<!-- /generated -->
+
+#### AS-I3 · Fragments are opaque, and no name is reserved
+- **Applies to**: shaping fragments and placeholder names
+- **Rule**: a fragment is an opaque mix of literal values and `{{placeholder}}` tokens. quvi-data neither
+  classifies nor validates values; after splicing it collects only the placeholder tokens **left** in the
+  final SQL and exposes them in the shaping output (AS-C1). **The product reserves no placeholder name**:
+  operators choose names and quvi-data does not interpret them. A placeholder links to a Request Attribute only by
+  name equality, and aligning the names is the Request Attribute name mapping's job (AS-C5).
+- **Why**: value meaning is external (AS-I1), so quvi-data has no reason to know a type. Detecting `{{}}` by scan
+  is enough; no flavor needs to be a storage discriminator. One reserved word and quvi-data starts interpreting
+  names, mixing operator-chosen and product-chosen names in one grammar.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#remainingPlaceholders` · `AttributeMappingService#applyNames` · `PlaceholderFiller`
+- **Tests**: `AccessShaperTest` · `BodyPlaceholderTextIsNotFilledTest`
+<!-- /generated -->
+
+#### AS-I3a · Name comparison ignores notation; overlaps are refused at save time
+- **Applies to**: comparing Request Attribute names with placeholder names
+- **Rule**: compare with separators removed and case ignored: `deptCd`, `dept_cd` and `DeptCd` are one key.
+  Incoming names and names in rules may use any notation. **The stored notation is camelCase.** If two
+  Request Attributes fold to the same key after normalization, **saving the mapping is refused**; there is no
+  runtime precedence.
+- **Why**: customers often cannot choose the names their IdP emits, and the rule author and the person who
+  sets the mapping use different notations at different times; a notation difference is the same name, not
+  a typo, and blocking it closes permissions for no reason. **The save-time refusal backs the loose
+  comparison**: with no two attributes folding together, a rule in any notation attaches to the intended one
+  or to none, and none is fail-closed. A real typo (a missing letter) still fails to match. Resolving
+  overlaps by runtime precedence would let a wrong value silently win, and here wrong can mean **seeing
+  more**. An IdP has no reason to send one attribute in two notations, so an overlap is a misconfiguration,
+  and refusing at save shows it at once. Ignoring notation gives names no meaning, so it does
+  not contradict AS-I3; table name matching already works this way.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AttributeMappingService#applyNames` · `AttributeMappingService#save` · `RequestAttributes#normalize` · `RequestAttributes#of`
+- **Tests**: `AttributeMappingCollisionTest` · `RequestAttributeFillingTest`
+<!-- /generated -->
+
+#### AS-I3b · List values are always `IN`
+- **Applies to**: a Request Attribute that may hold several values
+- **Rule**: the operator writes `dept IN ({{depts}})` **whatever the count**, and quvi-data joins the values with
+  commas. One value is still `IN`. **An empty list becomes `IN (NULL)`**, giving zero rows. Registration
+  validation blocks a list at an `=` slot (AS-C5).
+- **Why**: at registration nobody knows whether the attribute is a list; what the IdP sends is a runtime
+  matter. `=` works only for one value and breaks when there are several, `IN` works for both, so the rule
+  fixes the form that always works; with one value the optimizer uses the same plan as `=`. `IN ()` breaks
+  the SQL and dropping the condition silently opens permission; `IN (NULL)` does neither.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `PlaceholderFiller` · `SemanticAccessRuleService#listValueRejection`
+- **Tests**: `RequestAttributeFillingTest`
+<!-- /generated -->
+
+#### AS-I3c · quvi-data escapes what it fills
+- **Applies to**: a placeholder quvi-data fills from Request Attributes
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | fill |
+|---|---|---|
+| 1 | the slot is a `type: column` list and every name is already known as a column of that semantic table | yes, unquoted, as identifiers |
+| 2 | the slot is a `type: column` list and some name is unknown | no; the slot is left unfilled (AS-I4) |
+| 3 | otherwise | yes, as a value, so that quotes or separators in the value neither break nor inject SQL |
+
+- **Why**: whoever fills bears the risk. While quvi-data did not fill, the filler held it; it moves with the
+  filling. A signed value guarantees origin, not content. A column slot filled like a value turns
+  `SELECT {{cols}}` into `SELECT 'asset_code', 'status'`: the view emits string constants, the SQL runs and
+  the restriction is gone. An arbitrary string spliced as an identifier is itself injection, so "known names
+  only" stands in for escaping.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility#fillIdentifiers` · `AccessShapingService#shape` · `PlaceholderFiller#safe`
+- **Tests**: `AccessColumnRuleFillerGateTest` · `AccessColumnVisibilityTest` · `BodyPlaceholderTextIsNotFilledTest` · `RequestAttributeFillingTest`
+<!-- /generated -->
+
+#### AS-I4 · Placeholders survive to execution only where a filler exists (filler gate)
+- **Applies to**: each placeholder in an applied fragment. Shaping itself applies under both execution
+  options (NO_EXECUTION / EXECUTE) on every transport; the transports differ only here.
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | fill | hand off | reject |
+|---|---|---|---|---|
+| 1 | this request carries a Request Attribute of that name (any transport, checked first) | yes | — | — |
+| 2 | the option is NO_EXECUTION (any transport) | no | to the caller | no |
+| 3 | execution mode on a PROXY DB Source | no | to the gateway: the token stays in the SQL string, and the gateway fills it from its own session or auth context and is responsible for running it (the PX-I4 exception; the payload is still one string, not a bind parameter) | no |
+| 4 | otherwise | no | no (JDBC direct in execution mode: nobody to hand it to) | yes, instead of running unfiltered |
+
+- **Also**: a literal fragment has no placeholder, so it is shaped and run in every mode.
+- **See**: AS-A2 · AS-A3 · AS-C3
+- **Why**: running a placeholder nobody fills either fails as unfilled SQL or, worse, runs with the
+  permission condition silently gone. quvi-data joining as a filler does not change that: a slot it could not fill
+  (the attribute did not come, or the name did not match) still has nobody to fill it. The gate is
+  **"is there a filler"**, not "does permission matter" or "is this execution mode": approximating it by
+  execution mode also blocks gateway paths that can fill values, making variable rules unusable.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessApplicability#appliesTo` · `AccessShaper#remainingPlaceholders` · `AccessShaper#rewriteRelations` · `AccessShapingService#shape`
+- **Tests**: `AccessApplicabilityTest` · `AccessColumnRuleFillerGateTest`
+<!-- /generated -->
+
+#### AS-I5 · Shaping acts on one site: the FROM source
+- **Applies to**: where shaping writes
+- **Rule**:
+  - shaping acts only on **one FROM source slot**. A permission-value filter replaces that source with an
+    inline view applying the predicate; access to a parameterized object rewrites it into relation form. The
+    query body (WHERE, ON, SELECT and the rest) is not shaped (one correction: AS-A6).
+  - **the inside of the inline view extends the source site**: its WHERE and SELECT are quvi-data's, not the
+    user's body. **CLS fills the view's projection list**: as `type: where` fills the view's WHERE,
+    `type: column` fills its SELECT, and all three overlap at one site:
+    `FROM (SELECT {{cols}} FROM t(p1, p2) WHERE {{pred}}) t`. A column rule builds the view even when it is
+    the semantic table's only rule; it does not depend on a predicate rule.
+  - so column permission uses the **same storage** as row permission (a rule list per semantic table) and needs no
+    per-column structure.
+- **Why**: narrowing the source makes permission hold the same in **every** context the name appears in.
+  RLS means "only the rows I may see exist in that table", so this is the definition implemented as written,
+  and mature DBs' native RLS all attach policy at the relation scan. A predicate added to the body changes
+  meaning with the source's role in that SELECT: on the null-supplying side of an outer join, LEFT JOIN
+  collapses to INNER JOIN and parent rows unrelated to permission vanish; on the right side of an anti-join
+  the idiom is defeated. Moving it to ON is worse: FULL OUTER JOIN keeps both sides, so rows dropped in ON
+  come out NULL-padded **with their values** (fail-open), the spot differs for LEFT/RIGHT/FULL/APPLY, and FULL
+  has no safe spot at all. One site removes the choice of spot, so no join role has to be detected and no
+  detection can fail. For columns the definition becomes **only the columns I may see exist in that
+  table**: every place a column can appear (SELECT list, WHERE, JOIN ON, GROUP BY, HAVING, ORDER BY,
+  aggregate arguments, CASE, CTE bodies, subqueries, window PARTITION/ORDER) is closed by name resolution
+  alone, with no new traversal. Masking only the projection (NULL) lets a value be read without ever
+  selecting it: binary-searching `SELECT asset_code FROM assets WHERE purchase_amount BETWEEN 400000 AND
+  500000` yields the exact amount. A name absent from the view kills that query before it runs. And `SELECT *`
+  in the body expands over the view, so a restricted user still gets the permitted columns: a question
+  unrelated to the restricted columns gets an answer, not a refusal.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#rewriteRelations` · `AccessShaper#wrapSources` · `SemanticTableIndex#byName`
+- **Tests**: `AccessShaperTest` · `FederationSqlReportStatementTest`
+<!-- /generated -->
+
+#### AS-I22 · The inline view keeps the slot's name; predicate columns are qualified only inside subqueries
+- **Applies to**: predicate shaping
+- **Rule**: the derived table inherits the name the slot had: its alias if it had one, otherwise the table
+  name, so every `t.col` in the body still resolves. The predicate's columns are left unqualified, since only
+  one table is inside the view. **Inside a subquery the predicate holds**, the semantic table's columns are
+  qualified with the derived table's inner table name.
+- **Why**: a subquery has its own source, so an unqualified semantic table column there silently turns a correlated
+  reference into a self-reference (`z.dept = dept` → `z.dept = z.dept`) and the filter is gone.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#qualifyCorrelatedColumns` · `AccessShaper#wrapSources`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-I21 · A rule may qualify columns only with its semantic table's name and its own subquery sources
+- **When**: an Access Rule is registered
+- **If any**:
+  - the rule qualifies a column with any other name (a query-side alias such as `b.dept_no`)
+- **Then**: refuse the rule
+- **Otherwise**: register it
+- **Why**: query aliases do not exist inside the inline view, so such a rule would pass registration and
+  break at execution. (In the old injection spot, the body's WHERE, that alias happened to resolve and worked.)
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#checkColumns` · `AccessShaper#prepareRules` · `SemanticAccessRuleService#validateCandidate`
+- **Tests**: `AccessShaperTest` · `BestEffortRuleRegistrationTest` · `SameTableNameRuleRegistrationTest` · `SlAccessRuleTypeRoundTripTest`
+<!-- /generated -->
+
+#### AS-I6 · No join is synthesized against a permission table
+- **Applies to**: linking to a permission table
+- **Rule**: the link is expressed only as an **existence check in WHERE (semi-join, `EXISTS (...)`)**. quvi-data
+  synthesizes no join that changes result cardinality. The same holds when the permission table is on a
+  different DB Source from the execution target: the existence check becomes a list of values read from that
+  source first (AS-I18).
+- **Why**: a fan-out join silently skews aggregates. Filtering is an existence check, and column enrichment,
+  when needed, is delegated to a parameterized view on the customer DB.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessRuleFragments` · `AccessShaper#wrapSources`
+- **Tests**: `AccessRuleFragmentsTest`
+<!-- /generated -->
+
+#### AS-I7 · Enforcement level per rule
+- **When**: an Access Rule cannot be applied (parsing or validation fails, …)
+- **If all**:
+  - the rule is MANDATORY (as stored, or as AS-I8, AS-I13 and AS-I15 force it)
+- **Then**: reject the query; a result without the permission never runs
+- **Otherwise**: skip the rule and go on (fail-open)
+- **Also**: a rule is **one row**, with three separate axes: type, enforcement level and expression. So one
+  semantic table carries several rows, and MANDATORY and BEST_EFFORT rules coexist on it naturally.
+- **Why**: rules that must apply ("active accounts only") coexist with rules that should; one global failure
+  policy cannot serve both. Packing the three axes into one fragment string makes per-rule judgment impossible.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#hasMandatory` · `AccessShaper#prepareRules` · `AccessShapingService#shape` · `SemanticAccessRule`
+- **Tests**: `AccessShaperTest` · `AccessShapingServiceFailClosedTest`
+<!-- /generated -->
+
+#### AS-I8 · The relation form is always MANDATORY
+- **Applies to**: a semantic table's relation form (a parameterized function or similar physical address)
+- **Rule**: it is always MANDATORY and is stripped on no path, because omitting it makes the SQL invalid:
+  function arguments are part of the physical address.
+- **Why**: a special case of AS-I7. For a semantic table reachable only through a parameterized view, that form is a
+  physical address, not a permission, and is needed whether or not permission applies.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessApplicability#appliesTo` · `AccessRuleType` · `AccessShaper#prepareRules` · `AccessShaper#rewriteRelations`
+- **Tests**: `AccessShaperTest` · `ColumnProfileRelationFormTest`
+<!-- /generated -->
+
+#### AS-I9 · Shaping is visible to both audiences
+- **Applies to**: anyone who can observe shaping's effects (filtered rows, errors pointing at injected objects)
+- **Rule**: such an observer knows that the shaping layer **exists**. There are two observers, so two places:
+  - **the agent (generation loop)**: before its first statement, the table schema answer (`GetTableSchema`) marks each
+    semantic table that has rules with their rule type and the user-facing description the operator wrote, and no
+    expression. A `deny` rule, and a `column` rule whose condition is true for this requester, are not marked: they
+    change nothing in the SQL. How much more to disclose is the operator's choice, made by writing it in the description.
+  - **the user (answer surface)**: a response that shaping touched carries a **notice that it is an Access
+    Rule result**. Code
+    makes it **deterministically** (no LLM) and sends it on a **separate channel**, not in the answer body.
+    Whether it shows is the **response consumer's** call; code goes as far as producing and sending it.
+    - **It is not mixed into `text`.** `text` is the canonical conversation history: mixing it in pollutes
+      the next turn's context and leaves consumers no way to pick the notice out.
+    - **Its wording is not left to a prompt.** An answering LLM varies the wording or drops it, and above
+      all drops it **in the very call that silently gave a wrong answer**, which is the failure the notice
+      exists to catch.
+    - **It says only "an Access Rule applied".** It carries no existence, count or share of rows outside the
+      permission, no rule expression, no permission value, no physical column name. The same goes for
+      response fields outside the notice: the shaped SQL and the rule injection details are not on the
+      answer surface (including what goes to operators), and the visible SQL is the pre-shaping text. There are
+      two exceptions. The text a caller runs in a no-execution mode: that caller does not view an answer, it
+      runs the shaped SQL (AS-I11). And the statement a person asks to see before running it in the SQL editor
+      (CW-C16): shown only to that requester, only on request, read-only and never stored; it carries this
+      requester's own rule expressions and permission values, which is the point of it.
+    - **What narrowed the result is told by rule name tags.** Each result carries the rules that actually
+      entered its SQL as semantic table name (Semantic Layer name) · rule type · the user-facing description the
+      operator wrote. Tags carry no expression, permission value or physical name either; saying more is the
+      operator's choice, made by writing it in the description. An empty description sends semantic table name and
+      type only.
+- **Why**: the SMQ-era assembly stage inserted permissions and automatic joins behind the agent's back; the
+  failure's cause sat in a hidden layer outside the self-correction and diagnosis loop, and the system could
+  not debug itself. The incident recurs whenever whoever sees the result does not know the cause layer exists,
+  and **users see results too**. The audiences are split because their failure modes are opposite: tell the
+  agent too much and it imitates the permission condition (double injection); tell the user too little and
+  a wrong answer passes as right. Name tags, because when a deployment filters by permission table and the
+  result is empty, the notice is the user's only way to tell "none" from "narrowed by permission"; showing
+  which semantic table narrowed and on what basis settles that without a rerun. Operator sentences rather than
+  expressions, because an expression carries permission table names and this requester's values, a
+  permission structure the operator never chose to disclose. **No count of hidden rows**: counting needs a
+  second run without shaping (against AS-I11), and the number itself reveals rows outside the permission
+  (against AS-I5).
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessDisclosure` · `AccessNotices` · `DbBrowseService#shapedSql` · `Nl2sqlResponse#forDisplay`
+- **Tests**: `AccessDisclosureTest` · `AgentSqlKeptResultAccessNoticeTest` · `DbBrowseShapedSqlViewTest` · `ExecuteSqlCarriesConvertedSqlTest` · `McpDataEndpointServiceTest` · `NearestSafeSqlShowsNoShapingTest` · `TableSchemaMarksAccessRulesForTheSqlWriterTest` · `TraceShowsUnshapedSqlTest`
+<!-- /generated -->
+
+#### AS-I10 · Validation compares the shaped SQL
+- **Applies to**: gold SQL validation
+- **Rule**: the comparison uses the shaped version.
+- **Why**: the shaped version is what runs; validating without shaping makes the validated and the executed
+  SQL differ.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `EvalComparisonJudge#executeGold` · `EvalComparisonJudge#goldRequest` · `SemanticSqlGateway#toExecutable`
+- **Tests**: none
+<!-- /generated -->
+
+#### AS-I11 · Every execution surface, just before execution, exactly once
+- **Applies to**: every execution path that returns rows to a user
+- **Rule**: all of them go through shaping, whether the agent generated the SQL or the user wrote or edited
+  it and ran it. Shaping is applied **just before that execution**, and **once** per SQL: shaped SQL is never
+  shaped again.
+- **Why**: permission attaches to "to whom rows return", not "who wrote the SQL"; shaping only the generation
+  path makes the SQL editor a bypass. Shaping twice injects the same predicate again, or tries to reparse a
+  shaped SQL that holds placeholders and cannot be reparsed (AS-I3) and breaks: "all" and "once" are a pair.
+  **Without "when", both are hollow**: shaping once at authoring and reusing the result meets "all, once" to
+  the letter while losing every Access Rule change in between.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShapingService#shape` · `ExecutableSql` · `PhysicalSqlGateway#shaped` · `SemanticSqlGateway#toExecutable`
+- **Tests**: `DbBrowseShapedSqlViewTest` · `SemanticSqlPipelineOrderTest` · `StoredSqlIsPostProcessedOnEveryReexecutionTest`
+<!-- /generated -->
+
+#### AS-I12 · Stored SQL keeps the pre-shaping text
+- **Applies to**: SQL saved to run again later: saved queries, the dataset definitions a report holds, gold
+  SQL registered as a judgment basis
+- **Rule**: it is stored as **pre-shaping text**. Re-running it shapes it **anew with the Access Rules at that
+  time**. Re-reading NL2SQL result rows outside the retention window (NR-I17) is such a re-run, shaped for the
+  person who asked for that page or download.
+- **Why**: Access Rules change after authoring, and in particular **narrow**. Storing shaped SQL freezes the
+  authoring-time rules into the saved item, so narrowing never reaches reports and queries already saved, and
+  AS-I11's "to whom rows return" quietly becomes "who wrote it when". It cannot be fixed later either: shaped
+  SQL may hold placeholders and cannot be reparsed (AS-I3). Storing pre-shaping text makes "a place about to
+  run unshaped SQL" the same as "a place that must shape", so AS-I11's "all" and "once" hold by structure,
+  not by memory.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `DbBrowseService#prepareStoredStatement` · `FederationQueryExecutor` · `Nl2sqlResultStorageService#readCanonicalSql` · `ReportService#doRefresh`
+- **Tests**: `SharedSavedSqlAccessShapingTest`
+<!-- /generated -->
+
+#### AS-I13 · Projection restriction is always MANDATORY
+- **Applies to**: column Access Rules (`type: column`)
+- **Rule**: they are treated as MANDATORY whatever their stored enforcement; if one cannot be applied, the
+  query is rejected.
+- **Why**: AS-I8 reaches the same conclusion on the **opposite ground**, so they must not be merged. An
+  omitted relation form makes the SQL *invalid*, so the miss shows at once; MANDATORY there describes a fact,
+  not a safeguard. An omitted projection restriction leaves the SQL **valid** and the result merely wider.
+  BEST_EFFORT would mean "if it cannot apply, expose the restricted columns", which is no permission at all.
+  The premise of AS-I7's fail-open for BEST_EFFORT, "the only loss is result quality", is false here.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#hasMandatory` · `AccessShaper#prepareRules` · `SemanticAccessRuleService`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-I14 · A column-permission violation is a policy response, not a tool failure
+- **When**: the body references a column outside the visible list
+- **If all**:
+  - quvi-data knows the list: the column fragment is literal, or quvi-data filled it from Request Attributes (AS-A9)
+- **Then**: block before execution, stating the cause. This pre-execution check produces **no false
+  positives**: it catches only names that are columns of the semantic table yet absent from the view's output, and
+  sends everything else to the DB. Of what it sent, an execution-time name-resolution failure is blocked by
+  translating it into the same grade only when the name the DB reports is one the list hides (a reference whose
+  semantic table could not be told before execution, such as an unqualified name in a block with several sources);
+  any other name keeps the DB's own failure
+- **Otherwise**: block by translating the execution-time name-resolution failure into the same grade,
+  without asserting the cause (it cannot be told from a typo). While the Version refuses statements outside the
+  semantic schema, a misspelt name does not get this far: SL-I69 refuses it before shaping, in its own grade
+- **Also**: the failure is recognised whatever language the DB answers in, wherever a
+  language-independent code for it reaches quvi-data; only the column name is taken from the text. Without such a
+  code it is recognised by the dialect's own wording. When no name can be taken from it, a
+  semantic table whose list quvi-data does not know is still blocked at this grade, the response saying that some
+  referenced column is hidden or missing without naming one; where every list is known there is nothing to match, so
+  the DB's own failure stays
+- **Also**: this grade (`access_column_denied`) differs both from a rule that could not be applied
+  (`access_rejected`) and from a tool that ended in an exception.
+- **Also**: where the name is known, the response names the refused column by its semantic table and semantic column names, each followed by
+  the physical name when it differs (SL-I3), and carries the DB's own error text where the DB answered.
+- **Why**: split grades make one violation look different per deployment, and once it looks like a tool
+  failure the reader **cannot locate the cause layer**: the name is plainly in the schema, so "does not exist"
+  reads as a fault in its own SQL and it loops rewriting the same SQL, the very incident shape AS-I9 guards
+  against. A typo is not called a permission refusal for the opposite reason: calling the fixable unfixable
+  stops anyone trying to fix the name; where the list is known, matching the reported name against it keeps that
+  line at execution time too. Both names are given because the agent may have written either, and the
+  DB's text is the most exact account of what failed.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#deniedColumnReferences`
+- **Tests**: `AccessDenialGradeDialectWordingTest` · `AccessShaperTest` · `AgentSqlFederationSqlTest` · `ColumnDeniedAtExecutionSurfacesTest` · `ExecuteSqlAccessGradeTest` · `FederationSqlReportStatementTest`
+<!-- /generated -->
+
+#### AS-I15 · Table refusal (`deny`) refuses rather than rewrites
+- **When**: a query references a semantic table that has a `deny` rule; judged on the shared shaping path, so every
+  execution surface follows (AS-I11), including NO_EXECUTION; a write is judged by the same condition, with the
+  Request Attributes of the call (SX-C6 row 4)
+- **If any**:
+  - the rule's condition is false
+  - no value can fill the condition (the Request Attribute did not come, or its name does not match)
+- **Then**: block the query (AS-I16)
+- **Otherwise**: let it pass; a `deny` rule rewrites nothing and never appears in `applied_rules`
+- **Also**: the condition reads **Request Attributes only** and cannot use columns. It is always MANDATORY
+  whatever the stored enforcement. Unlike the other three types, which narrow the source slot by rewriting
+  it (AS-I5), this refuses: the condition is written like a `where` but never enters the SQL; quvi-data reads and
+  judges it only.
+- **Why**: replacing the table with an empty view yields valid SQL with zero rows, which the answering side
+  reads as "no data": the block becomes a silent wrong answer. The FROM source is a place to narrow, not to
+  block. Columns are not allowed because **the answer must exist before the SQL is written**: removing the
+  semantic table from the catalog the agent reads requires knowing before generation, and "you have no permission"
+  comes from a judgment, not an execution result. Row permission is judged by the DB along with the SQL, so
+  it cannot serve here. Always MANDATORY on AS-I13's ground: a rule that opens when it fails to apply is no
+  permission. Recorded in ADR 0162.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessApplicability#appliesTo` · `AccessDenial#deniedTables` · `AccessDenial#isTrue` · `AccessShaper#shape`
+- **Tests**: `AccessTableDenialTest` · `WriteAccessJudgeTest`
+<!-- /generated -->
+
+#### AS-I16 · A table refusal answers at the column-permission grade and names no table
+- **Applies to**: the execution surface's answer to an AS-I15 refusal
+- **Rule**: it is a policy response of the **same grade** as `access_column_denied`, not a tool failure
+  (AS-I14's ground). **The blocked table's name, semantic or physical, appears in neither the response nor the
+  refusal reason**; it goes no further than the operations log.
+- **Why**: split grades make one violation look different per deployment, and a tool failure leaves the
+  reader unable to locate the cause layer, looping on the same SQL. A name would travel through the LLM
+  context into the answer and announce "such a table exists", defeating the block. The operations log keeps
+  it so an operator can tell what was blocked.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#shape` · `AccessShaping#tableDenied` · `AccessShapingService#tableDenial`
+- **Tests**: `AccessTableDenialTest` · `ClosedTableOnAnotherSourceIsNotNamedTest` · `DbBrowseAssembledStatementAccessGradeTest` · `ExecuteSqlAccessGradeTest` · `FederationSqlReportStatementTest` · `McpDataEndpointServiceTest` · `StoredStatementAccessGradeTest` · `TableDenialPrecedesEncryptionRefusalTest`
+<!-- /generated -->
+
+#### AS-I17 · Narrowing the vocabulary is an optimization, not a defense line
+- **Applies to**: every surface that hands the agent vocabulary
+- **Rule**:
+  - each surface narrows what is closed to this requester, so the LLM never uses it in the first place. Two
+    things are removed: **semantic tables** a `deny` would block (and the joins and expressions referencing them), and
+    **columns** a `column` rule hides. The surfaces are four, named: SCHEMA_LINKING prompt `{table_list}`,
+    SQL_AGENT prompt `{table_list}` and `{table_schema}`, and the `GetTableSchema` tool. A blocked semantic
+    table asked for by exact name, semantic or physical, is answered **as nonexistent** (that tool's
+    `unknownTables`), and no physical alias of a removed table or column is shown (SL-I3). The Analysis
+    evidence semantic table list, which shows users the candidates the agent received, filters the same: it copies
+    what these surfaces handed out, so a leak there puts the blocked semantic table's name on the answer surface as a
+    "candidate".
+  - **the defense lines are AS-I15 and AS-I13**: a path missed here leaks a wasted turn, not rows. So
+    narrowing is not applied to the name-resolution analyzer or the shaper, **nor to Semantic Layer editing
+    surfaces**.
+  - **column narrowing applies only where quvi-data knows the list**: the column fragment is literal or was filled
+    from Request Attributes (AS-A9). If an unfilled slot remains, or an alias or expression keeps the visible
+    names uncertain, **none** of that semantic table's columns are hidden. **The fact that a restriction exists is not
+    hidden**: the rule marks of the table schema answer (AS-I9) are built from the rules, which narrowing leaves as they are.
+- **Why**: hiding alone cannot stop a user who types the table name into the question. Conversely, a
+  name-resolution analyzer that did not know the blocked semantic table would not resolve that name to a physical
+  name, and AS-I15 would lose what it judges. The surfaces are named because "catalog" is not defined in this
+  repo: narrowing the prompts but missing the tool would not look like a breach of a looser wording. Editing
+  surfaces are excluded for the opposite reason: an operator who cannot see a semantic table because of their own rule
+  cannot fix the rule. A half-known list is not used because real columns would vanish for no reason, and
+  the restriction's existence stays visible because of AS-I14: an agent that does not know reads "no such
+  column" as its own fault and loops on the same SQL.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility#withNarrowedColumns` · `AccessDenial#withoutDenied` · `GetTableSchemaHandler`
+- **Tests**: `AccessColumnVisibilityTest`
+<!-- /generated -->
+
+#### AS-I18 · Rule fragments are post-processed too; splicing stays last
+- **Applies to**: each subquery in a `where` rule's fragment, before the fragment is spliced into the source
+  slot. Splicing stays the last step (SX-I4).
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | resolve | transcribe | reject |
+|---|---|---|---|---|
+| 1 | the subquery spans two DB Sources, or mixes another DB Source's semantic table with a table not in the Semantic Layer | — | — | yes |
+| 2 | a name it references resolves to semantic tables on several DB Sources (same-name tables), none on the execution target | — | — | yes, without choosing |
+| 3 | it references only semantic tables of a DB Source other than the execution target, in a shape whose rewritten predicate keeps **the same rows, NULLs included** (`EXISTS` / `NOT EXISTS` correlated by `inner expression = outer column`; uncorrelated `IN` / `NOT IN`), and the read returns only strings and numbers, at most 10,000 values (rows × correlated columns) | yes, in that source's grammar | yes, as a value list | — |
+| 4 | it references only another DB Source's semantic tables, otherwise | — | — | yes |
+| 5 | otherwise | yes, in the execution target's grammar | — | — |
+
+- **Also**:
+  - resolution: Semantic Layer names (semantic table, semantic column) in the subquery become physical names. The
+    unqualified columns of the rule's semantic table stay that semantic table's inside the subquery (correlated
+    reference); the subquery's columns are qualified with the names the subquery sets up. Physical names and tables
+    not in the Semantic Layer stay as written, and such tables count as the execution target's. A name that resolves
+    to semantic tables on several DB Sources resolves to the execution target's when it has one.
+  - the transcribing read goes out with this requester's identity, without applying Access Rules again (its
+    rows reach no person; they become the rule's literals), and its placeholders pass the same filler gate as
+    the execution target (AS-I4).
+  - encryption marking: when the execution target is PROXY, the fragment's literals are wrapped like the
+    body's; placeholder slots are not.
+  - value resolution (Code Mapping) is **not** applied to fragments.
+  - a fixed-width `CHAR` value is transcribed without its trailing spaces; leading spaces and a `VARCHAR`'s trailing
+    spaces are kept. The source ignores the pad when it compares, so `'D01       '` copied into the target matches no
+    `'D01'` there: an `IN` silently loses the rows and a `NOT IN` keeps the rows it was meant to close.
+- **Why**: the reasons splicing is last (exactly once; nothing can be read again after splicing) are no
+  reason for fragments to skip resolution. Skipping it would allow rules in physical names only, force
+  permission tables into the data's DB, and send rule literals compared with encrypted columns out in plain
+  text, silently giving zero rows. Values are transcribed from another source because one statement runs on
+  one engine; the judgment is still made by the DB holding the permission table, on the operator's
+  condition, and quvi-data only copies the answer, inside AS-I1. Treating tables of unknown origin as the target's
+  is prior behavior, with no ground to send them elsewhere. Choosing among same-name candidates by name order
+  would read someone else's permission table of the same name. Value resolution is excluded because it is
+  **similarity search**: a code the operator wrote in a permission condition could silently become another
+  code (a gold regression turned `'02'` into `'01'`), and in a permission condition that error can mean
+  seeing more. The cap counts values, not rows, because quvi-data cannot know which DBMS will receive the statement:
+  one column's 10,000 values already go out as `IN` lists in the plainest grammar, and more columns must not put
+  more literals into the statement. A DBMS that still refuses the statement fails it; the rule is never dropped.
+  Recorded in ADR 990twr.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessRuleFragments#compile` · `AccessRuleFragments#inReplacement` · `AccessRuleFragments#siteOf` · `AccessRuleSourceLocator` · `ColumnType#carried`
+- **Tests**: `AccessRuleFragmentsTest` · `AccessRuleSameNamePermissionTableTest` · `AccessRuleSourceLocatorTest`
+<!-- /generated -->
+
+#### AS-I19 · Same-name tables are told apart by schema
+- **Applies to**: a reference to a table name that is a semantic table in two or more schemas of one source, or in two or more sources when the source the statement runs on is unknown
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | shape | block | reject |
+|---|---|---|---|---|
+| 1 | the reference names the schema | with that schema's semantic table's row, column and `deny` rules only | per that semantic table's `deny` (AS-I15) | — |
+| 2 | no schema; some candidate's `deny` is closed **and** some candidate has row or column rules | — | decide: yes / no | decide: no / yes |
+| 3 | no schema; some candidate's `deny` is closed | — | yes | — |
+| 4 | no schema; some candidate has row or column rules | — | — | yes |
+| 5 | otherwise | no candidate's rules apply | — | — |
+
+- **Also**: when the source the statement runs on is known, only that source's semantic tables are candidates, so the
+  same name in another source never contributes a rule. When it is unknown and the name is a semantic table in two or
+  more sources, the reference reads as schema-less (rows 2–5) — quvi-data does not pick the first one.
+- **Also**: encryption keys cannot be told apart by schema, because a column's owner resolves only to the
+  table name. When same-name tables carry different keys on one column (or only one carries a key),
+  conditions on it are rejected and output is not decrypted.
+- **Why**: picking either by name puts one table's rules on another and drops its own: the grammar holds and
+  only the rows widen. Which schema the DB resolves a schema-less name to depends on the connection's default
+  schema and search path, which quvi-data does not know.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessDenial#deniedTables` · `AccessShaper#wrapSources` · `SemanticTableIndex#find`
+- **Tests**: `PhysicalAndSemanticNamesShapeAlikeTest` · `SameTableNameAcrossSchemasAccessTest` · `SameTableNameAcrossSourcesAccessTest`
+<!-- /generated -->
+
+#### AS-I20 · A conditional column rule names the hidden columns and who sees them
+- **Applies to**: a `type: column` Access Rule that has a condition; its list is the columns to hide
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | shape | reject |
+|---|---|---|---|
+| 1 | the condition is true for this requester | the rule hides nothing | — |
+| 2 | no column remains once the hidden ones are removed | — | yes |
+| 3 | otherwise | the view projects the union of the semantic table's visible-column lists, or all its semantic columns if none, minus the hidden columns; a projection reading a hidden column is dropped even under an alias | — |
+
+- **Also**:
+  - the condition has `deny`'s grammar and judge (AS-I15): Request Attributes only, no columns, and one that
+    cannot be judged (the Request Attribute did not come, or its name does not match) is not true.
+  - the hidden-column slot takes only the semantic table's column names; refuse expressions, aliases and placeholders
+    at registration.
+  - a `type: column` rule with no condition is a visible-column list (deployments that receive the list from
+    outside as `{{cols}}` use it).
+  - the catalog the agent reads (AS-I17) and the pre-execution check (AS-I14) remove hidden columns by the
+    same computation.
+  - a write that uses a hidden column is refused at the same grade (SX-C6 row 4).
+- **Why**: the IdP sends teams and groups, not column lists. With visible lists only, an outside filler had to
+  compute each person's list, and without one columns could not be split by group. The need is usually
+  "these few columns, for these people only", and listing every visible column means editing the rule
+  whenever a column is added. The cost: a new sensitive column is visible to all until a rule names it.
+  Recorded in ADR bb64k6.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility` · `AccessDenial#isTrue` · `AccessShaper#hideColumns` · `SemanticAccessRuleService#columnConditionRejection`
+- **Tests**: `AccessColumnConditionTest` · `WriteAccessJudgeTest`
+<!-- /generated -->
+
+## 4. Contracts
+
+#### AS-C1 · The shaping operation
+- **Applies to**: one shaping call
+- **Rule**:
+  - input: the generated SQL plus the Access Rules of the semantic tables it references, passed as a rule list per
+    semantic table (`access_rules: [{type, enforcement, expression}, ...]`), never one fragment string, since AS-I7's
+    axes must come apart per row for per-rule judgment.
+  - output: the shaped SQL, the placeholders left in it, and **the rules actually injected**
+    (`applied_rules: [{table, type, expression}]`). No side effect on quvi-data's side (it does not interpret or
+    bind values, AS-I1). Whether a rule applies is decided by the transport's filler (AS-I4) and the rule's
+    enforcement level (AS-I7).
+  - **`applied_rules` is what entered the SQL in this call, not what is registered**: a skipped BEST_EFFORT
+    rule is absent; strings reflect case correction, OR parenthesization and restored placeholder tokens; a
+    rule injected into several scopes appears once. Not applied or rejected → an empty list.
+- **Why**: shaping edits text spans, so a diff against the original shows where text was added, but not two
+  things: **which registered rule it came from**, and **which BEST_EFFORT rules were skipped** (those leave
+  no trace in the text). The list gives both. Having the caller look up registered rules and show them
+  separately is forbidden, because display and execution would diverge. Consumers: the Eval display
+  contracts TI-I33 and SE-I46.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#applyAccessRules` · `AccessShaping`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-C2 · Shaping facts travel to the response; the notice channel
+- **Applies to**: a response holding the result of shaped SQL
+- **Rule**:
+  - the shaping output (whether shaped, plus `applied_rules`) travels to the assembly of the response that
+    holds that SQL's result. When one query splits into several statements it **accumulates**; overwriting
+    would lose rules that did not hit the last statement. If any shaping applied, notify in a field
+    **separate** from `text`; an empty or absent field is the normal value for "no shaping".
+  - rule name tags (AS-I9) go **per SQL item**, not per query accumulation (`accessRules: [{table, type,
+    description}]`), because each SQL has its own result. SQL editor results carry the same shape.
+  - **the notice is two sentences with different triggers**:
+    - **scope notice** (sentence 1): whenever shaping applied; a standing notice saying "this answer was
+      computed within your view permissions".
+    - **distortion warning** (sentence 2): only when a shaped source sits **where it inverts the result's
+      meaning**: negation (`NOT ...`), set difference (`EXCEPT`), the anti-join idiom
+      (`LEFT JOIN … WHERE t.col IS NULL`), aggregates or windows. It is judged on the tree shaping **already
+      parsed**: no extra parse, no rerun (AS-I11).
+  - **the two sentences' text lives in one place in code, and every surface returning results to people
+    carries it verbatim**: chat responses and SQL editor results use the same sentences. No surface writes
+    its own wording or shortens it to an "access applied" summary.
+- **Why**: two screens saying different things about the same shaping leave the user unable to tell which is
+  this deployment's rule, and a summary silently drops the distortion warning on exactly the surface where
+  people write SQL by hand to aggregate and compare. Without two triggers the warning shows on **every**
+  answer of a shaping deployment, and an always-on warning is unread, back to "no signal"; it is worth
+  something only when the answer can really be wrong. **The limit is stated**: the material is SQL, so
+  **computation outside SQL is invisible**; if the answering side computes a share from the result table,
+  that division is not in the tree and gets no warning.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessDisclosure` · `AccessDistortion` · `AccessNotices` · `McpEventJudge#payload`
+- **Tests**: `AccessDisclosureTest` · `AccessDistortionTest` · `DbBrowseAccessNoticeTest` · `McpEventOccurrenceAccessNoticeTest` · `OwnerReportAccessNoticeTest` · `ReportDatasetAccessRuleTagsTest`
+<!-- /generated -->
+
+#### AS-C3 · Placeholders are filled by quvi-data first
+- **Applies to**: binding values to placeholders
+- **Rule**: **quvi-data fills first**: if this request carried a Request Attribute of that name, its value fills
+  the slot (AS-I3a, AS-I3b, AS-I3c). What remains is filled, as before, by the delegated transport's customer
+  filler, or by a literal the operator wrote. quvi-data **guarantees nothing about the meaning or judgment** of the
+  values it fills.
+- **Why**: who is in that department is the caller's decision; quvi-data only writes it down (AS-I1).
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility#fillIdentifiers` · `AccessShapingService#shape` · `PlaceholderFiller`
+- **Tests**: `AccessColumnRuleFillerGateTest` · `RequestAttributeFillingTest`
+<!-- /generated -->
+
+#### AS-C4 · How Request Attributes travel
+- **Applies to**: a caller sending Request Attributes
+- **Rule**:
+  - they ride where the identity rides: the identity comes in a header (`X-Quvi-User-Id`), so Request
+    Attributes come in a header too (`X-Quvi-User-Attributes`), as a UTF-8 JSON object folded into base64url.
+  - reading is lenient: an unreadable value folds to **empty Request Attributes**, with no exception.
+  - they live **in request scope only**: quvi-data does not store them, and a path that continues a turn (resuming
+    after a clarifying question) uses what that request carried.
+  - a caller that sends none behaves as before (placeholders go to a filler, or fail closed).
+- **Why**: read paths have no body (GET/POST only on every seam, `service_seam.md`), and header values are
+  read as ISO-8859-1 bytes, so a department name sent raw would break. A broken header does not open
+  permission, because what follows is fail-closed.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `RequestAttributeContext` · `RequestAttributeFilter` · `RequestAttributeWire`
+- **Tests**: `RequestAttributeHandoffTest`
+<!-- /generated -->
+
+#### AS-C5 · Request Attribute name mapping
+- **Applies to**: the setting that aligns IdP claim, assertion or directory attribute names with the names
+  used inside quvi-data
+- **Rule**:
+  - each change stays in Resources Version **one received name at a time, and is reverted one name at a
+    time** (RV-I1). It is not a Semantic Layer Version value.
+  - the stored notation is camelCase; names that overlap after normalization are refused (AS-I3a). The mapping
+    also marks whether a Request Attribute is list-valued, and registration validation of rules uses that to
+    block a list at an `=` slot (AS-I3b).
+  - **it applies at quvi-data's entry, not in the login adapter.** Names not in the mapping pass through unchanged.
+  - **one mapping per deployment**: it has no Universe axis.
+  - **writing it, reverting an item included, is System Admin**; Universe Admin and System Admin read it.
+  - **if the stored mapping cannot be read, there is no mapping**: names match by notation normalization only,
+    and slots that do not match fail closed.
+- **Why**: the mapping is used before a Universe is chosen (Assignment Condition, IdP role mapping), so there
+  is no Semantic Layer Version to read (ADR dk71fl). Login is one channel among several; REST and
+  MCP callers never pass it, so in the adapter the other two would run unmapped. Unknown names cannot
+  be filtered, since the product reserves no names (AS-I3). Rules differ per semantic table but a deployment has one
+  IdP. A read failure that killed every request would let one permission setting halt the whole deployment.
+  Every Universe's Access Rules and Assignment Conditions and the IdP role mapping read these names, so whoever
+  writes them reshapes rows and roles beyond one Universe: a deployment setting, not an operation inside a
+  Universe (AR-I1).
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AttributeMappingDto` · `AttributeMappingService` · `ResourcesRestorer` · `SemanticAccessRuleService`
+- **Tests**: `AttributeMappingCollisionTest`
+<!-- /generated -->
+
+## 5. Intended asymmetries / exceptions (false-positive guard)
+
+#### AS-A1 · Shaping is not the only enforcement: session switching may be on for the same connection
+- **Applies to**: a direct connection with Execute as subject on
+- **Rule**: the statement is narrowed by shaping and goes out **under that subject's DB identity** (SX-I10).
+  The two layers do not know each other: shaping narrows the statement, the DB narrows the session. This
+  domain does not assume that quvi-data cannot run as the requester on a direct connection.
+- **Why**: shaping is the default picture because it asks nothing of the customer DB; session switching is
+  turned on by deployments that give each person a role.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessApplicability` · `JdbcSubjectSession`
+- **Tests**: none
+<!-- /generated -->
+
+#### AS-A2 · Applying shaping ignores the transport; only placeholder handling differs
+- **Applies to**: whether shaping applies
+- **Rule**: shaping applies under every execution option (NO_EXECUTION and EXECUTE), whatever the transport.
+  Placeholder handling is AS-I4's per-transport difference.
+- **Why**: literal rules are enforced only if they are shaped, on JDBC direct and PROXY delegation alike.
+  When this gate was approximated as "a delegated DB Source is shaped only under NO_EXECUTION", a PROXY DB
+  Source in execution mode ran with the permission condition silently missing.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessApplicability#appliesTo` · `AccessShapingService#shape`
+- **Tests**: `AccessApplicabilityTest`
+<!-- /generated -->
+
+#### AS-A3 · PROXY execution mode is the one exception to "nothing undetermined goes out"
+- **Applies to**: SQL delegated to a PROXY gateway in execution mode
+- **Rule**: quvi-data inlines every identifier and literal in delegated SQL (PX-I4), but hands Access
+  Rule placeholders over un-inlined. **When the request carries Request Attributes quvi-data fills first**, so
+  only the slots quvi-data could not fill remain, and for them the gateway's duty stands: **sent to the DB unfilled,
+  they die with a syntax error** (they never run unfiltered). The surface of that contract is the token left
+  in the SQL text; the nl2sql response carries no separate placeholder list (`nl2sql_runtime.md` §4).
+- **Why**: the values come from customer assets that quvi-data may not know (AS-I1).
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShapingService#shape` · `PlaceholderFiller`
+- **Tests**: `AccessColumnRuleFillerGateTest`
+<!-- /generated -->
+
+#### AS-A4 · Eval's Eval Profile is not stored Request Attributes
+- **Applies to**: Eval Profiles
+- **Rule**: an Eval Profile is a named set of Request Attributes an Eval Case points at by name; while that Eval
+  Case is judged, it stands in for the runner's Request Attributes, for gold and pred both (TI-I85). Chosen in
+  the Access Rule preview, it judges that preview's sample too, so AS-I15 and AS-I20 apply as for that person;
+  rule registration validation still runs without Request Attributes, so a typo in a rule registered alongside
+  is not masked. It is filled by the same rules as Request Attributes (AS-I3a, AS-I3b, AS-I3c). The door that
+  writes it is System Admin.
+- **Why**: a person's request has no place to carry it and it changes nobody's permission, so a stale value
+  cannot skew live permissions; the staleness §6 rules out is a person's permission quietly lingering.
+  Writing the values claims someone else's department, hence System Admin.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `EvalComparisonService` · `EvalExecutionController` · `EvalProfileService`
+- **Tests**: `EvalProfileValuesTest` · `EvalProfilesSettingAreaTest`
+<!-- /generated -->
+
+#### AS-A5 · The relation form is entered with permissions but is not a permission
+- **Applies to**: the arguments of a parameterized-function semantic table
+- **Rule**: operators enter them in the same registration flow as permission conditions, but they are an
+  always-applied *physical address correction* (AS-I8), not a strippable Access Rule. Stored in the same
+  place, they differ from predicate permissions in that their enforcement level is structurally MANDATORY.
+- **Why**: a semantic table reachable only through a parameterized view is recognized as a function at import, and
+  its arguments, even when they hold permission values, are the physical access path.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessRuleType` · `AccessShaper#rewriteRelations` · `SemanticAccessRuleService`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A6 · The one touch to the body: correcting schema-qualified references
+- **Applies to**: a body that refers to a wrapped source by a 3-part name
+- **Rule**: wrapping `sch.t` leaves only the name `t` there (a derived table alias cannot carry a schema), so
+  a 3-part `sch.t.col` in the body is dropped to `t.col`. This is not shaping but **correcting a reference to
+  a slot whose name changed**. A 2-part `t.col` already binds to the new alias and is left alone, and
+  references to a source that was not wrapped are left alone.
+- **Why**: without it the body's 3-part references would point at a name that no longer exists.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#demoteSchemaQualifiedColumns` · `AccessShaper#wrapSources`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A7 · No join links permission tables
+- **Applies to**: permission mapping
+- **Rule**: permission mapping is usually enforced with a join, but quvi-data expresses it only as a semi-join
+  (EXISTS) (AS-I6).
+- **Why**: a deliberate exclusion that preserves cardinality.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessRuleFragments` · `AccessShaper#wrapSources`
+- **Tests**: none
+<!-- /generated -->
+
+#### AS-A8 · Where table permission lives only in a permission table, it is answered by an Access Rule, not a refusal
+- **Applies to**: deployments whose per-user table permission exists only as a customer DB permission table
+  (such as the DB's GRANT catalog)
+- **Rule**: `deny` (AS-I15) judges on Request Attributes only. Such deployments answer with a `where` rule
+  linked to that table by `EXISTS`, giving zero rows outside the permission; the Access Rule notice and name
+  tags (AS-I9) say that those zero rows are the permission's scope. quvi-data has no path that reads a permission
+  table to refuse a table.
+- **Why**: that refusal would have to come before the SQL is written (AS-I15), pulling a permission-table
+  read in front of generation, which is quvi-data holding the decision table (AS-I1). ADR 0162's ground for
+  dropping the row approximation (zero rows cannot be told from no permission) no longer holds once AS-I9's
+  notice and tags are attached. Recorded in ADR j9rmf9.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessDenial#isTrue` · `AccessDenial#rejectionOf` · `AccessNotices` · `AccessRuleFragments`
+- **Tests**: `AccessRuleFragmentsTest` · `AccessTableDenialTest`
+<!-- /generated -->
+
+#### AS-A9 · The column refusal signal comes from quvi-data or from the DB, by whether quvi-data knows the list
+- **Applies to**: a body referencing a column outside the visible list
+- **Rule**: a literal list tells quvi-data the allowed names, so it judges body references before execution
+  (AS-I14). In the placeholder form the list is the filler's, so the signal comes only as an execution-time
+  name-resolution failure (`column "purchase_amount" does not exist`), whose wording differs by dialect and
+  from which the column must be extracted. A deployment that filled the list from Request Attributes lets
+  quvi-data know it, so pre-execution judgment stands there: the split follows "was it filled", not the deployment
+  form. Both paths answer at one grade (AS-I14).
+- **Why**: quvi-data uses **only what it already knows**. Split grades would make one violation look like a
+  permission problem in one deployment and a broken tool in another.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility#fillIdentifiers` · `AccessShaper#deniedColumnReferences`
+- **Tests**: `AccessDenialGradeDialectWordingTest` · `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A10 · A literal column list narrows silently, unlike the placeholder form
+- **Applies to**: column rules written as a literal list (`asset_code, model_id, status`)
+- **Rule**: the `{{cols}}` form is blocked fail-closed on paths with no filler (AS-I4). A literal list passes
+  the placeholder gate, so as long as the body **does not touch** a restricted column the result just has
+  fewer columns, with no error (`SELECT *` narrows). Touching one is not silent: AS-I14 blocks it. This
+  silence is kept.
+- **Why**: a literal fragment is a deployment-wide policy, "every viewer sees only these columns", with
+  nothing differing per user, and announcing it would mean announcing it on every question. Silence harms
+  when the policy differs per person, and the literal form has no such axis.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessNotices#build` · `AccessShaper#deniedColumnReferences` · `AccessShapingService#shape`
+- **Tests**: `AccessColumnRuleFillerGateTest` · `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A11 · A table appearing several times in one query gets the same list for every instance
+- **Applies to**: self-joins and repeated references
+- **Rule**: each reference is wrapped separately, and each receives the same `{{cols}}` (or the same literal
+  list). Column restrictions that differ per instance cannot be expressed this way.
+- **Why**: rules attach to semantic tables, while instances are made by the query; for a rule to tell instances
+  apart, quvi-data would have to detect roles within the query, and removing that detection is the point of AS-I5.
+  Row permission already behaves this way, and no requirement for per-instance permission exists.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#wrapSources`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A12 · Several column rules: lists are concatenated, duplicate projections folded
+- **Applies to**: a semantic table with more than one column Access Rule
+- **Rule**: a list means "the set of visible columns", so the union is right and a projection twice means
+  nothing. Projections that become the same text after notation correction fold into one: `asset_code` and
+  `ASSET_CODE` become one, while `asset_code AS code` stays, its output name being different. A column
+  qualified with the semantic table's own name or physical name is spliced without the qualifier, since only
+  one table is inside the view (AS-I22), so `assets.asset_code` and `asset_code` fold too. **One overlap
+  does not fold**: a placeholder's list with a literal one; it folds where quvi-data filled the slot from Request
+  Attributes and so knows the list, and stays where it did not.
+- **Why**: overlapping lists are normal with several rules, since common key columns appear in every list.
+  Unfolded, the view would hold the same name twice and the body's reference to it would die as ambiguous:
+  not a leak but a **silent execution failure** whose symptom looks nothing like a rule, leaving the operator
+  no clue. Folding rather than refusing, because refusing buys no safety: an overlap is not a misconfiguration.
+  The qualifier goes because the table inside the view is named as the body wrote it, so a semantic table
+  name kept there would pass registration and break every query on that table at execution.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessColumnVisibility#fillIdentifiers` · `AccessShaper#checkColumns` · `AccessShaper#parseProjections` · `AccessShaper#prepareRules`
+- **Tests**: `AccessShaperTest`
+<!-- /generated -->
+
+#### AS-A13 · Old names stay on the wire, apart from the domain name
+- **Applies to**: representations already sent outside or stored
+- **Rule**: the domain was first named `rls` (the name stopped covering the category once column permission
+  and physical address joined as types); code, documents and internal seams use `access`. **Representations
+  already sent out or stored keep the old name**:
+  - the version-diff category wire value `rls`, stored as a fingerprint on PR selection rows (only the
+    constant's name changes).
+  - the variant kind `RLS` written by name into Eval Run results: old values are read, `ACCESS_RULE` is written.
+  - DB table `quvi_semantic_rls`, column `rls_id` and the sequence: deployed changesets are not changed.
+  - the export file's semantic table key `rls`: new exports write `access_rules`, imports read both.
+  - the setting key `quvi.test.rls-shape-timeout-ms`: a fallback for `quvi.eval.access-shape-timeout-ms`.
+- **Why**: renaming pays by reducing the next maintainer's misreading; renaming the wire pays nothing, since
+  outside consumers do not read the name as a category, and changing it would silently break customer
+  gateways, stored files and the selections of open PRs. Using the new name inside and translating at the
+  boundary costs least in sum. Recorded in ADR 0133.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessRuleType#rulesOf` · `DiffCategory`
+- **Tests**: `AccessRuleTypeWireValueTest` · `DiffCategoryWireValueTest` · `ExecutionRewriteKindLegacyNameTest`
+<!-- /generated -->
+
+#### AS-A14 · The storage form and the judgment basis differ on purpose
+- **Applies to**: stored SQL (AS-I12) versus gold validation (AS-I10)
+- **Rule**: stored items are *pre-shaping* text while gold validation compares the *shaped* version. These
+  point at two moments of the same SQL: storage must stay "re-shapeable under any future rules", judgment
+  must see "what actually ran this time". Validating the stored item as is, or storing the shaped version used
+  in validation, **breaks both**.
+- **Why**: not a contradiction; each side needs its own moment.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShapingService#shapeForConnection` · `EvalComparisonService` · `Nl2sqlResultStorageService`
+- **Tests**: `SharedSavedSqlAccessShapingTest`
+<!-- /generated -->
+
+#### AS-A15 · A surface that returns no rows still follows shaping for column names: SQL editor autocomplete
+- **When**: the SQL editor offers column candidates for a table
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | suggest |
+|---|---|---|
+| 1 | the table is refused as a whole | none |
+| 2 | shaping applies to the table and a zero-row query returns its result header | the header's columns |
+| 3 | shaping applies to the table and the header cannot be fetched | none; no fallback to the catalog |
+| 4 | otherwise | the catalog's columns |
+
+- **Also**: autocomplete returns no rows, so it is not an AS-I11 surface. Semantic Layer labels skip this
+  narrowing: they are the same content customers already read through Semantic Layer lookup, the screen makes
+  no candidates from them, and they serve only as descriptions **attached** to columns that passed shaping.
+- **Why**: if a column that column permission (AS-I13) removed from results showed by name after one
+  keystroke, what previews and results hide would stay unhidden in the editor. Querying headers for unshaped
+  tables too would hit the DB once per table per keystroke; querying only shaped tables balances the two costs.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `DbBrowseCompletionService#catalog` · `DbBrowseService#completionColumns` · `DbBrowseService#shapedColumnNames` · `DbBrowseService#visibleColumns` · `McpShapedColumnsTool`
+- **Tests**: `DbBrowseCompletionColumnsTest` · `McpShapedColumnsToolTest`
+<!-- /generated -->
+
+#### AS-A16 · In a dialect with no query in FROM, row rules join the WHERE instead of a view
+- **Applies to**: a statement to a DB Source whose dialect cannot put a query in FROM (SOQL), with Access Rules on the
+  semantic tables of that DB Source
+- **Evaluation**: first matching row, top to bottom
+
+| # | Condition | reject | block | shape |
+|---|---|---|---|---|
+| 1 | the statement reads a parent object through a relationship path (`Account.Name` from `Opportunity`), or a child object through a child-relationship subquery in the SELECT list (`(SELECT LastName FROM Contacts)` from `Account`) | yes | — | — |
+| 2 | a table it reads carries a `relation` rule | yes | — | — |
+| 3 | a table it reads carries a `column` rule whose visible columns are not known before running (a placeholder list, columns hidden on a condition) | yes | — | — |
+| 4 | a table with a `column` rule whose visible columns are known is read by scope (`FIELDS(...)`) | — | yes | — |
+| 5 | a table it reads carries `where` rules | — | — | yes: each predicate is AND-ed into the WHERE of the SELECT that reads that object, a semi- or anti-join subquery's into its own |
+| 6 | otherwise | no | — | no |
+
+- **Also**: a reference outside a known visible list is blocked before running as in AS-I14, in every row.
+- **Why**: a SOQL SELECT reads one object and has no join, so the reason predicates go into a view elsewhere (a join
+  role turning the rule into a different result) does not arise, and the WHERE of the one SELECT gives the same rows
+  as a narrowed view. What the grammar cannot carry (a projection list, a physical address) has no place to go and a
+  rule is never skipped silently. A parent object reached through a path never stands in FROM, so which rule would
+  apply to it is not known at shaping; reading it is refused while the DB Source has any rule. A child-relationship
+  subquery names the relationship (`Contacts`), not the object (`Contact`), so it is refused the same way.
+
+<!-- generated: spec-links — do not edit -->
+- **Code**: `AccessShaper#shapeInPlace` · `Dialect#derivedTables`
+- **Tests**: `SoqlAccessShapingTest`
+<!-- /generated -->
+
+## 6. Out of scope
+
+- **Judging permission and holding decision tables**: quvi-data does not judge row visibility from identity and
+  does not take in permission tables. The customer environment decides who sees what, and quvi-data takes the
+  answer as values (AS-I1). **Filling received values is inside this line; owning a decision table is
+  outside**: a table such as "which departments may see which tables" kept in quvi-data has no path to be filled
+  (no request carries it) and would be a second copy of the customer's permissions, drifting with every
+  reorganization. Crossing that line reverses the `proxy.md` §6 boundary and is a separate stance decision.
+  Bringing value substitution inside is ADR 0161.
+- **Storing Request Attributes**: per-user attribute tables or caches. With no refresh signal they go stale
+  silently and keep values a reorganization removed. Request Attributes come and go with the request.
+- **Rewriting answer sentences from the notice**: agent cognition such as telling a filtered empty result
+  from "no data" *in prose*, or not misreading masked NULLs as missing. The notice is a separate channel
+  beside the answer (AS-I9) and does not change the answer body.
+- **Per-consumer display policy**: where and how to draw the notice, or whether to draw it, is the response
+  consumer's.
+- **Quantifying how much was narrowed**: how many rows or what percentage were hidden. Counting needs a second
+  run without shaping (AS-I11), and the number reveals the rows outside the permission (AS-I5).
+- **Masking and denominator restoration**: leaving out-of-permission rows as NULL, or restoring only the
+  aggregate denominator to the whole. Excluded by conflict with AS-I5 and AS-I11 respectively.
+- **Write-side shaping beyond a row rule**: a `where` rule holds a plain write (SX-C6, ADR 6690dj). A write is never
+  rewritten by a `relation` or visible-list `column` rule, so a table with one of them is refused a write (SX-C6
+  row 4). `deny` and conditional `column` rules are judged on a write as on a read (SX-C6), since they rewrite nothing.
+- **Engine-native policy**: PostgreSQL POLICY, Oracle VPD and other forms the DB enforces at plan level do not
+  show in the query text, so quvi-data has nothing to shape. They may be known about; they are not shaped.
+- **Masking** (cell NULL or partial masking): projection restriction was chosen (AS-I5), so masking is out of
+  scope. The binary search in AS-I5 is the reason, and supporting both forms would make the weaker one a bypass.
+- **Aggregate exceptions** ("individual values hidden, SUM allowed"): the classic differencing attack.
+  Narrowing WHERE to one row yields the individual value, so column permission cannot express it.
+- **Column permission that differs per row** ("column B only in the person's own rows"): a column rule's
+  condition reads Request Attributes only (AS-I20), because whether to hide a column must be settled before
+  the SQL is written, so row values cannot decide it. Different viewers per column ("column A for department
+  heads only") is one column rule per column.
+- **Decode-time policy masks** (constraining the query agent's decoder so a closed column or verb cannot be
+  emitted): permission strength would become generation quality (against AS-I2), SQL a person wrote in a query
+  editor never passes the decoder (against AS-I11), and a mask leaves no artifact to show (against AS-I9).
+
+## Appendix
+
+### Open questions
+
+- **Validation runs for placeholder semantic tables**: when gold is compared against the shaped version (AS-I10), a
+  fragment with placeholders must go through the delegated transport's filler to run. How to guarantee that
+  filler-routed run, and capture of the Access Rules applied to gold, at validation time.
+- **Lineage propagation**: when a shaped semantic table flows into derived objects (CTEs, temp tables, result caches),
+  does the permission shape follow? quvi-data, where the agent makes intermediate artifacts, must answer
+  this axis whatever form it supports; it is undecided.
+- **AS-I19 row 2 — a schema-less reference where a candidate's `deny` is closed and a candidate has row or
+  column rules: block or reject?** The old text gives both outcomes ("row and column permissions reject;
+  table refusal blocks if any candidate is closed") without an order, and the two answers have different
+  grades (AS-I14, AS-I16). Option "block": the table refusal wins. Option "reject": the ambiguity rejection
+  wins. Today the code judges table refusal first, so it blocks, because the rule-defect message is judged
+  later and would name the table.

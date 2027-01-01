@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        sql_pool 에 variant_group_id 추가. 같은 base SQL 의 selectivity/structure/hint variant
+        들이 동일한 group id 를 공유해 학습 시 GroupShuffleSplit 의 진짜 group key 로 동작하게
+        한다.
+
+        sqlId = sqlPoolId 로 박혀 있던 이전엔 모든 group 의 size 가 1 이었고 mixed_sql_id_ratio
+        가 항상 0% → group/row split 차이가 발현되지 않았다. 새 컬럼이 채워지는 row 부터
+        진짜 group leak 차단 + variant 다양성 학습.
+
+        legacy row 는 NULL 유지 — TrainingPayloadAssembler 에서 sqlPoolId fallback 으로 기존
+        거동 보존.
+    -->
+    <changeSet id="v2.0.5-add-variant-group-id-to-sql-pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_yaja_sql_pool"/>
+                <not><columnExists tableName="quvi_yaja_sql_pool" columnName="variant_group_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_sql_pool">
+            <column name="variant_group_id" type="VARCHAR(64)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.5-index-variant-group-id-on-sql-pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_yaja_sql_pool" columnName="variant_group_id"/>
+                <not><indexExists indexName="idx_quvi_yaja_sql_pool_vgroup"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_yaja_sql_pool" indexName="idx_quvi_yaja_sql_pool_vgroup">
+            <column name="variant_group_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,6 @@
+## Table Schema and Related Query Expression
+joins 는 FROM 절 뒤에 그대로 붙는 JOIN 절입니다.
+{table_schema}
+
+# User Input
+{user_input}

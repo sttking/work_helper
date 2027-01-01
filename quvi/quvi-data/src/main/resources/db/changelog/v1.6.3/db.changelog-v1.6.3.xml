@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/v1.6.3/001-drop-semantic-join-join-type.xml"/>
+    <include file="db/changelog/v1.6.3/002-drop-semantic-expression-type.xml"/>
+    <include file="db/changelog/v1.6.3/003-drop-semantic-expression-name-label.xml"/>
+
+</databaseChangeLog>

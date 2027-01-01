@@ -1,0 +1,23 @@
+{
+  "lines": [
+    {
+      "mapping": {
+        "role": "AUDITOR",
+        "attribute": "groups",
+        "value": "auditors"
+      },
+      "result": "takes"
+    },
+    {
+      "mapping": {
+        "role": "SYSTEM_ADMIN",
+        "attribute": "groups",
+        "value": "admins"
+      },
+      "result": "deploymentWide"
+    }
+  ],
+  "roles": [
+    "AUDITOR"
+  ]
+}

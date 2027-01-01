@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        노트 본문이 quvi_text_store 로 들어오면서 공유 object store 가 소비자를 잃었다. 그 저장소를
+        섬기던 두 표를 걷는다.
+
+        quvi_blob_event 는 "저장소에 뭐가 있나" 목록이었고 회수의 후보를 여기서 뽑았다. 본문이
+        같은 DB 로 오면서 그 목록이 text_store 자신이 되어 이 표가 답할 질문이 없다.
+
+        quvi_blob_store_config 는 그 저장소의 연결 좌표다. 저장소가 없으면 좌표도 없다.
+
+        ⚠️ 되돌릴 수 없다 — 두 표 다 잃을 것이 없어서다. 이벤트는 회계 로그이고 좌표는 다시 넣으면
+        된다. 정작 잃으면 안 되는 본문은 이 changeset 이 손대지 않는 곳(text_store)에 있다.
+    -->
+
+    <changeSet id="v2.12.0-drop-blob-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_blob_event"/>
+        </preConditions>
+        <dropTable tableName="quvi_blob_event"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-blob-event-sequence" author="claude" dbms="postgresql,oracle,h2,mysql,mariadb,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_blob_event"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_blob_event"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-blob-store-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_blob_store_config"/>
+        </preConditions>
+        <dropTable tableName="quvi_blob_store_config"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!--
+        업로드 원천의 추출본 포인터. 원본 바이트를 두는 자리가 없어져 가리킬 대상이 사라졌다.
+        raw_hash 는 남긴다 — 컬럼 원천에서 그건 포인터가 아니라 원격 내용의 checksum 이고,
+        변경 판정(GATE②)이 그 값을 쓴다.
+    -->
+    <changeSet id="v2.12.0-drop-origin-extract-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_origin" columnName="extract_hash"/>
+        </preConditions>
+        <dropColumn tableName="quvi_origin">
+            <column name="extract_hash"/>
+            <column name="extract_version"/>
+        </dropColumn>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

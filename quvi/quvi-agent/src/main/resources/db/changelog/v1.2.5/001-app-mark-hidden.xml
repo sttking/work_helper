@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        공유받은 앱을 이 사람이 자기 목록에서 숨긴 때 — 비면 숨기지 않은 것이다. 앱이 바뀌어도 지우지 않는다.
+    -->
+    <changeSet id="v1.2.5-add-quring-app-mark-hidden-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_app_mark" columnName="hidden_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_app_mark">
+            <column name="hidden_at" type="${quring.timestamp.fraction}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 접은 체인(v1.0.0)만 — 접기 전 체인과 같은 스키마인지 견주는 시험이 쓴다. v1.0.1 부터 쌓이는 version 은 여기에 없다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/quvi-people.xml"/>
+    <include file="db/quvi-settings.xml"/>
+    <include file="db/quvi-custom-context.xml"/>
+    <include file="db/quvi-sign-in.xml"/>
+    <include file="db/quvi-conversation-trigger.xml"/>
+    <include file="db/quvi-reports.xml"/>
+    <include file="db/quvi-conversations.xml"/>
+    <include file="db/quvi-sequences.xml"/>
+    <include file="db/changelog/v1.0.0/db.changelog-v1.0.0.xml"/>
+</databaseChangeLog>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        노드 배선의 옛 축을 걷는다 — ADR 0109 D3 의 마무리.
+
+        v2.10.3 은 새 축을 얹고 옛 축을 남겼다(되돌릴 수 있게). 여기서 옛 축이 사라지므로 같은
+        범위에 여러 행이 남아 있을 수 없다 — 사람마다 한 행씩 만들던 시절의 사본을 지운다.
+
+        지우기 전에 갈렸는지 본다. 같은 범위·같은 노드의 사본들이 내용이 다르면 어느 것이
+        그 범위의 배선인지 사람이 정해야 한다.
+    -->
+
+    <changeSet id="v2.10.5-rebackfill-node-config-universe-id" author="claude">
+        <sql>
+            UPDATE quvi_node_config
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.id = quvi_node_config.setting_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.5-dedupe-node-config-by-universe" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="같은 Universe 의 같은 노드에 서로 다른 배선이 들어 있다. 어느 것이 그 범위의 배선인지 정해 한쪽으로 맞춘 뒤(UPDATE) 다시 배포할 것 — 여기서 고르면 남의 설정이 조용히 사라진다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (
+                    SELECT universe_id, node_type
+                      FROM quvi_node_config
+                     WHERE universe_id IS NOT NULL
+                     GROUP BY universe_id, node_type
+                    HAVING COUNT(DISTINCT context_name) > 1
+                        OR COUNT(DISTINCT user_prompt_description) > 1
+                        OR COUNT(DISTINCT system_prompt_description) > 1
+                        OR COUNT(DISTINCT tool_names) > 1
+                        OR COUNT(DISTINCT node_override) > 1
+                ) divergent
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_node_config
+             WHERE universe_id IS NOT NULL
+               AND id NOT IN (
+                   SELECT keep_id FROM (
+                       SELECT MIN(id) AS keep_id
+                         FROM quvi_node_config
+                        WHERE universe_id IS NOT NULL
+                        GROUP BY universe_id, node_type
+                   ) survivors
+               )
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <!-- FK 를 끄고 배포하는 곳(no-fk context)에는 없다 — 없으면 넘어간다. -->
+    <changeSet id="v2.10.5-drop-fk-node-config-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_node_config"
+                                        foreignKeyName="fk_node_config_setting"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_node_config" constraintName="fk_node_config_setting"/>
+        <rollback/>
+    </changeSet>
+
+    <!--
+        배정 없는 setting 에 매달린 배선은 옛 축이 사라지는 순간 어디서도 찾히지 않는다.
+        지우지 않고 멈춘다 — 그 setting 에 범위를 배정하고 다시 배포하거나, 안 쓰는 행이면
+        지운 뒤 배포한다.
+    -->
+    <changeSet id="v2.10.5-drop-setting-id-quvi_node_config" author="claude">
+        <validCheckSum>9:001b84fc5fe447972e30bc60349c9f6b</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="어느 범위에도 속하지 않은 노드 배선이 남아 있다. 그 setting 에 Universe 를 배정하거나 쓰이지 않는 행을 지운 뒤 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_node_config WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_node_config" constraintName="uq_node_config_setting_node_type"/>
+        <dropColumn tableName="quvi_node_config" columnName="setting_id"/>
+        <dropIndex tableName="quvi_node_config" indexName="idx_quvi_node_config_universe_id"/>
+        <addNotNullConstraint tableName="quvi_node_config" columnName="universe_id" columnDataType="BIGINT"/>
+        <createIndex tableName="quvi_node_config" indexName="idx_quvi_node_config_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <addUniqueConstraint tableName="quvi_node_config"
+                             columnNames="universe_id, node_type"
+                             constraintName="uq_quvi_node_config_universe_id_node_type"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_node_config"
+                                  constraintName="uq_quvi_node_config_universe_id_node_type"/>
+            <dropNotNullConstraint tableName="quvi_node_config" columnName="universe_id" columnDataType="BIGINT"/>
+            <addColumn tableName="quvi_node_config">
+                <column name="setting_id" type="INT"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

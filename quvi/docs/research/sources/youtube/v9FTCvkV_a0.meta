@@ -1,0 +1,7 @@
+{
+  "title": "Evals for taste: Hill-climbing a slide-generation agent",
+  "channel": "Claude",
+  "upload_date": "2026-05-22T22:39:25-07:00",
+  "description": "Built rubric-driven replayable eval system from real user projects giving quality, cost, latency, error, token signals in under 6 hours per model change. Evolved into dev flywheel powered by real user dissatisfaction signals.",
+  "url": "https://www.youtube.com/watch?v=v9FTCvkV_a0"
+}

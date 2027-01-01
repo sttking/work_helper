@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Note · Clip 과 그 이력 · 검수 · 편집 · 세대 표를 걷는다. 문서는 Document Query 가 낸 행(quvi_origin)이 그대로 검색 단위가 되고,
+        그 위에 종합본을 짓는 층이 없어졌다 (ADR hm7e04).
+
+        <b>데이터를 지운다 — 되돌릴 수 없다.</b> 이 층을 쓰던 배포가 없어 옮길 것이 없다. 본문(quvi_text_store 의 NOTE_BODY ·
+        NOTE_REVIEW_PROPOSAL)은 내용 해시가 키라 표와 함께 지워지지 않으므로 따로 지운다.
+
+        순서: 자식 → 부모 → 세대 표 → 시퀀스. FK 가 걸려 있으면 dropTable 이 함께 가져간다.
+    -->
+
+    <changeSet id="v2.17.4-drop-quvi_note_commit_entry" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_commit_entry"/></preConditions>
+        <dropTable tableName="quvi_note_commit_entry" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note_commit" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_commit"/></preConditions>
+        <dropTable tableName="quvi_note_commit" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note_review" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_review"/></preConditions>
+        <dropTable tableName="quvi_note_review" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note_edit" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_edit"/></preConditions>
+        <dropTable tableName="quvi_note_edit" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note_clip" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_clip"/></preConditions>
+        <dropTable tableName="quvi_note_clip" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_clip" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_clip"/></preConditions>
+        <dropTable tableName="quvi_clip" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note"/></preConditions>
+        <dropTable tableName="quvi_note" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-quvi_note_generation" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_generation"/></preConditions>
+        <dropTable tableName="quvi_note_generation" cascadeConstraints="true"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note_commit_entry" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note_commit_entry"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note_commit_entry"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note_commit" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note_commit"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note_commit"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note_review" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note_review"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note_review"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note_edit" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note_edit"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note_edit"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note_clip" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note_clip"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note_clip"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_clip" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_clip"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_clip"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-seq_quvi_note" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_note"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_note"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-purge-note-text-store" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_text_store"/></preConditions>
+        <sql>DELETE FROM quvi_text_store WHERE entity_type IN ('NOTE_BODY', 'NOTE_REVIEW_PROPOSAL')</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

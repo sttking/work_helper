@@ -1,0 +1,32 @@
+/* web_quvi static/chat-css/chat/db.css 의 .db-view-release* 와 chat-css/chat/modals.css 의 .release-coverage 를 옮겼다. 창·단추·
+   입력칸은 부품이 그린다 — 여기는 결과 옆 줄과 요청 창의 배치뿐이다. 내 요청·결정의 창은 설정 ▸ 내 것(settings/mine.css)이다. */
+
+/* 이 결과의 해제 요청 줄 — 권한 고지 줄(.db-view-note)과 같은 시작선·바탕이고 끝에 단추가 선다. */
+.db-view-release {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  background-color: var(--fill-surface-alt);
+  border-bottom: 1px solid var(--border-line);
+}
+
+.db-view-release__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 요청 창의 "무엇이 풀리고 풀리지 않는가" — 요청 전에 읽을 것이라 글머리 목록으로 늘 보인다. */
+.release-coverage {
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.75rem 0.625rem 1.5rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface-alt);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  line-height: 1.6;
+}

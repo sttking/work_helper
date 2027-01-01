@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Guard Rule — DB Source 마다 거는 규칙. 한 줄이 규칙 하나이고, 조건은 제품의 규칙 문법 한 줄(짧은 글)이라 이 행의 컬럼이다.
+     한 DB Source 안에서 이름이 겹치지 않는 것은 unique 가 결정한다. DB Source 는 파기되지 않고 비활성화만 되므로 이 행을 지우는
+     부모 경로가 없다. FK 는 with-fk 맥락이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.4-create-seq-quvi-query-guard-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_query_guard_rule"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_query_guard_rule" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.4-create-quvi-query-guard-rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_query_guard_rule"/></not>
+        </preConditions>
+        <createTable tableName="quvi_query_guard_rule">
+            <column name="query_guard_rule_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="db_connection_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="rule_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="condition_text" type="VARCHAR(500)"><constraints nullable="false"/></column>
+            <column name="guidance" type="VARCHAR(1000)"/>
+            <column name="enabled" type="INT"><constraints nullable="false"/></column>
+            <column name="updated_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_query_guard_rule" columnNames="query_guard_rule_id"
+                       constraintName="pk_quvi_query_guard_rule"/>
+        <rollback>
+            <dropTable tableName="quvi_query_guard_rule"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.4-uq-quvi-query-guard-rule-db-connection-id-rule-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_query_guard_rule"
+                                         constraintName="uq_quvi_query_guard_rule_db_connection_id_rule_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_query_guard_rule" columnNames="db_connection_id, rule_name"
+                             constraintName="uq_quvi_query_guard_rule_db_connection_id_rule_name"/>
+    </changeSet>
+
+    <changeSet id="v3.2.4-fk-quvi-query-guard-rule-db-connection-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_query_guard_rule"
+                                             foreignKeyName="fk_quvi_query_guard_rule_db_connection_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_query_guard_rule" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_quvi_query_guard_rule_db_connection_id"/>
+    </changeSet>
+
+</databaseChangeLog>

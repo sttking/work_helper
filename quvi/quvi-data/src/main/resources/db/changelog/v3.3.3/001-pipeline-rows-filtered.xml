@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pipeline 행 조건이 거른 레코드 수 — 실행과 Stream 마다의 실행 결과 행 컬럼이다(DL-I20). 격리한 수와 따로 센다: 걸러진 레코드는
+     싣지 않기로 승인된 것이고 격리는 실을 수 없었던 것이다. NULL 은 행 조건이 생기기 전의 실행이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.3.3-add-quvi_pipeline_run-rows_filtered" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run"/>
+                <not><columnExists tableName="quvi_pipeline_run" columnName="rows_filtered"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run">
+            <column name="rows_filtered" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run" columnName="rows_filtered"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.3-add-quvi_pipeline_run_stream-rows_filtered" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run_stream"/>
+                <not><columnExists tableName="quvi_pipeline_run_stream" columnName="rows_filtered"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run_stream">
+            <column name="rows_filtered" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run_stream" columnName="rows_filtered"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

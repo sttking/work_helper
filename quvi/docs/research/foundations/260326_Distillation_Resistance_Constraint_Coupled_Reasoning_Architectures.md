@@ -1,0 +1,7 @@
+# A Public Theory of Distillation Resistance via Constraint-Coupled Reasoning Architectures
+
+**Source** arXiv · 2026-03-26 · [original](https://arxiv.org/abs/2603.25022) · Peng Wei (**College of Plant Protection, Southwest University, China**), Wesley Shu (**"The Institute of Energetic Paradigm"**, gmail contact address)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Knowledge distillation, model extraction, and behavior transfer have become central concerns of frontier AI. The main risk is not mere replication but the possibility that useful capabilities can be transferred more cheaply than the governance structure that originally accompanied them. This paper presents a public, trade-secret-safe theoretical framework for reducing this asymmetry at the architecture level. The core claim is that when high-level capabilities are coupled to internal stability constraints that shape state transitions over time, distillation loses its value as a shortcut. To formalize this, it introduces a four-element constraint-coupled reasoning framework: bounded transition burden, path-load accumulation, dynamically evolving feasible regions, and the capability-stability coupling condition. The paper is deliberately designed to be public-safe, omitting proprietary implementation details, training recipes, thresholds, hidden-state instrumentation, deployment procedures, and confidential system-design choices.

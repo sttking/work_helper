@@ -1,0 +1,7 @@
+{
+  "title": "How Spotify runs agents across 20M+ lines of code, with Niklas Gustavsson",
+  "channel": "Claude",
+  "upload_date": "2026-06-29T09:05:17-07:00",
+  "description": "At Spotify, employees can describe an idea and have Claude build a working prototype in an hour or two. VP of Engineering Niklas Gustavsson walked us through it.\\n\\nClaude Cowork: anthropic.com/product/claude-cowork\\nClaude Code: anthropic.com/product/claude-code\\n\\nChapters\\n\\n0:00 Coding without an IDE\\n1:40 Feel-the-AGI moments and the Opus leap\\n3:09 Setup: tmux, worktrees, 20M-line monorepo\\n4:59 Why Spotify built Honk\\n7:59 From one-shot prompts to LLM judges\\n9:45 Honk architecture: agent SDK and CI verification\\n12:01 Verification is the most important thing\\n13:52 Speed vs. quality: a false dichotomy\\n15:06 4,500 production deployments a day\\n16:38 Measuring ROI: AI-authored PRs\\n19:20 Advice for CTOs: standardize for agents\\n20:53 Advice for engineers in transition\\n22:58 Prototyping and the internal app store",
+  "url": "https://www.youtube.com/watch?v=9DHZLw5653E"
+}

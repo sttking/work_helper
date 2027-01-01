@@ -1,0 +1,10 @@
+.whiteboard__board {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 바깥 사이트(라이브러리 모음, 도움말의 링크)로 나가는 자리 — 고객사 망에서는 열리지도 않는다. */
+.whiteboard__board .default-sidebar-trigger,
+.whiteboard__board .HelpDialog__header {
+  display: none;
+}

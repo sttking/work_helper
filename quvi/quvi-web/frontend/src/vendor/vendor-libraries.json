@@ -1,0 +1,106 @@
+[
+    {
+        "name": "monaco-editor",
+        "version": "0.52.2",
+        "license": "MIT",
+        "purl": "pkg:npm/monaco-editor@0.52.2",
+        "url": "https://github.com/microsoft/monaco-editor",
+        "paths": ["shared-js/vendor/monaco-editor/"]
+    },
+    {
+        "name": "chart.js",
+        "version": "4.4.7",
+        "license": "MIT",
+        "purl": "pkg:npm/chart.js@4.4.7",
+        "url": "https://www.chartjs.org",
+        "paths": ["shared-js/vendor/chart.umd.min.js"]
+    },
+    {
+        "name": "qrcode-generator",
+        "version": "1.4.4",
+        "license": "MIT",
+        "purl": "pkg:npm/qrcode-generator@1.4.4",
+        "url": "https://github.com/kazuhikoarase/qrcode-generator",
+        "paths": ["shared-js/vendor/qrcode.js"]
+    },
+    {
+        "name": "marked",
+        "version": "15.0.6",
+        "license": "MIT",
+        "purl": "pkg:npm/marked@15.0.6",
+        "url": "https://github.com/markedjs/marked",
+        "paths": ["shared-js/vendor/marked.min.js"]
+    },
+    {
+        "name": "highlight.js",
+        "version": "11.9.0",
+        "license": "BSD-3-Clause",
+        "purl": "pkg:npm/highlight.js@11.9.0",
+        "url": "https://highlightjs.org",
+        "paths": [
+            "chat-js/vendor/highlight.min.js",
+            "chat-js/vendor/hljs-sql.min.js",
+            "chat-css/vendor/github-dark.min.css"
+        ]
+    },
+    {
+        "name": "diff",
+        "version": "5.2.2",
+        "license": "BSD-3-Clause",
+        "purl": "pkg:npm/diff@5.2.2",
+        "url": "https://github.com/kpdecker/jsdiff",
+        "paths": ["shared-js/vendor/diff.min.js"]
+    },
+    {
+        "name": "sql-formatter",
+        "version": "15.4.10",
+        "license": "MIT",
+        "purl": "pkg:npm/sql-formatter@15.4.10",
+        "url": "https://github.com/sql-formatter-org/sql-formatter",
+        "paths": ["shared-js/vendor/sql-formatter.min.js"]
+    },
+    {
+        "name": "exceljs",
+        "version": "4.3.0",
+        "license": "MIT",
+        "purl": "pkg:npm/exceljs@4.3.0",
+        "url": "https://github.com/exceljs/exceljs",
+        "paths": ["js/libs/exceljs.min.js"]
+    },
+    {
+        "name": "mermaid",
+        "version": "12.1.0",
+        "license": "MIT",
+        "purl": "pkg:npm/mermaid@12.1.0",
+        "url": "https://github.com/mermaid-js/mermaid",
+        "paths": ["js/libs/mermaid/"]
+    },
+    {
+        "name": "flatpickr",
+        "version": "4.6.13",
+        "license": "MIT",
+        "purl": "pkg:npm/flatpickr@4.6.13",
+        "url": "https://github.com/flatpickr/flatpickr",
+        "paths": [
+            "js/libs/flatpickr/flatpickr.min.js",
+            "js/libs/flatpickr/ko.js",
+            "css/libs/flatpickr/flatpickr.min.css"
+        ]
+    },
+    {
+        "name": "pretendard",
+        "version": "1.3.9",
+        "license": "OFL-1.1",
+        "purl": "pkg:npm/pretendard@1.3.9",
+        "url": "https://github.com/orioncactus/pretendard",
+        "paths": ["shared-css/vendor/pretendard/"]
+    },
+    {
+        "name": "JetBrains Mono",
+        "version": "2.304",
+        "license": "OFL-1.1",
+        "purl": "pkg:github/jetbrains/jetbrainsmono@v2.304",
+        "url": "https://github.com/JetBrains/JetBrainsMono",
+        "paths": ["shared-css/vendor/jetbrains-mono/"]
+    }
+]

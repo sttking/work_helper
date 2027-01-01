@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        철회 — 대체 관계(quvi_ek_supersession)와 유지 판정(quvi_ek_digest.keep_verdict_*).
+        도메인 서사는 ADR 0085 D4(개정)·0086 D3(철회).
+
+        둘 다 "지식 그래프를 바꾸지 않는 기록" 이었고, 쓴 값을 읽는 코드가 사실상 없었다. 밀린 지식은
+        판정으로 남길 게 아니라 구성 편집으로 갈아 끼우는 것이고, 읽고 아무것도 안 한 것은 표시할 게
+        아니라 그냥 넘어가는 것이다.
+
+        같은 버전 안의 003·006 을 지웠으므로 <b>깨끗한 환경은 이 테이블·칸을 애초에 만들지 않는다.</b>
+        이 changeset 은 이미 003·006 이 돌아간 환경만 수렴시킨다 — 그래서 각 변경에 존재 여부
+        preCondition 이 붙어 있고, 없으면 MARK_RAN 으로 조용히 지나간다. 가드를 빼면 신규 배포가
+        없는 것을 지우려다 기동에서 죽는다.
+    -->
+
+    <changeSet id="v2.8.0-drop-ek-supersession" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_supersession"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_supersession"/>
+    </changeSet>
+
+    <changeSet id="v2.8.0-drop-ek-digest-keep-verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_digest" columnName="keep_verdict_at"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_digest">
+            <column name="keep_verdict_at"/>
+            <column name="keep_verdict_by"/>
+            <column name="keep_verdict_reason"/>
+        </dropColumn>
+    </changeSet>
+
+</databaseChangeLog>

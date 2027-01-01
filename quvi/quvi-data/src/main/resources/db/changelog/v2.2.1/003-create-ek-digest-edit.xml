@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK digest 편집 감사 타임라인 (ADR 0042 D1 / docs/spec/_drafts/ek_versioning.md Iδ). digest body 가
+        편집(EDIT: agent/Assayer surgical edit, APPROVE: 교정안 승인, REVERT: checkpoint 되돌리기)될 때마다
+        append-only 로 한 줄 남긴다 — 누가/언제/무슨 행위. body 자체는 남기지 않는다(경량 audit; 시점 diff 는
+        commit 스냅샷 소관). digest 삭제 후에도 감사를 보존하려 digest FK 는 걸지 않는다(soft ref).
+    -->
+
+    <changeSet id="v2.2.1-seq-ek-digest-edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_digest_edit"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_digest_edit" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-alter-seq-ek-digest-edit-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_edit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest_edit INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.2.1-create-ek-digest-edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_digest_edit"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_digest_edit">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_digest_edit">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.1-pk-ek-digest-edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_digest_edit"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_digest_edit" columnNames="id"
+                       constraintName="pk_quvi_ek_digest_edit"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-idx-ek-digest-edit-conn" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_digest_edit_conn"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_digest_edit" indexName="idx_ek_digest_edit_conn">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.2.1-idx-ek-digest-edit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_digest_edit_digest"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_digest_edit" indexName="idx_ek_digest_edit_digest">
+            <column name="digest_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

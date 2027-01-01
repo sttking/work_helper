@@ -1,0 +1,743 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기존 CASCADE FK 를 NO ACTION 으로 일괄 소급 전환.
+
+        참조무결성·cascade 는 app(Java)이 단일 소유한다(spec multidialect_db_verification.md §3 I7,
+        ADR 0006 §2.4.1). D5(Part B)로 부모 삭제 경로가 자식을 명시 정리하므로 DB ON DELETE CASCADE 는
+        무해한 중복 actor 일 뿐이고, FK 를 끄는 배포와의 동작 정합을 위해 켜진 FK 도
+        검증 tripwire(NO ACTION)로 격하한다.
+
+        각 live CASCADE FK 마다:
+          1. dropForeignKeyConstraint  (ungated; precond exists → no-fk 배포에선 MARK_RAN skip)
+          2. addForeignKeyConstraint   (context="with-fk"; onDelete 생략 = NO ACTION; precond not-exists)
+        constraintName 은 보존(스냅샷·인덱스·로그 일관). 기존 changeset 은 수정하지 않는다(checksum).
+        SET NULL / RESTRICT FK 는 의도된 의미라 대상이 아니다.
+    -->
+
+    <!-- fk_code_mapping_db_connection: quvi_code_mapping(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_code_mapping_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_code_mapping_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_mapping" constraintName="fk_code_mapping_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_code_mapping_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_mapping_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_code_mapping" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_code_mapping_db_connection"/>
+    </changeSet>
+
+    <!-- fk_code_mapping_version: quvi_code_mapping(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_code_mapping_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_code_mapping_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_mapping" constraintName="fk_code_mapping_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_code_mapping_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_mapping_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_code_mapping" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_code_mapping_version"/>
+    </changeSet>
+
+    <!-- fk_code_value_mapping: quvi_code_value(code_mapping_id) -> quvi_code_mapping(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_code_value_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_code_value_mapping"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_value" constraintName="fk_code_value_mapping"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_code_value_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_code_value_mapping"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_code_value" baseColumnNames="code_mapping_id"
+                                 referencedTableName="quvi_code_mapping" referencedColumnNames="id"
+                                 constraintName="fk_code_value_mapping"/>
+    </changeSet>
+
+    <!-- fk_dashboard_config_report: quvi_dashboard_config(report_id) -> quvi_custom_report(report_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_dashboard_config_report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_dashboard_config_report"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_dashboard_config" constraintName="fk_dashboard_config_report"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_dashboard_config_report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_dashboard_config_report"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_dashboard_config" baseColumnNames="report_id"
+                                 referencedTableName="quvi_custom_report" referencedColumnNames="report_id"
+                                 constraintName="fk_dashboard_config_report"/>
+    </changeSet>
+
+    <!-- fk_layer_version_db_connection: quvi_layer_version(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_layer_version_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_layer_version_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_layer_version" constraintName="fk_layer_version_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_layer_version_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_layer_version_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_layer_version" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_layer_version_db_connection"/>
+    </changeSet>
+
+    <!-- fk_model_artifact_group_db_connection: quvi_predict_timeout_model_artifact_group(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_model_artifact_group_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_model_artifact_group_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_predict_timeout_model_artifact_group" constraintName="fk_model_artifact_group_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_model_artifact_group_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_model_artifact_group_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_predict_timeout_model_artifact_group" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_model_artifact_group_db_connection"/>
+    </changeSet>
+
+    <!-- fk_pr_selected_entry_version: quvi_pr_selected_entry(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_pr_selected_entry_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_pr_selected_entry_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pr_selected_entry" constraintName="fk_pr_selected_entry_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_pr_selected_entry_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_pr_selected_entry_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_pr_selected_entry" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_pr_selected_entry_version"/>
+    </changeSet>
+
+    <!-- fk_predict_timeout_log_db_connection: quvi_predict_timeout_log(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_predict_timeout_log_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_log_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_predict_timeout_log" constraintName="fk_predict_timeout_log_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_predict_timeout_log_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_log_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_predict_timeout_log" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_predict_timeout_log_db_connection"/>
+    </changeSet>
+
+    <!-- fk_predict_timeout_model_artifact_db_connection: quvi_predict_timeout_model_artifact(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_predict_timeout_model_artifact_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_model_artifact_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_predict_timeout_model_artifact" constraintName="fk_predict_timeout_model_artifact_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_predict_timeout_model_artifact_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_predict_timeout_model_artifact_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_predict_timeout_model_artifact" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_predict_timeout_model_artifact_db_connection"/>
+    </changeSet>
+
+    <!-- fk_qaa_context: quvi_analysis_axis(context_id) -> quvi_analysis_context(context_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qaa_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaa_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_axis" constraintName="fk_qaa_context"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qaa_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaa_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_axis" baseColumnNames="context_id"
+                                 referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+                                 constraintName="fk_qaa_context"/>
+    </changeSet>
+
+    <!-- fk_qaa_ref: quvi_analysis_axis(ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qaa_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaa_ref"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_axis" constraintName="fk_qaa_ref"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qaa_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaa_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_axis" baseColumnNames="ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qaa_ref"/>
+    </changeSet>
+
+    <!-- fk_qac_version: quvi_analysis_context(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qac_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qac_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context" constraintName="fk_qac_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qac_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qac_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_qac_version"/>
+    </changeSet>
+
+    <!-- fk_qaca_context: quvi_analysis_context_anchor(context_id) -> quvi_analysis_context(context_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qaca_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaca_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_anchor" constraintName="fk_qaca_context"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qaca_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaca_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_anchor" baseColumnNames="context_id"
+                                 referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+                                 constraintName="fk_qaca_context"/>
+    </changeSet>
+
+    <!-- fk_qaca_ref: quvi_analysis_context_anchor(ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qaca_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaca_ref"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_anchor" constraintName="fk_qaca_ref"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qaca_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaca_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_anchor" baseColumnNames="ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qaca_ref"/>
+    </changeSet>
+
+    <!-- fk_qacm_context: quvi_analysis_context_measure(context_id) -> quvi_analysis_context(context_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qacm_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qacm_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_measure" constraintName="fk_qacm_context"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qacm_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacm_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_measure" baseColumnNames="context_id"
+                                 referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+                                 constraintName="fk_qacm_context"/>
+    </changeSet>
+
+    <!-- fk_qacm_ref: quvi_analysis_context_measure(ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qacm_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qacm_ref"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_measure" constraintName="fk_qacm_ref"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qacm_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacm_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_measure" baseColumnNames="ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qacm_ref"/>
+    </changeSet>
+
+    <!-- fk_qacrm_context: quvi_analysis_context_related_metric(context_id) -> quvi_analysis_context(context_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qacrm_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qacrm_context"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric" constraintName="fk_qacrm_context"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qacrm_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacrm_context"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric" baseColumnNames="context_id"
+                                 referencedTableName="quvi_analysis_context" referencedColumnNames="context_id"
+                                 constraintName="fk_qacrm_context"/>
+    </changeSet>
+
+    <!-- fk_qacrm_ref: quvi_analysis_context_related_metric(ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qacrm_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qacrm_ref"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric" constraintName="fk_qacrm_ref"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qacrm_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qacrm_ref"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analysis_context_related_metric" baseColumnNames="ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qacrm_ref"/>
+    </changeSet>
+
+    <!-- fk_qae_driver: quvi_analytic_edge(driver_ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qae_driver" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qae_driver"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge" constraintName="fk_qae_driver"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qae_driver" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qae_driver"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analytic_edge" baseColumnNames="driver_ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qae_driver"/>
+    </changeSet>
+
+    <!-- fk_qae_target: quvi_analytic_edge(target_ref_id) -> quvi_analytic_ref(analytic_ref_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qae_target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qae_target"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge" constraintName="fk_qae_target"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qae_target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qae_target"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analytic_edge" baseColumnNames="target_ref_id"
+                                 referencedTableName="quvi_analytic_ref" referencedColumnNames="analytic_ref_id"
+                                 constraintName="fk_qae_target"/>
+    </changeSet>
+
+    <!-- fk_qaep_edge: quvi_analytic_edge_param(edge_id) -> quvi_analytic_edge(edge_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qaep_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qaep_edge"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_edge_param" constraintName="fk_qaep_edge"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qaep_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qaep_edge"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analytic_edge_param" baseColumnNames="edge_id"
+                                 referencedTableName="quvi_analytic_edge" referencedColumnNames="edge_id"
+                                 constraintName="fk_qaep_edge"/>
+    </changeSet>
+
+    <!-- fk_qar_version: quvi_analytic_ref(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qar_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qar_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_ref" constraintName="fk_qar_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qar_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qar_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_analytic_ref" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_qar_version"/>
+    </changeSet>
+
+    <!-- fk_qse_model: quvi_semantic_element(model_id) -> quvi_semantic_model(model_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qse_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qse_model"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_element" constraintName="fk_qse_model"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qse_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qse_model"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_element" baseColumnNames="model_id"
+                                 referencedTableName="quvi_semantic_model" referencedColumnNames="model_id"
+                                 constraintName="fk_qse_model"/>
+    </changeSet>
+
+    <!-- fk_qsj_version: quvi_semantic_join(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qsj_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qsj_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_join" constraintName="fk_qsj_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qsj_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsj_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_join" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_qsj_version"/>
+    </changeSet>
+
+    <!-- fk_qsm_version: quvi_semantic_model(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qsm_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qsm_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_model" constraintName="fk_qsm_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qsm_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsm_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_model" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_qsm_version"/>
+    </changeSet>
+
+    <!-- fk_qsmc_model: quvi_semantic_model_column(model_id) -> quvi_semantic_model(model_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qsmc_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qsmc_model"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_model_column" constraintName="fk_qsmc_model"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qsmc_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsmc_model"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_model_column" baseColumnNames="model_id"
+                                 referencedTableName="quvi_semantic_model" referencedColumnNames="model_id"
+                                 constraintName="fk_qsmc_model"/>
+    </changeSet>
+
+    <!-- fk_qsx_version: quvi_semantic_expression(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_qsx_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qsx_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_semantic_expression" constraintName="fk_qsx_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_qsx_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_qsx_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_semantic_expression" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_qsx_version"/>
+    </changeSet>
+
+    <!-- fk_quvi_prompt_branch_version: quvi_prompt_branch(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_prompt_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_branch_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_prompt_branch" constraintName="fk_quvi_prompt_branch_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_prompt_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_branch_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_prompt_branch" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_prompt_branch_version"/>
+    </changeSet>
+
+    <!-- fk_quvi_prompt_pipeline_type_main: quvi_prompt_pipeline_type(prompt_id) -> quvi_prompt_main(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_prompt_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_pipeline_type_main"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_prompt_pipeline_type" constraintName="fk_quvi_prompt_pipeline_type_main"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_prompt_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_prompt_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_prompt_pipeline_type" baseColumnNames="prompt_id"
+                                 referencedTableName="quvi_prompt_main" referencedColumnNames="id"
+                                 constraintName="fk_quvi_prompt_pipeline_type_main"/>
+    </changeSet>
+
+    <!-- fk_quvi_response_format_branch_version: quvi_response_format_branch(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_response_format_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_branch_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_response_format_branch" constraintName="fk_quvi_response_format_branch_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_response_format_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_branch_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_response_format_branch" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_response_format_branch_version"/>
+    </changeSet>
+
+    <!-- fk_quvi_response_format_pipeline_type_main: quvi_response_format_pipeline_type(response_format_id) -> quvi_response_format_main(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_response_format_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_pipeline_type_main"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_response_format_pipeline_type" constraintName="fk_quvi_response_format_pipeline_type_main"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_response_format_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_response_format_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_response_format_pipeline_type" baseColumnNames="response_format_id"
+                                 referencedTableName="quvi_response_format_main" referencedColumnNames="id"
+                                 constraintName="fk_quvi_response_format_pipeline_type_main"/>
+    </changeSet>
+
+    <!-- fk_quvi_setting_user: quvi_setting(user_id) -> quvi_user(user_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_setting_user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_user"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="fk_quvi_setting_user"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_setting_user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_setting_user"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_setting" baseColumnNames="user_id"
+                                 referencedTableName="quvi_user" referencedColumnNames="user_id"
+                                 constraintName="fk_quvi_setting_user"/>
+    </changeSet>
+
+    <!-- fk_quvi_tool_branch_version: quvi_tool_branch(version_id) -> quvi_layer_version(version_id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_tool_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_branch_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_tool_branch" constraintName="fk_quvi_tool_branch_version"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_tool_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_branch_version"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_tool_branch" baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version" referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_tool_branch_version"/>
+    </changeSet>
+
+    <!-- fk_quvi_tool_pipeline_type_main: quvi_tool_pipeline_type(tool_id) -> quvi_tool_main(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_quvi_tool_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_pipeline_type_main"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_tool_pipeline_type" constraintName="fk_quvi_tool_pipeline_type_main"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_quvi_tool_pipeline_type_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_tool_pipeline_type_main"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_tool_pipeline_type" baseColumnNames="tool_id"
+                                 referencedTableName="quvi_tool_main" referencedColumnNames="id"
+                                 constraintName="fk_quvi_tool_pipeline_type_main"/>
+    </changeSet>
+
+    <!-- fk_run_result_tool_call_result_id: quvi_test_run_result_tool_call(result_id) -> quvi_test_run_result(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_run_result_tool_call_result_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_run_result_tool_call_result_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result_tool_call" constraintName="fk_run_result_tool_call_result_id"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_run_result_tool_call_result_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_run_result_tool_call_result_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_test_run_result_tool_call" baseColumnNames="result_id"
+                                 referencedTableName="quvi_test_run_result" referencedColumnNames="id"
+                                 constraintName="fk_run_result_tool_call_result_id"/>
+    </changeSet>
+
+    <!-- fk_test_run_result_run_id: quvi_test_run_result(run_id) -> quvi_test_run(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_test_run_result_run_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_test_run_result_run_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result" constraintName="fk_test_run_result_run_id"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_test_run_result_run_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_test_run_result_run_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_test_run_result" baseColumnNames="run_id"
+                                 referencedTableName="quvi_test_run" referencedColumnNames="id"
+                                 constraintName="fk_test_run_result_run_id"/>
+    </changeSet>
+
+    <!-- fk_test_sql_db_connection: quvi_test_sql(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_test_sql_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_test_sql_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_sql" constraintName="fk_test_sql_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_test_sql_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_test_sql_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_test_sql" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_test_sql_db_connection"/>
+    </changeSet>
+
+    <!-- fk_test_sql_tool_limit_test_id: quvi_test_sql_tool_limit(test_id) -> quvi_test_sql(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_test_sql_tool_limit_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_test_sql_tool_limit_test_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_sql_tool_limit" constraintName="fk_test_sql_tool_limit_test_id"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_test_sql_tool_limit_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_test_sql_tool_limit_test_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_test_sql_tool_limit" baseColumnNames="test_id"
+                                 referencedTableName="quvi_test_sql" referencedColumnNames="id"
+                                 constraintName="fk_test_sql_tool_limit_test_id"/>
+    </changeSet>
+
+    <!-- fk_yaja_execution_result_sql_pool: quvi_yaja_execution_result(sql_pool_id) -> quvi_yaja_sql_pool(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_execution_result_sql_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_execution_result_sql_pool"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_execution_result" constraintName="fk_yaja_execution_result_sql_pool"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_execution_result_sql_pool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_execution_result_sql_pool"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_execution_result" baseColumnNames="sql_pool_id"
+                                 referencedTableName="quvi_yaja_sql_pool" referencedColumnNames="id"
+                                 constraintName="fk_yaja_execution_result_sql_pool"/>
+    </changeSet>
+
+    <!-- fk_yaja_learning_candidate_db_connection: quvi_yaja_learning_candidate(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_learning_candidate_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_learning_candidate_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_learning_candidate" constraintName="fk_yaja_learning_candidate_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_learning_candidate_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_learning_candidate_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_learning_candidate" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_yaja_learning_candidate_db_connection"/>
+    </changeSet>
+
+    <!-- fk_yaja_metadata_db_connection: quvi_yaja_metadata(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_metadata_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_metadata_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_metadata" constraintName="fk_yaja_metadata_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_metadata_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_metadata_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_metadata" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_yaja_metadata_db_connection"/>
+    </changeSet>
+
+    <!-- fk_yaja_pipeline_run_db_connection: quvi_yaja_pipeline_run(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_pipeline_run_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_pipeline_run_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_pipeline_run" constraintName="fk_yaja_pipeline_run_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_pipeline_run_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_pipeline_run_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_pipeline_run" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_yaja_pipeline_run_db_connection"/>
+    </changeSet>
+
+    <!-- fk_yaja_sql_pool_template: quvi_yaja_sql_pool(template_id) -> quvi_yaja_template(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_sql_pool_template" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_sql_pool_template"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_sql_pool" constraintName="fk_yaja_sql_pool_template"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_sql_pool_template" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_sql_pool_template"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_sql_pool" baseColumnNames="template_id"
+                                 referencedTableName="quvi_yaja_template" referencedColumnNames="id"
+                                 constraintName="fk_yaja_sql_pool_template"/>
+    </changeSet>
+
+    <!-- fk_yaja_template_db_connection: quvi_yaja_template(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_template_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_template_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_template" constraintName="fk_yaja_template_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_template_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_template_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_template" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_yaja_template_db_connection"/>
+    </changeSet>
+
+    <!-- fk_yaja_test_query_db_connection: quvi_yaja_test_query(db_connection_id) -> quvi_db_connections(id) -->
+    <changeSet id="v2.1.7-fk-noaction-drop-fk_yaja_test_query_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_test_query_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_test_query" constraintName="fk_yaja_test_query_db_connection"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.1.7-fk-noaction-add-fk_yaja_test_query_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_test_query_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_test_query" baseColumnNames="db_connection_id"
+                                 referencedTableName="quvi_db_connections" referencedColumnNames="id"
+                                 constraintName="fk_yaja_test_query_db_connection"/>
+    </changeSet>
+
+</databaseChangeLog>

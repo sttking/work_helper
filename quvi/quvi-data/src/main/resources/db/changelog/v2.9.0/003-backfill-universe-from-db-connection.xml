@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기존 연결마다 Universe 하나 + binding 하나. 여기서 판단은 하나도 내리지 않는다 — 어느 소스들이
+        한 Universe 를 이뤄야 하는지는 사람만 알고(ADR 0087 §3.1), 이 단계는 그 결정을 할 수 있는
+        자리를 만들 뿐이다.
+
+        <sql> 이 아니라 customChange 인 이유는 둘이다: 새 Universe 의 id 를 받아 다음 INSERT 에 써야
+        하는데 NEXTVAL 문법이 dialect 마다 갈리고(ADR 0004), alias 정규화를 SQL 로는 벤더중립으로 못 쓴다.
+        재실행해도 같은 결과가 되게 짰다(이미 binding 을 가진 연결은 건너뛴다).
+    -->
+
+    <changeSet id="v2.9.0-backfill-universe-from-db-connection" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_universe_source"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.UniverseBackfillMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

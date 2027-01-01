@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        execute 가 적용한 setQueryTimeout(ms) 을 row 별로 그대로 보존. label(정상/timeout)
+        은 항상 "이 row 가 실행되던 시점의 timeout" 기준으로 결정되므로, 그 timeout 값을
+        함께 저장해야 학습 데이터가 자기 설명적이다. (현재 db_conn 의 timeout 으로 누적 row 를
+        재판정하던 이전 로직은 label=1 row 의 executionTimeMs 가 실제 실행시간이 아니라 그때
+        timeout 값 자체라는 사실을 간과해 의미가 모호했음.)
+
+        backfill 없음 — 기존 row 는 그때 timeout 컨텍스트 history 가 없으므로 null 로 둠.
+        admin UI 는 null 인 row 에 대해 "—" 로 표시.
+    -->
+    <changeSet id="v2.0.3-add-timeout-ms-to-yaja-execution-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_execution_result" columnName="timeout_ms"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_execution_result">
+            <column name="timeout_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,538 @@
+/* Copied from web_quvi static/chat-css/chat/input.css — the composer: one pill with attach · input · submit, and the footnote.
+   Starter questions, the model chip, data-ask context and the report status line are web_quvi
+   features quring-web does not have. */
+
+/* 컴포저는 뷰포트가 아니라 자기 폭으로 모양을 고른다 — 폭을 정하는 것은 채팅 칸이다. */
+.question-input-area {
+  padding: 0.5rem 0 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  container: composer / inline-size;
+}
+
+/* Input form — 흰 알약 한 줄: 첨부 · 입력 · 보내기. 보내기는 엔터 표시이고, 보낼 것이 있으면 대표색
+   동그라미로 선다. 중단은 대표색 네모다.
+   여러 줄을 쓰면 상자가 위로 자란다(is-multiline). 그때 입력칸은 버튼 줄 위로 올라가 상자 폭을 다 쓴다. 첨부는 왼쪽 아래, 나머지 버튼은 오른쪽 아래에 남는다. */
+.question-form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.25rem;
+  /* 한 줄 상자의 키(위아래 여백 + 버튼 2rem + 테두리). */
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--border-glass);
+  /* 한 줄 키의 절반 — 키가 크는 동안에도 모서리가 그대로다. */
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-float);
+  transition: box-shadow 150ms, border-color 150ms;
+}
+
+/* 유리 — 뒤로 지나가는 대화가 흐리게 비친다(layout.css). 상자 자신에 걸면 backdrop-filter 가 안에서 뜨는 메뉴(fixed)의 기준을
+   이 상자로 바꾼다. */
+.question-form::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--fill-glass), var(--fill-glass-end));
+  box-shadow: inset 0 1px 0 var(--border-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+
+/* 첨부 단추는 왼쪽, 나머지는 오른쪽 끝이다 — 첨부 단추가 없는 배포에서도, 가운데 단추를 숨긴 화면에서도 그렇다. */
+.question-form.is-multiline {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  /* 키가 크는 동안 버튼 줄은 아래에 붙어 있다(composerMotion.ts). */
+  align-content: flex-end;
+  row-gap: 0.125rem;
+}
+
+.question-form.is-multiline .question-field {
+  flex-basis: 100%;
+  order: -1;
+  margin-top: -0.3125rem;
+}
+
+.question-form.is-multiline .composer-add {
+  margin-right: auto;
+}
+
+/* 인용 — 상자 안 맨 위의 한 줄. 왼쪽에 색 띠를 두지 않고 옅은 바탕만으로 쓰는 말과 가른다. */
+.question-quote {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 0.5rem;
+  order: -2;
+  box-sizing: border-box;
+  min-width: 0;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+}
+
+.question-quote__label {
+  flex: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.question-quote__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.question-quote[data-open] {
+  align-items: flex-start;
+}
+
+.question-quote[data-open] .question-quote__label,
+.question-quote[data-open] .question-quote__text {
+  padding: 0.1875rem 0;
+}
+
+.question-quote[data-open] .question-quote__text {
+  max-height: 8rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.question-form:focus-within {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak), var(--shadow-float);
+}
+
+/* Attach button (left edge, inside question-form) */
+.question-attach-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 150ms, background 150ms;
+}
+
+.question-attach-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--fill-hover);
+}
+
+/* 입력칸 왼쪽 끝의 메뉴. 위로 연다 — 입력칸은 화면 아래이거나 가운데라 아래에는 자리가 없다.
+   .ctx-menu 는 화면 좌표(fixed) 용이라 두 겹 선택자로 위치만 덮는다. */
+.composer-add {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.composer-add .composer-add__menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.375rem);
+  top: auto;
+  min-width: 10rem;
+  padding: 0.25rem 0;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+  z-index: 30;
+}
+
+.composer-add__menu .ctx-menu-item {
+  font-size: var(--type-label);
+}
+
+.composer-add__menu .ctx-menu-item:hover,
+.composer-add__menu .ctx-menu-item:focus-visible {
+  background-color: var(--fill-surface-alt);
+  outline: none;
+}
+
+/* Attachment chip area above question-form */
+#questionAttachments {
+  padding: 0 0 0.4rem;
+}
+
+/* 입력칸의 자리. 안쪽 여백은 변수 하나로 쓴다(좁은 화면이 바꾼다). */
+.question-field {
+  --composer-pad-y: 0.375rem;
+  --composer-pad-x: 0.25rem;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.question-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow-y: hidden; /* 최대 높이를 넘을 때만 auto 로 바꾼다(QuestionInput autoResize) */
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--type-heading);
+  line-height: 1.375rem;
+  padding: var(--composer-pad-y) var(--composer-pad-x);
+  min-height: 2rem;
+  max-height: var(--chat-input-max-height);
+  font-family: inherit;
+}
+
+/* 글이 올라가는 동안 줄 끝에 남는 커서. */
+.question-caret {
+  position: absolute;
+  top: calc(var(--composer-pad-y) + 0.125rem);
+  width: 1px;
+  height: 1.125rem;
+  background: var(--text-primary);
+  pointer-events: none;
+}
+
+/* 빈 입력칸은 한 줄 높이로 고정된다 — 꺾이면 둘째 줄이 칸 아래 테두리에 걸리므로 한 줄에서 말줄임한다. */
+.question-textarea::placeholder {
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Chromium 은 placeholder 의 text-overflow 를 입력칸에서 물려받는다 — ::placeholder 에만 주면 말줄임 없이 글자가 반쯤 잘린다. */
+.question-textarea:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+/* Starter Question — 빈 대화에서 입력이 비어 있는 동안 입력칸 안에서 하나씩 바뀐다. 입력이 비었는지는 :placeholder-shown 이
+   말한다(placeholder 는 한 칸 띄어쓰기다). 글을 치거나 Tab 으로 채우면 바로 가려지고, 지우면 이어서 선다. 클릭은 입력칸이
+   받는다. */
+.question-guide {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-size: var(--type-heading);
+  line-height: 1.375rem;
+  color: var(--text-tertiary);
+}
+
+.chat-pane.is-empty .question-textarea:placeholder-shown ~ .question-guide {
+  display: block;
+}
+
+/* 한 줄에 다 안 들어가면 말줄임(…)이다 — Tab 으로 채우면 문장 전체가 입력칸에 들어간다. 오른쪽은 Tab 표시 자리다. */
+.question-guide__line {
+  position: absolute;
+  top: var(--composer-pad-y);
+  left: var(--composer-pad-x);
+  right: calc(var(--composer-pad-x) + 2.75rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 450ms ease, transform 450ms ease;
+}
+
+.question-guide__line.is-current {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.question-guide__line.is-leaving {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+/* Tab 표시 — 커서가 비어 있는 입력칸에 있고 채울 질문이 있을 때만 보인다. */
+.question-guide__tab {
+  display: none;
+  position: absolute;
+  right: var(--composer-pad-x);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0.375rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  background: var(--fill-surface-alt);
+  font: inherit;
+  font-size: var(--type-caption);
+  line-height: 1.125rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.chat-pane.is-empty .question-textarea:placeholder-shown:focus ~ .question-guide:not(:empty) + .question-guide__tab {
+  display: block;
+}
+
+@media (pointer: coarse) {
+  .question-guide__line { right: var(--composer-pad-x); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-guide__line,
+  .question-guide__line.is-leaving {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+}
+
+/* Submit — 엔터 표시(↵). 보낼 것이 있으면 대표색 동그라미, 없으면 바탕 없이 흐린 표시다 — web_quvi 는 있을 때도 바탕 없이 글자색으로만
+   짙어져, 강조하는 단추로 읽히지 않았다. 글자(물어보기)는 화면 밖에 남아 읽는 프로그램이 읽는다. */
+.question-submit-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-round);
+  background-color: var(--fill-brand);
+  color: var(--text-on-brand);
+  cursor: pointer;
+  transition: opacity 150ms, background-color 150ms;
+  font-family: inherit;
+}
+
+.question-submit-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.question-submit-btn:disabled {
+  background-color: transparent;
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+/* 넓은 화면은 엔터 표시, 폰은 화살표(아래 media). */
+.submit-btn-enter {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.submit-btn-arrow {
+  display: none;
+}
+
+.submit-btn-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  pointer-events: none;
+}
+
+/* 중단 — 보내기와 색이 같으므로 단추의 모양이 가른다: 동그라미가 아니라 모서리만 둥근 네모이고, 표시도 네모다. */
+.question-submit-btn.stop-mode {
+  border-radius: var(--radius-control);
+}
+
+.question-submit-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.question-submit-btn.stop-mode .submit-btn-enter,
+.question-submit-btn.stop-mode .submit-btn-arrow {
+  display: none;
+}
+
+.question-submit-btn.stop-mode::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background-color: currentColor;
+}
+
+/* 중단 중 — 눌린 것이 먹었다는 표시. 회색으로 죽이지 않고 옅은 대표색에 대표색 네모로 둔다. */
+.question-submit-btn.stop-mode:disabled {
+  background-color: var(--fill-brand-weak);
+  color: var(--text-brand);
+}
+
+/* 입력창 아래 한 줄 — 답을 원본과 맞춰 보라는 말. */
+.question-footnote {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+}
+
+/* 문구를 읽는 동안에도 한 줄을 지킨다 — 늦게 서면 입력창이 그만큼 튀어 오른다. */
+.question-footnote:empty::before {
+  content: '\200b';
+}
+
+/* ---------- 내 컨텍스트 — 입력창 아래 한 줄 (web_quvi input.css .my-context-status, MyContextStatus) ---------- */
+.my-context-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.125rem 0.25rem;
+  border: none;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  text-align: left;
+  cursor: pointer;
+}
+
+.my-context-status:hover {
+  background-color: var(--fill-surface-alt);
+  color: var(--text-primary);
+}
+
+/* 개인 컨텍스트가 닫힌 배포 — 알리기만 하고 누를 곳이 아니다(열 창의 등록이 닫혀 있다). */
+.my-context-status--closed {
+  cursor: default;
+}
+
+.my-context-status--closed:hover {
+  background: none;
+  color: var(--text-secondary);
+}
+
+.my-context-status__label {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.my-context-status__label::after {
+  content: '·';
+  margin-left: 0.375rem;
+}
+
+.my-context-status__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 실리지 않는 항목의 이름을 담아 길어질 수 있다 — 줄을 넘기지 않고 자른다. 전문은 줄의 title 이 보인다. */
+.my-context-status__warn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-warning);
+  font-weight: 500;
+}
+
+/* 자리만 지키는 줄 — 메시지 방의 입력창이 에이전트 대화의 것과 같은 높이에 서고, 아직 읽는 중인 대화의 입력창이 튀지 않는다. */
+.question-footnote[data-blank],
+.my-context-status[data-blank] {
+  visibility: hidden;
+}
+
+/* 답할 모델·생각 수준 칩(ModelPicker) — web_quvi input.css 의 .question-model-btn 그대로. 보내기 앞, 알약 모양. 이름이 길면
+   작성란을 밀지 않고 칩 안에서 자른다. */
+.question-model-btn {
+  flex-shrink: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 14rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.625rem 0 0.75rem;
+  border: none;
+  border-radius: 1rem;
+  background: var(--fill-hover);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  cursor: pointer;
+  transition: background 150ms;
+}
+.question-model-btn:hover { background: var(--fill-surface-alt); }
+.question-model-btn:disabled { opacity: 0.5; cursor: default; }
+.question-model-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.question-model-btn svg { flex-shrink: 0; color: var(--text-tertiary); transition: transform 150ms; }
+.question-model-btn__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 칩이 여는 메뉴 — 모양은 .ctx-menu 그대로, 위치와 화면에 들어갈 높이는 ModelPicker 가 잡는다. 두 줄 항목이라 폭을 조금 준다. */
+.question-model-menu { min-width: 15rem; overflow-y: auto; }
+.question-model-fixed {
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.625rem 0.125rem;
+  border-top: 1px solid var(--border-line);
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+  overflow-wrap: anywhere;
+}
+
+/* 폰의 선택 창(AnswerPicker) — 메뉴의 줄을 엄지로 누르고 멀리서 읽는 크기로. 긴 이름은 자르지 않고 줄을 바꾼다. */
+.answer-sheet__group + .answer-sheet__group { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-line); }
+.answer-sheet__group .ctx-menu-heading { padding: 0.375rem 0.75rem; font-size: var(--type-label); }
+.answer-sheet__group .ctx-menu-item {
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-control);
+  font-size: var(--type-heading);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.answer-sheet__group .ctx-menu-item.is-checked { background: var(--fill-selected); font-weight: 500; }
+.answer-sheet__group .ctx-menu-item-body { min-width: 0; }
+.answer-sheet__group .ctx-menu-item-hint { font-size: var(--type-label); font-weight: 400; }
+.answer-sheet__group + .question-model-fixed { margin-top: 0.5rem; padding: 0.75rem 0.75rem 0; font-size: var(--type-label); }
+
+/* 폰 — 엄지 크기(44px)의 버튼, 화살표 전송. */
+@media (max-width: 767px) {
+  /* 폰은 늘 두 줄 — 글이 윗줄을 다 쓰고 버튼은 아랫줄에 선다. 한 줄에 두면 44px 버튼들이 글 칠 자리를 다 가져간다(#12403). */
+  .question-form, .question-form.is-multiline { flex-wrap: wrap; justify-content: flex-end; border-radius: 14px; padding: 0.375rem; gap: 0.125rem; }
+  .question-form .question-field { flex-basis: 100%; order: -1; }
+  .question-form.is-multiline .question-field { margin-top: 0; }
+  .question-form .composer-add { margin-right: auto; }
+  .question-field { --composer-pad-y: 0.75rem; --composer-pad-x: 1rem; }
+  .question-textarea { min-height: 2.75rem; }
+  .question-attach-btn { margin: 0; width: 2.75rem; height: 2.75rem; }
+  /* 바탕 폭을 0 으로 두어 칩이 버튼 줄을 접지 못하게 한다 — 남는 자리를 제 이름만큼까지 나눠 갖고, 모자라면 이름을 말줄임한다. */
+  .question-model-btn { flex: 1 1 0; height: 2.75rem; max-width: max-content; border-radius: 1.375rem; }
+  /* 여럿의 대화에서도 이름이 읽히게 멘션 단추가 자리를 내준다 — 메시지 방과 같다. @ 를 치면 같은 목록이 선다. */
+  .question-mention-btn { display: none; }
+  /* 버튼들이 자리를 먼저 가져 360px 폭에는 100px 남짓만 남는다 — 화살표를 빼고 이름을 두 줄까지 적는다. */
+  .question-model-btn--sheet { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 0 0.625rem; text-align: left; line-height: 1.2; }
+  .question-model-btn--sheet .question-model-btn__label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-weight: 500; }
+  .question-model-btn__where { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-caption); color: var(--text-secondary); }
+  .question-model-btn__where + .question-model-btn__label { -webkit-line-clamp: 1; overflow-wrap: normal; word-break: break-all; }
+  .question-submit-btn { width: 2.75rem; height: 2.75rem; align-self: center; }
+  .question-submit-btn .submit-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .question-submit-btn .submit-btn-enter { display: none; }
+  .question-submit-btn:not(.stop-mode) .submit-btn-arrow { display: block; width: 1rem; height: 1rem; }
+}

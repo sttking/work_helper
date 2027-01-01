@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP client 에 내준 권한 — 권한 하나가 한 행이고 refresh_jti 가 지금 유효한 refresh token 의 id 다.
+
+        같은 refresh 가 instance 여럿에 함께 와도 하나만 새 token 을 받아야 해서, 지금 id 를 조건으로 건 갱신 한 문장이 이긴 쪽을
+        가른다. text_store 는 값을 조각째 갈아 끼우는 곳이라 이긴 쪽을 가르지 못한다. 만든 뒤 바뀌지 않는 본문(client id·권한 속성)은
+        한 칸을 넘을 수 있어 text_store(MCP_OAUTH_GRANT)에 그대로 둔다. FK 는 없다 — 사람 삭제가 함께 지운다.
+        옛 본문의 refresh id 는 처음 읽을 때 app 이 이 table 로 옮긴다.
+    -->
+
+    <changeSet id="v3.0.12-create-quvi-mcp-oauth-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_mcp_oauth_grant"/></not>
+        </preConditions>
+        <createTable tableName="quvi_mcp_oauth_grant">
+            <column name="grant_id" type="VARCHAR(36)"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="refresh_jti" type="VARCHAR(36)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_mcp_oauth_grant" columnNames="grant_id" constraintName="pk_quvi_mcp_oauth_grant"/>
+        <rollback>
+            <dropTable tableName="quvi_mcp_oauth_grant"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.12-idx-quvi-mcp-oauth-grant-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_mcp_oauth_grant_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_mcp_oauth_grant_user_id" tableName="quvi_mcp_oauth_grant">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

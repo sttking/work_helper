@@ -1,0 +1,21 @@
+# Text-to-SQL That Isn't
+
+**Source** Numbers Station · 2024-02-26 · [original](https://www.numbersstation.ai/text-to-sql-that-isnt/) · Numbers Station (**Chris Aberger, Laurel Orr**) — filed under "Research" (**site now unreachable** — verified via Wayback snapshot `20240305182105`)
+**Difficulty** L2 · **Verdict** CORE
+> 🔴 **This document was largely not about this post.** Its title (*"The Key to Making Text-to-SQL Work"*), its three-part thesis (metadata management / context construction / enterprise integration), and two of its six Key Insights sections do not appear in the source. Occurrence checks against the full post: `lineage` **0**, `access polic` **0**, `usage pattern` **0**, `governance` **0**, `source citation` **0**, `knowledge graph` **0**, `context construction` **0**, `enterprise integration` **0**, `metadata-aware` **0**, `hallucinat` **0**, `customer_id` **0**, `total_sales` **0**, `churn` **0**, `profit margin` **0**.
+>
+> The real title is **"Text-to-SQL That Isn't"**, and the real thesis is the inverse of the one recorded: not *how to make text-to-SQL work*, but that **text-to-SQL is "only an 80% solution"** and that self-service analytics "requires **moving away from the classical text-to-SQL paradigm**" — concretely, by **not emitting SQL at all**. That central claim was absent from the document, as was the post's only quantitative result.
+
+## Summary
+Numbers Station reports that after building text-to-SQL "for some of the largest data teams in the world", they concluded **the paradigm itself is fundamentally flawed for business users** — an "80% solution" — and rebuilt from scratch on a different output target. The argument is symmetrical: **three reasons direct text-to-SQL fails** (business lingo ≠ model lingo; business users cannot correct the SQL when it breaks; privacy rules out third-party models), answered by **three technical changes** (a curated **knowledge layer** mapping business phrases to data; having the model **output semantics rather than SQL**, compiled to SQL downstream; and **"Llama-tizing"** each pipeline component so enterprises can own private models). Evaluated with GPT-4 on three proprietary datasets, the semantic-output pipeline beat traditional text-to-SQL by **10+ points of execution accuracy** — attributed to better attribute selection and to **joins being resolved at compile time, so the model "never misses join patterns."**
+
+## Progression
+If [「A Practical Guide to Implementing Text-to-SQL LLMs in Enterprises」](240130_blog_defog_practical_guide_enterprise_text_to_sql.md) introduced the production elements of metadata and golden queries, this post goes one step further by arguing that SQL generation itself is not the real problem, framing the infrastructure layers "around" SQL generation — metadata management, context construction, enterprise integration — as the determinants of production success or failure.
+
+- **prev** [A Practical Guide to Implementing Text-to-SQL LLMs in Enterprises](240130_blog_defog_practical_guide_enterprise_text_to_sql.md) · 240130 — Defog opens the authoring-cost axis one month before Numbers Station states it as thesis (NL-AutoContext precursor)
+- **next** [A Case Study: Text-to-SQL Failures on Enterprise Data](240313_blog_numbers_station_text_to_sql_failures_enterprise.md) · 240313
+- **next** [How We Built Text-to-SQL at Pinterest](240402_Pinterest_Text2SQL.md) · 240402
+- **next** [MCI-SQL: Text-to-SQL with Metadata-Complete Context and Intermediate Correction](260311_MCI_SQL_Metadata_Complete_Context_And_Intermediate_Correction.md) · 260311
+- **next** [Snowflake Horizon Context: The Governed Context Layer for AI, BI and Apps](260602_Blog_Snowflake_Horizon_Context_Governed_Context_Layer.md) · 260602
+- **next** [Encoding Your Domain Expert: The Context Layer Behind Spotify's Data Assistant](260610_Blog_Encoding_Your_Domain_Expert_The_Context_Layer_Behind_Spotifys_Data_Assistant.md) · 260610
+- **next** [Unlocking the Power of Text-to-SQL: How Metadata Makes the Difference](250305_blog_waii_metadata_knowledge_graph_text_to_sql.md) · 250305 — NL-AutoContext origin: Waii's metadata KG is a richer substrate answering the "bottleneck is context-building cost" claim (Progression subsection)

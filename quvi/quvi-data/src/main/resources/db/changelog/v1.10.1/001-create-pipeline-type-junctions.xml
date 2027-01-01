@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Prompt / Tool / ResponseFormat 의 PipelineType 분류를 multi-valued 로 확장.
+        기존 단일 pipeline_type 컬럼은 v1.10.1/003 에서 drop.
+        Empty mapping = universal (기존 NULL 시맨틱 보존). UI strict filter 만의 입력값.
+    -->
+
+    <changeSet id="v1.10.1-create-quvi_tool_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tool_pipeline_type"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tool_pipeline_type">
+            <column name="tool_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.1-pk-quvi_tool_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tool_pipeline_type"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tool_pipeline_type"
+                       columnNames="tool_id, pipeline_type"
+                       constraintName="pk_quvi_tool_pipeline_type"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.1-fk-quvi_tool_pipeline_type" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_tool_pipeline_type"
+                                 baseColumnNames="tool_id"
+                                 referencedTableName="quvi_tool"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_tool_pipeline_type_tool"/>
+    </changeSet>
+
+    <changeSet id="v1.10.1-create-quvi_prompt_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_prompt_pipeline_type"/></not>
+        </preConditions>
+        <createTable tableName="quvi_prompt_pipeline_type">
+            <column name="prompt_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.1-pk-quvi_prompt_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_prompt_pipeline_type"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_prompt_pipeline_type"
+                       columnNames="prompt_id, pipeline_type"
+                       constraintName="pk_quvi_prompt_pipeline_type"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.1-fk-quvi_prompt_pipeline_type" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_prompt_pipeline_type"
+                                 baseColumnNames="prompt_id"
+                                 referencedTableName="quvi_prompt"
+                                 referencedColumnNames="prompt_id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_prompt_pipeline_type_prompt"/>
+    </changeSet>
+
+    <changeSet id="v1.10.1-create-quvi_response_format_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_response_format_pipeline_type"/></not>
+        </preConditions>
+        <createTable tableName="quvi_response_format_pipeline_type">
+            <column name="response_format_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.1-pk-quvi_response_format_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_response_format_pipeline_type"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_response_format_pipeline_type"
+                       columnNames="response_format_id, pipeline_type"
+                       constraintName="pk_quvi_response_format_pipeline_type"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.1-fk-quvi_response_format_pipeline_type" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_response_format_pipeline_type"
+                                 baseColumnNames="response_format_id"
+                                 referencedTableName="quvi_response_format"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_response_format_pipeline_type_rf"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,7 @@
+{
+  "title": "Prompt to Pipeline: Building with Google's Gen Media Stack — Paige \\u0026 Guillaume, Google DeepMind",
+  "channel": "AI Engineer",
+  "upload_date": "2026-05-23T07:00:06-07:00",
+  "description": "A public domain book, a notebook, and three gen media models. Guom from Google DeepMind fed Wind in the Willows into Gemini, generated character portraits with Nano Banana, animated chapter scenes with VO, and scored each chapter with LIA, all live in the workshop.\\n\\nThe full three hour session covers more ground. Paige Bailey demos AI Studio's Build feature creating a bookshelf scanning app with Google login and Firestore from a single prompt, Gemini 3.1 Flash Light analyzing a dinosaur video frame by frame for under a dollar, and Genie 3 rendering a playable world with a pink sparkly squirrel on Regent's Canal. Ian Valentine closes with Gemma 4 running on device: 10 sub agents generating SVGs in parallel on a local 26B model, then open code building and debugging a game from a spec with no cloud API involved.\\n\\nSpeaker info:\\n- https://x.com/DynamicWebPaige\\n- https://linkedin.com/in/dynamicwebpaige\\n- https://github.com/dynamicwebpaige\\n- https://x.com/Giom_V\\n- https://www.linkedin.com/in/guillaumevernade\\n- https://github.com/Giom-V",
+  "url": "https://www.youtube.com/watch?v=ns9f1fjLD7Y"
+}

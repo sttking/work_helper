@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        배포당 한 행이던 θ/k override 를 Universe 마다 한 행으로 편다 (ADR 0096 D4).
+
+        권고를 계산하는 쪽(LabelGateScorecard)은 이미 운영자의 Universe 로 gold 를 걸렀는데 적용하는
+        쪽은 단일 행을 덮고 있었다 — 한 Universe 의 gold 로 전 배포의 라벨 게이트가 움직였다.
+
+        기존 행이 없으면(= override 없이 config 기본값으로 살던 배포) 아무것도 하지 않는다. 있으면
+        Universe 마다 복제한다 — 지금 그 값이 모두에게 걸려 있었으므로 값을 유지하는 사상은 복제다.
+        여기서 하나만 남기면 나머지 Universe 의 게이트가 말없이 코드 기본값으로 되돌아간다.
+    -->
+
+    <changeSet id="v2.9.11-backfill-label-gate-config-universe" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_label_gate_config" columnName="universe_id"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.LabelGateConfigUniverseBackfillMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

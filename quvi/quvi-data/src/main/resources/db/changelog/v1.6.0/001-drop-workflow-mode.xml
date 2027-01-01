@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      WORKFLOW mode 제거 (spec: docs/spec/pipeline.md, nl2sql_runtime.md, test_infrastructure.md, quvibot.md).
+
+      삭제 대상:
+        - quvi_setting.nl2sql_mode: NL2SQL 실행 모드 토글. AGENT 단일 모드로 단일화되어 의미 없음.
+        - quvi_setting.workflow_pipeline_id: WORKFLOW pipeline 매핑. 모든 NL2SQL 호출이
+          agent_pipeline_id 만 사용하므로 dead column.
+        - quvi_test_smq + seq_quvi_test_smq: SmqTest 도메인 전체 제거. WORKFLOW mode 와 결합되어 있던
+          비교 경로 (compareSmqTest, runNl2SmqTests, runSmq2SqlTests) 가 모두 spec 에서 사라짐.
+
+      WORKFLOW pipeline 자체 (quvi_pipeline.pipeline_type='WORKFLOW' rows + 의존 quvi_pipeline_node /
+      quvi_pipeline_edge / quvi_pipeline_node_tool / quvi_pipeline_step_config) 는 본 changeset 에서
+      손대지 않는다 — runtime 에서 더 이상 참조되지 않는 dead data 로 남으며, 별도 cleanup 은
+      후속 PR 에서 처리.
+    -->
+
+    <changeSet id="v1.6.0-quvi-setting-drop-workflow-pipeline-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting" foreignKeyName="fk_quvi_setting_pipeline"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="fk_quvi_setting_pipeline"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-quvi-setting-drop-workflow-pipeline-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="workflow_pipeline_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="workflow_pipeline_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-quvi-setting-drop-nl2sql-mode" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="nl2sql_mode"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="nl2sql_mode"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-quvi-test-smq-fk-target-db" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_test_smq" foreignKeyName="semantic_test_target_db_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_smq" constraintName="semantic_test_target_db_fkey"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-quvi-test-smq-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_test_smq"/>
+        </preConditions>
+        <dropTable tableName="quvi_test_smq"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-drop-seq-quvi-test-smq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_test_smq"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_test_smq"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

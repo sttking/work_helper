@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옛 축의 술어·색인을 Universe 축으로 그대로 옮긴다. P0 의 1:1 사상이 유지되는 동안 각 술어가
+        가르는 집합은 이전과 같다 — 넓어지지도 좁아지지도 않는다.
+
+        FK 를 다시 걸지 않는 이유: 신규 FK 는 context="with-fk" 로 배포별 토글 대상이고,
+        universe_id → quvi_universe 참조무결성은 v2.9.0 이 이미 그 규약대로 다뤘다. 여기서
+        조용히 새 FK 를 만들면 no-fk 배포가 부팅에서 막힌다.
+    -->
+
+    <changeSet id="v2.9.4-add-uq-quvi_layer_version_universe_id_branch_name_version" author="claude">
+        <addUniqueConstraint tableName="quvi_layer_version"
+                             columnNames="universe_id, branch_name, version"
+                             constraintName="uq_quvi_layer_version_universe_id_branch_name_version"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_layer_version"
+                                  constraintName="uq_quvi_layer_version_universe_id_branch_name_version"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_ek_origin_universe_id_name" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_origin"
+                             columnNames="universe_id, name"
+                             constraintName="uq_quvi_ek_origin_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_ek_origin"
+                                  constraintName="uq_quvi_ek_origin_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_ek_knowledge_unit_universe_id_name" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_knowledge_unit"
+                             columnNames="universe_id, name"
+                             constraintName="uq_quvi_ek_knowledge_unit_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_ek_knowledge_unit"
+                                  constraintName="uq_quvi_ek_knowledge_unit_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_test_sql_universe_id_display_no" author="claude">
+        <addUniqueConstraint tableName="quvi_test_sql"
+                             columnNames="universe_id, display_no"
+                             constraintName="uq_quvi_test_sql_universe_id_display_no"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_test_sql"
+                                  constraintName="uq_quvi_test_sql_universe_id_display_no"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_code_mapping_version_id_universe_id_column_hint" author="claude">
+        <addUniqueConstraint tableName="quvi_code_mapping"
+                             columnNames="version_id, universe_id, column_hint"
+                             constraintName="uq_quvi_code_mapping_version_id_universe_id_column_hint"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_code_mapping"
+                                  constraintName="uq_quvi_code_mapping_version_id_universe_id_column_hint"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 색인 — 003 에서 걷은 것과 같은 컬럼 구성을 Universe 축으로. -->
+
+    <changeSet id="v2.9.4-create-index-quvi_layer_version_universe_id" author="claude">
+        <createIndex tableName="quvi_layer_version" indexName="idx_quvi_layer_version_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_layer_version" indexName="idx_quvi_layer_version_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_layer_version_universe_id_status_branch_name" author="claude">
+        <createIndex tableName="quvi_layer_version"
+                     indexName="idx_quvi_layer_version_universe_id_status_branch_name">
+            <column name="universe_id"/>
+            <column name="status"/>
+            <column name="branch_name"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_layer_version"
+                       indexName="idx_quvi_layer_version_universe_id_status_branch_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_code_mapping_universe_id" author="claude">
+        <createIndex tableName="quvi_code_mapping" indexName="idx_quvi_code_mapping_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_code_mapping" indexName="idx_quvi_code_mapping_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_setting_universe_id" author="claude">
+        <createIndex tableName="quvi_setting" indexName="idx_quvi_setting_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_test_sql_universe_id" author="claude">
+        <createIndex tableName="quvi_test_sql" indexName="idx_quvi_test_sql_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_test_sql" indexName="idx_quvi_test_sql_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_sql_novelty_universe_id_gold_verdict" author="claude">
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict">
+            <column name="universe_id"/>
+            <column name="gold_verdict"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_sql_novelty_universe_id_novelty_verdict" author="claude">
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict">
+            <column name="universe_id"/>
+            <column name="novelty_verdict"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_ek_commit_universe_id" author="claude">
+        <createIndex tableName="quvi_ek_commit" indexName="idx_quvi_ek_commit_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_ek_commit" indexName="idx_quvi_ek_commit_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_ek_digest_edit_universe_id" author="claude">
+        <createIndex tableName="quvi_ek_digest_edit" indexName="idx_quvi_ek_digest_edit_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_ek_digest_edit" indexName="idx_quvi_ek_digest_edit_universe_id"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_ek_blob_event_universe_id_created_at" author="claude">
+        <createIndex tableName="quvi_ek_blob_event" indexName="idx_quvi_ek_blob_event_universe_id_created_at">
+            <column name="universe_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_ek_blob_event" indexName="idx_quvi_ek_blob_event_universe_id_created_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_ek_digest_universe_id_name" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_digest"
+                             columnNames="universe_id, name"
+                             constraintName="uq_quvi_ek_digest_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_ek_digest"
+                                  constraintName="uq_quvi_ek_digest_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-uq-quvi_ek_structured_table_universe_id_table_name" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_structured_table"
+                             columnNames="universe_id, table_name"
+                             constraintName="uq_quvi_ek_structured_table_universe_id_table_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_ek_structured_table"
+                                  constraintName="uq_quvi_ek_structured_table_universe_id_table_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-create-index-quvi_ek_review_universe_id_status" author="claude">
+        <createIndex tableName="quvi_ek_review" indexName="idx_quvi_ek_review_universe_id_status">
+            <column name="universe_id"/>
+            <column name="status"/>
+        </createIndex>
+        <rollback><dropIndex tableName="quvi_ek_review" indexName="idx_quvi_ek_review_universe_id_status"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

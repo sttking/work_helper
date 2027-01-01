@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 시퀀스 생성 -->
+    <changeSet id="v1.9.2-seq-quvi-node-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_node_config"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_node_config" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- quvi_node_config 테이블 생성 -->
+    <changeSet id="v1.9.2-create-quvi-node-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_node_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_node_config">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="setting_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_name" type="VARCHAR(100)"/>
+            <column name="user_prompt_description" type="VARCHAR(255)"/>
+            <column name="system_prompt_description" type="VARCHAR(255)"/>
+            <column name="tool_names" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- UNIQUE 제약 -->
+    <changeSet id="v1.9.2-uq-node-config-setting-node-type" author="claude">
+        <addUniqueConstraint
+            tableName="quvi_node_config"
+            columnNames="setting_id, node_type"
+            constraintName="uq_node_config_setting_node_type"/>
+    </changeSet>
+
+    <!-- FK: setting_id → quvi_setting(id) -->
+    <changeSet context="with-fk" id="v1.9.2-fk-node-config-setting" author="claude">
+        <addForeignKeyConstraint
+            baseTableName="quvi_node_config"
+            baseColumnNames="setting_id"
+            referencedTableName="quvi_setting"
+            referencedColumnNames="id"
+            constraintName="fk_node_config_setting"/>
+    </changeSet>
+
+</databaseChangeLog>

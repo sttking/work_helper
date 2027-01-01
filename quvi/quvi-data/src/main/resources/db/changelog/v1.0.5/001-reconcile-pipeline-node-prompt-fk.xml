@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PipelineNode의 system_prompt_id / user_prompt_id / response_format_id FK가
+        DEACTIVE row나 존재하지 않는 row를 가리키는 경우 ACTIVE system default로 재연결.
+
+        조건:
+          - FK가 null이 아니고, name도 null이 아니고
+          - FK가 가리키는 row가 없거나 status != ACTIVE
+          - 같은 name으로 ACTIVE system default(version_id=NULL)가 정확히 1개 존재
+        → 1개일 때만 FK 갱신. 여러 variant 있는 경우는 자동 해결 불가 → 수동 해결 대기.
+    -->
+
+    <changeSet id="v1.0.5-reconcile-system-prompt-id" author="claude">
+        <validCheckSum>9:99991024b8eff3c5c32ed2086a118c8d</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET system_prompt_id = (
+                SELECT p.prompt_id FROM quvi_prompt p
+                WHERE p.prompt_name = quvi_pipeline_node.system_prompt_name
+                  AND p.version_id IS NULL
+                  AND p.status = 'ACTIVE'
+            )
+            WHERE quvi_pipeline_node.system_prompt_id IS NOT NULL
+              AND quvi_pipeline_node.system_prompt_name IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_prompt p
+                  WHERE p.prompt_id = quvi_pipeline_node.system_prompt_id
+                    AND p.status = 'ACTIVE'
+              )
+              AND (
+                  SELECT COUNT(*) FROM quvi_prompt p
+                  WHERE p.prompt_name = quvi_pipeline_node.system_prompt_name
+                    AND p.version_id IS NULL
+                    AND p.status = 'ACTIVE'
+              ) = 1
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.5-reconcile-user-prompt-id" author="claude">
+        <validCheckSum>9:2b6b4269ecb1664c5b31fc6c522d8198</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET user_prompt_id = (
+                SELECT p.prompt_id FROM quvi_prompt p
+                WHERE p.prompt_name = quvi_pipeline_node.user_prompt_name
+                  AND p.version_id IS NULL
+                  AND p.status = 'ACTIVE'
+            )
+            WHERE quvi_pipeline_node.user_prompt_id IS NOT NULL
+              AND quvi_pipeline_node.user_prompt_name IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_prompt p
+                  WHERE p.prompt_id = quvi_pipeline_node.user_prompt_id
+                    AND p.status = 'ACTIVE'
+              )
+              AND (
+                  SELECT COUNT(*) FROM quvi_prompt p
+                  WHERE p.prompt_name = quvi_pipeline_node.user_prompt_name
+                    AND p.version_id IS NULL
+                    AND p.status = 'ACTIVE'
+              ) = 1
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.5-reconcile-response-format-id" author="claude">
+        <validCheckSum>9:cb386c15f53408b9401c411395866637</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET response_format_id = (
+                SELECT r.id FROM quvi_response_format r
+                WHERE r.format_name = quvi_pipeline_node.response_format_name
+                  AND r.version_id IS NULL
+                  AND r.status = 'ACTIVE'
+            )
+            WHERE quvi_pipeline_node.response_format_id IS NOT NULL
+              AND quvi_pipeline_node.response_format_name IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_response_format r
+                  WHERE r.id = quvi_pipeline_node.response_format_id
+                    AND r.status = 'ACTIVE'
+              )
+              AND (
+                  SELECT COUNT(*) FROM quvi_response_format r
+                  WHERE r.format_name = quvi_pipeline_node.response_format_name
+                    AND r.version_id IS NULL
+                    AND r.status = 'ACTIVE'
+              ) = 1
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

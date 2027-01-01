@@ -1,0 +1,37 @@
+{
+  "type": "confirmation",
+  "id": "conf-11",
+  "tool": "EditSettings",
+  "summary": [
+    "Change Deployment settings, Announcements: tonight"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "changes": [
+    {
+      "target": "message",
+      "from": "(none)",
+      "to": "Down from 22:00",
+      "edit": {
+        "type": "string",
+        "maxLength": 2000,
+        "default": "Down from 22:00"
+      }
+    },
+    {
+      "target": "level",
+      "from": "info",
+      "to": "warning",
+      "edit": {
+        "type": "string",
+        "enum": [
+          "info",
+          "warning"
+        ],
+        "maxLength": 2000,
+        "default": "warning"
+      }
+    }
+  ]
+}

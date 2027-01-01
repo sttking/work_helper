@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/022-create-user-idp-identity.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        IdP 신원 묶음 — 한 줄이 IdP 의 (iss, sub) 하나를 계정 하나에 묶는다. 첫 IdP 로그인에서 email 로 계정을 한 번 찾아 묶고, 그
+        뒤로는 (iss, sub) 만 본다 — email 은 키가 아니다. 한 계정에 IdP 신원이 여럿일 수 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-user-idp-identity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_user_idp_identity"/></not>
+        </preConditions>
+        <createTable tableName="quring_user_idp_identity">
+            <column name="issuer" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="subject" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bound_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_user_idp_identity"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-user-idp-identity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_user_idp_identity"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_user_idp_identity" columnNames="issuer,subject"
+                       constraintName="pk_quring_user_idp_identity"/>
+    </changeSet>
+    <!-- 계정이 지워지면 그 묶음도 지운다. -->
+    <changeSet id="v1.0.0-idx-quring-user-idp-identity-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_user_idp_identity_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_user_idp_identity_user_id" tableName="quring_user_idp_identity">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

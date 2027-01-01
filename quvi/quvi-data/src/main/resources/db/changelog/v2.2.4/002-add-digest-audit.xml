@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK digest 무인 저작 backstop 태그. needs_audit = auto-alchemist 가 무인
+        저작/재작성한 digest 를 사후 감사 대상으로 표식(framework auto-tag, BooleanIntegerConverter 0/1,
+        default 0). audited_at = 마지막 감사 통과 시각. 낙관 발행(machine writes → 즉시 live)의 안전 논거인
+        "사후 faithfulness 감사가 잡아 escalate" 를 위한 상태. 컬럼 추가는 멱등(columnExists 가드).
+    -->
+
+    <changeSet id="v2.2.4-digest-needs-audit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_digest" columnName="needs_audit"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_digest">
+            <!-- 무인 저작분 사후 감사 대기 (0/1). default 0 = 감사 불필요(사람 큐레이션 or 감사 완료) -->
+            <column name="needs_audit" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.2.4-digest-audited-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_digest" columnName="audited_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_digest">
+            <column name="audited_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

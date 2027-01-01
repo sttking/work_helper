@@ -1,0 +1,7 @@
+/* 둘러보기 — 탭 줄은 고정하고 탭마다 안에서 스크롤한다. */
+.explore { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.explore > .tabs { flex: none; margin: 0 1.5rem; padding-top: 0.75rem; }
+.explore__panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 767px) {
+  .explore > .tabs { margin: 0 1rem; padding-top: 0; }
+}

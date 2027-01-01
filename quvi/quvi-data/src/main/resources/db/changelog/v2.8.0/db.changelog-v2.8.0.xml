@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v2.8.0/001-add-ek-origin-admission-verdict.xml"/>
+    <include file="db/changelog/v2.8.0/002-add-ek-origin-attested.xml"/>
+    <include file="db/changelog/v2.8.0/004-create-ek-knowledge-unit.xml"/>
+    <include file="db/changelog/v2.8.0/005-create-ek-digest-knowledge-unit.xml"/>
+    <include file="db/changelog/v2.8.0/007-migrate-membership-to-knowledge-unit.xml"/>
+    <include file="db/changelog/v2.8.0/008-drop-retracted-ek-verdict-schema.xml"/>
+</databaseChangeLog>

@@ -1,0 +1,14 @@
+# PLSQLBench: Benchmarking LLM Systems for Executable Procedural Database Programming
+
+**Source** arXiv preprint · 2026-08-16 · [original](https://arxiv.org/abs/2608.15931) · Marianne Menglin Liu, Leonid Boytsov, Daniel W. Peterson, Pramuditha Perera, Rongguang Wang, Sai Ashish Somayajula, Syed Hamza Rafique, Rohit Saini, Shubham Pathak, Sujeeth Bharadwaj, Tao Sheng, Graham Horwood, Fahad Shah, Ankan Bansal, Sujith Ravi, Dan Roth (affiliations not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** CORE
+- **Source access**: arXiv abstract page only (no PDF read). The per-model score table, the split between the enterprise-style and procedural halves, the multi-turn scoring protocol, and the tool-augmented agent configuration are **unverified** — what follows reconstructs them from the abstract and the dataset counts stated there.
+
+## Abstract
+
+Every text-to-SQL benchmark the field runs on evaluates a **declarative artifact**: one query, one result set, graded by execution match or exact match. PL/SQL — stored procedures, functions, packages, triggers — is a different artifact class: it has control flow, mutable state, cursors, exception handlers, and a dialect-specific procedural surface that no `SELECT` exercises. PLSQLBench is, to the authors' knowledge, the **first benchmark for whether LLMs can write executable PL/SQL programs, with correctness measured through execution-based tests**. The dataset is **2,865 instances** — 2,594 single-turn and 271 multi-turn conversations spanning 978 turns — built over enterprise-style databases drawn from Spider 2 plus Spider- and MBPP-derived procedural problems. Across eight LLMs the recurring failures are named as **schema grounding, PL/SQL dialect fidelity, procedural control flow, exception handling, and cross-turn consistency**. Tool-augmented agents improve on the base models, but the gaps persist.
+
+## Progression
+- **prev** [Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows](241112_Spider_2_Evaluating_Real_World_Enterprise_Text_to_SQL.md) · 241112 — Reuses the same Spider 2 enterprise databases; changes the graded artifact from query to procedural program
+- **peer** [Evaluating LLMs in Database Scenarios: A Lifecycle Benchmark for Assessing Their Potential in Core Database Tasks](260804_Paper_Evaluating_LLMs_In_Database_Scenarios_A_Lifecycle_Benchmark.md) · 260804
+- **see also** [Spider2-V: How Far Are Multimodal Agents From Automating Data Science and Engineering Workflows?](../agent_evaluation/240715_Paper_Spider2_V_How_Far_Are_Multimodal_Agents_From_Automating_Data_Science_And_Engineering_Workflows.md) · 240715 · [Can LLM Agents Be Forward-Deployed Engineers? Requirement Discovery and Delivery for Enterprise Text-to-SQL](261102_Paper_Can_LLM_Agents_Be_Forward_Deployed_Engineers_Requirement_Discovery_Delivery_Enterprise_Text_to_SQL.md) · 261102

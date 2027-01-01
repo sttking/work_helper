@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v2.9.0/001-create-universe.xml"/>
+    <include file="db/changelog/v2.9.0/002-create-universe-source.xml"/>
+    <include file="db/changelog/v2.9.0/003-backfill-universe-from-db-connection.xml"/>
+    <include file="db/changelog/v2.9.0/004-add-universe-id-anchors.xml"/>
+    <include file="db/changelog/v2.9.0/005-backfill-universe-id-anchors.xml"/>
+</databaseChangeLog>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        blob 저장소 이벤트 로그 (ADR 0064 D9). append-only.
+
+        ⚠️ refcount 가 아니다. 늘리기만 하고 줄이지 않는다. "이 객체를 지워도 되나" 는 여전히 포인터
+        전량 스캔(body_hash·raw_hash·extract_hash·part.content_hash·commit_entry.content_hash)이
+        판정하고, 이 표는 "저장소에 뭐가 있나" 만 답한다. 그래서 한 줄을 빠뜨려도 결과는 누수(영원히
+        안 지워짐)이지 오삭제가 아니다 — 실패가 안전한 쪽으로 기운다.
+
+        GC 밖에서 쓰는 곳:
+          · 도메인별 사용량. 키에서 dbConnectionId prefix 를 뺐기 때문에(dedup 을 위해) 저장소만 봐서는
+            "이 고객이 얼마나 쓰나" 를 알 수 없다. 격리를 RDB 로 넘긴 결정의 딸린 결과로 회계도 RDB 로
+            넘어왔고, 이 로그가 그걸 받는다. dedup 으로 한 객체를 두 도메인이 나눠 쓰면 양쪽에
+            계산되므로 "대략" 지표이지 과금 근거가 아니다.
+          · 저장소에 무슨 일이 일어났는지의 유일한 기록. EkDigestEdit·EkMutateHistory 는 논리 층 로그다.
+          · DEDUP_HIT 비율 = "같은 내용은 저절로 한 벌이 된다" 는 전제의 검증.
+
+        db_connection_id 는 nullable — GC 의 COLLECT 행은 전역 판정이라 도메인이 없다.
+    -->
+
+    <changeSet id="v2.6.4-seq-ek-blob-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_blob_event"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_blob_event" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-alter-seq-ek-blob-event-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_blob_event"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_blob_event INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.6.4-create-ek-blob-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_blob_event"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_blob_event">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_blob_event">
+                <constraints nullable="false"/>
+            </column>
+            <column name="hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- COLLECT(전역 판정)는 도메인이 없어 null -->
+            <column name="db_connection_id" type="BIGINT"/>
+            <!-- MD | PARQUET | RAW | EXTRACT -->
+            <column name="kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- WRITE | DEDUP_HIT | COLLECT -->
+            <column name="action" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 누가 만들었나 (admin userId / 'alchemist' / 'poller' / 'gc') -->
+            <column name="actor" type="VARCHAR(255)"/>
+            <column name="byte_size" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.6.4-pk-ek-blob-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_blob_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_blob_event" columnNames="id"
+                       constraintName="pk_quvi_ek_blob_event"/>
+    </changeSet>
+
+    <!-- GC 의 존재 목록: action 별 hash 차집합 -->
+    <changeSet id="v2.6.4-idx-ek-blob-event-action-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_blob_event_action_hash"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_blob_event" indexName="idx_ek_blob_event_action_hash">
+            <column name="action"/>
+            <column name="hash"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 도메인별 회계 -->
+    <changeSet id="v2.6.4-idx-ek-blob-event-conn" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_blob_event_conn"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_blob_event" indexName="idx_ek_blob_event_conn">
+            <column name="db_connection_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

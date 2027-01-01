@@ -1,0 +1,14 @@
+# Query-Aware Spreading Activation for Multi-Hop Retrieval over Knowledge Graphs
+
+**Source** arXiv preprint · 2026-06-29 · [original](https://arxiv.org/abs/2606.30133) · Illia S. Makarov, Mykola M. Glybovets (arXiv metadata order; the paper itself bylines **Glybovets, Makarov**). No affiliations are given in either the metadata or the manuscript.
+**Difficulty** L1 · **Verdict** KEEP
+
+## Abstract
+
+Graph RAG (retrieval-augmented generation over knowledge graphs) beats flat passage retrieval on multi-hop QA by exploiting graph structure, but in most systems the question only sets the seed nodes; the traversal is then **query-blind**, driven solely by structure. The exception, QAFD-RAG, achieves query-aware traversal via a flow-diffusion solver with combined edge re-weighting — but it must load the full graph into Python memory and run an iterative solver with a variable iteration count, complicating integration with the graph database. This paper proposes a **spreading-activation** method that reaches the same query-aware traversal with a single per-step semantic gate: the step weight is the **cosine similarity between the candidate entity's description and the question**, and the iteration count is **fixed**. The entire procedure — seed mapping, propagation, top-K selection, context assembly — is expressed as a **single Cypher query in one round-trip to Neo4j**; the graph never leaves the database. On **MuSiQue** it matches QAFD-RAG by exact match (32.80 vs 33.50) and beats the strongest purely-structural baseline, **HippoRAG**, by 5.3 EM and 3.4 F1; on **2WikiMultiHopQA** HippoRAG and QAFD-RAG keep an edge due to their phrase-node architectures. A gate-disabled ablation confirms the gate drives a simultaneous **F1 gain of 3.6–7.4 points** and a **retrieval-latency reduction of 1.5–4.9×**.
+
+## Progression
+- **rival** [KG-Hopper: Empowering Compact Open LLMs with Knowledge Graph Reasoning via Reinforcement Learning](260322_KG_Hopper_Compact_Open_LLMs_Knowledge_Graph_Reasoning_RL.md) · 260322 — symbolic single-Cypher traversal vs RL LLM-in-loop
+- **rival** [KG-Reasoner: A Reinforced Model for End-to-End Multi-Hop Knowledge Graph Reasoning](260414_KG_Reasoner_Reinforced_End_to_End_Multi_Hop_Knowledge_Graph_Reasoning.md) · 260414 — fixed-step symbolic activation vs reinforced multi-hop
+- **rival** [RSF-GLLM: Bridging the Semantic Gap in Multi-Hop Knowledge Graph QA via Recurrent Soft-Flow and Decoupled LLM Generation](260707_Paper_RSF_GLLM_Bridging_Semantic_Gap_Multi_Hop_KGQA_Recurrent_Soft_Flow.md) · 260707 — Same problem; spreading activation gates on cosine-to-question — the signal that is zero at the bridge node RSF targets.
+- **peer** [KARMA: Knowledge graph-based Automated Reasoning Materialization and Alignment](../model_training/260703_Paper_KARMA_Knowledge_Graph_Based_Automated_Reasoning_Materialization_Alignment.md) · 260703

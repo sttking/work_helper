@@ -1,0 +1,13 @@
+{
+  "id": "c10",
+  "title": "monthly sales",
+  "state": "running",
+  "updatedAt": 1790000009000,
+  "unread": false,
+  "createdAt": 1790000000000,
+  "parentSessionId": "c9",
+  "task": "Compare monthly sales",
+  "status": "running",
+  "startedAt": 1790000008000,
+  "doing": "Reading the orders table"
+}

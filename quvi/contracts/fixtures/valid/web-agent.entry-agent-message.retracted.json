@@ -1,0 +1,11 @@
+{
+  "type": "agentMessage",
+  "id": "i2",
+  "text": "West sold twice as much as East.",
+  "author": {
+    "kind": "agent",
+    "id": "agent-c-1",
+    "name": "default"
+  },
+  "retracted": true
+}

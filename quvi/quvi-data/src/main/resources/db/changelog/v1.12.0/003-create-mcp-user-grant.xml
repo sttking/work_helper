@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        per-user OAuth grant: (사용자 × MCP 서버) 당 1개. "질문한 사용자로서" 외부 도구 호출의 토큰 보관.
+        refresh_token 은 장수명 비밀이라 SecretCipher(AES-GCM)로 암호화 저장. access_token 은 단수명이라
+        평문 + 만료시각 캐시(만료 시 refresh). (ADR 0007 §2-(8))
+    -->
+
+    <changeSet id="v1.12.0-create-mcp-user-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_mcp_user_grant"/></not>
+        </preConditions>
+        <createTable tableName="quvi_mcp_user_grant">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mcp_server_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 장수명 비밀 — AES-GCM 암호화 -->
+            <column name="refresh_token_enc" type="VARCHAR(4000)"/>
+            <!-- 단수명 캐시 — 만료 시 refresh -->
+            <column name="access_token" type="VARCHAR(4000)"/>
+            <column name="access_expires_at" type="TIMESTAMP"/>
+            <column name="scopes" type="VARCHAR(2000)"/>
+            <column name="resource" type="VARCHAR(512)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.12.0-pk-mcp-user-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_mcp_user_grant"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_mcp_user_grant" columnNames="user_id, mcp_server_id"
+                       constraintName="pk_quvi_mcp_user_grant"/>
+    </changeSet>
+
+</databaseChangeLog>

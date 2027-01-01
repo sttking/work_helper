@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        password 고객사 도메인의 호스트 키 고정(quvi#11558, RD-I31) — 도메인과 역할(target·jump)마다 사람이 앱에서 확인한 키 하나와 그 키를 본 주소.
+        기본 키가 먼저 고정한 쪽을 가른다: 같은 도메인·역할의 두 번째 고정은 INSERT 에 진다. 도메인은 이름으로 잇고 FK 를 두지 않는다. 시각은 UTC
+        벽시계다.
+    -->
+    <changeSet id="v1.0.5-create-quring-domain-host-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_domain_host_key"/></not>
+        </preConditions>
+        <createTable tableName="quring_domain_host_key">
+            <column name="domain_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host_role" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="port_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fingerprint" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pinned_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pinned_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_domain_host_key"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.5-pk-quring-domain-host-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_domain_host_key"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_domain_host_key" columnNames="domain_name, host_role"
+                       constraintName="pk_quring_domain_host_key"/>
+    </changeSet>
+</databaseChangeLog>

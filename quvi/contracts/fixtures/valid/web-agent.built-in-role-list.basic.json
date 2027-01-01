@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "code": "SYSTEM_ADMIN",
+      "deploymentWide": true,
+      "idpGrantable": false,
+      "holders": 1
+    },
+    {
+      "code": "AUDITOR",
+      "deploymentWide": false,
+      "idpGrantable": true,
+      "holders": 4
+    }
+  ]
+}

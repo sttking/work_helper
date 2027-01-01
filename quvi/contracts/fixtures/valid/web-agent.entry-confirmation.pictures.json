@@ -1,0 +1,32 @@
+{
+  "type": "confirmation",
+  "id": "conf-edit-10",
+  "tool": "EditSettings",
+  "summary": [
+    "Change Deployment settings, Name and look: the product's name and look"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "changes": [
+    {
+      "target": "mark",
+      "from": "mark-0123456789abcdef.png",
+      "to": "icon.svg",
+      "picture": {
+        "field": "mark",
+        "now": "mark-0123456789abcdef.png",
+        "pick": "given"
+      }
+    },
+    {
+      "target": "favicon",
+      "from": "(none)",
+      "to": "(the picture you pick here)",
+      "picture": {
+        "field": "favicon",
+        "pick": "wanted"
+      }
+    }
+  ]
+}

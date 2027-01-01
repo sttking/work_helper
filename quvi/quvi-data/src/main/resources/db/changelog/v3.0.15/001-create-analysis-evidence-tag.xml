@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 분석 근거 tag — text_store(WORKFLOW, "analysisEvidenceKeys") 의 tag 줄에서 turn·tag 마다의 행으로. 거르는 쪽이 text_store
+     조각 하나에 LIKE 를 걸던 것을 값 하나의 일치로 바꾼다 — 조각 폭이 기록 모양과 거르기의 계약에 새어 들지 않는다. FK 없이
+     turn 을 지우는 쪽이 함께 지운다. 옛 칸은 기동 보정이 옮기고 지운다(AnalysisEvidenceTagTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.15-create-quvi-analysis-evidence-tag" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_evidence_tag"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_evidence_tag">
+            <column name="workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="tag" type="VARCHAR(200)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_analysis_evidence_tag" columnNames="workflow_id, tag"
+                       constraintName="pk_quvi_analysis_evidence_tag"/>
+    </changeSet>
+
+    <changeSet id="v3.0.15-idx-quvi-analysis-evidence-tag-tag" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_analysis_evidence_tag_tag"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_analysis_evidence_tag_tag" tableName="quvi_analysis_evidence_tag">
+            <column name="tag"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,13 @@
+{
+  "id": "4611686018427387904",
+  "name": "Publishers",
+  "description": "People who publish apps",
+  "permissions": ["quring.app.publish", "quring.group-restriction.write"],
+  "holders": ["user1"],
+  "idpMappings": [
+    {
+      "attribute": "groups",
+      "value": "publishers"
+    }
+  ]
+}

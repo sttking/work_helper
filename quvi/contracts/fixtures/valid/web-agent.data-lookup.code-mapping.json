@@ -1,0 +1,11 @@
+{
+  "result": {
+    "columnHint": "orders.region",
+    "description": "Region codes",
+    "query": "North",
+    "candidates": [
+      { "rank": 1, "name": "North", "codeValues": ["N1", "N2"] },
+      { "rank": 2, "name": "Northeast", "codeValues": ["NE"] }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"which universe should I use?"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"which universe should I use?"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"which universe should I use?","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'which universe should I use?'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"which universe should I use?","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'which universe should I use?'"}
+{"request":{"id":90,"method":"item/tool/requestUserInput","params":{"threadId":"th-1","turnId":"t1","itemId":"call-q","questions":[{"id":"q1","header":"Universe","question":"Which universe?","isOther":true,"isSecret":false,"options":[{"label":"Sales","description":"s"},{"label":"Ops","description":"o"}]}],"isBlocking":true,"autoResolutionMs":null}}}
+{"out":"item.started t1 question call-q 'Which universe?' [Sales, Ops]"}
+{"call":{"answer":{"questionId":"call-q","selected":["Ops"]}}}
+{"in":{"id":90,"result":{"answers":{"q1":{"answers":["Ops"]}}}}}
+{"settle":true}
+{"out":"item.completed t1 question call-q 'Which universe?' [Sales, Ops]"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","id":"m1","text":""}}}}
+{"out":"item.started t1 agentMessage m1 ''"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","id":"m1","text":"Using Ops."}}}}
+{"out":"item.completed t1 agentMessage m1 'Using Ops.'"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

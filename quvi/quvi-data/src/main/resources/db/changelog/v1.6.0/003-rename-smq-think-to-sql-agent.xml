@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      SMQ_THINK 노드 → SQL_AGENT 리네이밍.
+
+      Java enum 식별자(NodeType.SMQ_THINK / PromptType.SMQ_THINK)는 SQL_AGENT 로 바꿨고,
+      enum 이 보유한 nodeName / promptName 문자열도 "smqThink" / "smq_think" → "sqlAgent" /
+      "sql_agent" 로 변경. DB 에 저장돼 있는 string identifier 들도 같이 마이그레이션해야
+      enum.fromNodeName() / fromPromptName() 가 정상 동작한다.
+
+      대상:
+        - quvi_pipeline_node.node_type "smqThink" → "sqlAgent"
+        - quvi_pipeline_node.context_name "smq_think" → "sql_agent"
+        - quvi_prompt.prompt_name "smq_think" → "sql_agent"
+        - quvi_pipeline_node.user_prompt_description (FK 보조 desc) — 별개 row 문자열이라 별도 검토 불필요
+
+      모든 update 는 대상 값이 없으면 0건 처리되어 idempotent.
+    -->
+
+    <changeSet id="v1.6.0-rename-pipeline-node-type-smq_think" author="claude">
+        <update tableName="quvi_pipeline_node">
+            <column name="node_type" value="sqlAgent"/>
+            <where>node_type = 'smqThink'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-rename-pipeline-node-context-name-smq_think" author="claude">
+        <update tableName="quvi_pipeline_node">
+            <column name="context_name" value="sql_agent"/>
+            <where>context_name = 'smq_think'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-rename-prompt-name-smq_think" author="claude">
+        <update tableName="quvi_prompt">
+            <column name="prompt_name" value="sql_agent"/>
+            <where>prompt_name = 'smq_think'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

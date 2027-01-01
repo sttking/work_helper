@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_test_run — agent-test batch 실행 단위(run)의 메타데이터.
+         결과 데이터는 quvi_test_run_result에, 긴 텍스트는 quvi_text_store
+         (entity_type="TEST_RUN")에 별도 저장.
+         ============================================================ -->
+
+    <changeSet id="v1.7.0-create-seq-quvi_test_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_test_run"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_test_run" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.7.0-create-quvi_test_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_test_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_test_run">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="started_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="finished_at" type="TIMESTAMP"/>
+            <column name="triggered_by" type="VARCHAR(200)"/>
+            <column name="db_connection_id" type="INT"/>
+            <column name="label" type="VARCHAR(500)"/>
+            <column name="total_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pass_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fail_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.7.0-idx-quvi_test_run-started_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><indexExists indexName="idx_quvi_test_run_started_at"/></not>
+            </and>
+        </preConditions>
+        <createIndex indexName="idx_quvi_test_run_started_at" tableName="quvi_test_run">
+            <column name="started_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

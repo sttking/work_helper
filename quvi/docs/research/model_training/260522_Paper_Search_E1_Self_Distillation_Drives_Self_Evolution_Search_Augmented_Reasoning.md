@@ -1,0 +1,9 @@
+# Search-E1: Self-Distillation Drives Self-Evolution in Search-Augmented Reasoning
+
+**Source** arXiv preprint · 2026-05-22 · [original](https://arxiv.org/abs/2605.22511) · Zihan Liang, Yufei Ma, Ben Chen, Zhipeng Qian, Xuxin Zhang, Huangyu Dai, Lingtao Mao (affiliations not specified on arXiv page)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Post-training is the dominant recipe for turning an LM into a capable search-augmented reasoning agent. **Five weeks earlier, 「π-Play (260415)」 arrived at the same privileged-context self-distillation mechanism — token-level KL against a trajectory produced with information the student is denied at inference — but ran it inside a three-agent examiner·teacher·student self-play loop, and Search-E1's counter-claim is that the multi-agent scaffolding is dispensable: a single policy re-rolling out on its own training questions suffices.** Unlike the existing search-augmented reasoning line that emphasized separate PRM · tree-search auxiliary modules, Search-E1 matches or exceeds their performance by adding only OFSD to vanilla GRPO. Recent works boosted performance by piling on elaborate machinery — external supervision, auxiliary modules like a process reward model or a retrospective critic, tree search · multi-stage curricula, hand-crafted reward bonuses — but each time the pipeline bloats and becomes dependent on resources that may not always be available. Search-E1 steps back to ask whether this machinery is really necessary, and proposes a self-evolution method that alternates only vanilla GRPO and offline self-distillation (OFSD). After each GRPO round, the policy re-rolls out on its own training questions, and a token-level forward KL aligns the inference distribution to the more efficient sibling-trajectory distribution under privileged context. On 7 QA benchmarks, it records an average EM of 0.440 with Qwen2.5-3B, surpassing open-source baselines at both scales.
+
+## Progression

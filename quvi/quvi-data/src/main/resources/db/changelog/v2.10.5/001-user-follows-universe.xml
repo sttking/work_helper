@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        배정이 사람 옆으로 온다 — ADR 0109 D1.
+
+        지금까지 "이 사람이 어느 범위에 서는가" 는 설정 행에 얹혀 있었다. 설정이 전부 범위로
+        이사한 뒤로 그 행에 남은 것은 배정 하나뿐이고, 배정은 사람의 속성이다.
+
+        여기 NULL 은 잔여물이 아니라 상태다 — 아직 범위를 고르지 않은 사람. 그런 사람은 배포
+        기본 범위에 서고, 그것도 없으면 좌표 없이 남는다(옛 동작).
+
+        백필은 두 단계다. 자기 설정 행이 있으면 그 값을 그대로 가져오고, 그런 행이 없는 사람은
+        (설정 행을 사람마다 두지 않던 배포다) 배포 전체가 한 범위만 쓰고 있을 때에 한해 그 값을
+        받는다. 값이 갈리는 배포에서는 아무도 받지 않는다 — 어느 범위인지 사람이 정해야 한다.
+    -->
+
+    <changeSet id="v2.10.5-add-universe-id-quvi_user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.5-index-quvi_user-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_user_universe_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_user" indexName="idx_quvi_user_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_user" indexName="idx_quvi_user_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.5-backfill-user-universe-from-own-setting" author="claude">
+        <validCheckSum>9:72a26b3115c40b6806e74c4ab0db03d5</validCheckSum>
+        <sql>
+            UPDATE quvi_user
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.user_id = quvi_user.user_id)
+             WHERE quvi_user.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_setting s
+                            WHERE s.user_id = quvi_user.user_id AND s.universe_id IS NOT NULL)
+        </sql>
+        <rollback>
+            <sql>UPDATE quvi_user SET universe_id = NULL</sql>
+        </rollback>
+    </changeSet>
+
+    <!--
+        설정 행을 사람마다 두지 않던 배포의 몫. 전 배포가 한 범위만 쓰고 있을 때만 채운다 —
+        여러 값이 있으면 사람마다 어느 것인지 알 방법이 없고, 아무 값이나 고르면 그 사람의
+        북마크·리포트가 남의 범위에서 태어난다.
+    -->
+    <changeSet id="v2.10.5-backfill-user-universe-from-sole-range" author="claude">
+        <sql>
+            UPDATE quvi_user
+               SET universe_id = (SELECT MIN(s.universe_id) FROM quvi_setting s
+                                   WHERE s.universe_id IS NOT NULL)
+             WHERE universe_id IS NULL
+               AND (SELECT COUNT(DISTINCT s.universe_id) FROM quvi_setting s) = 1
+        </sql>
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

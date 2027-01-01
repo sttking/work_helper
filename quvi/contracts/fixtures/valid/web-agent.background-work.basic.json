@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "b1",
+      "kind": "local_agent",
+      "title": "survey",
+      "agent": "Explore",
+      "startedAt": 1790000000000,
+      "tokens": 900,
+      "toolCalls": 3,
+      "lastTool": "Read",
+      "detail": "look"
+    },
+    {
+      "id": "wait-1",
+      "kind": "command",
+      "title": "the build",
+      "startedAt": 1790000000000,
+      "detail": "make all"
+    }
+  ]
+}

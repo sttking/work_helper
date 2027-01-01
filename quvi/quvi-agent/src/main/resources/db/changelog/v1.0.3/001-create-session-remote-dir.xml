@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        대화에 붙인 원격 디렉토리 목록(quvi#11558, RD-I8 · RD-C1). 한 대화의 한 별칭이 한 호스트의 한 디렉토리를 가리킨다.
+        앱이 참조 무결성을 쥔다 — FK 를 두지 않는다(대화를 지우는 길이 이 줄도 지운다). 별칭은 32자 이하다.
+        시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.3-create-quring-session-remote-dir" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_session_remote_dir"/></not>
+        </preConditions>
+        <createTable tableName="quring_session_remote_dir">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alias" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="dir" type="VARCHAR(1024)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attached_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_session_remote_dir"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.3-pk-quring-session-remote-dir" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_session_remote_dir"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_session_remote_dir" columnNames="session_id, alias"
+                       constraintName="pk_quring_session_remote_dir"/>
+    </changeSet>
+    <changeSet id="v1.0.3-idx-quring-session-remote-dir-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quring_session_remote_dir" indexName="idx_quring_session_remote_dir_session_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_session_remote_dir" indexName="idx_quring_session_remote_dir_session_id">
+            <column name="session_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

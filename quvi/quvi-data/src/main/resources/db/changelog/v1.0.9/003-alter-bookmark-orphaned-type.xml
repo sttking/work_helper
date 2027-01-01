@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- bookmark_orphaned: SMALLINT → INTEGER (BooleanIntegerConverter 호환) -->
+    <changeSet id="v1.0.9-alter-bookmark-orphaned-type" author="claude">
+        <validCheckSum>9:a28a105e475b5c5bb49aaf7620586551</validCheckSum>
+        <dropDefaultValue tableName="quvi_custom_report" columnName="bookmark_orphaned"/>
+        <modifyDataType tableName="quvi_custom_report" columnName="bookmark_orphaned" newDataType="INTEGER"/>
+        <addDefaultValue tableName="quvi_custom_report" columnName="bookmark_orphaned" defaultValueNumeric="0"/>
+    </changeSet>
+
+</databaseChangeLog>

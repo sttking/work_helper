@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        트리거가 대상 하나에 쥔 대화 — (트리거, 대상 열쇠 값)마다 하나이고, 대화가 지워지면 새 대화로 바뀐다. 트리거를 지우면 함께 지운다.
+    -->
+    <changeSet id="v1.0.8-create-quring-trigger-target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_trigger_target"/></not>
+        </preConditions>
+        <createTable tableName="quring_trigger_target">
+            <column name="target_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="trigger_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_key" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_trigger_target"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.8-pk-quring-trigger-target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_trigger_target"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_trigger_target" columnNames="target_id" constraintName="pk_quring_trigger_target"/>
+    </changeSet>
+    <!-- 한 대상에 대화는 하나다. -->
+    <changeSet id="v1.0.8-uq-quring-trigger-target-trigger-id-target-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_trigger_target" columnNames="trigger_id,target_key"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_trigger_target_trigger_id_target_key"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_trigger_target" columnNames="trigger_id,target_key" constraintName="uq_quring_trigger_target_trigger_id_target_key"/>
+    </changeSet>
+    <!--
+        줄 선 발화(QUEUED) — 어느 대상의 줄인가(target_key)와 줄의 차례(queue_no, 작을수록 먼저). 실어 갈 사건의 글은 quring_text_store
+        (trigger-fire·block)에 있고 턴이 서거나 거절되면 지운다. started_at 은 줄을 떠나 턴을 연 때다 — 턴의 끝을 기다리는 상한은 여기서 센다.
+    -->
+    <changeSet id="v1.0.8-add-quring-trigger-fire-target" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger_fire" columnName="target_key"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger_fire">
+            <column name="target_key" type="${quring.human.varchar}(200)"/>
+            <column name="queue_no" type="BIGINT"/>
+            <column name="started_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      SQL Novelty 결과 테이블 (verdict 전용).
+      verdict 는 SUPERVISOR(chat) NL2SQL 워크플로우에서만 의미가 있으므로 quvi_workflow 를
+      alter 하지 않고 별도 테이블에 분리한다 — BOT/REPORT/direct NL2SQL 등 verdict 대상이
+      아닌 워크플로우 row 가 unused verdict 컬럼을 갖지 않도록.
+
+      workflow_id 가 PK 이자 quvi_workflow.workflow_id 에 대한 (논리) FK. quvi_nl2sql_result 와
+      동일하게 enforced FK 제약은 두지 않는다 — 워크플로우/유저 삭제 cascade 와의 충돌 회피.
+    -->
+
+    <changeSet id="v1.10.3-create-quvi-sql-novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_sql_novelty"/></not>
+        </preConditions>
+        <createTable tableName="quvi_sql_novelty">
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- 평가 기준이 된 gold test 셋의 db_connection (검수 스코프 단위). -->
+            <column name="db_connection_id" type="INT"/>
+            <!-- MATCHED / NOVEL -->
+            <column name="novelty_verdict" type="VARCHAR(20)"/>
+            <!-- MATCHED 일 때 매칭된 quvi_test_sql.id -->
+            <column name="matched_test_id" type="INT"/>
+            <!-- NOVEL 일 때 검수 상태: PENDING / GOLD / REJECTED -->
+            <column name="gold_verdict" type="VARCHAR(20)"/>
+            <column name="verdict_reason" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_gold">
+            <column name="db_connection_id"/>
+            <column name="gold_verdict"/>
+        </createIndex>
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_verdict">
+            <column name="db_connection_id"/>
+            <column name="novelty_verdict"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_verdict"/>
+            <dropIndex tableName="quvi_sql_novelty" indexName="idx_sql_novelty_db_conn_gold"/>
+            <dropTable tableName="quvi_sql_novelty"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

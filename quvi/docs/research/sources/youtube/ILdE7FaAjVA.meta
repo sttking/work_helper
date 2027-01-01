@@ -1,0 +1,7 @@
+{
+  "title": "Under 5 minutes to a deployed LLM endpoint — Audry Hsu, RunPod",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-07T09:00:32-07:00",
+  "description": "Two failed crypto mining rigs in a basement in 2022. The founders posted on Reddit offering the GPUs for free in exchange for feedback. That is the origin of RunPod, now at $120 million in annual recurring revenue with 500,000 developers on the platform.\\n\\nThe demo runs in under five minutes: pick a model from the Hub, configure a context window, deploy a serverless endpoint on H100s. First request queues for 41 seconds on cold start while the container initializes and the model downloads. Every request after that executes in about 1.5 seconds. You pay only while a worker is handling a request.\\n\\nSpeaker info:\\n- https://www.linkedin.com/in/audry-hsu/",
+  "url": "https://www.youtube.com/watch?v=ILdE7FaAjVA"
+}

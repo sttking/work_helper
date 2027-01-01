@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v2.9.0/005 와 v2.10.0 이 절단 대상에서 뺐던 표들 — 성격 판단이 끝났다.
+
+        셋 다 범위 단위다. novelty 판정은 그 범위의 gold 집합과 견주는 일이고, 평가 실행은 그 범위의
+        테스트를 도는 일이며, 신고는 그 범위의 운영자에게 간다. 축이 비면 셋 다 어디에도 속하지 않는
+        기록이 된다.
+
+        <b>quvi_ek_blob_event 는 여기 없다 — EK 축이어서가 아니라 회수 때문이다.</b> WRITE 는 쓴
+        범위를 알지만 COLLECT 는 그 해시를 가리키는 포인터가 하나도 안 남았을 때 일어나므로, 그
+        시점에 그 객체를 소유한 범위가 정의상 없다. NOT NULL 을 걸면 GC 가 채울 값이 없어 멈춘다.
+        이 표에서 범위는 "누가 썼나"이지 "누구 것인가"가 아니다.
+
+        백필은 v2.10.6 과 같은 모양이다 — 사람으로 풀고(신고자·실행자), 안 풀리면 배포가 범위를
+        하나만 들 때 그것. novelty 는 사람 열이 없어 2단만 있다(런타임이 축 없으면 판정 자체를
+        건너뛰므로 애초에 새 잔여가 생기지 않는다).
+    -->
+
+    <changeSet id="v2.10.8-backfill-universe-id-quvi_chat_voc" author="claude">
+        <validCheckSum>9:aa378a5ceb3efcdc2d484123c618994e</validCheckSum>
+        <sql>
+            UPDATE quvi_chat_voc
+               SET universe_id = (SELECT u.universe_id FROM quvi_user u
+                                   WHERE u.user_id = quvi_chat_voc.user_id)
+             WHERE quvi_chat_voc.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_user u
+                            WHERE u.user_id = quvi_chat_voc.user_id AND u.universe_id IS NOT NULL)
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.8-backfill-universe-id-quvi_test_run" author="claude">
+        <validCheckSum>9:1f706f991d6b5dc26a5db7e9b07cc480</validCheckSum>
+        <sql>
+            UPDATE quvi_test_run
+               SET universe_id = (SELECT u.universe_id FROM quvi_user u
+                                   WHERE u.user_id = quvi_test_run.triggered_by)
+             WHERE quvi_test_run.universe_id IS NULL
+               AND EXISTS (SELECT 1 FROM quvi_user u
+                            WHERE u.user_id = quvi_test_run.triggered_by AND u.universe_id IS NOT NULL)
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.8-backfill-universe-id-sole-range-quvi_chat_voc" author="claude">
+        <sql>
+            UPDATE quvi_chat_voc
+               SET universe_id = (SELECT MIN(universe_id) FROM quvi_universe)
+             WHERE universe_id IS NULL
+               AND (SELECT COUNT(*) FROM quvi_universe) = 1
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.8-backfill-universe-id-sole-range-quvi_test_run" author="claude">
+        <sql>
+            UPDATE quvi_test_run
+               SET universe_id = (SELECT MIN(universe_id) FROM quvi_universe)
+             WHERE universe_id IS NULL
+               AND (SELECT COUNT(*) FROM quvi_universe) = 1
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.8-backfill-universe-id-sole-range-quvi_sql_novelty" author="claude">
+        <sql>
+            UPDATE quvi_sql_novelty
+               SET universe_id = (SELECT MIN(universe_id) FROM quvi_universe)
+             WHERE universe_id IS NULL
+               AND (SELECT COUNT(*) FROM quvi_universe) = 1
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.8-require-universe-id-quvi_sql_novelty" author="claude">
+        <validCheckSum>9:9b9df41abf4200927c71dbb0895c3912</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_sql_novelty 에 universe_id 가 NULL 인 행이 있다. 판정 이력이라 지워도 재실행으로 다시 쌓인다 — 어느 범위의 gold 와 견준 판정인지 모르면 삭제가 안전하다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_sql_novelty WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict"/>
+        <dropIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict"/>
+        <addNotNullConstraint tableName="quvi_sql_novelty"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_gold_verdict">
+            <column name="universe_id"/>
+            <column name="gold_verdict"/>
+        </createIndex>
+        <createIndex tableName="quvi_sql_novelty" indexName="idx_quvi_sql_novelty_universe_id_novelty_verdict">
+            <column name="universe_id"/>
+            <column name="novelty_verdict"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_sql_novelty"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.8-require-universe-id-quvi_test_run" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_test_run 에 universe_id 가 NULL 인 행이 있다. 실행 이력이라 지워도 재실행으로 다시 쌓인다 — 어느 범위를 평가한 실행인지 모르면 삭제가 안전하다(quvi_test_run_result 도 함께).">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_test_run WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_test_run"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_test_run"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.8-require-universe-id-quvi_chat_voc" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_chat_voc 에 universe_id 가 NULL 인 행이 있다. 신고는 사용자가 남긴 것이라 지우기 전에 담당 운영자를 정할 것 — 신고자의 quvi_user 배정을 채우고 다시 배포하면 백필이 푼다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_chat_voc WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_chat_voc"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_chat_voc"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

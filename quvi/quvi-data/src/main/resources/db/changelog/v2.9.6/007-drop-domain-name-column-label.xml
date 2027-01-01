@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        라벨 계열의 옛 축 절단. 반드시 003(백필) 뒤에 온다 — 003 이 domain_name 을 읽어 세계를 푼다.
+
+        evidence 표에는 domain_name 이 없다(후보를 통해서만 스코프를 안다) — 그래서 두 표뿐이다.
+
+        후계 인덱스는 004 가 이미 깔았다.
+    -->
+
+    <changeSet id="v2.9.6-drop-idx-column-label-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_column_label_domain"/>
+        </preConditions>
+        <dropIndex tableName="quvi_column_label" indexName="idx_column_label_domain"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-idx-column-label-candidate-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_col_label_cand_key"/>
+        </preConditions>
+        <dropIndex tableName="quvi_column_label_candidate" indexName="idx_quvi_col_label_cand_key"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-domain-name-column-label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_column_label" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_column_label" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-domain-name-column-label-candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_column_label_candidate" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_column_label_candidate" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 계정의 기본 Effort Preset — 계정 행 하나에 딸린 짧은 값(none·low·medium·high)이고 없으면 version 의 기본 단계가 걸려서
+     text_store 가 아니라 그 행의 컬럼이다(DL-I20). 허용 값은 application 이 진다 — CHECK 를 걸지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.8-add-quvi_user-effort_preset_default" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_user"/>
+                <not><columnExists tableName="quvi_user" columnName="effort_preset_default"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="effort_preset_default" type="VARCHAR(16)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="effort_preset_default"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

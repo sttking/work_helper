@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Unverified — DDL 로 만든 semantic table 이 import-from-db 의 확인을 받기 전이라는 표시. semantic table 행 하나에 딸린 값 하나이고
+     없으면 기본값(확인됨)이라 text_store 가 아니라 그 행의 컬럼이다(DL-I20). 켜졌을 때만 TRUE 이고 아니면 NULL 이다. 옛
+     text_store(GRAPH_TABLE, unverified) 칸은 기동 보정이 옮긴다(UnverifiedColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.18-add-quvi_semantic_table-unverified" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_table"/>
+                <not><columnExists tableName="quvi_semantic_table" columnName="unverified"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_table">
+            <column name="unverified" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_table" columnName="unverified"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

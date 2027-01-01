@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        저장된 SQL 에 실행 좌표를 넣는다. universe_id 는 소유·가시성 축이고(누가 이 북마크를 보는가),
+        이 컬럼은 실행 축이다(이 문장이 어느 엔진으로 가는가). 둘은 서로 다른 질문이다.
+
+        ⚠️ 이 표에는 db_connection_id 가 있었고 v1.1.3/001 이 드롭했다. 되돌리는 것이 아니다:
+        그 컬럼은 요청 payload 가 주는 값이었고(SqlBookmarkSaveRequest.dbConnectionId), 사용자당
+        연결이 하나뿐이던 시절이라 아무 정보도 담지 않아 "저장하지 말고 실행 시점에 풀자" 가 맞았다.
+        지금 달라진 것은 **실행 시점에 더 이상 풀리지 않는다**는 사실이다 — Universe 가 DB 소스를
+        여럿 들면 "이 사용자의 연결" 에 단수형 답이 없다.
+
+        좌표는 연결이 아니라 binding(quvi_universe_source)이다 — quvi_semantic_model 과 같은 이유로
+        (v2.9.2/001): 북마크는 universe_id 를 들고 있으므로 binding 을 가리키면 "자기 Universe 가
+        안 묶은 소스를 가리키는 북마크" 가 구조적으로 생기지 않는다. 연결을 직접 들면 그 검증을
+        app 이 따로 해야 하고, 같은 DbConnection 이 Universe 여럿에 묶일 수 있어(ADR 0087 —
+        소스 집합에 UNIQUE 없음) 물리 id 만으로는 맥락도 안 나온다.
+
+        FK 를 걸지 않는다 — v2.9.2/001 과 같다. binding 행은 삭제되지 않으므로(D10, 행의 존재는
+        불변) 부모를 하나 더 만들면 있지도 않을 삭제 경로에 자식 정리 의무만 새로 생긴다.
+
+        NOT NULL 도 걸지 않는다. null 이 "아직 안 옮김" 이 아니라 값인 경우가 셋이다:
+          (1) EK 를 참조해 한 소스에 붙지 않는 SQL — 리포트 경로가 문장마다 라우팅한다
+          (2) 소스가 0 개거나 2 개 이상이라 백필이 지목하지 못한 행
+          (3) 좌표를 넘길 수 없는 저장 경로
+        읽는 쪽(SqlBookmarkService.execute)이 null 을 종전 동작(사용자 설정에서 유도)으로 받는다.
+    -->
+
+    <changeSet id="v2.9.9-add-universe-source-id-quvi_sql_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="universe_source_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="universe_source_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.9-idx-quvi_sql_bookmark-universe_source_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_sql_bookmark_universe_source_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_sql_bookmark"
+                     indexName="idx_quvi_sql_bookmark_universe_source_id">
+            <column name="universe_source_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        백필 — 오늘의 상태를 옮길 뿐 새 사실을 만들지 않는다.
+
+        DB 소스가 **정확히 하나**인 Universe 의 북마크만 채운다. 그때는 유도가 정답과 같다.
+        둘 이상이면 답이 없으므로 채우지 않는다 — 아무거나 고르면 저장된 SQL 이 다음 실행부터
+        조용히 다른 DB 로 간다. 오늘의 배포는 v2.9.0 이 연결마다 소스 하나짜리 Universe 를
+        감쌌으므로 사실상 전량이 채워진다.
+    -->
+    <changeSet id="v2.9.9-backfill-universe-source-id-quvi_sql_bookmark" author="claude">
+        <validCheckSum>9:b9305cdaa0c33c9010003c93df011131</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_bookmark" columnName="universe_source_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_sql_bookmark
+               SET universe_source_id = (SELECT MIN(us.universe_source_id)
+                                           FROM quvi_universe_source us
+                                          WHERE us.universe_id = quvi_sql_bookmark.universe_id
+                                            AND us.source_kind = 'DB')
+             WHERE quvi_sql_bookmark.universe_source_id IS NULL
+               AND quvi_sql_bookmark.universe_id IS NOT NULL
+               AND (SELECT COUNT(*) FROM quvi_universe_source us2
+                     WHERE us2.universe_id = quvi_sql_bookmark.universe_id
+                       AND us2.source_kind = 'DB') = 1
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

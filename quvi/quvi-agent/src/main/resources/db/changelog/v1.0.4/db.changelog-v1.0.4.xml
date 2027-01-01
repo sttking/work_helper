@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 원격 디렉토리(quvi#11558): 아무도 거두지 않은 결과를 대화에 알리기, 사람별 사내 박스 스위치. -->
+    <include file="db/changelog/v1.0.4/001-pc-call-collected-told.xml"/>
+    <include file="db/changelog/v1.0.4/002-create-person-box-switch.xml"/>
+</databaseChangeLog>

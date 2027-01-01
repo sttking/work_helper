@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        binding 을 타고 각 행의 universe_id 를 채운다. 상관 서브쿼리에서 바깥 테이블을 별칭 없이
+        전체 이름으로 가리키는 형태라 dialect 를 안 탄다.
+
+        universe_id IS NULL 조건이 재실행 안전성을 준다.
+
+        db_connection_id 가 NOT NULL 이던 표는 여기서 NOT NULL 로 조인다 — 채워지지 않은 행이
+        남았다면 그건 실재하지 않는 연결을 가리키는 고아 행이고, 옛 컬럼을 아직 안 지운 이 시점에
+        시끄럽게 드러나는 편이 절단 뒤에 발견되는 것보다 낫다.
+    -->
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_layer_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_layer_version" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_layer_version SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_layer_version.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_code_mapping SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_code_mapping.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_setting SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_setting.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_novelty" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_sql_novelty SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_sql_novelty.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_test_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_run" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_test_run SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_test_run.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_commit" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_commit SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_commit.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_digest" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_digest SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_digest.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_digest_edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_digest_edit" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_digest_edit SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_digest_edit.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_generation" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_generation SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_generation.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_review" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_review SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_review.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_knowledge_unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_knowledge_unit" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_knowledge_unit SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_knowledge_unit.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_origin SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_origin.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_blob_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_blob_event" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_blob_event SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_blob_event.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-backfill-universe-id-quvi_ek_structured_table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_structured_table" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_ek_structured_table SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_ek_structured_table.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_layer_version" author="claude">
+        <addNotNullConstraint tableName="quvi_layer_version" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_layer_version" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_code_mapping" author="claude">
+        <addNotNullConstraint tableName="quvi_code_mapping" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_code_mapping" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_commit" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_commit" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_commit" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_digest" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_digest" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_digest" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_digest_edit" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_digest_edit" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_digest_edit" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_generation" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_generation" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_generation" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_review" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_review" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_review" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_knowledge_unit" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_knowledge_unit" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_knowledge_unit" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_origin" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_origin" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_origin" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.0-not-null-universe-id-quvi_ek_structured_table" author="claude">
+        <addNotNullConstraint tableName="quvi_ek_structured_table" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_ek_structured_table" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

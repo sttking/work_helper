@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Expression·Join 은 name 과 expr(SQL) 두 필드만 갖는다.
+
+        - 식별자는 expr 본문이 아니라 name 이다 — (version_id, name) 이 유일하다. 그래서 expr 의 지문 컬럼과
+          그 위의 unique 제약은 걸 자리가 없어진다.
+        - expr 은 길이 한도가 있는 컬럼이 아니라 quvi_text_store(EXPRESSION·JOIN / expr)에 둔다. 설명이
+          expr 안 주석으로 들어가면 한 문자열이 4000자를 넘을 수 있다.
+        - 설명(description)은 expr 맨 앞 /* */ 주석으로 합친 뒤 필드를 지운다.
+
+        기존 행의 name 은 expression_{id} · join_{id} 임시 이름이다(id 는 version 안에서 유일).
+        이행은 벤더중립 SQL 로 쓸 수 없어(본문 합치기와 4000 byte 분할) customChange 다.
+        본문 이동이 끝난 뒤에만 NOT NULL·unique 가 서고 옛 컬럼이 지워진다.
+    -->
+
+    <changeSet id="v2.15.1-add-name-quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_expression" columnName="name"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_expression">
+            <column name="name" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_expression" columnName="name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.1-add-name-quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_join" columnName="name"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_join">
+            <column name="name" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_join" columnName="name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.1-move-expr-to-text-store-and-name-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="expr"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.SlExprNameAndSqlStoreMigration"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-name-not-null-quvi_semantic_expression" author="claude">
+        <addNotNullConstraint tableName="quvi_semantic_expression" columnName="name"
+                              columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-name-not-null-quvi_semantic_join" author="claude">
+        <addNotNullConstraint tableName="quvi_semantic_join" columnName="name"
+                              columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-add-uq-expression-version-name" author="claude">
+        <addUniqueConstraint tableName="quvi_semantic_expression"
+                             columnNames="version_id, name"
+                             constraintName="uq_quvi_semantic_expression_version_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-add-uq-join-version-name" author="claude">
+        <addUniqueConstraint tableName="quvi_semantic_join"
+                             columnNames="version_id, name"
+                             constraintName="uq_quvi_semantic_join_version_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-drop-uq-expression-version-fingerprint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="expr_fingerprint"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_semantic_expression"
+                              constraintName="uq_quvi_semantic_expression_version_id_expr_fingerprint"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-drop-uq-join-version-fingerprint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="expr_fingerprint"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_semantic_join"
+                              constraintName="uq_quvi_semantic_join_version_id_expr_fingerprint"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-drop-old-columns-quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="expr"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_expression" columnName="expr_fingerprint"/>
+        <dropColumn tableName="quvi_semantic_expression" columnName="expr"/>
+    </changeSet>
+
+    <changeSet id="v2.15.1-drop-old-columns-quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="expr"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="expr_fingerprint"/>
+        <dropColumn tableName="quvi_semantic_join" columnName="description"/>
+        <dropColumn tableName="quvi_semantic_join" columnName="expr"/>
+    </changeSet>
+
+</databaseChangeLog>

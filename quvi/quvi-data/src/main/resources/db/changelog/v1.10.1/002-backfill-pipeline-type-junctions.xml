@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v1.8.4 에 추가된 단일 pipeline_type 컬럼을 junction 으로 복사.
+        NULL row 는 skip (universal = empty mapping). 재실행 방지를 위해
+        preCondition: 컬럼 존재 AND junction 비어있음.
+    -->
+
+    <changeSet id="v1.10.1-backfill-quvi_tool_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_tool" columnName="pipeline_type"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tool_pipeline_type</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_tool_pipeline_type (tool_id, pipeline_type)
+            SELECT id, pipeline_type FROM quvi_tool WHERE pipeline_type IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.1-backfill-quvi_prompt_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_prompt" columnName="pipeline_type"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_prompt_pipeline_type</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_prompt_pipeline_type (prompt_id, pipeline_type)
+            SELECT prompt_id, pipeline_type FROM quvi_prompt WHERE pipeline_type IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.1-backfill-quvi_response_format_pipeline_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_response_format" columnName="pipeline_type"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_response_format_pipeline_type</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_response_format_pipeline_type (response_format_id, pipeline_type)
+            SELECT id, pipeline_type FROM quvi_response_format WHERE pipeline_type IS NOT NULL
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

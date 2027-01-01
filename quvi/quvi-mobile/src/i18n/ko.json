@@ -1,0 +1,39 @@
+{
+  "shell": {
+    "addressTitle": "{product} 서버 주소",
+    "addressLine": "회사에서 쓰는 {product} 주소를 적어 주세요.",
+    "addressBad": "https:// 로 시작하는 서버 주소를 적어 주세요.",
+    "addressOpen": "열기",
+    "signInTitle": "브라우저에서 로그인하세요",
+    "signInLine": "로그인을 마치면 앱으로 돌아와요.",
+    "signedOutTitle": "로그아웃했습니다",
+    "signInOpen": "브라우저에서 로그인",
+    "offlineTitle": "서버에 연결할 수 없습니다",
+    "offlineLine": "연결되면 저절로 다시 열려요.",
+    "retry": "다시 시도",
+    "changeAddress": "서버 주소 바꾸기",
+    "codeRefused": "로그인을 넘겨받지 못했습니다. 다시 로그인하세요.",
+    "foreignSignIn": "이 앱이 시작하지 않은 로그인입니다. 앱에서 다시 로그인하세요.",
+    "noBrowser": "로그인 화면을 열 브라우저가 없습니다.",
+    "saved": "다운로드에 저장했습니다: ",
+    "saveFailed": "파일을 저장하지 못했습니다: "
+  },
+  "ios": {
+    "NSMicrophoneUsageDescription": "말로 입력할 때 마이크를 씁니다.",
+    "NSCameraUsageDescription": "대화에 붙일 사진을 찍을 때 카메라를 씁니다.",
+    "NSPhotoLibraryUsageDescription": "대화에 붙일 사진을 고를 때 사진을 읽습니다."
+  },
+  "android": {
+    "quring_push_channel": "알림",
+    "quring_push_waiting": "답을 기다리는 일이 있습니다",
+    "quring_push_message": "확인할 메시지가 있습니다",
+    "quring_push_answer": "답이 도착했습니다",
+    "quring_push_call": "에이전트가 알릴 것이 있습니다",
+    "quring_push_test": "시험 알림입니다",
+    "quring_push_other": "새 소식이 있습니다",
+    "quring_link_channel": "서버 연결",
+    "quring_link": "알림을 받을 준비가 되어 있습니다",
+    "quring_update_channel": "앱 업데이트",
+    "quring_updated": "%1$s %2$s 버전으로 업데이트됐습니다"
+  }
+}

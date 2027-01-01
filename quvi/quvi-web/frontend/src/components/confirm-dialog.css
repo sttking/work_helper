@@ -1,0 +1,112 @@
+/* 확인 창 — confirm() 을 대신하는 Promise 창. markup 은 confirmDialog() 만 낸다. 편집 모달·토스트 위에 뜬다. */
+
+.confirm-dialog {
+  position: fixed;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  animation: confirm-dialog-fade-in 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirm-dialog--closing {
+  animation: confirm-dialog-fade-out 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.confirm-dialog__container {
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-overlay);
+  width: 400px;
+  max-width: 90vw;
+  animation: confirm-dialog-scale-in 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirm-dialog--closing .confirm-dialog__container {
+  animation: confirm-dialog-scale-out 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.confirm-dialog__header {
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.confirm-dialog__title {
+  margin: 0;
+  font-size: var(--type-heading);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.confirm-dialog__body {
+  padding: 0.5rem 1.25rem 1rem;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.confirm-dialog__message {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-line;
+  /* an address put to the person is one long word */
+  overflow-wrap: anywhere;
+}
+
+/* 비밀값 칸 — SecretInputDialog. 값은 칸 밖 어디에도 그리지 않고 글자 수만 보인다. */
+.confirm-dialog__secret {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.confirm-dialog__secret-input {
+  flex: 1;
+  height: 2rem;
+  font-family: var(--font-mono);
+}
+
+.confirm-dialog__secret-count {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.confirm-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+
+/* 답을 받는 시한, 지난 뒤에는 지났다는 말 */
+.confirm-dialog__until {
+  flex: 1;
+  align-self: center;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+@keyframes confirm-dialog-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirm-dialog-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes confirm-dialog-scale-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes confirm-dialog-scale-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}

@@ -1,0 +1,11 @@
+[Preceding turns]
+{prior_conversation}
+
+[Original utterance]
+{current_utterance}
+
+[Rewritten question]
+{rewritten_question}
+
+[SQL that question answered]
+{executed_sql}

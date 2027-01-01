@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Training Run 이 시작할 때의 Semantic Layer 지문 — head 가 그 run 에서 학습하면 이 값을 옮겨 적는다. 없으면 견주지 않는다.
+         run 행 하나에 딸린 값 하나라 그 행의 컬럼이다(DL-I20 3행) -->
+    <changeSet id="v3.0.28-add-quvi_decision_training_run-semantic_fingerprint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_decision_training_run"/>
+                <not><columnExists tableName="quvi_decision_training_run" columnName="semantic_fingerprint"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_decision_training_run">
+            <column name="semantic_fingerprint" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_decision_training_run" columnName="semantic_fingerprint"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

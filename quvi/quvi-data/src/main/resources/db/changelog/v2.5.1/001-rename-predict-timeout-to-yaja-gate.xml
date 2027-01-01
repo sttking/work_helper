@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        predict-timeout → yaja-gate 개명 (ADR 0050 후속).
+
+        은퇴한 것의 이름이 남아 오도한다: "predict"는 tree-ensemble timeout 분류기가 확률을 예측하던
+        시절의 이름인데, 그 분류기는 은퇴했고 지금 게이트는 <b>아무것도 예측하지 않는다</b> — 알려진
+        안전 SQL 과의 거리를 재서 멀면 막는다. 그래서 도메인 이름을 yaja 로 통일하고, 런타임 차단
+        경로만 gate 로 하위 구분한다(야간 루프 = yaja, 실행 직전 차단 = yaja gate).
+
+        Java 측 대응: service/predict/timeout/ → service/yaja/gate/,
+        PredictTimeoutGateService → YajaGateService, PredictTimeoutLog → YajaGateLog 등.
+
+        ⚠️ text_store 의 entity_type 은 <b>enum 이름이 문자열로 저장</b>된다. 테이블/컬럼 rename 과
+        같은 changeset 묶음에서 UPDATE 하지 않으면 기존 로그 본문(sql_text 등)이 전부 고아가 된다.
+        아래 3개 UPDATE 가 그 짝이다 — 순서상 rename 뒤여도 무관(독립 테이블).
+
+        멱등성: 각 changeset 이 "옛 이름이 아직 존재할 때만" 실행되도록 preConditions + MARK_RAN.
+        이미 새 이름인 환경(신규 배포)에서는 조용히 건너뛴다.
+    -->
+
+    <!-- ── 테이블 rename ───────────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.1-rename-table-predict-timeout-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_predict_timeout_log"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_predict_timeout_log" newTableName="quvi_yaja_gate_log"/>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-table-model-artifact" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_predict_timeout_model_artifact"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_predict_timeout_model_artifact"
+                     newTableName="quvi_yaja_model_artifact"/>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-table-model-artifact-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_predict_timeout_model_artifact_group"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_predict_timeout_model_artifact_group"
+                     newTableName="quvi_yaja_model_artifact_group"/>
+    </changeSet>
+
+    <!-- ── 시퀀스 rename (엔티티 @SequenceGenerator·SequenceSyncRunner 와 짝) ─ -->
+
+    <!--
+        liquibase <renameSequence> 는 h2 미지원이고, h2 는 ALTER SEQUENCE … RENAME TO 구문 자체가 없다.
+        그래서 dialect 를 셋으로 가른다:
+          - PostgreSQL/MySQL/MSSQL : ALTER SEQUENCE … RENAME TO  (현재 값 보존)
+          - Oracle                 : RENAME … TO                 (현재 값 보존)
+          - H2                     : drop + create               (테스트 전용 fresh DB 라 값 보존 불필요)
+        신규 배포(옛 시퀀스 없음)는 preConditions 로 MARK_RAN.
+    -->
+
+    <changeSet id="v2.5.1-rename-seq-log-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_log"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_predict_timeout_log RENAME TO seq_quvi_yaja_gate_log</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-log-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_log"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_predict_timeout_log TO seq_quvi_yaja_gate_log</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-log-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_log"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_yaja_gate_log" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_predict_timeout_log"/>
+        <createSequence sequenceName="seq_quvi_yaja_gate_log" startValue="1" incrementBy="1"/>
+        <addDefaultValue tableName="quvi_yaja_gate_log" columnName="id" defaultValueSequenceNext="seq_quvi_yaja_gate_log"/>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_predict_timeout_model_artifact RENAME TO seq_quvi_yaja_model_artifact</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_predict_timeout_model_artifact TO seq_quvi_yaja_model_artifact</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_yaja_model_artifact" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_predict_timeout_model_artifact"/>
+        <createSequence sequenceName="seq_quvi_yaja_model_artifact" startValue="1" incrementBy="1"/>
+        <addDefaultValue tableName="quvi_yaja_model_artifact" columnName="id" defaultValueSequenceNext="seq_quvi_yaja_model_artifact"/>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact_group-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact_group"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_predict_timeout_model_artifact_group RENAME TO seq_quvi_yaja_model_artifact_group</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact_group-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact_group"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_predict_timeout_model_artifact_group TO seq_quvi_yaja_model_artifact_group</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.1-rename-seq-artifact_group-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_predict_timeout_model_artifact_group"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_yaja_model_artifact_group" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_predict_timeout_model_artifact_group"/>
+        <createSequence sequenceName="seq_quvi_yaja_model_artifact_group" startValue="1" incrementBy="1"/>
+        <addDefaultValue tableName="quvi_yaja_model_artifact_group" columnName="id" defaultValueSequenceNext="seq_quvi_yaja_model_artifact_group"/>
+    </changeSet>
+
+    <!-- ── 설정 컬럼 rename ────────────────────────────────────────────── -->
+
+    <!--
+        게이트 on/off 토글. 죽은 짝 predict_timeout_feature_logging_enabled 는 <b>rename 하지 않고
+        그대로 둔다</b> — captureFeatures 가 ADR 0050 이후 no-op 이라 Java 매핑을 걷어냈고, 컬럼 자체는
+        drop 하지 않는다(기존 배포 데이터 보존, Step 8 의 "테이블 drop 안 함" 방침과 동일).
+        JPA validate 는 매핑되지 않은 잉여 컬럼을 문제 삼지 않는다.
+    -->
+    <changeSet id="v2.5.1-rename-setting-filtering-enabled" author="claude">
+        <validCheckSum>9:eada0ce95f25211bb519346a4ebd43e1</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="predict_timeout_filtering_enabled"/>
+        </preConditions>
+        <renameColumn tableName="quvi_setting"
+                      oldColumnName="predict_timeout_filtering_enabled"
+                      newColumnName="yaja_gate_filtering_enabled"
+                      columnDataType="INT"/>
+    </changeSet>
+
+    <!-- ── text_store entity_type 값 마이그레이션 (enum 이름이 문자열로 저장됨) ─ -->
+
+    <changeSet id="v2.5.1-migrate-text-store-entity-type-gate-log" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="YAJA_GATE_LOG"/>
+            <where>entity_type = 'PREDICT_TIMEOUT_LOG'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.5.1-migrate-text-store-entity-type-model-artifact" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="YAJA_MODEL_ARTIFACT"/>
+            <where>entity_type = 'PREDICT_TIMEOUT_MODEL_ARTIFACT'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.5.1-migrate-text-store-entity-type-model-group" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="YAJA_MODEL_GROUP"/>
+            <where>entity_type = 'PREDICT_TIMEOUT_MODEL_GROUP'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

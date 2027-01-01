@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      ANALYTICS / UTILS PipelineType 정식 통합:
+        ANALYTICS = 차트·리포트 분석 보조 노드 묶음 (CUSTOM_REPORT_GENERATE/REFINE, SQL_BOOKMARK_ANALYZE)
+        UTILS     = 자체 PipelineType 승격 전 자잘한 노드 묶음 (YAJA_GAP_FILL, YAJA_TIMEOUT_CAPTURE)
+
+      Setting 엔티티에 analyticsPipeline / utilsPipeline FK 컬럼 추가.
+      DefaultPipelineInitializer 가 기동 시 default pipeline 생성 + Setting 신규/NULL 행에 backfill.
+    -->
+
+    <changeSet id="v1.6.2-002-add-analytics-pipeline-id-column" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="analytics_pipeline_id already exists">
+            <not><columnExists tableName="quvi_setting" columnName="analytics_pipeline_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="analytics_pipeline_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.6.2-002-add-utils-pipeline-id-column" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="utils_pipeline_id already exists">
+            <not><columnExists tableName="quvi_setting" columnName="utils_pipeline_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="utils_pipeline_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.6.2-002-add-fk-quvi_setting_analytics_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_setting_analytics_pipeline_id_fkey already present">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_setting_analytics_pipeline_id_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="analytics_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_setting_analytics_pipeline_id_fkey"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.6.2-002-add-fk-quvi_setting_utils_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_setting_utils_pipeline_id_fkey already present">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_setting_utils_pipeline_id_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="utils_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_setting_utils_pipeline_id_fkey"/>
+    </changeSet>
+
+</databaseChangeLog>

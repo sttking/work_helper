@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_setting.user_id 에 UNIQUE 제약 추가.
+
+        SettingService.loadSetting/updateSetting 은 "user_id 로 찾고 없으면 생성"(get-or-create)
+        한다. user 당 setting 은 1개가 의도이나, 이중화(다중 인스턴스)에서 같은 user_id 를 두
+        프로세스가 동시에 INSERT 하면 중복 행이 생긴다. UNIQUE 가 그 중복을 DB 레벨에서 근본
+        차단한다(애플리케이션은 DataIntegrityViolationException 을 winner 재조회로 흡수 —
+        util/GetOrCreate).
+
+        표준 SQL UNIQUE 는 다중 NULL 을 허용하므로 common 모드 / db_connection 단위 setting 의
+        user_id IS NULL 행에는 영향이 없다(벤더중립: Oracle/PostgreSQL/MySQL 모두 동일).
+
+        주의(에어갭 적용 전 사전검증): 기존 데이터에 동일 non-null user_id 가 중복 존재하면
+        제약 생성이 실패한다. 적용 전
+          SELECT user_id, COUNT(*) FROM quvi_setting WHERE user_id IS NOT NULL
+          GROUP BY user_id HAVING COUNT(*) > 1;
+        로 중복을 확인하고 운영 정리한 뒤 적용할 것.
+    -->
+
+    <changeSet id="v2.1.6-uq-quvi_setting_user_id" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_setting"
+                                        constraintName="uq_quvi_setting_user_id"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_setting"
+                             columnNames="user_id"
+                             constraintName="uq_quvi_setting_user_id"/>
+    </changeSet>
+
+</databaseChangeLog>

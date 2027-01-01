@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        다른 프로세스가 도는 턴을 이어받을 자리. orchestrator_life·orchestrator_turn·orchestrator_seq 는 이 턴의 기록이 오케스트레이터
+        세션이 낸 이벤트의 어디까지를 담았는가다. orchestrator_epoch 는 이 대화의 오케스트레이터 세션에 붙을 때마다 오르는 수다.
+        이벤트를 번호로 읽지 않는 턴과 대화에는 비어 있다.
+    -->
+    <changeSet id="v1.2.12-add-quring-workflow-orchestrator-position" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_workflow" columnName="orchestrator_seq"/></not>
+        </preConditions>
+        <addColumn tableName="quring_workflow">
+            <column name="orchestrator_life" type="VARCHAR(64)"/>
+            <column name="orchestrator_turn" type="VARCHAR(64)"/>
+            <column name="orchestrator_seq" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.2.12-add-quring-session-orchestrator-epoch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="orchestrator_epoch"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="orchestrator_epoch" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

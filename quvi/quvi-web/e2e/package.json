@@ -1,0 +1,40 @@
+{
+  "name": "quvi-web-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Real-browser checks. Not part of the build: they need a Chromium download and running servers. See run.mjs (app host) and people.mjs (Users screen), parts.mjs (parts gallery screenshots), phone-panes.mjs (panes on a phone; brings its own server), pictures.mjs (thumbnails; brings its own server), canvas-draft.mjs (what an unsaved Canvas page may do; brings its own server), canvas-opens.mjs (a file the agent opens beside the conversation; brings its own server), documents.mjs (documents beside the conversation; brings its own server), waiting-cards.mjs (the line of waiting cards; brings its own server), whiteboard.mjs (a whiteboard changed by hand; brings its own server), card-view.mjs (a card with a server's page on it; brings its own server), app-view.mjs (an app shown alone; brings its own server), app-height.mjs (the height of an open app's frame; brings its own server), file-drop.mjs (files dropped on the conversation screen; brings its own server), rail-apps.mjs (the sidebar's apps and an open app's head; brings its own server), reply.mjs (replying with a finger; brings its own server), smooth-send.mjs (how the list goes down to what was sent; brings its own server), follow-answer.mjs (how far the list goes down with an answer; brings its own server), voice-logo.mjs (the one logo of the voice on every screen; brings its own server), page-reader.mjs (the words of an app as the console reads them; brings its own server), reload.mjs (the page loaded anew on the person's words, and the voice that goes on; brings its own server), find.mjs (words found and marked on the screen on what was said; brings its own server), copy.mjs (what is copied on what was said; brings its own server), download.mjs (files saved on what was said; brings its own server), size.mjs (letters and screens made bigger on what was said; brings its own server), fold.mjs (what unfolds and how a table is sorted on what was said; brings its own server), press.mjs (the full screen and a new window on what was said; brings its own server), page-files.mjs (a page of the console as a PowerPoint, a PDF and one HTML file; brings its own server).",
+  "scripts": {
+    "test": "node run.mjs",
+    "people": "node people.mjs",
+    "parts": "node parts.mjs",
+    "phone-panes": "node phone-panes.mjs",
+    "pictures": "node pictures.mjs",
+    "canvas-draft": "node canvas-draft.mjs",
+    "canvas-opens": "node canvas-opens.mjs",
+    "documents": "node documents.mjs",
+    "whiteboard": "node whiteboard.mjs",
+    "waiting-cards": "node waiting-cards.mjs",
+    "card-view": "node card-view.mjs",
+    "app-view": "node app-view.mjs",
+    "app-height": "node app-height.mjs",
+    "file-drop": "node file-drop.mjs",
+    "rail-apps": "node rail-apps.mjs",
+    "reply": "node reply.mjs",
+    "smooth-send": "node smooth-send.mjs",
+    "follow-answer": "node follow-answer.mjs",
+    "voice-logo": "node voice-logo.mjs",
+    "page-reader": "node page-reader.mjs",
+    "reload": "node reload.mjs",
+    "download": "node download.mjs",
+    "find": "node find.mjs",
+    "copy": "node copy.mjs",
+    "size": "node size.mjs",
+    "fold": "node fold.mjs",
+    "press": "node press.mjs",
+    "page-files": "node page-files.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}

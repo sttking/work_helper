@@ -1,0 +1,14 @@
+# The versions of quvi-data that cannot run beside the version before them: their changesets remove or narrow something that version
+# still uses. The image carries this file (/app/schema-stops.txt), and a deployment that replaces one instance after another compares it
+# with the running image's: a name in only one of the two means both must stop, so it says so before it starts.
+#
+#   <version directory> <why the two cannot overlap>
+#   data-<slug> <why>          a conversion at start-up that rewrites a stored value the version before cannot read
+#
+# Adding a line makes every such deployment stop the service once. Prefer to split the change: add and copy in this deploy, drop in a later
+# one, with the ground in the changeSet (`<!-- schema-overlap: ... -->`). script/check_schema_overlap.py --stops holds this list complete.
+v3.3.0 renames quvi_yaja_pipeline_run to the Query Guard name
+v3.4.2 renames the Eval Case and Eval Run tables and columns, and the evaluation settings
+v3.4.3 drops quvi_universe_config.nl2sql_eval_max_batch, which the version before still reads
+v3.4.5 drops quvi_bot_event, which the version before still writes
+v3.5.0 drops quvi_universe_config.agent_deep_think, which the version before still reads

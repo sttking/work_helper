@@ -1,0 +1,13 @@
+# Stress Testing Factual Consistency Metrics for Long-Document Summarization
+
+**Source** ACL 2026 · 2025-11-10 · [original](https://arxiv.org/abs/2511.07689) · Zain Muhammad Mujahid, Dustin Wright, Isabelle Augenstein (University of Copenhagen)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+Evaluating the factual consistency of abstractive text summarization remains a very difficult task, especially in the long-document setting. This paper systematically evaluates 6 widely used reference-free factuality metrics (BARTScore, SummaC-Conv, SummaC-ZS, AlignScore, MiniCheck, UniEval), originally proposed for short-form summarization, in the long-document setting. The authors probe the robustness of these metrics by applying 7 factuality-preserving perturbations (paraphrase, simplification, synonym replacement, logically-equivalent negation, vocabulary reduction, compression, source text insertion), and analyze their sensitivity to retrieval context and claim information density. On 3 long-form benchmark datasets spanning the science-fiction, legal, and scientific domains (SQuALITY, LexAbSumm, ScholarQABench), they show that existing short-form metrics produce inconsistent scores for semantically equivalent summaries and that their reliability degrades on information-dense claims. Expanding the retrieval context improves stability in some domains, but no metric consistently maintains factual alignment under long-context conditions.
+
+## Progression
+- **empirical_backup** [MiniCheck: Efficient Fact-Checking of LLMs on Grounding Documents](240416_Paper_MiniCheck_Efficient_Fact_Checking_LLMs_On_Grounding_Documents.md) · 240416 · [Towards a Unified Multi-Dimensional Evaluator for Text Generation](221013_Paper_UniEval_Unified_Multi_Dimensional_Evaluator_Text_Generation.md) · 221013
+- **peer** [Detect, Remask, Repair: Diffusion Editing for Faithful Summarization of Evolving Contexts](260611_Paper_Detect_Remask_Repair_Diffusion_Editing_Faithful_Summarization_Evolving_Contexts.md) · 260611
+- **see also** [AlignScore: Evaluating Factual Consistency with a Unified Alignment Function](230526_Paper_AlignScore_Evaluating_Factual_Consistency_Unified_Alignment_Function.md) · 230526 · [LongDocFACTScore: Evaluating the Factuality of Long Document Abstractive Summarisation](230921_Paper_LongDocFACTScore_Evaluating_Factuality_Of_Long_Document_Abstractive_Summarisation.md) · 230921 · [Continuous Monitoring of Large-Scale Generative AI via Deterministic Knowledge Graph Structures](250904_Paper_Continuous_Monitoring_Of_Large_Scale_Generative_AI_Via_Deterministic_Knowledge_Graph_Structures.md) · 250904

@@ -1,0 +1,8 @@
+{
+  "seq": 9,
+  "type": "tool.progress",
+  "workflowId": "t1",
+  "nodeId": "tc1",
+  "elapsedMs": 5000,
+  "at": 1790000005000
+}

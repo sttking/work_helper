@@ -1,0 +1,4 @@
+{
+  "arguments": { "title": "Monthly sales", "sql": "SELECT month, SUM(amount) FROM orders GROUP BY month", "workflowId": "q-7", "index": 0, "sqlEdited": false },
+  "workflowId": "w-1"
+}

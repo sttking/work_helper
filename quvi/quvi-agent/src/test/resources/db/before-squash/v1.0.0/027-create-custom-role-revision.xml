@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/027-create-custom-role-revision.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Custom Role 정의의 개정 — 만들기·고치기마다 한 줄이 덧붙고 고치거나 지우지 않는다. 내용(이름·설명·권한·직접 보유자·
+        IdP 매핑)은 quring_text_store(entity_type customRoleRevision, entity_id {revision_id}, field_name body)에 있고,
+        바로 앞 개정이 그 변경의 전이다. kind 는 create · update · holders · idpMappings, 값의 집합은 앱이 쥔다.
+        actor_id 는 바꾼 Access Admin 의 계정 id 다. IdP 로그인이 보유를 가는 일은 개정이 아니다(감사에만 남는다).
+    -->
+    <changeSet id="v1.0.0-create-quring-custom-role-revision" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_custom_role_revision"/></not>
+        </preConditions>
+        <createTable tableName="quring_custom_role_revision">
+            <column name="revision_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="custom_role_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revision_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actor_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_custom_role_revision"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-custom-role-revision" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_custom_role_revision"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_custom_role_revision" columnNames="revision_id"
+                       constraintName="pk_quring_custom_role_revision"/>
+    </changeSet>
+    <!-- 같은 Custom Role 에 같은 번호를 두 곳이 동시에 쓰면 한 쪽만 남는다. -->
+    <changeSet id="v1.0.0-uq-quring-custom-role-revision-number" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_custom_role_revision" columnNames="custom_role_id,revision_no"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_custom_role_revision_custom_role_id_revision_no"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_custom_role_revision" columnNames="custom_role_id,revision_no"
+                             constraintName="uq_quring_custom_role_revision_custom_role_id_revision_no"/>
+    </changeSet>
+</databaseChangeLog>

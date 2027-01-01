@@ -1,0 +1,1846 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin</title>
+    <link rel="stylesheet" href="./_kit/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <link rel="stylesheet" href="./css/sql-theme.css" />
+    <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./css/admin.css" />
+    <link rel="stylesheet" href="./css/screens.css" />
+    <link rel="stylesheet" href="./css/global-sidebar.css" />
+    <link rel="stylesheet" href="./css/framed-list.css" />
+    <link rel="stylesheet" href="./css/pages/agent.css" />
+    <link rel="stylesheet" href="./css/pages/decision-training.css" />
+    <link rel="stylesheet" href="./css/pages/decoding-rules.css" />
+    <link rel="stylesheet" href="./css/edit.css" />
+    <link rel="stylesheet" href="./css/pages/versions.css" />
+    <link rel="stylesheet" href="./css/pages/enc-preview.css" />
+    <link rel="stylesheet" href="./css/pages/trace.css" />
+    <link rel="stylesheet" href="./css/pages/analysis-evidence.css" />
+    <link rel="stylesheet" href="./css/pages/slow-log.css" />
+    <link rel="stylesheet" href="./css/pages/eval.css" />
+    <link rel="stylesheet" href="./css/pages/mcp-servers.css" />
+    <link rel="stylesheet" href="./css/pages/mcp-gateway.css" />
+    <link rel="stylesheet" href="./css/pages/query-guard.css" />
+    <link rel="stylesheet" href="./css/pages/universes.css" />
+    <link rel="stylesheet" href="./css/pages/db-sources.css" />
+    <link rel="stylesheet" href="./css/pages/pipelines.css" />
+    <link rel="stylesheet" href="./css/pages/suggestions.css" />
+    <link rel="stylesheet" href="./css/pages/mcp-events.css" />
+    <script defer src="./shared/vendor/sql-formatter.min.js"></script>
+    <!-- Suggestion 의 지금 값 → 바꿀 값 diff — web_quvi 의 그 화면이 싣는 jsdiff(operations/suggestion-changes.js). -->
+    <script defer src="./shared/vendor/diff.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body hidden>
+    <!-- web_quvi shared/fragments/global-sidebar.html 의 운영 목록 — 레일과 그 옆 칸. 줄은 core/admin-menu.js 가 registry.js 의 MENU 에서
+         그 사람에게 열린 것만 그린다. 로고·[Chat | Admin] 전환·계정 줄은 콘솔의 레일이 갖는다. -->
+    <div class="admin-frame">
+      <aside class="gnb" id="gnb" translate="no">
+        <div class="gnb-inner">
+          <div class="gnb-head"></div>
+          <button type="button" class="gnb-hamburger" id="gnbToggle" data-tooltip-pos="bottom" aria-expanded="true" aria-controls="gnbNav">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="9" y1="4" x2="9" y2="20"/>
+            </svg>
+          </button>
+          <nav class="gnb-nav gnb-nav--console" id="gnbNav" aria-label="Admin"></nav>
+        </div>
+      </aside>
+      <div class="admin-main">
+        <!-- web_quvi shared/fragments/version-bar.html — 지금 어느 정본을 보고 일하는가. 그리기는 version/version-bar.js. 줄 전체가 번역에서
+             빠진다(담긴 것이 제품 어휘와 Branch 이름뿐이다). 복사 단추는 없다(frame 은 클립보드에 쓸 수 없다). -->
+        <div class="version-bar version-bar--top" id="versionBar" translate="no">
+          <div class="version-bar__inner">
+            <span class="version-bar__icon sg__version-icon"></span>
+            <select id="versionBarSelect" class="version-bar__select" data-i18n-label="sl_version.bar.current" disabled>
+              <option value="" data-i18n="common.loading">Loading…</option>
+            </select>
+            <!-- 지금 화면에서 그 Branch 가 뜻하는 것 한 줄 — 화면이 VersionBar.note 로 적는다. -->
+            <div id="versionBarNote" class="version-bar__note" translate="yes" hidden></div>
+            <span id="versionBarBadge" class="version-bar__badge version-bar__badge--branch" hidden>Branch</span>
+            <button type="button" id="versionBarRetry" class="button button--xs button--secondary" data-i18n="ops.versionBar.retry" hidden>Retry</button>
+            <!-- branch 는 fork 때의 main 을 복사해 산다 — 그 뒤 main 에 merge 된 것은 rebase 전까지 이 branch 에서 안 보인다. -->
+            <button type="button" id="versionBarRebase" class="button button--xs button--secondary version-bar__rebase"
+                    data-i18n-title="sl_version.panel.behindMainTitle" hidden><span class="version-bar__badge version-bar__badge--behind" data-i18n="sl_version.panel.behindMain">behind main</span><span data-i18n="sl_version.bar.rebase">Rebase</span></button>
+            <!-- merge 는 diff 를 보고 한다 — Version 화면의 Branch 목록과 같은 창을 연다. 아이콘도 그 단추와 같은 것이다(JS 가 심는다). -->
+            <button type="button" id="versionBarMerge" class="button button--xs button--primary version-bar__merge"
+                    data-i18n-title="sl_version.bar.diffActions" hidden><span class="version-bar__merge-icon" aria-hidden="true"></span><span data-i18n="sl_version.bar.merge">Merge to main</span></button>
+          </div>
+        </div>
+        <!-- Resources 화면에서 위 줄 대신 선다 — 어느 쪽이 서는지와 첫 문장은 operations/applied-bar.js. -->
+        <div class="version-bar version-bar--top" id="appliedBar" hidden>
+          <div class="version-bar__inner version-bar__inner--note">
+            <strong id="appliedBarLead"></strong>
+            <span class="version-bar__aside" data-i18n="resources.appliedBar.noBranch">No Branch involved</span>
+            <a class="version-bar__link" id="appliedBarHistory" href="/admin/resources-versions" data-i18n="resources.appliedBar.history">View change history ›</a>
+          </div>
+        </div>
+
+        <!-- web_quvi agent/agent.html — node 마다 무엇을 받는지 펼치고 그 자리에서 고친다(Context 묶음). 그리기는 agent/agent.js.
+             Custom Context 탭은 없다 — quring 의 Memory·Skill 화면이 그 탭을 옮겨 갔다. Decision Training 판(#plDecisionPart)과 Decoding Rule
+             판(#plDecodingPart)은 판정 Node 의 Decision Head·SQL_AGENT 의 Decoding Rule 안쪽 탭에만 선다 — 그 판을 읽지 못하는 역할이면
+             agent.js 가 판을 걷는다(web_quvi 의 th:if). -->
+        <div id="agent-content" class="tab-content admin-form app-screen" hidden>
+
+          <div class="admin-form__bar">
+            <div class="tabs" role="tablist" translate="no" data-i18n-aria="agent.tabs.label" id="plTabs">
+              <button type="button" class="tabs__tab tabs__tab--active" role="tab" data-tab="node" aria-selected="true" data-i18n="agent.tab.node">By Node</button>
+              <button type="button" class="tabs__tab" role="tab" data-tab="prompts" tabindex="-1" aria-selected="false" data-i18n="agent.tab.prompts">All Prompts</button>
+              <button type="button" class="tabs__tab" role="tab" data-tab="tools" tabindex="-1" aria-selected="false" data-i18n="agent.tab.tools">All Tools</button>
+              <button type="button" class="tabs__tab" role="tab" data-tab="formats" tabindex="-1" aria-selected="false" data-i18n="agent.tab.formats">All Response Formats</button>
+            </div>
+          </div>
+
+          <!-- Semantic Layer Editor 가 아닌 사람에게만 — agent.js 가 연다(web_quvi 의 th:unless canEditSl). -->
+          <div class="alert alert--info alert--compact pl-notice" id="plEditorOnlyNotice" hidden>
+            <div class="alert__content"><p class="alert__message" data-i18n="common.slEditorOnly"></p></div>
+          </div>
+
+          <div class="empty-state pl-load-failed" id="plLoadFailed" role="alert" hidden></div>
+
+          <div class="admin-form__body pl-body" id="plBody">
+            <!-- 연 Node 는 판 바로 위 탭 줄에 하나씩 서고, 맨 위 찾기 칸과 Node 목록은 틀 왼쪽 위 단추로 같은 틀 안에서 접고 편다. -->
+            <section data-panel="node" class="framed-list" id="plNodeFrame">
+              <button type="button" class="button button--ghost button--sm button--square framed-list__menu" id="plNavToggle"
+                      aria-controls="plNodeList" aria-expanded="true" data-i18n-label="agent.nav.label">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
+              <aside class="framed-list__list" id="plNodeList">
+                <div class="framed-list__search">
+                  <label class="framed-search">
+                    <svg class="framed-search__icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+                    <input type="search" class="framed-search__input" id="plNavFilter" data-i18n-placeholder="agent.nav.filter"
+                           data-i18n-aria="agent.nav.filter" autocomplete="off">
+                  </label>
+                </div>
+                <nav class="framed-nav" id="plNav" data-i18n-aria="agent.nav.label"></nav>
+              </aside>
+              <div class="framed-list__main">
+                <div class="item-tabs" role="tablist" translate="no" id="plNodeTabs" data-i18n-aria="agent.ntabs.label"></div>
+                <div class="framed-list__panel" id="plNodePanel" role="tabpanel">
+                  <div id="plNode"></div>
+                  <div id="plDecisionPart" hidden>
+                    <!-- web_quvi agent/fragments/decision-training.html — 판정 Node 의 근거(Training Set · Training Run). 읽기만 한다. -->
+                    <section id="decision-training-content" class="dt-panel">
+                      <div class="dt-scope">
+                        <strong class="dt-scope__title">Decision Training</strong>
+                        <span class="dt-muted" id="dtScope"></span>
+                        <span data-info-tip="decision_training.scope.help"></span>
+                      </div>
+
+                      <div class="alert alert--warning alert--compact dt-notice" id="dtNoNode" hidden>
+                        <div class="alert__content"><p class="alert__message" id="dtNoNodeText" data-i18n="decision_training.node.none"></p></div>
+                      </div>
+                      <div class="alert alert--warning alert--compact dt-notice" id="dtNodeOff" hidden>
+                        <div class="alert__content"><p class="alert__message" id="dtNodeOffText"></p></div>
+                      </div>
+
+                      <div class="tabs tabs--sm" role="tablist" translate="no" data-i18n-aria="decision_training.tabs.label" id="dtTabs">
+                        <button type="button" class="tabs__tab" role="tab" data-tab="set" id="dtTab-set" aria-controls="dtPanel-set"
+                                aria-selected="false" data-i18n="decision_training.tab.set">Training Set</button>
+                        <button type="button" class="tabs__tab" role="tab" data-tab="run" id="dtTab-run" aria-controls="dtPanel-run"
+                                aria-selected="false" data-i18n="decision_training.tab.run">Training Run</button>
+                      </div>
+
+                      <!-- Training Set — 조건·page 는 주소의 query 에 실린다. -->
+                      <section role="tabpanel" data-section="set" id="dtPanel-set" aria-labelledby="dtTab-set" hidden>
+                        <div class="admin-filters">
+                          <span class="admin-filter-count"><strong id="dtSetTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+                          <span data-info-tip="decision_training.set.help"></span>
+                          <div class="segmented" id="dtStatus" role="radiogroup" data-i18n-aria="decision_training.set.filter.status">
+                            <button type="button" class="segmented__option segmented__option--active" role="radio" aria-checked="true" data-status="" data-i18n="ops.all">All</button>
+                            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-status="USED" data-i18n="decision_training.set.status.USED">Used</button>
+                            <button type="button" class="segmented__option" role="radio" aria-checked="false" data-status="EXCLUDED" data-i18n="decision_training.set.status.EXCLUDED">Excluded</button>
+                          </div>
+                          <select id="dtAnswer" class="admin-filter-input" data-i18n-aria="decision_training.set.filter.answer"></select>
+                          <span class="dt-distribution" id="dtDistribution" role="group" data-i18n-aria="decision_training.set.distribution"></span>
+                          <div class="admin-filter-actions">
+                            <button type="button" id="dtSetRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                          </div>
+                        </div>
+
+                        <div class="admin-table-wrapper">
+                          <div class="admin-table-scroll admin-table-scroll--edges">
+                            <table class="admin-table admin-table--inert-rows">
+                              <thead>
+                                <tr>
+                                  <th data-node-field="column" data-i18n="decision_training.set.col.column">Result column</th>
+                                  <th data-node-field="label" translate="no" data-i18n="decision_training.set.col.label">Column Label</th>
+                                  <th data-node-field="table" data-i18n="decision_training.set.col.table">Table</th>
+                                  <th data-node-field="expression" translate="no" data-i18n="decision_training.set.col.expression">Expression</th>
+                                  <th data-i18n="decision_training.set.col.question">Question</th>
+                                  <th data-i18n="decision_training.set.col.answer">Answer</th>
+                                  <th><span class="info-tip-head"><span data-i18n="decision_training.set.col.reference">Reference</span><span
+                                      data-info-tip="decision_training.set.col.reference.help"></span></span></th>
+                                  <th data-i18n="decision_training.set.col.source">Source</th>
+                                  <th data-i18n="ops.status">Status</th>
+                                  <th data-i18n="ops.updated">Updated</th>
+                                  <th class="admin-table__actions"></th>
+                                </tr>
+                              </thead>
+                              <tbody id="dtSetBody"></tbody>
+                            </table>
+                          </div>
+                          <div id="dtSetEmpty" class="admin-table-empty"></div>
+                        </div>
+
+                        <nav id="dtSetPager" class="admin-pagination" hidden>
+                          <div class="admin-pagination__inner">
+                            <button type="button" id="dtSetPrev" class="button button--sm button--dark" data-i18n="ops.prev">Prev</button>
+                            <span id="dtSetPageLabel" class="admin-filter-count"></span>
+                            <button type="button" id="dtSetNext" class="button button--sm button--dark" data-i18n="ops.next">Next</button>
+                          </div>
+                        </nav>
+                      </section>
+
+                      <!-- Training Run -->
+                      <section role="tabpanel" data-section="run" id="dtPanel-run" aria-labelledby="dtTab-run" hidden>
+                        <div class="admin-filters">
+                          <span class="admin-filter-count"><strong id="dtRunTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+                          <span data-info-tip="decision_training.run.help"></span>
+                          <div class="admin-filter-actions">
+                            <button type="button" id="dtRunRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                          </div>
+                        </div>
+
+                        <div class="admin-table-wrapper">
+                          <div class="admin-table-scroll admin-table-scroll--edges">
+                            <table class="admin-table admin-table--inert-rows">
+                              <thead>
+                                <tr>
+                                  <th>#</th>
+                                  <th data-i18n="ops.status">Status</th>
+                                  <th class="admin-table__num" data-i18n="decision_training.run.col.examples">Training Examples</th>
+                                  <th class="admin-table__num" data-i18n="decision_training.run.col.evaluated">Evaluated</th>
+                                  <th data-i18n="decision_training.run.col.model">LLM</th>
+                                  <th data-i18n="decision_training.run.col.promptHash">Prompt hash</th>
+                                  <th data-i18n="decision_training.run.col.created">Created</th>
+                                  <th data-i18n="decision_training.run.col.by">Created by</th>
+                                  <th class="admin-table__actions"></th>
+                                </tr>
+                              </thead>
+                              <tbody id="dtRunBody"></tbody>
+                            </table>
+                          </div>
+                          <div id="dtRunEmpty" class="admin-table-empty"></div>
+                        </div>
+                      </section>
+                    </section>
+                  </div>
+                  <div id="plDecodingPart" hidden>
+                    <!-- web_quvi agent/fragments/decoding-rules.html — SQL_AGENT 의 값 자리에 거는 규칙과 그 값을 받아 오는 Column Profile 의
+                         수집 상태. Column Profile 의 지금 수집은 원본 DB 를 읽는 일이라 앱에 없다(채팅에서 EditDecodingRules). -->
+                    <section id="decoding-rules-content" class="dr-panel">
+                      <!-- 모델이 규칙을 받지 못할 때만 — 글과 꼴은 agent.js 가 요약을 읽고 단다. -->
+                      <div class="alert alert--warning alert--compact dr-notice" id="drNotApplied" hidden>
+                        <div class="alert__content"><p class="alert__message"></p></div>
+                      </div>
+
+                      <div class="alert alert--info alert--compact dr-notice" id="drMainNotice" hidden>
+                        <div class="alert__content"><p class="alert__message" data-i18n="curation.dr.mainNotice"></p></div>
+                      </div>
+
+                      <div class="admin-filters">
+                        <span data-info-tip="curation.dr.help"></span>
+                        <!-- 한 목록을 상태로 나눈 것이라 탭이 아니라 거르기다. 건수는 JS 가 달고, 오기 전에는 기다림(–)이 그 자리를 잡는다. -->
+                        <div class="segmented" id="drFilter" role="radiogroup" data-i18n-aria="curation.dr.filter.label">
+                          <button type="button" class="segmented__option segmented__option--active" role="radio" aria-checked="true" data-filter=""><span data-i18n="curation.dr.filter.all"></span><span class="segmented__count" data-filter-count="">–</span></button>
+                          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-filter="notSent"><span data-i18n="curation.dr.filter.notSent"></span><span class="segmented__count" data-filter-count="notSent">–</span></button>
+                          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-filter="off"><span data-i18n="curation.dr.filter.off"></span><span class="segmented__count" data-filter-count="off">–</span></button>
+                          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-filter="failed"><span data-i18n="curation.dr.filter.failed"></span><span class="segmented__count" data-filter-count="failed">–</span></button>
+                          <button type="button" class="segmented__option" role="radio" aria-checked="false" data-filter="partial"><span data-i18n="curation.dr.filter.partial"></span><span class="segmented__count" data-filter-count="partial">–</span></button>
+                        </div>
+                        <div class="admin-filter-actions">
+                          <button type="button" id="drRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                          <button type="button" id="drCreate" class="button button--sm button--primary" data-i18n="curation.dr.newRule">New rule</button>
+                        </div>
+                      </div>
+
+                      <div class="admin-table-wrapper">
+                        <div class="admin-table-scroll">
+                          <table class="admin-table admin-table--inert-rows" id="drTable">
+                            <thead>
+                              <tr>
+                                <th data-i18n="curation.dr.col.target">Target Semantic Column</th>
+                                <th data-i18n="curation.dr.col.strength">Strength</th>
+                                <th data-i18n="curation.dr.col.profile">Collected values</th>
+                                <th data-i18n="curation.dr.col.operatorSchedule">Operator · schedule</th>
+                                <th data-i18n="curation.dr.col.enabled">On</th>
+                                <th class="admin-table__actions"></th>
+                              </tr>
+                            </thead>
+                            <tbody id="drBody"></tbody>
+                          </table>
+                        </div>
+                        <div id="drEmpty" class="admin-table-empty"></div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section data-panel="prompts" id="plPrompts" hidden></section>
+            <section data-panel="tools" id="plTools" hidden></section>
+            <section data-panel="formats" id="plFormats" hidden></section>
+          </div>
+        </div>
+
+        <!-- web_quvi semantic-layer.html 의 Semantic Layer·Semantic Context 탭 — 탐색기(왼쪽 navigator · 오른쪽 지금 연 것 하나). 그리기는 explorer/sl-explorer.js. -->
+        <div id="sl-content" class="tab-content sl-page">
+          <div class="sl-page__head tabs-head">
+            <nav class="tabs" role="tablist" id="slTabs" translate="no">
+              <a class="tabs__tab tabs__tab--active" href="?" data-tab="semantic" role="tab">Semantic Layer</a>
+              <a class="tabs__tab" href="?tab=context" data-tab="context" role="tab">Semantic Context</a>
+            </nav>
+          </div>
+
+          <!-- 연 version 이 PR 이 열린 Branch 면 편집 단추가 없다 — 그 까닭을 여기서 말한다(version/version-bar.js 가 켠다). -->
+          <div id="slFrozenNotice" class="alert alert--info alert--compact" hidden>
+            <div class="alert__content"><p class="alert__message" data-i18n="semantic_layer.main.prOpenReadOnly"></p></div>
+          </div>
+
+          <div class="explorer explorer--steps" id="slExplorer">
+            <a class="explorer__back" id="slBack" href="?" data-sl-back></a>
+            <nav class="explorer__nav" id="slNav">
+              <div class="explorer__nav-head">
+                <input type="search" id="slNavSearch" class="explorer__search" autocomplete="off" />
+                <div class="segmented segmented--sm" id="slNavKind" role="group"></div>
+              </div>
+              <div class="explorer__list" id="slNavList"></div>
+            </nav>
+            <main class="explorer__detail" id="slDetail">
+              <div class="explorer__detail-inner" id="slDetailInner"></div>
+            </main>
+          </div>
+        </div>
+
+        <!-- web_quvi eval/eval-runs.html — Eval Runs(`/admin/eval/runs`). 행은 그 run 의 화면으로 가는 링크다.
+             점수는 언제나 어떤 run 의 점수다 — 분모는 그 run 의 대상 전부이고, 판정이 남지 않은 몫은 따로 센다.
+             같은 version·같은 설정 복사본·같은 Eval Case 묶음·같은 model·같은 채점 설정으로 끝난 run 이 둘 이상 보이면 그 Pass 수의 폭을
+             알린다 — 그 폭 안의 차이는 편집의 효과가 아니라 흔들림일 수 있다. 조건(version·누가·정렬·page)은 주소에 산다(eval-address.js).
+             정렬은 서버가 걸고 page 를 자른다. Pass 는 Pass 수 순이다 — 분모가 run 마다 달라 비율 순이 아니다. 그리기는 eval/eval-runs.js. -->
+        <div id="evalRuns-content" class="tab-content admin-list eval-page app-screen" data-eval-page="runs" hidden>
+          <div class="eval__head tabs-head">
+            <nav class="tabs" role="tablist" translate="no">
+              <a role="tab" class="tabs__tab tabs__tab--active" aria-selected="true" href="/admin/eval/runs" data-i18n="eval.tab.runs">Eval Runs</a>
+              <a role="tab" class="tabs__tab" id="evalCasesTab" aria-selected="false" href="/admin/eval/cases"><span data-i18n="eval.tab.cases">Eval Cases</span></a>
+            </nav>
+            <span class="pill pill--neutral" translate="no" data-i18n="trace.zone" data-i18n-title="trace.zone.title">Times in KST</span>
+          </div>
+
+          <div class="admin-filters">
+            <span class="admin-filter-count" id="evalRunsCount"></span>
+            <select id="evalRunsVersion" class="admin-filter-input" data-i18n-aria="eval_run.list.version">
+              <option value="" data-i18n="eval_run.list.allVersions">All versions</option>
+            </select>
+            <select id="evalRunsBy" class="admin-filter-input" data-i18n-aria="eval_run.list.by">
+              <option value="" data-i18n="eval_run.list.anyone">Started by: All</option>
+            </select>
+            <div class="admin-filter-actions">
+              <button type="button" id="evalRunsRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="eval.runs.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+            </div>
+          </div>
+
+          <div id="evalRunsNoise" class="alert alert--info alert--compact eval__notice" hidden>
+            <div class="alert__content"><p class="alert__message" id="evalRunsNoiseText"></p></div>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <div class="admin-table-scroll">
+              <table class="admin-table eval__runs-table">
+                <thead>
+                  <tr>
+                    <th class="admin-table__pick"><span class="hidden" data-i18n="eval_run.list.pick">Pick</span></th>
+                    <th class="eval__runs-run" data-sort="run" data-sort-default="desc" data-i18n="eval_run.list.col.run">Run</th>
+                    <th class="eval__runs-pass" data-sort="pass" data-sort-default="desc" data-i18n-tooltip="eval_run.list.col.pass.tooltip" data-i18n="eval_run.list.col.pass">Pass / all</th>
+                    <th class="eval__runs-delta" data-i18n-tooltip="eval_run.list.col.delta.tooltip" data-i18n="eval_run.list.col.delta">vs previous run</th>
+                    <!-- 정렬 손잡이를 미리 두고 i 는 그 옆 형제로 둔다 — table-sort.js 가 머리 안을 통째로 손잡이에 옮기면 button 안에 button 이 선다. -->
+                    <th class="eval__col-tip" data-sort="time" data-sort-default="desc"><button type="button" class="admin-table__sort" data-i18n="eval_run.list.col.startedTotal">Started · Total time</button><span data-info-tip="eval_run.list.durationTooltip"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="evalRunsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="evalRunsEmpty" class="admin-table-empty" hidden><p id="evalRunsEmptyText"></p></div>
+
+          <div class="admin-pagination" id="evalRunsPager" hidden>
+            <div class="admin-pagination__inner">
+              <button type="button" class="button button--secondary button--sm" id="evalRunsPrev" data-i18n-aria="eval_run.list.prev">‹</button>
+              <span id="evalRunsPage"></span>
+              <button type="button" class="button button--secondary button--sm" id="evalRunsNext" data-i18n-aria="eval_run.list.next">›</button>
+            </div>
+          </div>
+
+          <!-- 고른 것에 거는 조작(둘을 견주기) — 고른 것이 없으면 줄 자체가 없다. 화면 바닥에 서야 골라도 표가 밀리지 않는다 — 표 위에 끼우면
+               이어 누른 자리가 다른 행이 된다. 고른 run 지우기는 없다 — 채팅에서 에이전트가 한다. -->
+          <div class="admin-bulkbar admin-bulkbar--bottom" id="evalRunsBulkbar" hidden>
+            <span class="admin-bulkbar__count" id="evalRunsPicked"></span>
+            <div class="admin-bulkbar__actions">
+              <a class="button button--primary button--sm" id="evalRunsCompare" hidden></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- web_quvi eval/eval-run.html — Run 하나(`/admin/eval/runs/{runId}`) — "고치고 돌렸더니 무엇이 나아지고 무엇이 깨졌나".
+             머리는 그 run 이 스스로 남긴 실행 조건(model·채점 상한·실행 방식)이다 — 조건이 다른 두 run 을 모르고 견주지 않게.
+             행은 견주는 base 와 case_key 로 짝지은 것이고(서버가 짝짓는다), 기본 base 는 이 run 직전의 run(같은 version, 없으면
+             갈라져 나온 version)이다. base·거르기·검색어는 주소에 산다. 실행 중인 run 은 진행을 보인다. 다시 실행·중지·삭제와 행 고르기는
+             없다 — 채팅에서 에이전트가 한다. 내려받기·[콘솔 대화 화면에서 열기] 는 없다(앱 밖 화면, sandbox 는 내려받기를 막는다). 그리기는
+             eval/eval-run-page.js. -->
+        <div id="evalRun-content" class="tab-content admin-list eval-page app-screen" data-eval-page="run" hidden>
+          <div class="eval__head tabs-head">
+            <nav class="tabs" role="tablist" translate="no">
+              <a role="tab" class="tabs__tab tabs__tab--active" aria-selected="true" href="/admin/eval/runs" data-i18n="eval.tab.runs">Eval Runs</a>
+              <a role="tab" class="tabs__tab" aria-selected="false" href="/admin/eval/cases"><span data-i18n="eval.tab.cases">Eval Cases</span></a>
+            </nav>
+            <span class="pill pill--neutral" translate="no" data-i18n="trace.zone" data-i18n-title="trace.zone.title">Times in KST</span>
+          </div>
+
+          <div class="admin-page-header eval__run-head" translate="no">
+            <div class="admin-page-header__left">
+              <a class="button button--ghost button--sm" href="/admin/eval/runs" data-i18n="eval.detail.back">← Eval Runs</a>
+              <h2 class="eval__run-title" id="evalRunTitle"></h2>
+              <span id="evalRunStatus"></span>
+              <span class="eval__muted eval__run-meta" id="evalRunMeta"></span>
+            </div>
+            <div class="admin-page-header__right">
+              <!-- 행이 와서 지금 version 에 있는 Eval Case 가 확인될 때까지 꺼 둔다. 「다시 실행」·중지·삭제는 없다 — 채팅에서 에이전트가 한다. -->
+              <a class="button button--secondary button--sm" id="evalRunShowCases" aria-disabled="true" href="/admin/eval/cases"
+                 data-i18n-tooltip="eval.detail.loadToCases.title" data-i18n="eval.detail.loadToCases">Show in Eval Cases</a>
+            </div>
+          </div>
+
+          <!-- 위 두 단추(다시 실행·Eval Case 목록에 표시)가 지금 Version 의 Eval Case 가 없어 꺼졌을 때 그 까닭 — 꺼진 단추는 스스로 말하지 못한다. -->
+          <div id="evalRunNotOnVersion" class="alert alert--info alert--compact eval__notice" hidden>
+            <div class="alert__content"><p class="alert__message"></p></div>
+          </div>
+
+          <!-- 한 줄 띠 — 점수·막대·판정별 수, 그 아래 시작 시각·실행한 사람과 실행 조건. 표가 1366 화면에서도 위쪽에서 시작하게 높이를 아낀다. -->
+          <div class="eval__run-summary" id="evalRunSummary">
+            <div class="eval__score-line">
+              <div class="eval__score-big" id="evalRunScore">–</div>
+              <div class="eval__score-label" data-i18n="eval_run.page.scoreLabel">Pass out of all cases in the run</div>
+              <div class="eval__score-bar" id="evalRunBar" aria-hidden="true"></div>
+              <div class="eval__score-legend" id="evalRunLegend"></div>
+            </div>
+            <dl class="eval__cond" id="evalRunCond"></dl>
+          </div>
+
+          <!-- 실행 중이면 진행을 보이고 끝나면 다시 읽는다. -->
+          <div id="evalRunLive" class="alert alert--info alert--compact eval__notice" hidden>
+            <div class="alert__content"><p class="alert__message" id="evalRunLiveText"></p></div>
+          </div>
+
+          <!-- 단계 판정 — 단계마다 이 version 의 가장 최근 run 이 그 단계까지의 Pass 단계 Eval Case 를 모두 통과했는가. Pass 단계를 정한
+               Eval Case 가 없고 단계로 돈 run 도 없으면 서지 않는다. -->
+          <section class="card eval__card" id="evalPresetVerdict" hidden>
+            <div class="card__header card__header--bar">
+              <div class="info-tip-head">
+                <h3 class="card__title" data-i18n="eval_run.preset.title">Results by Effort Preset</h3>
+                <span data-info-tip="eval_run.preset.hint"></span>
+              </div>
+            </div>
+            <div class="admin-table-wrapper">
+              <div class="admin-table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="eval_run.preset.col.preset">Level</th>
+                      <th>Eval Run</th>
+                      <th class="eval__num" data-i18n="common.effortPreset.none">No thinking</th>
+                      <th class="eval__num" data-i18n="common.effortPreset.low">Low</th>
+                      <th class="eval__num" data-i18n="common.effortPreset.medium">Medium</th>
+                      <th class="eval__num" data-i18n="common.effortPreset.high">High</th>
+                      <th class="eval__num" data-i18n="eval_run.preset.col.avgTime">Avg time</th>
+                      <th data-i18n="eval_run.preset.col.verdict">Verdict</th>
+                      <th class="admin-table__actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="evalPresetVerdictBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <div class="admin-filters">
+            <label class="admin-filter-label" for="evalRunBase" data-i18n="eval_run.page.comparedWith">Compared with</label>
+            <select id="evalRunBase" class="admin-filter-input eval__base-select"></select>
+            <!-- 두 run 사이에 바뀐 설정 — 기록이 없는 run 이 끼면 눌리지 않고 이유를 말한다. -->
+            <button type="button" class="button button--dark button--sm" id="evalRunSettingsDiff" hidden></button>
+            <div class="segmented segmented--sm" id="evalRunShows" role="group" data-i18n-aria="eval_run.page.shows"></div>
+            <input type="search" id="evalRunQ" class="admin-filter-input eval__run-search" autocomplete="off"
+                   data-i18n-placeholder="eval_run.page.search" data-i18n-aria="eval_run.page.search">
+            <!-- 표가 빼놓은 Held-out Eval Case 의 수 — 뺀 것이 있을 때만 선다. 줄 끝이라 서도 앞의 칸을 밀지 않는다. -->
+            <span class="admin-filter-count" id="evalRunHeldOutNote" hidden><span class="info-tip-head"><span id="evalRunHeldOutText"></span><span data-info-tip="eval_run.page.heldOut.hint"></span></span></span>
+          </div>
+
+          <div id="evalRunFlipsNote" class="alert alert--info alert--compact eval__notice" hidden>
+            <div class="alert__content"><p class="alert__message" id="evalRunFlipsText"></p></div>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <div class="admin-table-scroll">
+              <table class="admin-table eval__run-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-i18n="eval.detail.col.question">Question</th>
+                    <th id="evalRunVerdictHead" data-i18n="eval_run.page.col.verdict">Verdict</th>
+                    <th data-i18n="eval_run.page.col.why">Why</th>
+                    <th>Trajectory</th>
+                    <!-- 한 행에는 '답' 시간 하나만 서고 그 안의 부분(SQL 실행·Tool 호출)은 이름을 단 채 둘째 줄에 둔다 — 따로 세우면 대개 0 이거나
+                         빈 칸이 노트북 폭에서 표를 판 밖으로 민다. -->
+                    <th class="admin-table__num" data-i18n="eval_run.page.col.answerTime">Answer time</th>
+                    <th><span class="hidden">Trace</span></th>
+                  </tr>
+                </thead>
+                <tbody id="evalRunBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="evalRunEmpty" class="admin-table-empty" hidden><p id="evalRunEmptyText"></p></div>
+        </div>
+
+        <!-- web_quvi eval/eval.html — Eval Cases(`/admin/eval/cases`). 아무것도 안 열었으면 전폭의 목록이고, 번호를 열면 그 Eval Case
+             의 페이지다(`/admin/eval/cases/{번호}`). 검색·분류·거르기는 목록 위의 거르기 한 줄에 산다. 거르기·분류 축·연 것은 주소에 산다
+             (eval/eval-address.js). 목록 조각과 Eval Case 페이지 몸통은 web_quvi 서버가 그리던 markup 을 화면 JS 가 그린다
+             (eval-cases.js · eval-case-page.js). 보는 자리만 있다 — 실행·Eval Case 추가·편집·삭제·채점 설정 초기화·일괄
+             업로드·내보내기, Eval Profile·전역 설정 쓰기는 채팅에서 에이전트가 operator tool 로 한다(#10790·#10859). 그래서 Eval Case 를
+             고르는 칸도 없다. [콘솔 대화 화면에서 열기]·질문 복사는 없다 — 콘솔 대화 화면은 앱 밖이고 앱 frame 은 클립보드에 쓰지 못한다. -->
+        <div id="eval-content" class="tab-content eval-page app-screen" data-eval-page="cases" hidden>
+          <div class="eval__head tabs-head">
+            <nav class="tabs" role="tablist" translate="no">
+              <a role="tab" class="tabs__tab" aria-selected="false" href="/admin/eval/runs" data-i18n="eval.tab.runs">Eval Runs</a>
+              <a role="tab" class="tabs__tab tabs__tab--active" id="evalCasesTab" aria-selected="true" href="/admin/eval/cases">
+                <span data-i18n="eval.tab.cases">Eval Cases</span>
+                <!-- 판정 칩 건수가 오기 전에는 '–' 다 — 칩과 같은 말을 한다. 건수가 오면 eval-case-nav.js 가 쓴다. -->
+                <span class="tabs__count" id="evalCasesCount">–</span>
+              </a>
+            </nav>
+            <span class="pill pill--neutral" translate="no" data-i18n="trace.zone" data-i18n-title="trace.zone.title">Times in KST</span>
+            <div class="eval__head-actions">
+              <div class="menu">
+                <button type="button" id="evalMoreMenu" class="button button--dark button--sm menu__trigger menu__trigger--icon button--square"
+                        aria-haspopup="true" aria-expanded="false" data-tooltip-pos="bottom" data-i18n-label="eval.more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+                <div class="menu__list" role="menu" hidden>
+                  <!-- 채점 기본값(전역) — 자기 값을 정하지 않은 Eval Case 가 따르는 값. 보기만 한다(eval-defaults.js). -->
+                  <button type="button" id="evalDefaultsBtn" class="menu__item" role="menuitem" data-i18n-tooltip="eval.defaults.tooltip" data-i18n="eval.defaults.button">Global settings</button>
+                  <!-- Eval Profile — 목록을 보기만 한다(eval-profiles.js). -->
+                  <button type="button" id="evalProfilesBtn" class="menu__item" role="menuitem" data-i18n-tooltip="eval_main.profile.tooltip" data-i18n="eval_main.profile.title">Eval Profiles</button>
+                  <!-- 여기부터는 목록 전체에 하는 일이라 목록에서만 선다. -->
+                  <div class="menu__divider" role="separator" data-list-only></div>
+                  <!-- 화면에 그린 결과만 지운다 — 저장된 run 은 그대로다. -->
+                  <button type="button" id="evalClearResultsBtn" class="menu__item" role="menuitem" data-list-only data-i18n="eval.clearResults">Clear results on screen</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- run 의 Version 에서 연 Eval Case — 지금 Version 이 아니고 그 run 의 결과가 있는 Version 임을 적는다(eval-ui-helpers.js). -->
+          <div id="evalReadOnlyNotice" class="alert alert--info alert--compact eval__notice" hidden>
+            <div class="alert__content"><p class="alert__message"></p></div>
+          </div>
+          <!-- 과거 run 하나를 고정해 보는 중(주소의 run=) — 최신 결과로 덮지 않는다. 표시만 한다: 걷는 자리는 거르기 줄(칩의 ×·거르기 초기화)이다. -->
+          <div class="alert alert--info alert--compact eval__notice" id="evalPinnedNotice" hidden>
+            <div class="alert__content">
+              <p class="alert__message"><span id="evalPinnedText"></span>
+                <a href="#" id="evalPinnedRunLink"></a></p>
+            </div>
+          </div>
+
+          <div class="explorer explorer--single" id="evalExplorer">
+            <main class="explorer__detail" id="evalDetail">
+              <!-- 목록 — 거르기 줄은 판의 위에 붙어 서고, 목록과 함께 이 판이 스크롤한다. -->
+              <div class="explorer__detail-inner" id="evalListView">
+                <div class="eval__list-head" hidden>
+                  <div class="admin-filters">
+                    <label class="admin-filter-search">
+                      <svg class="admin-filter-search__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                      <input type="search" id="evalFilterQ" class="admin-filter-input" autocomplete="off"
+                             data-i18n-placeholder="eval_explorer.nav.search" data-i18n-aria="eval_explorer.nav.search">
+                    </label>
+                    <!-- 검색 대상 — 질문만(기본) · SQL 만 · 둘 다. 번호는 검색어 안에 `#12-30` 으로 적는다. -->
+                    <select id="evalFilterSearchIn" class="admin-filter-input" data-i18n-aria="eval.filter.searchIn">
+                      <option value="question" data-i18n="eval.filter.question">Question</option>
+                      <option value="sql">SQL</option>
+                      <option value="both" data-i18n="eval.filter.both">Both</option>
+                    </select>
+                    <!-- 분류 — 묶는 기준을 고르고 묶음을 하나 이상 고르면 목록이 그 묶음들의 합집합으로 좁아진다. -->
+                    <div class="menu">
+                      <button type="button" id="evalGroupBtn" class="button button--dark button--sm menu__trigger"
+                              aria-haspopup="true" aria-expanded="false">
+                        <span id="evalGroupLabel"></span>
+                      </button>
+                      <div class="menu__list menu__list--start eval__group-panel" role="group" hidden data-i18n-aria="eval_explorer.nav.axis">
+                        <div class="segmented segmented--sm eval__axes" id="evalNavAxis" role="group" data-i18n-aria="eval_explorer.nav.axis">
+                          <a class="segmented__option" data-axis="tables" href="?" data-i18n="eval_explorer.axis.models" data-i18n-tooltip="eval_explorer.axis.models.tooltip">Semantic Tables</a>
+                          <a class="segmented__option" data-axis="duplicates" href="?by=duplicates" data-i18n="eval_explorer.axis.duplicates" data-i18n-tooltip="eval_explorer.axis.duplicates.tooltip">Near-duplicates</a>
+                          <a class="segmented__option" data-axis="coverage" href="?by=coverage" data-i18n="eval_explorer.axis.coverage" data-i18n-tooltip="eval_explorer.axis.coverage.tooltip">Feature</a>
+                          <a class="segmented__option" data-axis="turns" href="?by=turns" data-i18n="eval_explorer.axis.turns" data-i18n-tooltip="eval_explorer.axis.turns.tooltip">Turns</a>
+                          <a class="segmented__option" data-axis="levels" href="?by=levels" data-i18n="eval_explorer.axis.levels" data-i18n-tooltip="eval_explorer.axis.levels.tooltip">Pass level</a>
+                        </div>
+                        <div class="eval__group-list" id="evalNavList"></div>
+                      </div>
+                    </div>
+                    <!-- 판정 다섯 + 미실행 — 실행 결과로 거르므로 화면이 건다. 건수는 지금 분류·거르기에 드는 Eval Case 의 것이다. -->
+                    <div class="segmented segmented--wrap" id="evalFilterStatusGroup" role="group" data-i18n-aria="eval.filter.status" translate="no">
+                      <button type="button" class="segmented__option" data-status="all"><span data-i18n="eval.filter.all">All</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="success"><span data-i18n="eval.verdict.pass">Pass</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="grain" data-i18n-tooltip="eval.filter.grain.tooltip"><span data-i18n="eval.verdict.grain">Grain</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="range" data-i18n-tooltip="eval.filter.range.tooltip"><span data-i18n="eval.verdict.range">Range</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="undecidable" data-i18n-tooltip="eval.filter.undecidable.tooltip"><span data-i18n="eval.verdict.undecidable">Undecidable</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="fail"><span data-i18n="eval.verdict.fail">Fail</span><span class="segmented__count"></span></button>
+                      <button type="button" class="segmented__option" data-status="notRun"><span data-i18n="eval.filter.notRun">Not Run</span><span class="segmented__count"></span></button>
+                    </div>
+                    <label class="toggle toggle--mini" id="evalNavChangedWrap" data-i18n-tooltip="eval_explorer.nav.changed.tooltip">
+                      <span class="toggle__switch">
+                        <input type="checkbox" id="evalNavChanged" class="toggle__input">
+                        <span class="toggle__track"></span>
+                        <span class="toggle__thumb"></span>
+                      </span>
+                      <span class="toggle__label" data-i18n="eval_explorer.nav.changed">Only sets this branch changed</span>
+                    </label>
+                    <!-- 지금 걸린 그 밖의 거르기 — 고른 run·Element·분류 묶음·바뀐 묶음. 하나씩 걷는다. -->
+                    <span class="eval__chips" id="evalFilterChips"></span>
+                    <div class="eval__nav-status" id="evalNavStatus" aria-live="polite"></div>
+                    <!-- 목록이 빼놓은 Held-out Eval Case 의 수 — 뺀 것이 있을 때만 선다. -->
+                    <span class="admin-filter-count" id="evalHeldOutNote" hidden><span class="info-tip-head"><span id="evalHeldOutText"></span><span data-info-tip="eval.heldOut.hint"></span></span></span>
+                    <div class="admin-filters__end">
+                      <button type="button" id="evalFilterResetBtn" class="button button--dark button--sm" hidden data-i18n="eval.filter.reset">Reset</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 거르기 없이 Eval Case 가 하나도 없으면 거르기 줄·표·페이지 바를 걷고 이 카드가 선다. 만들기·올리기 단추는 없다 — 채팅에서
+                     에이전트가 한다. -->
+                <section id="evalEmptyGuide" class="card start-guide" aria-labelledby="evalEmptyGuideTitle" hidden>
+                  <h3 class="start-guide__title" id="evalEmptyGuideTitle" data-i18n="eval.guide.title">No Eval Cases yet</h3>
+                  <p class="start-guide__sub" data-i18n="eval.guide.sub"></p>
+                  <ol class="start-guide__steps">
+                    <li class="start-guide__step">
+                      <b class="start-guide__head"><span class="start-guide__no">1</span><span data-i18n="eval.guide.one">Create one</span></b>
+                      <span class="start-guide__desc" data-i18n="eval.guide.one.desc"></span>
+                    </li>
+                    <li class="start-guide__step">
+                      <b class="start-guide__head"><span class="start-guide__no">2</span><span data-i18n="eval.guide.bulk">Upload many at once</span></b>
+                      <span class="start-guide__desc" data-i18n="eval.guide.bulk.desc"></span>
+                    </li>
+                    <li class="start-guide__step start-guide__step--later">
+                      <b class="start-guide__head"><span class="start-guide__no">3</span><span data-i18n="eval.guide.run">Run them</span></b>
+                      <span class="start-guide__desc" data-i18n="eval.guide.run.desc"></span>
+                    </li>
+                  </ol>
+                  <p class="start-guide__note" data-i18n="eval.guide.note"></p>
+                </section>
+
+                <!-- 목록을 받는 동안 — 안내 카드인지 거르기가 걸린 빈 목록인지는 목록을 받아야 안다. 그때까지 이 줄 하나만 선다. -->
+                <div id="evalListPending" class="data-grid__empty" hidden><div class="loading-status" role="status"><span class="spinner spinner--sm" aria-hidden="true"></span><span data-loading-text data-i18n="common.loading">Loading…</span></div></div>
+
+                <!-- 목록 — 조각은 eval-cases.js 가 그린다(web_quvi fragments/eval-list.html). -->
+                <div id="evalListContainer" class="data-grid" hidden></div>
+                <!-- 페이지 바 — 주소의 page(1 부터)로 JS 가 링크를 그린다. -->
+                <nav class="admin-pagination" id="evalPagination" data-i18n-aria="eval.pagination" hidden>
+                  <div class="admin-pagination__inner"></div>
+                </nav>
+              </div>
+
+              <!-- 연 Eval Case 하나 — 몸통은 eval-case-page.js 가 그린다(web_quvi fragments/eval-case.html). -->
+              <div class="explorer__detail-inner" id="evalCaseView" hidden></div>
+            </main>
+          </div>
+        </div>
+
+        <!-- web_quvi version/versions.html — Semantic Layer 의 main 이력·Pull Request·Branch. 세 목록은 탭이고 고른 탭 하나가 화면을 다 쓴다.
+             탭·검색·보기·page·열어 둔 항목은 주소에 산다. 그리기는 version/version-panel.js. 머리의 「Branch 로 가져오기」는 없다(가져오기·
+             내보내기 PR). -->
+        <div id="versions-content" class="tab-content admin-list app-screen" hidden>
+          <div class="versions__head tabs-head">
+            <nav class="tabs" role="tablist" id="versionsTabs" translate="no">
+              <a class="tabs__tab" href="?tab=history" data-tab="history" role="tab">
+                <span data-i18n="sl_version.mainHistory">Main History</span>
+                <span class="tabs__count" data-tab-count="history"></span>
+              </a>
+              <a class="tabs__tab" href="?tab=pulls" data-tab="pulls" role="tab">
+                <span data-i18n="sl_version.pullRequests">Pull Requests</span>
+                <span class="tabs__count" data-tab-count="pulls"></span>
+                <span class="status-badge status-badge--warning" id="vpPullsAttention" hidden></span>
+              </a>
+              <a class="tabs__tab" href="?tab=branches" data-tab="branches" role="tab">
+                <span data-i18n="sl_version.branches">Branches</span>
+                <span class="tabs__count" data-tab-count="branches"></span>
+              </a>
+            </nav>
+            <span class="pill pill--neutral" translate="no" data-i18n="trace.zone" data-i18n-title="trace.zone.title">Times in KST</span>
+            <div class="versions__head-actions">
+              <!-- 규칙 상태 — 보기만 한다(version-panel.js showAutoCloseState). -->
+              <span id="vpAutoCloseInfo" class="versions__rule-info" hidden></span>
+              <!-- Branch 를 세운다 — Editor 에게만 선다(version/versions.js). -->
+              <button type="button" id="vpNewBranchBtn" class="button button--sm button--primary" data-i18n="sl_version.newBranch">+ New Branch</button>
+            </div>
+          </div>
+
+          <div class="admin-filters">
+            <div class="segmented" id="vpView"></div>
+            <input type="text" id="vpSearch" class="admin-filter-input admin-filter-input--wide" data-i18n-placeholder="sl_version.searchPlaceholder" placeholder="Search">
+            <div class="admin-filter-actions">
+              <button type="button" id="vpSearchBtn" class="button button--primary button--sm" data-i18n="sl_version.search">Search</button>
+              <button type="button" id="vpResetBtn" class="button button--dark button--sm" data-i18n="sl_version.reset">Reset</button>
+            </div>
+            <!-- 전체 건수는 탭 줄이 말한다 — 여기는 검색·보기로 좁혔을 때만 선다. 줄 끝이라 서도 앞의 칸을 밀지 않는다. -->
+            <span class="admin-filter-count" id="vpCountWrap" hidden><span data-i18n="sl_version.matched">Matched</span> <strong id="vpCount"></strong></span>
+          </div>
+
+          <!-- 읽기가 시작되기 전에는 건수 자리를 비우고 표 자리에 기다림을 둔다 — 0 이나 빈 표는 "이력이 없다" 로 읽힌다. -->
+          <div class="admin-table-wrapper" id="vpTableWrap" hidden>
+            <div class="admin-table-scroll">
+              <table class="admin-table">
+                <thead id="vpHead"></thead>
+                <tbody id="vpRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="admin-table-empty" id="vpEmpty"><p id="vpEmptyText" data-i18n="common.loading">Loading…</p></div>
+
+          <div class="admin-pagination">
+            <div class="admin-pagination__inner">
+              <button type="button" class="button button--dark button--sm" id="vpPrev">‹</button>
+              <span id="vpPageInfo"></span>
+              <button type="button" class="button button--dark button--sm" id="vpNext">›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- web_quvi suggestions/suggestions.html — 답하던 agent·Prospector 가 남긴 Suggestion 의 큐. 그리기는 operations/suggestions.js.
+             조건의 정본은 앱 안 주소다 — 종류는 한 큐를 나눈 것이라 탭이 아니라 필터이고, 종류×동작 표와 상태·출처·보기 방식은 [조건] 을
+             눌러야 목록 위에 겹쳐 펼쳐진다. -->
+        <div id="suggestions-content" class="tab-content admin-list app-screen" hidden>
+          <div class="admin-filters sgx-bar">
+            <button type="button" id="sgFilterToggle" class="button button--sm button--dark sgx-bar__toggle"
+                    aria-expanded="false" aria-controls="sgFilters" data-i18n="suggestions.filters.toggle">Filters</button>
+            <div id="sgActive" class="sgx__active"></div>
+            <span class="admin-filter-count" id="sgCount"><strong id="sgTotal">—</strong> <span data-i18n="suggestions.total">total</span></span>
+            <select id="sgSort" class="admin-filter-input" data-i18n-aria="suggestions.sort.label">
+              <option value="SAME_TARGET" data-i18n="suggestions.sort.SAME_TARGET">Most suggestions on the same target</option>
+              <option value="RECENT" data-i18n="suggestions.sort.RECENT">Newest</option>
+            </select>
+            <input id="sgSearch" type="search" class="admin-filter-input sgx-bar__search" data-i18n-aria="suggestions.search.label"
+                   data-i18n-placeholder="suggestions.search.placeholder">
+            <div class="sgx" id="sgFilters" hidden>
+              <div class="sgx__left">
+                <div class="sgx__title"><span data-i18n="suggestions.grid.title">Browse by kind and action</span>
+                  <small data-i18n="suggestions.grid.hint">click a cell, a row or a column</small></div>
+                <div id="sgGrid" class="sgx__grid"></div>
+              </div>
+              <div class="sgx__right">
+                <div><div class="sgx__label" data-i18n="suggestions.status.label">Status</div><div id="sgStatus" class="sgx__segs"></div></div>
+                <div><div class="sgx__label" data-i18n="suggestions.source.label">Source</div><div id="sgSource" class="sgx__segs"></div></div>
+                <div><div class="sgx__label" data-i18n="suggestions.view.label">View</div><div id="sgView" class="sgx__segs"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 한 번에 반영한 뒤 못 쓴 건이 남은 이유. 못 쓴 건은 미판정으로 남는다. -->
+          <div id="sgResult" class="sugg__result" hidden></div>
+
+          <!-- 고른 Eval Case 를 한 번에 반영하거나 버린다. 한 건씩 하는 것과 같은 길이라 Gold SQL 이 안 도는 건은 남고, 버리는 사유는 건마다 붙는다. -->
+          <div class="admin-bulkbar" id="sgBulk" hidden>
+            <span class="admin-bulkbar__count" id="sgPicked"></span>
+            <div class="admin-bulkbar__actions">
+              <button id="sgBulkApplyBtn" type="button" class="button button--primary button--sm"></button>
+              <button id="sgBulkDismissBtn" type="button" class="button button--danger button--sm"></button>
+            </div>
+          </div>
+
+          <div id="sgList" class="sugg__list-container"></div>
+
+          <div id="sgPagination" class="admin-pagination"></div>
+
+          <!-- Suggestion 보기. 고칠 게 없으면 여기서 반영하거나 버린다 — 반영·버림은 ReviewSuggestion 으로 가고 사람에게 다시 묻는다.
+               [대화하기] 는 콘솔 대화 화면이 앱에 없어 서지 않는다(단추는 숨겨 둔다). -->
+          <div id="sgModal" class="modal modal--hidden modal--scroll">
+            <div class="modal__container modal__container--lg">
+              <div class="modal__header modal__header--bar">
+                <h3 class="modal__title" data-i18n="suggestions.modal.title">Suggestion</h3>
+                <button type="button" class="modal__close" id="sgCloseX" data-i18n-aria="suggestions.action.close">&times;</button>
+              </div>
+              <div class="modal__body">
+                <div id="sgBody" class="form"></div>
+              </div>
+              <div class="modal__footer">
+                <div class="modal__footer-left">
+                  <button id="sgCloseBtn" type="button" class="button button--dark button--sm" data-i18n="suggestions.action.close">Close</button>
+                  <button id="sgDismissBtn" type="button" class="button button--danger button--sm" data-i18n="suggestions.action.dismiss">Dismiss…</button>
+                </div>
+                <div class="modal__footer-right">
+                  <a id="sgQuviBotBtn" class="button button--secondary button--sm" hidden data-i18n="suggestions.action.quvibot">Talk it over</a>
+                  <button id="sgApplyBtn" type="button" class="button button--primary button--sm"></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- web_quvi semantic-layer/analysis-evidence.html — Semantic Table 머리의 Analysis Evidence 에서 들어온다(레일 항목은 없다 —
+             Semantic Layer 가 켜진다). 앱 밖 화면으로 가는 Audit Log·Trace 단추와 Universe 고르기는 없다. 그리기는
+             operations/analysis-evidence.js. -->
+        <div id="analysis-evidence-content" class="tab-content admin-list app-screen" hidden>
+
+          <div class="admin-page-header" translate="no">
+            <div class="admin-page-header__left">
+              <a id="aeBack" class="button button--ghost button--sm" href="/admin/semantic-layer" data-i18n="analysis_evidence.back">Back</a>
+              <span id="aeKindPill" class="pill pill--blue" data-i18n="analysis_evidence.kind.model">Semantic Table</span>
+              <strong id="aeTitle"></strong>
+              <code id="aeTitleExpr" class="code-preview code-preview--inline" hidden></code>
+            </div>
+          </div>
+
+          <!-- 조건은 주소에도 실린다 — 걸러 본 화면을 그대로 링크로 건넬 수 있어야 한다. -->
+          <div class="admin-filters">
+            <!-- 기록 목록의 한 줄은 답변 SQL 하나지만 총 건수·쪽 나눔은 답변 단위다 — 줄 수로 읽히지 않게 단위를 적는다. -->
+            <span class="admin-filter-count"><strong id="aeTotal">0</strong> <span data-i18n="analysis_evidence.count.answers"></span></span>
+            <div class="admin-filter-group">
+              <label class="admin-filter-label" for="aeFrom" data-i18n="analysis_evidence.filter.from">From</label>
+              <input type="date" id="aeFrom" class="admin-filter-input">
+            </div>
+            <div class="admin-filter-group">
+              <label class="admin-filter-label" for="aeTo" data-i18n="analysis_evidence.filter.to">To</label>
+              <input type="date" id="aeTo" class="admin-filter-input">
+            </div>
+            <input type="text" id="aeUser" class="admin-filter-input" data-i18n-placeholder="analysis_evidence.filter.user">
+            <select id="aeChannel" class="admin-filter-input">
+              <option value="" data-i18n="analysis_evidence.filter.allChannels">All channels</option>
+              <option value="QUESTIONS" data-i18n="analysis_evidence.channel.questions">User questions (Chat·API·MCP)</option>
+              <option value="CHAT">Chat</option>
+              <option value="NL2SQL">API</option>
+              <option value="MCP">MCP</option>
+              <option value="QUVI_BOT">Agent</option>
+              <option value="TRIGGER">Trigger</option>
+              <option value="BOT_TRIGGER">Agent Trigger</option>
+              <option value="EVAL">Eval</option>
+              <option value="BOT_TEST" data-i18n="analysis_evidence.channel.botTest">Agent test</option>
+            </select>
+            <select id="aeStage" class="admin-filter-input" hidden>
+              <option value="" data-i18n="analysis_evidence.filter.allStages">Reached: all</option>
+              <option value="used" data-i18n="analysis_evidence.stage.used">Used</option>
+              <option value="candidate" data-i18n="analysis_evidence.filter.candidateOnly">Candidates only</option>
+            </select>
+            <div class="admin-filter-actions">
+              <button type="button" id="aeRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 집계 자리의 요약 칩 — 단계마다 하나. 분류 칩이라 색은 단계를 가를 뿐 성패가 아니다. -->
+          <div id="aeCounts" class="admin-filters" hidden>
+            <span class="admin-filter-label" id="aeCountsLabel"></span>
+          </div>
+          <div id="aeTruncated" class="alert alert--info alert--compact" hidden></div>
+
+          <div class="admin-table-wrapper">
+            <div class="admin-table-scroll">
+              <table id="aeSummaryTable" class="admin-table admin-table--inert-rows">
+                <thead>
+                  <tr>
+                    <th data-i18n="analysis_evidence.col.kind">Type</th>
+                    <th data-i18n="analysis_evidence.col.name">Name · expr</th>
+                    <th data-i18n="analysis_evidence.stage.candidates">Candidates</th>
+                    <th data-i18n="analysis_evidence.stage.lookedUp">Looked up</th>
+                    <th data-i18n="analysis_evidence.stage.selected">Selected</th>
+                    <th data-i18n="analysis_evidence.stage.used">Used</th>
+                    <th data-i18n="analysis_evidence.col.users">Users</th>
+                    <th data-i18n="analysis_evidence.col.lastUsed">Last Used</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="aeSummaryBody"></tbody>
+              </table>
+              <table id="aeRecordsTable" class="admin-table admin-table--inert-rows" hidden>
+                <thead>
+                  <tr>
+                    <th data-sort="time" data-sort-default="desc" data-i18n="analysis_evidence.col.time">Time</th>
+                    <th data-sort="user" data-i18n="analysis_evidence.col.user">User</th>
+                    <th data-i18n="analysis_evidence.col.channel">Channel</th>
+                    <th data-i18n="analysis_evidence.col.question">Question</th>
+                    <th data-i18n="analysis_evidence.col.stage">Reached</th>
+                    <th data-i18n="analysis_evidence.col.rank">Rank</th>
+                    <th data-i18n="analysis_evidence.col.reason">Why a candidate</th>
+                    <th data-i18n="analysis_evidence.col.version">Version</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="aeRecordsBody"></tbody>
+              </table>
+            </div>
+            <div id="aeEmpty" class="admin-table-empty"></div>
+          </div>
+
+          <!-- 한 항목의 기록 자리에만 선다 — 집계는 한 장이다. -->
+          <nav id="aePager" class="admin-pagination" hidden>
+            <div class="admin-pagination__inner">
+              <button type="button" id="aePrev" class="button button--sm button--dark" data-i18n="ops.prev">Prev</button>
+              <span id="aePageLabel" class="admin-filter-count"></span>
+              <button type="button" id="aeNext" class="button button--sm button--dark" data-i18n="ops.next">Next</button>
+            </div>
+          </nav>
+        </div>
+
+        <!-- web_quvi trace/trace.html — Workflow·Session 탭과 조건 줄·요약·목록·쪽 줄. 서버가 그리던 화면이라 몸 전체를 trace/trace-list.js 가
+             주소에서 그린다. -->
+        <div id="history-content" class="tab-content admin-list history-session-list app-screen" hidden></div>
+
+        <!-- web_quvi trace/trace-session.html — Session 상세(발화 이력·말풍선). 그리기는 trace/trace-session.js. -->
+        <div id="history-session-content" class="tab-content history-session-detail app-screen" hidden></div>
+
+        <!-- web_quvi observability/slow-log.html — 최근 slow 이벤트(Trace 의 넷째 탭, System Admin 만). 로그 ring 을 읽은 그대로 그린다 —
+             저장소가 없어 기간 조회·통계·차트를 붙이지 않는다. 머리 줄(탭 줄·시계)과 표의 행은 observability/slow-log.js 가 그린다. -->
+        <div id="slow-log-content" class="tab-content admin-list app-screen" hidden>
+          <div class="trace-head tabs-head" id="slowHead"></div>
+
+          <!-- 맨 앞의 i 에 신호 범례와 보이는 범위 안내를 slow-log.js 가 넣는다 — 화면에 풀어 두면 폰 폭에서 표가 화면 아래쪽에서야 시작한다. -->
+          <div class="admin-filters" id="slowFilters">
+            <span id="slowTip"></span>
+            <!-- value 는 로그 표식 그대로 — 화면 라벨만 사람이 읽는 말이다(로그 grep 키와 화면 라벨이 갈리지 않게). -->
+            <select id="slowKind" class="admin-filter-input admin-filter-input--narrow" data-i18n-aria="observability.slowLog.col.signal">
+              <option value="" data-i18n="observability.slowLog.filter.allSignals">All signals</option>
+              <option value="SLOW REQUEST" data-i18n="observability.slowLog.filter.slowRequest">Slow request</option>
+              <option value="SLOW QUERY" data-i18n="observability.slowLog.filter.slowQuery">Slow query</option>
+              <option value="SLOW ACQUIRE" data-i18n="observability.slowLog.filter.slowAcquire">Slow acquire</option>
+              <option value="SLOW DELEGATION" data-i18n="observability.slowLog.filter.slowDelegation">Slow delegation</option>
+              <option value="SLOW INTROSPECTION" data-i18n="observability.slowLog.filter.slowIntrospection">Slow metadata lookup</option>
+              <option value="ERROR" data-i18n="observability.slowLog.filter.error">ERROR log</option>
+            </select>
+
+            <select id="slowSource" class="admin-filter-input admin-filter-input--narrow" data-i18n-aria="observability.slowLog.col.source">
+              <option value="" data-i18n="observability.slowLog.filter.allSources">All sources</option>
+              <option value="quvi">quvi</option>
+              <option value="web_quvi">web_quvi</option>
+            </select>
+
+            <select id="slowLimit" class="admin-filter-input admin-filter-input--narrow">
+              <option value="100" data-i18n="observability.slowLog.filter.last" data-i18n-arg="100">Last 100</option>
+              <option value="200" selected data-i18n="observability.slowLog.filter.last" data-i18n-arg="200">Last 200</option>
+              <option value="500" data-i18n="observability.slowLog.filter.last" data-i18n-arg="500">Last 500</option>
+              <option value="1000" data-i18n="observability.slowLog.filter.last" data-i18n-arg="1000">Last 1000</option>
+            </select>
+
+            <label class="toggle toggle--mini">
+              <span class="toggle__label" data-i18n="observability.slowLog.autoRefresh">Auto Refresh</span>
+              <span class="toggle__switch">
+                <input type="checkbox" id="slowAuto" class="toggle__input">
+                <span class="toggle__track"></span>
+                <span class="toggle__thumb"></span>
+              </span>
+            </label>
+
+            <div class="admin-filter-actions">
+              <button type="button" id="slowRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="observability.slowLog.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 이벤트 0건과 "이 소스의 로그가 오지 않는다"를 가르는 줄. 기본 배포는 web_quvi 로그 push 가 꺼져 있다. -->
+          <div id="slowSourceGaps" class="alert alert--warning alert--compact" hidden>
+            <div class="alert__content"><div class="alert__message" id="slowSourceGapsMsg"></div></div>
+          </div>
+
+          <div class="admin-table-wrapper" id="slowTableWrap">
+            <div class="admin-table-scroll">
+              <table class="admin-table admin-table--inert-rows slow-log__table">
+                <colgroup>
+                  <col class="slow-log__col-expand">
+                  <col class="slow-log__col-time">
+                  <col class="slow-log__col-signal">
+                  <col class="slow-log__col-elapsed">
+                  <col>
+                  <col class="slow-log__col-trace">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th data-sort="time" data-sort-default="desc" data-i18n="observability.slowLog.col.time">Time</th>
+                    <th class="slow-log__fold" data-sort="signal" id="slowSignalHead">Signal · Source</th>
+                    <th class="admin-table__num slow-log__fold" data-sort="elapsed" data-sort-default="desc" data-i18n-title="observability.slowLog.col.elapsed.title" data-i18n="observability.slowLog.col.elapsed">Elapsed</th>
+                    <th data-i18n="observability.slowLog.col.message">Message</th>
+                    <th class="slow-log__fold" data-i18n="observability.slowLog.col.trace">Trace ID</th>
+                  </tr>
+                </thead>
+                <tbody id="slowTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="slowEmpty" class="admin-table-empty" hidden><div id="slowEmptyText"></div></div>
+        </div>
+
+        <!-- web_quvi mcp-event/mcp-events.html — MCP Event: 조건(조건 하나 = events/list 의 event 하나)과 MCP client 가 만든 구독.
+             QuFeed 묶음의 page 다. 탭 둘 — 조건·구독 — 은 다른 물건이라 탭이고, 주소의 #subscriptions 가 고른다. 조건 SQL 은 구독한 사람의
+             신원으로 돈다. 구독은 MCP client 가 만들고, 운영자는 [받는 곳으로 구독] 으로 자기 이름의 구독을 Notification 받는 곳에 건다.
+             판정(검사·시험·끊기)은 전부 quvi 가 하고 이 화면은 그린다. 그리기는 operations/mcp-events.js. -->
+        <div id="mcp-events-content" class="tab-content admin-list app-screen" hidden>
+
+          <div class="tabs mb-3" role="tablist" translate="no">
+            <button type="button" class="tabs__tab tabs__tab--active" role="tab" data-tab="conditions" data-i18n="mcp_event.tab.conditions">Conditions</button>
+            <button type="button" class="tabs__tab" role="tab" data-tab="subscriptions">
+              <span data-i18n="mcp_event.tab.subscriptions">Subscriptions</span>
+              <span class="tabs__count" id="meSubCount"></span>
+            </button>
+          </div>
+
+          <section class="admin-list__panel" data-panel="conditions" role="tabpanel">
+            <!-- 첫 응답 전에는 거르기 줄과 표를 감추고 기다림 줄만 둔다 — 비었는지 안 뒤에 목록이나 안내 카드 하나만 선다. 먼저 세우면
+                 빈 목록에서 [새 event 조건] 이 오른쪽 위에 섰다가 카드 안으로 옮겨 간다(mcp-events.js 의 showCondGuide). -->
+            <div class="admin-filters" id="meCondFilters" hidden>
+              <span class="admin-filter-count" id="meCondCount"><strong id="meCondTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+              <select id="meCondEnabled" class="admin-filter-input admin-filter-input--narrow" data-i18n-aria="mcp_event.col.enabled">
+                <option value="" data-i18n="mcp_event.filter.allEnabled">On: all</option>
+                <option value="on" data-i18n="mcp_event.filter.on">On</option>
+                <option value="off" data-i18n="mcp_event.filter.off">Off</option>
+              </select>
+              <input type="text" id="meCondQuery" class="admin-filter-input" data-i18n-placeholder="mcp_event.filter.query">
+              <div class="admin-filter-actions">
+                <button type="button" id="meCondRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                <button type="button" id="meCondFromSaved" class="button button--sm button--dark" data-i18n="mcp_event.fromSaved">Saved SQL</button>
+                <button type="button" id="meCondNewFolder" class="button button--sm button--dark" data-i18n="ops.folder.new">New folder</button>
+                <button type="button" id="meCondCreate" class="button button--sm button--primary" data-i18n="mcp_event.create">New condition</button>
+              </div>
+            </div>
+            <div class="admin-table-wrapper"><div class="admin-table-scroll">
+              <table class="admin-table admin-table--inert-rows" id="meCondTable" hidden>
+                <thead><tr>
+                  <th data-sort="name" data-i18n="mcp_event.col.name"></th>
+                  <th data-i18n="mcp_event.col.enabled"></th>
+                  <th data-i18n="mcp_event.col.dbSource"></th>
+                  <th data-i18n="mcp_event.col.interval"></th>
+                  <th data-i18n="mcp_event.col.notify"></th>
+                  <th data-i18n="mcp_event.col.arguments"></th>
+                  <th class="admin-table__num" data-sort="subscriptions" data-i18n="mcp_event.col.subscriptions"></th>
+                  <th data-sort="lastCheck" data-i18n="mcp_event.col.lastCheck"></th>
+                  <th data-sort="updated" data-sort-default="desc" data-i18n="mcp_event.col.updated"></th>
+                  <th class="admin-table__actions"></th>
+                </tr></thead>
+                <tbody id="meCondBody"></tbody>
+              </table>
+              <!-- 거르기 없이 event 조건이 하나도 없으면 건수·거르기·표 머리와 [Saved SQL]·[새 event 조건] 을 걷고 이 카드가 선다 —
+                   「없음」과 만드는 길은 이 카드 한 곳에서 말한다(mcp-events.js 의 renderConditions). -->
+              <section id="meCondGuide" class="card start-guide" aria-labelledby="meCondGuideTitle" hidden>
+                <h3 class="start-guide__title" id="meCondGuideTitle" data-i18n="mcp_event.guide.title">No event conditions yet</h3>
+                <p class="start-guide__sub" data-i18n="mcp_event.guide.sub"></p>
+                <ol class="start-guide__steps">
+                  <li class="start-guide__step">
+                    <b class="start-guide__head"><span class="start-guide__no">1</span><span data-i18n="mcp_event.guide.create">Write a condition</span></b>
+                    <span class="start-guide__desc" data-i18n="mcp_event.guide.create.desc"></span>
+                    <button type="button" id="meCondGuideCreate" class="button button--sm button--primary start-guide__action" data-i18n="mcp_event.create">New event condition</button>
+                  </li>
+                  <li class="start-guide__step">
+                    <b class="start-guide__head"><span class="start-guide__no">2</span><span data-i18n="mcp_event.guide.saved">Or start from Saved SQL</span></b>
+                    <span class="start-guide__desc" data-i18n="mcp_event.guide.saved.desc"></span>
+                    <button type="button" id="meCondGuideFromSaved" class="button button--sm button--dark start-guide__action" data-i18n="mcp_event.fromSaved">Saved SQL</button>
+                  </li>
+                  <li class="start-guide__step start-guide__step--later">
+                    <b class="start-guide__head"><span class="start-guide__no">3</span><span data-i18n="mcp_event.guide.subscribe">Subscribe</span></b>
+                    <span class="start-guide__desc" data-i18n="mcp_event.guide.subscribe.desc"></span>
+                  </li>
+                </ol>
+              </section>
+            </div>
+            <div id="meCondEmpty" class="admin-table-empty"></div>
+            </div>
+          </section>
+
+          <section class="admin-list__panel" data-panel="subscriptions" role="tabpanel" hidden>
+            <div class="admin-filters">
+              <span class="admin-filter-count"><strong id="meSubTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+              <select id="meSubEvent" class="admin-filter-input" data-i18n-aria="mcp_event.col.condition">
+                <option value="" data-i18n="mcp_event.filter.allConditions">All conditions</option>
+              </select>
+              <select id="meSubMode" class="admin-filter-input admin-filter-input--narrow" data-i18n-aria="mcp_event.col.mode">
+                <option value="" data-i18n="mcp_event.filter.allModes">All delivery</option>
+                <option value="POLL" data-i18n="mcp_event.mode.POLL">poll</option>
+                <option value="PUSH" data-i18n="mcp_event.mode.PUSH">push</option>
+                <option value="WEBHOOK" data-i18n="mcp_event.mode.WEBHOOK">webhook</option>
+                <option value="RECIPIENT" data-i18n="mcp_event.sub.mode.recipient">recipient</option>
+              </select>
+              <input type="text" id="meSubQuery" class="admin-filter-input" data-i18n-placeholder="mcp_event.filter.person">
+              <div class="admin-filter-actions">
+                <button type="button" id="meSubRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                <span id="meSubRecipientBlocked" class="settings-hint" hidden>
+                  <span data-i18n="mcp_event.sub.recipient.noConditions">No approved, turned-on event condition</span> ·
+                  <button type="button" id="meSubToConditions" class="link-button" data-i18n="mcp_event.sub.recipient.toConditions">Go to event conditions</button>
+                </span>
+                <button type="button" id="meSubRecipient" class="button button--sm button--primary" data-i18n="mcp_event.sub.toRecipient">Subscribe a recipient</button>
+              </div>
+            </div>
+            <div class="admin-table-wrapper"><div class="admin-table-scroll">
+              <table class="admin-table admin-table--inert-rows" id="meSubTable">
+                <thead><tr>
+                  <th data-sort="event" data-i18n="mcp_event.col.condition"></th>
+                  <th data-i18n="mcp_event.col.arguments"></th>
+                  <th data-sort="person" data-i18n="mcp_event.col.person"></th>
+                  <th data-i18n="mcp_event.col.mode"></th>
+                  <th data-sort="created" data-sort-default="desc" data-i18n="mcp_event.col.created"></th>
+                  <th data-sort="lastDelivery" data-i18n="mcp_event.col.lastDelivery"></th>
+                  <th class="admin-table__actions"></th>
+                </tr></thead>
+                <tbody id="meSubBody"></tbody>
+              </table>
+            </div>
+            <div id="meSubEmpty" class="admin-table-empty"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- web_quvi trace/trace-workflow.html + trace/fragments/trace-detail.html — 발화 상세(요약·결과·폭포수·판). 그리기는
+             trace/trace-detail.js, 큰 본문은 판을 열 때 trace/trace-viewers.js 가 받는다. 그 화면의 뿌리 id 는 history-content 였다 —
+             목록이 그 id 를 쓰므로 여기서는 따로 둔다. -->
+        <div id="history-workflow-content" class="tab-content flex flex-col h-full app-screen" hidden></div>
+
+        <!-- web_quvi resources/universes.html — 범위(Universe): 소스를 모아 조립하고, 이름을 고치고, 해체한다. 그리기는
+             operations/universes.js. 소스 구성은 선 뒤에 못 바꾼다 — 소스 목록이 곧 그 범위의 정체다. 해체는 되돌릴 수 없고, 지워질 것을
+             세어 보이는 것은 해체 카드다. 지금 사람이 선 범위·만들기와 해체를 여는 역할은 web_quvi 의 data- 대신 화면이 연결과 역할에서 읽는다. -->
+        <div id="universes-content" class="tab-content admin-list app-screen" hidden>
+          <div class="admin-filters" id="uvFilters">
+            <span class="admin-filter-count"><strong id="uvTotal">—</strong> <span data-i18n="ops.count.total"></span></span>
+            <input type="text" id="uvSearch" class="admin-filter-input" data-i18n-placeholder="resources.uv.search.placeholder">
+            <div class="admin-filter-actions">
+              <button type="button" id="uvRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+              <button type="button" id="uvCreate" class="button button--sm button--primary" data-i18n="resources.uv.new">New Universe</button>
+            </div>
+          </div>
+
+          <div id="uvCard" hidden></div>
+
+          <div class="admin-table-wrapper" id="uvList">
+            <div class="admin-table-scroll">
+              <table class="admin-table admin-table--inert-rows" id="uvTable">
+                <thead>
+                  <tr><th data-sort="name" data-i18n="ops.name">Name</th><th class="universes__col-wide" data-sort="dbSources" data-i18n="resources.uv.col.dbSources">DB Source</th><th class="universes__col-wide" data-i18n="resources.uv.condition" data-i18n-tooltip="resources.uv.condition.movedHint">Assignment Condition</th><th class="admin-table__actions"></th></tr>
+                </thead>
+                <tbody id="uvBody"></tbody>
+              </table>
+            </div>
+            <div id="uvEmpty" class="admin-table-empty"></div>
+          </div>
+        </div>
+
+        <!-- web_quvi resources/db-sources.html — DB 소스 카탈로그: 자격증명·좌표·연결 시험·활성 토글. 그리기는 operations/db-sources.js.
+             어느 범위가 이 소스를 쓰는지는 여기서 못 바꾼다 — 범위가 소스를 고른다. 목록의 「쓰이는 범위」는 읽기다. 비활성은 지운 것이
+             아니다 — 목록에서 빼면 되살릴 자리가 없어지므로 거르기로 가린다. -->
+        <div id="db-sources-content" class="tab-content admin-list app-screen" hidden>
+          <div class="admin-filters">
+            <span class="admin-filter-count"><strong id="dbTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+            <input type="text" id="dbSearch" class="admin-filter-input" data-i18n-placeholder="resources.db.search.placeholder">
+            <select id="dbStatus" class="admin-filter-input admin-filter-input--narrow">
+              <option value="ACTIVE" data-i18n="resources.db.activeOnly">Active only</option>
+              <option value="" data-i18n="ops.all">All</option>
+            </select>
+            <div class="admin-filter-actions">
+              <button type="button" id="dbRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+              <button type="button" id="dbNewFolder" class="button button--sm button--dark" data-i18n="ops.folder.new">New folder</button>
+              <button type="button" id="dbCreate" class="button button--sm button--primary" data-i18n="resources.db.new">New DB Source</button>
+            </div>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <div class="admin-table-scroll">
+              <table class="admin-table admin-table--inert-rows" id="dbTable">
+                <thead>
+                  <tr>
+                    <th data-sort="name" data-i18n="ops.name">Name</th>
+                    <th class="db-sources__col-wide" data-sort="type" data-i18n="ops.type">Type</th>
+                    <th class="db-sources__col-wide" data-i18n="resources.db.schema">Schema</th>
+                    <th class="db-sources__col-wide" data-i18n="resources.db.col.account">Account</th>
+                    <th class="db-sources__col-wide" data-sort="usedBy" data-sort-default="desc" data-i18n="resources.db.col.usedBy">Used By</th>
+                    <th class="db-sources__col-wide" data-sort="status" data-i18n="ops.status">Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="dbBody"></tbody>
+              </table>
+            </div>
+            <div id="dbEmpty" class="admin-table-empty"></div>
+          </div>
+        </div>
+
+        <!-- web_quvi resources/mcp-servers.html — 우리가 무는 원격 MCP 서버 카탈로그. 왼쪽 목록(폴더 묶음)에서 고른 서버가 위 탭으로 하나씩
+             서고, 판에 그 서버의 연결 칸·tool·MCP Server Version 이력·승인 대기 요청이 쌓인다. 그리기는 operations/mcp-servers.js.
+             함정: 우리가 서버 노릇 하는 표면(/mcp/**)과 헷갈리지 말 것. 여기는 우리가 client 인 쪽이다. -->
+        <div id="mcp-servers-content" class="tab-content admin-form app-screen" data-gateway-href="/admin/mcp-gateway" hidden>
+          <div class="admin-form__body mcp-servers__body">
+            <section id="mcpFrame"></section>
+          </div>
+
+          <!-- web_quvi shared/fragments/integration-guide.html 의 mcpServerGuide — 열 때 operations/integration-guide.js 가 복제해 채운다. -->
+          <template id="mcpServerGuideTemplate" data-guide-title="integration_guide.mcpServer.title">
+              <div class="integration-guide">
+                  <nav class="integration-guide__toc" data-i18n-aria="integration_guide.toc">
+                      <a href="#mcpServerGuide-exchange" data-guide-toc data-i18n="integration_guide.mcpServer.exchange.title"></a>
+                      <a href="#mcpServerGuide-identity" data-guide-toc data-i18n="integration_guide.mcpServer.identity.title"></a>
+                      <a href="#mcpServerGuide-boundary" data-guide-toc data-i18n="integration_guide.mcpServer.boundary.title"></a>
+                      <a href="#mcpServerGuide-verify" data-guide-toc data-i18n="integration_guide.mcpServer.verify.title"></a>
+                      <a href="#mcpServerGuide-session" data-guide-toc data-i18n="integration_guide.mcpServer.session.title"></a>
+                      <a href="#mcpServerGuide-passthrough" data-guide-toc data-i18n="integration_guide.mcpServer.passthrough.title"></a>
+                      <a href="#mcpServerGuide-tiers" data-guide-toc data-i18n="integration_guide.mcpServer.tiers.title"></a>
+                  </nav>
+                  <div class="integration-guide__body">
+                      <p class="integration-guide__lead" data-i18n-html="integration_guide.mcpServer.lead"></p>
+                      <section class="integration-guide__section" id="mcpServerGuide-exchange">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.exchange.title"></h3>
+                          <div class="admin-table-scroll"><table class="admin-table admin-table--inert-rows integration-guide__table">
+                              <thead><tr><th data-i18n-html="integration_guide.mcpServer.exchange.1.h1"></th><th data-i18n-html="integration_guide.mcpServer.exchange.1.h2"></th><th data-i18n-html="integration_guide.mcpServer.exchange.1.h3"></th></tr></thead>
+                              <tbody>
+                                  <tr><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r1c1"></span></td><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r1c2"></span></td><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r1c3"></span></td></tr>
+                                  <tr><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r2c1"></span></td><td>issuer, scopes</td><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r2c3"></span></td></tr>
+                                  <tr><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r3c1"></span></td><td><span class="integration-guide__fill-label" data-i18n="integration_guide.mcpServer.exchange.1.r3c2"></span> <code class="integration-guide__fill" data-guide-fill="callbackUrl"></code></td><td><span data-i18n-html="integration_guide.mcpServer.exchange.1.r3c3"></span></td></tr>
+                              </tbody>
+                          </table></div>
+                          <p data-i18n-html="integration_guide.mcpServer.exchange.2"></p>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-identity">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.identity.title"></h3>
+                          <p data-i18n-html="integration_guide.mcpServer.identity.1"></p>
+                          <ul class="integration-guide__list">
+                              <li data-i18n-html="integration_guide.mcpServer.identity.2.1"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.identity.2.2"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.identity.2.3"></li>
+                          </ul>
+                          <pre class="code-preview code-preview--block integration-guide__code">gmail_send { "to": "...", "subject": "...", "body": "..." }          // OK
+          gmail_send { "acting_user": "...", "to": "...", ... }               // NO</pre>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-boundary">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.boundary.title"></h3>
+                          <ul class="integration-guide__list">
+                              <li data-i18n-html="integration_guide.mcpServer.boundary.1.1"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.boundary.1.2"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.boundary.1.3"></li>
+                          </ul>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-verify">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.verify.title"></h3>
+                          <ol class="integration-guide__list integration-guide__list--ordered">
+                              <li data-i18n-html="integration_guide.mcpServer.verify.1.1"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.verify.1.2"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.verify.1.3"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.verify.1.4"></li>
+                              <li data-i18n-html="integration_guide.mcpServer.verify.1.5"></li>
+                          </ol>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-session">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.session.title"></h3>
+                          <p data-i18n-html="integration_guide.mcpServer.session.1"></p>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-passthrough">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.passthrough.title"></h3>
+                          <pre class="code-preview code-preview--block integration-guide__code">quvi ──(token for this server)──▶ MCP Server ──(server's own credentials)──▶ GWS · SAP</pre>
+                          <p data-i18n-html="integration_guide.mcpServer.passthrough.2"></p>
+                      </section>
+                      <section class="integration-guide__section" id="mcpServerGuide-tiers">
+                          <h3 class="integration-guide__title" data-i18n="integration_guide.mcpServer.tiers.title"></h3>
+                          <div class="admin-table-scroll"><table class="admin-table admin-table--inert-rows integration-guide__table">
+                              <thead><tr><th data-i18n-html="integration_guide.mcpServer.tiers.1.h1"></th><th data-i18n-html="integration_guide.mcpServer.tiers.1.h2"></th><th data-i18n-html="integration_guide.mcpServer.tiers.1.h3"></th></tr></thead>
+                              <tbody>
+                                  <tr><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r1c1"></span></td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r1c2"></span></td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r1c3"></span></td></tr>
+                                  <tr><td>2 · SSO</td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r2c2"></span></td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r2c3"></span></td></tr>
+                                  <tr><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r3c1"></span></td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r3c2"></span></td><td><span data-i18n-html="integration_guide.mcpServer.tiers.1.r3c3"></span></td></tr>
+                              </tbody>
+                          </table></div>
+                      </section>
+                  </div>
+              </div>
+          </template>
+        </div>
+
+        <!-- web_quvi resources/mcp-gateway.html — 대화가 부르는 tool 호출이 지나는 관문. 그리기는 operations/mcp-gateway.js. -->
+        <div id="mcp-gateway-content" class="tab-content admin-list app-screen" hidden>
+          <!-- 고른 탭은 주소의 #guardrail·#calls·#identity 다(mcp-gateway.js) — Calls 는 그 뒤에 조건(기간·Actor·tool·결과)·page 가, Tool Policy 는 #policy 뒤에 정렬이 붙는다. -->
+          <div class="tabs mb-3" role="tablist" translate="no">
+            <button type="button" class="tabs__tab tabs__tab--active" role="tab" data-tab="policy" data-i18n="resources.gateway.policy">Tool Policy</button>
+            <button type="button" class="tabs__tab" role="tab" data-tab="guardrail" data-i18n="resources.gateway.guardrail">Guardrail</button>
+            <button type="button" class="tabs__tab" role="tab" data-tab="calls" data-i18n="resources.gateway.calls">Calls</button>
+            <button type="button" class="tabs__tab" role="tab" data-tab="identity" data-i18n="resources.gateway.identity">Identity</button>
+          </div>
+
+          <section class="admin-list__panel" data-panel="policy" role="tabpanel">
+            <div id="gwDefault" class="alert alert--info" hidden></div>
+            <div class="admin-filters">
+              <span class="admin-filter-count"><strong id="gwToolTotal" class="gw-tool-total">—</strong> <span data-i18n="ops.count.total"></span></span>
+              <select id="gwSource" class="admin-filter-input"></select>
+              <select id="gwHasPolicy" class="admin-filter-input">
+                <option value="" data-i18n="resources.gateway.filter.policyAll">Tool Policy: all</option>
+                <option value="with" data-i18n="resources.gateway.filter.withPolicy">With a Tool Policy</option>
+                <option value="without" data-i18n="resources.gateway.filter.default">Follows default</option>
+              </select>
+              <select id="gwExposure" class="admin-filter-input">
+                <option value="" data-i18n="resources.gateway.filter.exposureAll">Exposure: all</option>
+                <option value="shown" data-i18n="resources.gateway.filter.shown">Exposed</option>
+                <option value="hidden" data-i18n="resources.gateway.filter.hidden">Hidden</option>
+              </select>
+              <input type="text" id="gwToolSearch" class="admin-filter-input" data-i18n-placeholder="resources.gateway.filter.tool">
+            </div>
+            <div class="admin-table-wrapper">
+              <div class="admin-table-scroll admin-table-scroll--edges admin-table-scroll--sticky-head">
+                <table class="admin-table admin-table--inert-rows">
+                  <thead>
+                    <tr><th data-sort="name" data-i18n="resources.gateway.col.tool">tool</th><th data-sort="source" data-i18n="resources.gateway.source">Source</th><th data-sort="kind" data-i18n="resources.gateway.kind">Type</th><th data-i18n="resources.gateway.who">Who may call</th><th data-i18n="resources.gateway.exposure">Exposed</th><th class="admin-table__actions"></th></tr>
+                  </thead>
+                  <tbody id="gwTools"></tbody>
+                </table>
+              </div>
+              <div id="gwToolsEmpty" class="admin-table-empty"></div>
+            </div>
+          </section>
+
+          <section class="admin-list__panel" data-panel="guardrail" role="tabpanel" hidden>
+            <!-- 정책의 두 층 — 배포 규칙은 모든 호출에 걸리고, Universe 규칙은 그 Universe 사람의 호출에 더해진다. 윗줄의 모드와 Policies 의
+                 규칙 표는 고른 층의 것이다. 층 버튼·모드는 mcp-guardrail.js 가 그린다(선 Universe 가 없는 사람에게는 배포 층 하나뿐이다).
+                 둘째 줄은 Policies·Test·Events 와, Policies 일 때만 보이는 건수·규칙 버튼이다 — 규칙 표가 첫 화면 위쪽에서 시작하도록 두 줄로 접었다. -->
+            <div class="gr-controls">
+              <div class="tabs tabs--sm" role="tablist" translate="no" id="grLayers" data-i18n-aria="resources.gateway.gr.layers"></div>
+              <span id="grLayerTip"></span>
+              <span class="gr-controls__sep" aria-hidden="true"></span>
+              <div id="grBar" class="alert alert--info alert--compact"></div>
+            </div>
+            <div class="admin-filters">
+              <div class="tabs tabs--sm" role="tablist" translate="no">
+                <button type="button" class="tabs__tab tabs__tab--active" role="tab" data-gview="policies" data-i18n="resources.gateway.gr.policies">Policies</button>
+                <button type="button" class="tabs__tab" role="tab" data-gview="test" data-i18n="resources.gateway.gr.test">Test</button>
+                <button type="button" class="tabs__tab" role="tab" data-gview="events" data-i18n="resources.gateway.gr.events">Events</button>
+                <button type="button" class="tabs__tab" role="tab" data-gview="probes" data-i18n="resources.gateway.lp">Linear Probe</button>
+                <button type="button" class="tabs__tab" role="tab" data-gview="examples" id="lpExamplesTab" hidden data-i18n="resources.gateway.lp.examples">Training Set</button>
+              </div>
+              <div id="grPolicyBar" class="admin-filter-actions gr-policy-bar">
+                <span class="admin-filter-count"><strong id="grRuleTotal">—</strong> <span data-i18n="ops.count.total"></span><span id="grAlwaysCount"></span></span>
+                <button type="button" id="grStarter" hidden class="button button--sm button--dark" data-i18n="resources.gateway.gr.starter">Add starter rules</button>
+                <button type="button" id="grAdd" hidden class="button button--sm button--primary" data-i18n="resources.gateway.gr.add">Add rule</button>
+              </div>
+            </div>
+
+            <div class="admin-list__panel" data-gpanel="policies">
+              <div class="admin-table-wrapper">
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr><th data-i18n="resources.gateway.gr.col.rule">Rule</th><th data-i18n="resources.gateway.gr.col.direction">Direction</th><th data-i18n="resources.gateway.gr.col.detector">Detector</th><th data-i18n="resources.gateway.gr.col.scope">Applies to</th><th data-i18n="resources.gateway.gr.col.action">Action</th><th id="grDetectionsHead"></th><th class="admin-table__actions"></th></tr>
+                    </thead>
+                    <tbody id="grRules"></tbody>
+                  </table>
+                </div>
+                <div id="grRulesEmpty" class="admin-table-empty"></div>
+              </div>
+            </div>
+
+            <div data-gpanel="test" hidden>
+              <section class="card">
+                <div class="card__header"><div class="info-tip-head"><span class="card__title" data-i18n="resources.gateway.gr.test">Test</span><span data-info-tip="resources.gateway.gr.test.hint"></span></div></div>
+                <div class="card__body space-y-3">
+                  <div class="admin-filters">
+                    <select id="grTestDirection" class="admin-filter-input">
+                      <option value="INBOUND" data-i18n="resources.gateway.gr.inbound">Inbound</option>
+                      <option value="OUTBOUND" data-i18n="resources.gateway.gr.outbound">Outbound</option>
+                    </select>
+                    <input type="text" id="grTestTool" class="admin-filter-input" data-i18n-placeholder="resources.gateway.gr.test.tool">
+                    <input type="text" id="grTestField" class="admin-filter-input" data-i18n-placeholder="resources.gateway.gr.test.field">
+                    <div class="admin-filter-actions">
+                      <button type="button" id="grTestRun" class="button button--sm button--primary" data-i18n="resources.gateway.gr.test.run">Run</button>
+                    </div>
+                  </div>
+                  <textarea id="grTestText" class="form__textarea" rows="6" data-i18n-placeholder="resources.gateway.gr.test.text"></textarea>
+                  <div id="grTestResult"></div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Linear Probe — Prefill Judge 규칙이 모델 서버에 싣는 판별기. 모델마다 하나이고 배포 전체에 한 벌이라 층을 가리지 않는다. probe 는
+                 끝난 Training Run 을 적용해야만 생기므로 한 표에 run 과 적용된 것을 함께 세운다. 학습과 Training Set 은 System Admin 만 본다 — 그
+                 밖의 사람에게는 적용된 probe 만 이 표에 서고, 시작 단추 자리에 누가 시작하는지 적는다. -->
+            <div class="admin-list__panel" data-gpanel="probes" hidden>
+              <div class="admin-filters">
+                <span class="admin-filter-count"><strong id="lpRunTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+                <span data-info-tip="resources.gateway.lp.runs.hint"></span>
+                <div class="admin-filter-actions">
+                  <button type="button" id="lpRunsRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                  <button type="button" id="lpStart" hidden class="button button--sm button--primary" data-i18n="resources.gateway.lp.start">Start Training Run</button>
+                  <span id="lpStartWho" hidden class="settings-hint" data-i18n="resources.gateway.lp.start.who">A System Admin starts a Training Run</span>
+                </div>
+              </div>
+              <div class="admin-table-wrapper">
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr><th>#</th><th data-i18n="resources.gateway.lp.col.model">LLM</th><th data-i18n="resources.gateway.lp.col.status">Status</th><th class="admin-table__num" data-i18n="resources.gateway.lp.col.examples">Examples</th><th data-i18n="resources.gateway.lp.col.recall">Recall</th><th data-i18n="resources.gateway.lp.col.falsePositive">False positives</th><th data-i18n="resources.gateway.lp.col.started">Started</th><th class="admin-table__actions"></th></tr>
+                    </thead>
+                    <tbody id="lpRuns"></tbody>
+                  </table>
+                </div>
+                <div id="lpRunsEmpty" class="admin-table-empty"></div>
+              </div>
+            </div>
+
+            <!-- Linear Probe 의 Training Set — 값 없이 자리표시로만 쓴 Probe Template. 제품이 담은 것과 배포가 agent 로 더한 것이고, Training Run
+                 이 실제와 겹칠 수 없는 값으로 채운다. 화면은 보기만 한다. System Admin 만 본다. -->
+            <div class="admin-list__panel" data-gpanel="examples" hidden>
+              <div class="admin-filters">
+                <span class="admin-filter-count"><strong id="lpExampleTotal">0</strong> <span data-i18n="ops.count.total"></span><span id="lpExampleCounts"></span></span>
+                <span data-info-tip="resources.gateway.lp.examples.hint"></span>
+                <select id="lpLabel" class="admin-filter-input"></select>
+              </div>
+              <div class="admin-table-wrapper">
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr><th>#</th><th data-i18n="resources.gateway.lp.col.labels">Labels</th><th data-i18n="resources.gateway.lp.col.prompt">Prompt</th><th data-i18n="resources.gateway.lp.col.placeholders">Placeholders</th><th class="admin-table__actions"></th></tr>
+                    </thead>
+                    <tbody id="lpExamples"></tbody>
+                  </table>
+                </div>
+                <div id="lpExamplesEmpty" class="admin-table-empty"></div>
+              </div>
+              <nav id="lpPager" class="admin-pagination" hidden>
+                <div class="admin-pagination__inner">
+                  <button type="button" id="lpPrev" class="button button--sm button--dark" data-i18n="ops.prev">Prev</button>
+                  <span id="lpPageLabel" class="admin-filter-count"></span>
+                  <button type="button" id="lpNext" class="button button--sm button--dark" data-i18n="ops.next">Next</button>
+                </div>
+              </nav>
+            </div>
+
+            <div class="admin-list__panel" data-gpanel="events" hidden>
+              <div class="admin-filters">
+                <span class="admin-filter-count"><strong id="grEventTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+                <select id="grEventRule" class="admin-filter-input"></select>
+                <div class="admin-filter-actions">
+                  <button type="button" id="grEventsRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                </div>
+              </div>
+              <div class="admin-table-wrapper">
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr><th data-i18n="resources.gateway.time">Time</th><th data-i18n="resources.gateway.gr.col.rule">Rule</th><th data-i18n="resources.gateway.gr.col.direction">Direction</th><th data-i18n="resources.gateway.col.tool">tool</th><th data-i18n="resources.gateway.col.actor">Actor</th><th data-i18n="resources.gateway.gr.col.result">Result</th><th data-i18n="resources.gateway.gr.col.preview">Preview</th><th class="admin-table__actions"></th></tr>
+                    </thead>
+                    <tbody id="grEvents"></tbody>
+                  </table>
+                </div>
+                <div id="grEventsEmpty" class="admin-table-empty"></div>
+              </div>
+              <nav id="grPager" class="admin-pagination" hidden>
+                <div class="admin-pagination__inner">
+                  <button type="button" id="grPrev" class="button button--sm button--dark" data-i18n="ops.prev">Prev</button>
+                  <span id="grPageLabel" class="admin-filter-count"></span>
+                  <button type="button" id="grNext" class="button button--sm button--dark" data-i18n="ops.next">Next</button>
+                </div>
+              </nav>
+            </div>
+          </section>
+
+          <section class="admin-list__panel" data-panel="calls" role="tabpanel" hidden>
+            <div class="admin-filters">
+              <span class="admin-filter-count"><strong id="gwCallTotal">0</strong> <span data-i18n="ops.count.total"></span></span>
+              <div class="admin-filter-group">
+                <label class="admin-filter-label" for="gwFrom" data-i18n="resources.gateway.filter.from">From</label>
+                <input type="date" id="gwFrom" class="admin-filter-input">
+              </div>
+              <div class="admin-filter-group">
+                <label class="admin-filter-label" for="gwTo" data-i18n="resources.gateway.filter.to">To</label>
+                <input type="date" id="gwTo" class="admin-filter-input">
+              </div>
+              <input type="text" id="gwActor" class="admin-filter-input gw-calls__text" data-i18n-placeholder="resources.gateway.filter.actor">
+              <input type="text" id="gwCallTool" class="admin-filter-input gw-calls__text" data-i18n-placeholder="resources.gateway.filter.toolPrefix">
+              <select id="gwAllowed" class="admin-filter-input">
+                <option value="" data-i18n="resources.gateway.filter.resultAll">Result: all</option>
+                <option value="true" data-i18n="resources.gateway.allowed">Passed</option>
+                <option value="false" data-i18n="resources.gateway.blocked">Blocked</option>
+              </select>
+              <div class="admin-filter-actions">
+                <button type="button" id="gwCallsRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="ops.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+              </div>
+            </div>
+            <div class="admin-table-wrapper">
+              <div class="admin-table-scroll">
+                <table class="admin-table admin-table--inert-rows">
+                  <thead>
+                    <tr><th data-i18n="resources.gateway.time">Time</th><th data-i18n="resources.gateway.col.actor">Actor</th><th data-i18n="resources.gateway.col.tool">tool</th><th data-i18n="resources.gateway.col.allowed">Allowed</th><th data-i18n="resources.gateway.col.reason">Reason</th><th data-i18n="resources.gateway.arguments">Arguments</th></tr>
+                  </thead>
+                  <tbody id="gwCalls"></tbody>
+                </table>
+              </div>
+              <div id="gwCallsEmpty" class="admin-table-empty"></div>
+            </div>
+            <nav id="gwPager" class="admin-pagination" hidden>
+              <div class="admin-pagination__inner">
+                <button type="button" id="gwPrev" class="button button--sm button--dark" data-i18n="ops.prev">Prev</button>
+                <span id="gwPageLabel" class="admin-filter-count"></span>
+                <button type="button" id="gwNext" class="button button--sm button--dark" data-i18n="ops.next">Next</button>
+              </div>
+            </nav>
+          </section>
+
+          <section class="admin-list__panel space-y-3" data-panel="identity" role="tabpanel" hidden>
+            <section class="card">
+              <div class="card__header"><span class="card__title" data-i18n="resources.gateway.login">quvi login</span></div>
+              <div class="card__body"><div id="gwLogin" class="kv-list"></div></div>
+            </section>
+            <div class="admin-table-wrapper">
+              <div class="admin-table-scroll">
+                <table class="admin-table admin-table--inert-rows">
+                  <thead>
+                    <tr><th data-i18n="resources.gateway.col.server">MCP Server</th><th data-i18n="resources.mcp.auth">Auth</th><th data-i18n="resources.gateway.propagation">How identity reaches it</th><th data-i18n="resources.gateway.issuer">Authorization server</th><th data-i18n="resources.gateway.grants">Consented users</th></tr>
+                  </thead>
+                  <tbody id="gwServers"></tbody>
+                </table>
+              </div>
+              <div id="gwServersEmpty" class="admin-table-empty"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- web_quvi resources/api-keys.html 의 자리 — 그 화면은 옮기지 않는다: v4.0 에서 계약 기한은 API Key 가 아니라 License 가 싣는다.
+             이 배포의 License 를 읽기만 한다(표가 아니라 값 몇 개라 admin-form 골격). 그리기는 operations/license.js. -->
+        <div id="license-content" class="tab-content admin-form app-screen" hidden>
+          <div class="admin-form__body">
+            <div class="admin-form__panel" id="licenseNotice" hidden></div>
+            <section class="admin-form__panel card" id="licenseCard" hidden>
+              <div class="card__header card__header--bar">
+                <h2 class="card__title">License</h2><span id="licenseTip"></span>
+              </div>
+              <div class="card__body"><div class="kv-list" id="licenseFields"></div></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- web_quvi query-guard/pool.html 과 그 조각(fragments/pool·schedule) — Query Guard. web_quvi 의 Bench 탭·실측·사이클 시작/중지와 Rules 탭(Guard Rule 편집)은 앱에 없다(채팅의 MCP 도구). 그리기는 query-guard/query-guard.js.
+
+            Pool · Similarity Probe · Verdict Log · Schedule — 넷은 서로 다른 물건이라 탭이고, 고른 탭 하나가 admin-list
+            골격으로 화면을 다 쓴다(조건 줄 고정, 표만 스크롤). Pool 의 Safe / Candidate / Blocked 는 한 목록을 상태로 나눈 것이라 탭이 아니라
+            조건 줄의 filter 다. 탭과 그 조건, 연 SQL 한 건(?sql=<id>)은 주소에 산다. SQL 한 건은 page 로 목록 판 자리에 서고, 탭·조건은
+            주소에 남아 있어 뒤로 가면 보던 목록이 그대로다.
+
+            ⛔ "개요" 탭을 다시 만들지 말 것 — 그 내용은 Pool 의 건수와 Pool 로 가는 링크뿐이라 탭 하나를 쓸 값이 없다. 게이트가 손봐야 할
+            상태는 화면 바닥 경고가, 건수는 상태 filter 가 낸다. -->
+        <div id="query-guard-pool-content" class="tab-content admin-list app-screen" hidden>
+
+          <div class="query-guard__head tabs-head">
+            <nav class="tabs" role="tablist" id="queryGuardTabs" translate="no">
+              <a class="tabs__tab" role="tab" href="/admin/query-guard" data-tab="pool" data-i18n="query_guard.tab.pool">Pool</a>
+              <a class="tabs__tab" role="tab" href="/admin/query-guard?tab=probe" data-tab="probe" data-i18n="query_guard.pool.probe.title">Similarity Probe</a>
+              <a class="tabs__tab" role="tab" href="/admin/query-guard?tab=log" data-tab="log" data-i18n="query_guard.tab.verdictLog">Verdict Log</a>
+              <a class="tabs__tab" role="tab" href="/admin/query-guard?tab=schedule" data-tab="schedule" data-i18n="query_guard.tab.schedule">Schedule</a>
+            </nav>
+            <!-- pool 은 DB Source 마다 따로 있고 게이트는 문장이 실제로 가는 소스의 pool 로 판정한다 — Universe 가 소스를 여럿
+              묶으면 여기서 골라야 기본 소스 밖의 pool 도 보고 고칠 수 있다. 소스가 하나면 고를 것이 없어 서지 않는다. -->
+            <div class="admin-filters query-guard__source" id="queryGuardSourcePicker" hidden>
+              <label class="admin-filter-group">
+                <span class="admin-filter-label" data-i18n="query_guard.common.dbSource">DB Source</span>
+                <select id="queryGuardSource" class="admin-filter-input" translate="no"></select>
+              </label>
+            </div>
+          </div>
+
+          <!-- 탭 판 — 각 fragment 의 뿌리가 admin-list__panel 이다(조건 줄이 판의 직계여야 고정된다). -->
+          <!--
+           Pool · Similarity Probe · Verdict Log — 세 탭 판과 SQL 한 건의 page. 뿌리가 admin-list__panel 이라 조건 줄·고른 것 줄·페이지 바는
+           고정되고 표만 스크롤한다.
+
+           Pool 의 Safe / Candidate / Blocked 는 API·열만 다르고 같은 목록이라 조건 줄의 filter 하나로 갈아 끼운다
+           (pool/descriptors.js 한 벌이 열을 정한다). 고르기는 첫 칸의 체크박스, SQL page 는 ID·SQL 칸의 링크(?sql=<id>) —
+           한 칸에 두 뜻을 주지 않는다. 고른 것에 거는 조작은 고른 것이 있을 때만 서는 admin-bulkbar 가 받는다.
+          -->
+          <div class="admin-list__panel" data-panel="pool" role="tabpanel" hidden>
+            <div class="admin-filters">
+              <!-- 상태는 한 칸의 값이라 segmented 다. 선택지가 링크라 새 탭·공유가 산다. 건수는 summary 가 채운다 —
+                고른 상태의 목록 전체 건수와 같은 값이라 "전체" 를 따로 두지 않는다. 오기 전에는 기다림(–)이 그 자리를 잡아
+                건수가 와도 뒤의 칩이 옆으로 옮겨 가지 않는다. -->
+              <nav class="segmented" id="poolState" data-i18n-aria="query_guard.common.status" translate="no">
+                <a class="segmented__option" href="/admin/query-guard" data-state="safe">Safe<span class="segmented__count" id="count-safe">–</span></a>
+                <a class="segmented__option" href="/admin/query-guard?state=candidate" data-state="candidate">Candidate<span class="segmented__count" id="count-candidate">–</span></a>
+                <a class="segmented__option" href="/admin/query-guard?state=blocked" data-state="blocked">Blocked<span class="segmented__count" id="count-blocked">–</span></a>
+              </nav>
+              <span class="query-guard__hint" id="poolStateHint"></span>
+              <!-- 건수·안내는 화면이 선 뒤에 채워져 폭이 바뀐다 — 단추가 그 뒤에 이어 서면 막 누르려던 자리가 비켜 가므로 줄 끝에 붙인다. -->
+              <div class="admin-filter-actions admin-filters__end">
+                <button type="button" id="poolRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="query_guard.common.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+                <button type="button" class="button button--primary button--sm" id="btn-inject-safe" data-i18n="query_guard.pool.action.addSafeSql">Add Safe SQL</button>
+              </div>
+            </div>
+
+            <!-- 고른 행이 있을 때만 선다. 조작은 지금 상태에서 뜻이 있는 것만 보인다(Demote 는 Safe, Requeue 는 Blocked). -->
+            <div class="admin-bulkbar" id="poolBulk" hidden>
+              <span class="admin-bulkbar__count" id="poolPicked"></span>
+              <div class="admin-bulkbar__actions">
+                <button type="button" class="button button--sm button--dark" data-bulk="demote" data-states="safe"
+                    data-i18n-title="query_guard.pool.action.demoteTitle" data-i18n="query_guard.pool.action.demote">Demote</button>
+                <button type="button" class="button button--sm button--dark" data-bulk="requeue" data-states="blocked"
+                    data-i18n-title="query_guard.pool.action.requeueTitle" data-i18n="query_guard.pool.action.requeue">Requeue</button>
+                <button type="button" class="button button--sm button--danger" data-bulk="delete" data-states="safe candidate blocked"
+                    data-i18n-title="query_guard.pool.action.deleteTitle" data-i18n="query_guard.common.delete">Delete</button>
+                <button type="button" class="button button--sm button--ghost" data-bulk="none" data-states="safe candidate blocked"
+                    data-i18n="query_guard.pool.action.clearSelection">Clear Selection</button>
+              </div>
+            </div>
+
+            <div class="admin-table-wrapper" id="poolTableWrap">
+              <div class="admin-table-scroll">
+                <table class="admin-table admin-table--inert-rows">
+                  <thead id="poolHead"></thead>
+                  <tbody id="poolRows"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="admin-table-empty" id="poolEmpty" hidden><p id="poolEmptyText" data-i18n="common.loading">Loading…</p></div>
+
+            <div class="admin-pagination">
+              <div class="admin-pagination__inner">
+                <button type="button" class="button button--dark button--sm" id="poolPrev" data-i18n-aria="query_guard.common.prevPage">‹</button>
+                <span id="poolPageInfo"></span>
+                <button type="button" class="button button--dark button--sm" id="poolNext" data-i18n-aria="query_guard.common.nextPage">›</button>
+              </div>
+            </div>
+          </div>
+          <!--
+           Similarity Probe — SQL 하나를 날려 게이트가 지금 어떻게 판정하는지 재현한다(기록·Pool 편입 없음). 그 판정에서
+           등록(실측 뒤 Add to Safe Pool)이나 이웃의 상세(→ Demote)로 넘어간다. Pool 의 상세에서 "Search with this SQL" 을
+           누르면 이 탭으로 SQL 을 실어 온다.
+          -->
+          <div class="admin-list__panel" data-panel="probe" role="tabpanel" hidden>
+            <div class="query-guard__probe-input">
+              <!-- SQL 칸이 아직 편집기(Monaco)·Semantic Layer 자동완성이 아니다. 자동완성 후보는 Semantic Layer version 의
+                model·element 인데, 이 화면은 DB 연결 하나를 범위로 잡아 어느 version 의 후보를 띄울지 정해지지 않았다.
+                그것이 정해지면 다른 SQL 칸(Eval 의 Gold SQL)과 같은 편집기를 붙인다.
+                Add Safe SQL 의 SQL 칸도 같다. 높이는 남는 자리를 채우는(flex) 칸이라 높이 손잡이를 달지 않는다. -->
+              <textarea id="probe-sql" class="form__textarea query-guard__sql-input" rows="5" data-no-resize-handle
+                   data-i18n-aria="query_guard.pool.probe.title" data-i18n-placeholder="query_guard.pool.probe.placeholder"></textarea>
+              <div class="query-guard__probe-controls">
+                <label class="query-guard__inline-label"><span data-i18n="query_guard.pool.probe.topK">Top K</span>
+                  <select id="probe-k" class="admin-filter-input query-guard__number-input">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+                <button type="button" class="button button--primary button--sm" id="probe-search" data-i18n="query_guard.common.search">Search</button>
+                <button type="button" class="button button--dark button--sm" id="probe-clear" data-i18n="query_guard.pool.probe.clear">Clear</button>
+              </div>
+            </div>
+
+            <!--
+              게이트 차단 기준 — 실험과 저장을 같은 손잡이가 겸한다. 슬라이더를 움직이면 서버가 그 값을
+              비교값으로 다시 보이고(미저장), 마음에 들면 그대로 저장한다. 값을 옮겨 적는 왕복이 없어야
+              "실험해서 정한 값"과 "저장된 값"이 어긋나지 않는다. 저장하면 게이트에 즉시 반영된다 —
+              resolver 가 연결별 값을 캐시하지 않는다. 차단 임계는 판정마다 기록될 뿐 PASS·BLOCK 을 바꾸지
+              않는다(Verdict 가 정한다) — 라벨의 i 가 그것을 말한다.
+
+              probe-result 밖에 두는 이유: 안에 있으면 SQL 을 한 번 판정해야만 이 연결의 차단 기준을
+              볼 수 있다 — 읽을 수 없는 설정이 된다. 조정에는 근거(아래 verdict)가 필요하지만
+              확인에는 필요 없다.
+            -->
+            <div class="query-guard__probe-threshold">
+              <label class="query-guard__inline-label" for="probe-threshold" data-i18n="query_guard.pool.probe.blockThreshold">Block Threshold</label>
+              <span data-info-tip="query_guard.pool.probe.blockThresholdHint"></span>
+              <!-- 값은 서버가 준 유효 차단 기준으로만 채운다 — 화면에 수를 박으면 점수 스케일이 바뀔 때 따로 고쳐야 한다. -->
+              <input type="range" id="probe-threshold" min="0" max="1" step="0.01"/>
+              <output class="query-guard__probe-threshold-value" id="probe-threshold-value">—</output>
+
+              <label class="query-guard__inline-label" for="probe-min-pool" data-i18n="query_guard.pool.probe.minPoolSize">Min Pool Size</label>
+              <!-- 빈 칸 = "그대로"(저장 시 이 항목을 안 보냄). 해제는 "공통값으로 되돌리기" 담당. -->
+              <input type="number" id="probe-min-pool" class="admin-filter-input query-guard__number-input"
+                 min="0" step="1" data-i18n-placeholder="query_guard.pool.probe.unchanged"/>
+
+              <span class="query-guard__muted query-guard__push-right" id="probe-op-state"></span>
+
+              <button type="button" class="button button--dark button--sm" id="probe-threshold-reset"
+                  data-i18n="query_guard.pool.probe.resetToSaved">Reset to Saved</button>
+              <button type="button" class="button button--dark button--sm" id="probe-op-clear" hidden
+                  data-i18n="query_guard.pool.probe.resetToGlobal">Reset to Global</button>
+              <button type="button" class="button button--primary button--sm" id="probe-op-save" disabled
+                  data-i18n="query_guard.pool.probe.saveToConnection">Save to Connection</button>
+            </div>
+
+            <div class="empty-state query-guard__probe-idle" id="probe-idle">
+              <p data-i18n="query_guard.pool.probe.idle">Paste a SQL and press Search to see how the gate judges it now.</p>
+              <p class="query-guard__hint" data-i18n="query_guard.pool.probe.meta">Reproduces the gate's verdict (no log, no Pool insert)</p>
+            </div>
+
+            <div class="query-guard__probe-result" id="probe-result" hidden>
+              <div class="query-guard__probe-verdict" id="probe-verdict"></div>
+
+              <!-- 최근접 top k -->
+              <div class="admin-table-wrapper">
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th data-i18n="query_guard.pool.probe.score">Score</th>
+                        <th>ID</th>
+                        <th>SQL</th>
+                        <th class="admin-table__actions" data-i18n="query_guard.pool.probe.open">Open</th>
+                      </tr>
+                    </thead>
+                    <tbody id="probe-neighbors-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- web_quvi 의 실측(Run Now)과 실측 뒤 [Safe Pool 에 추가]는 앱에 없다 — 고객 DB 에 실행하는 일은 채팅에서 agent 가 한다.
+                Safe Pool 에 넣는 것은 Pool 탭의 [Safe SQL 추가]다. -->
+            </div>
+          </div>
+          <!-- Verdict Log — 게이트가 판정할 때마다 한 행. PASS 도 남으므로 "왜 이 느린 쿼리는 통과했나"도 여기서 본다. -->
+          <div class="admin-list__panel" data-panel="log" role="tabpanel" hidden>
+            <div class="admin-filters">
+              <span class="admin-filter-count"><span data-i18n="query_guard.pool.list.total">Total</span> <strong id="logTotal">0</strong></span>
+              <nav class="segmented" id="logVerdict" data-i18n-aria="query_guard.common.verdict">
+                <a class="segmented__option" href="/admin/query-guard?tab=log" data-verdict="" data-i18n="query_guard.pool.log.allVerdicts">All Verdicts</a>
+                <a class="segmented__option" href="/admin/query-guard?tab=log&amp;verdict=BLOCK" data-verdict="BLOCK" translate="no">BLOCK</a>
+                <a class="segmented__option" href="/admin/query-guard?tab=log&amp;verdict=PASS" data-verdict="PASS" translate="no">PASS</a>
+                <a class="segmented__option" href="/admin/query-guard?tab=log&amp;verdict=RULE_BLOCK" data-verdict="RULE_BLOCK" translate="no">RULE_BLOCK</a>
+              </nav>
+              <div class="admin-filter-actions">
+                <button type="button" id="logRefresh" class="button button--sm button--dark button--square" data-tooltip-pos="bottom" data-i18n-label="query_guard.common.refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button>
+              </div>
+            </div>
+
+            <div class="admin-table-wrapper" id="logTableWrap">
+              <div class="admin-table-scroll">
+                <!-- 행이 그 SQL 의 page 로 간다(Workflow 칸만 그 발화의 Trace). 정렬은 서버가 하고 주소(?sort=)에 산다. -->
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th data-sort="time" data-sort-default="desc" data-i18n="query_guard.common.time">Time</th>
+                      <th data-i18n="query_guard.common.user">User</th>
+                      <th data-sort="verdict" data-i18n="query_guard.common.verdict">Verdict</th>
+                      <th data-i18n="query_guard.common.scoreVsThreshold">Score vs Threshold</th>
+                      <th data-i18n="query_guard.common.model">Verdict engine version</th>
+                      <th data-i18n="query_guard.common.workflow">Workflow</th>
+                      <th data-sort="sql">SQL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pool-logs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="admin-table-empty" id="logEmpty" hidden><p id="logEmptyText"></p></div>
+
+            <div class="admin-pagination">
+              <div class="admin-pagination__inner">
+                <button type="button" class="button button--dark button--sm" id="logPrev" data-i18n-aria="query_guard.common.prevPage">‹</button>
+                <span id="logPageInfo"></span>
+                <button type="button" class="button button--dark button--sm" id="logNext" data-i18n-aria="query_guard.common.nextPage">›</button>
+              </div>
+            </div>
+          </div>
+          <!--
+           Schedule — 야간 사이클 카드(현재 / 고른 지난 사이클)와 사이클 단위 실행 이력. 카드와 조작 줄은 고정이고
+           실행 이력 표만 스크롤한다. 이력에서 고른 사이클은 주소(?tab=schedule&run=<runId>)에 산다.
+           카드는 DB Source 마다 한 줄(이번 밤)이 주인이다 — 운영자가 정할 것은 DB Source 단위라, 단계 기록은 아래로 접는다.
+          -->
+          <div class="admin-list__panel" data-panel="schedule" role="tabpanel" hidden>
+            <div class="admin-filters">
+              <strong class="admin-filter-count" data-i18n="query_guard.schedule.nightCycle">Night Cycle</strong>
+              <!-- 이 탭의 시각은 서버 시계(KST)로 적힌다 — 머리 문장의 "매일 02:00 KST" 와 같은 시계다. -->
+              <span class="pill pill--neutral" translate="no" data-i18n="trace.zone" data-i18n-title="trace.zone.title">Times in KST</span>
+              <!-- web_quvi 의 [전체 사이클 실행]·[실측 중지]는 앱에 없다 — 고객 DB 에 실측을 시작·중단하는 일은 채팅에서 agent 가 한다. -->
+            </div>
+            <!-- 이 연결의 실측이 누구 권한으로 도는가. 고르는 칸이 아니라 관측이라 읽기 전용이다 — Safe Pool 을 최소
+              건수 위로 올린 사람이 그 자리에 선다. 최소 건수 아래면 실측이 언제부터 도는지 한 줄이, 위에서 멈췄으면 탭 줄
+              아래 경고가 말한다. 조건 줄 안이 아니라 그 아래 줄이다. -->
+            <p class="query-guard__note" id="query-guard-measurement-operator" hidden></p>
+
+            <div class="card query-guard__cycle-card" id="sch-cycle-card">
+              <div class="card__header query-guard__cycle-header">
+                <span class="pill pill--neutral pill--rounded" id="sch-cycle-status">IDLE</span>
+                <span class="query-guard__cycle-summary"><span id="sch-cycle-summary" data-i18n="query_guard.schedule.summary.idle" data-i18n-args='["02:00","06:00"]'>Daily 02:00 → 06:00 KST · resumes the next day after the end time</span><span data-info-tip="query_guard.schedule.night.hint"></span></span>
+                <span class="query-guard__cycle-runid" id="sch-cycle-runid"></span>
+                <!-- 지난 사이클을 보는 중일 때만 JS 가 채운다(표시 + 현재 사이클 복귀 버튼). -->
+                <span class="query-guard__cycle-scope" id="sch-cycle-scope"></span>
+              </div>
+              <div class="admin-table-wrapper query-guard__night" id="sch-night" hidden>
+                <div class="admin-table-scroll">
+                  <table class="admin-table admin-table--inert-rows">
+                    <thead>
+                      <tr>
+                        <th data-i18n="query_guard.schedule.night.col.dbSource">DB Source</th>
+                        <th data-i18n="query_guard.schedule.night.col.tonight">Tonight</th>
+                        <th data-i18n="query_guard.schedule.night.col.counts">Revalidate · Promote · Tune</th>
+                        <th data-i18n="query_guard.schedule.night.col.pool">Pool</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sch-night-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="empty-state" id="sch-night-empty" hidden data-i18n="query_guard.schedule.night.empty">No per-DB Source record in this cycle yet.</div>
+              <details class="query-guard__step-fold" id="sch-step-fold">
+                <summary id="sch-step-fold-summary" data-i18n="query_guard.schedule.stepFold.title">Step records</summary>
+                <ol class="query-guard__step-timeline" id="sch-step-timeline" translate="no"></ol>
+              </details>
+            </div>
+
+            <p class="query-guard__section-title"><span data-i18n="query_guard.schedule.runHistory">Run History</span><span data-info-tip="query_guard.schedule.runHistoryHint"></span></p>
+            <div class="admin-table-wrapper">
+              <div class="admin-table-scroll">
+                <table class="admin-table">
+                  <thead>
+                    <!-- 한 행 = 한 사이클(=하루). step row 를 그대로 나열하지 않는 이유는 자동
+                      사이클이 5단계 전부 db_connection_id=null 로 써서 연결로 스코프하면 빈다는
+                      것이고, 단계별 내역은 카드의 단계 상세가 낸다. -->
+                    <tr>
+                      <th data-i18n="query_guard.schedule.col.date">Date</th>
+                      <th data-i18n="query_guard.common.status">Status</th>
+                      <th data-i18n="query_guard.common.started">Started</th>
+                      <th data-i18n="query_guard.common.ended">Ended</th>
+                      <th data-i18n="query_guard.common.elapsed">Elapsed</th>
+                      <th data-i18n="query_guard.schedule.col.result">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="query-guard-runs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="admin-table-empty" id="query-guard-runs-empty"><p id="query-guard-runs-empty-text" data-i18n="common.loading">Loading…</p></div>
+          </div>
+          <!-- SQL 한 건 — ?sql=<id>. 탭 판 자리에 서고 본문만 스크롤한다. 조작은 상태가 정한다(pool/sql-page.js). -->
+          <div class="admin-list__panel" data-panel="sql" role="region" aria-labelledby="sqlPageTitle" hidden>
+            <div class="admin-page-header">
+              <div class="admin-page-header__left">
+                <a class="button button--dark button--sm" id="sqlPageBack" href="/admin/query-guard">← <span id="sqlPageBackLabel" data-i18n="query_guard.tab.pool">Pool</span></a>
+                <h2 class="query-guard__page-title" id="sqlPageTitle" tabindex="-1" translate="no"></h2>
+                <span id="sqlPageState" translate="no"></span>
+              </div>
+              <div class="admin-page-header__right" id="sqlPageActions"></div>
+            </div>
+            <div class="query-guard__page-body" id="sqlPageBody"></div>
+          </div>
+
+          <!-- 손봐야 할 것이 있을 때만 선다(재동기 실패 · 실측 담당자 없음 · 재검증 시효 초과 · 실측 대기 정체).
+            어느 탭에서도 같은 사실이라 탭 밖에 둔다. 요약은 목록보다 늦게 도착하므로 판 위에 끼우면 도착하는 순간
+            조건 줄·표가 밀려 이어 누를 자리가 옮겨 간다 — 화면 루트의 마지막 자식으로 두어 표의 아래만 줄게 한다. -->
+          <div class="alert alert--warning alert--compact query-guard__warnings" id="query-guard-gate-warnings" role="status" hidden>
+            <div class="alert__content"><div class="alert__message" id="query-guard-gate-warnings-text"></div></div>
+          </div>
+        </div>
+
+        <!-- web_quvi resources/pipelines.html — 원천에서 Stream 을 받아 대상 DB Source 에 싣는 정의와 그 실행. 왼쪽 목록(폴더 묶음)에서 고른
+             Pipeline 이 위 탭으로 하나씩 서고, 판에 안쪽 탭(개요 · 정의 · 실행 기록 · 격리된 행 · 만든 것)이 선다. 그리기는 operations/pipelines.js.
+             저장이 곧 승인이다 — 실행은 저장된 정의만 돈다. -->
+        <div id="pipelines-content" class="tab-content admin-form app-screen" hidden>
+          <div class="admin-form__body pipelines__body">
+            <section id="plFrame"></section>
+          </div>
+        </div>
+
+        <!-- web_quvi resources/resources-versions.html — Resources Version: Resources 의 정의(Universe 의 Assignment Condition·Semantic
+             Table Owner, DB Source, Pipeline, MCP Server, Tool Policy, API Key)를 바꾼 기록. 배포에 사슬 하나이고, 되돌리기는 항목 하나씩이다.
+             그리는 것은 operations/checkpoint-versions.js. 되돌리기 단추를 여는 역할은 web_quvi 의 data-can-restore 대신 화면이 역할에서 읽는다. -->
+        <div id="resources-versions-content" class="tab-content admin-list app-screen" hidden>
+          <div data-checkpoint-chain="resources"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

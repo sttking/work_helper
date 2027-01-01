@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람별 Session 그룹 — 목록에서 대화를 묶어 두는 단위. member_id 가 주인이고, 같은 사람의 quring_session_member.group_id 가
+        이 표의 group_id 를 가리킨다. 그룹을 지워도 대화는 남고 group_id 만 비운다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.1-create-quring-session-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_session_group"/></not>
+        </preConditions>
+        <createTable tableName="quring_session_group">
+            <column name="group_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="member_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="${quring.human.varchar}(80)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_session_group"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.1-pk-quring-session-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_session_group"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_session_group" columnNames="group_id"
+                       constraintName="pk_quring_session_group"/>
+    </changeSet>
+    <changeSet id="v1.0.1-idx-quring-session-group-member-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_group_member_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_group_member_id" tableName="quring_session_group">
+            <column name="member_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.0.1-add-quring-session-member-group-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session_member" columnName="group_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session_member">
+            <column name="group_id" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_session_member" columnName="group_id"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.1-idx-quring-session-member-group-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_member_group_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_member_group_id" tableName="quring_session_member">
+            <column name="group_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,37 @@
+{
+ "address": "https://mcp.acme.example/erp",
+ "registrable": true,
+ "steps": [
+  {
+   "id": "address",
+   "state": "ok",
+   "code": "ok"
+  },
+  {
+   "id": "reach",
+   "state": "ok",
+   "code": "ok"
+  },
+  {
+   "id": "metadata",
+   "state": "ok",
+   "code": "ok"
+  },
+  {
+   "id": "resource",
+   "state": "ok",
+   "code": "ok"
+  },
+  {
+   "id": "authorization",
+   "state": "warning",
+   "code": "noRegistration",
+   "detail": "https://idp.acme.example"
+  }
+ ],
+ "suggestedName": "erp",
+ "serverName": "Acme ERP",
+ "quringIssued": false,
+ "reachedViaPc": false,
+ "scopes": []
+}

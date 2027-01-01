@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK 세대 카운터 (ADR 0064 D6). db_connection 당 한 행. EK 상태를 바꾸는 모든 tx 가 같은 tx 안에서
+        seq 를 +1 하고, 노드는 로컬 DuckDB 의 _ek_meta.seq 와 대조해 증분 refresh 를 판정한다.
+
+        옛 서명(count + ":" + max(updated_at))을 대체한다 — 스칼라라 "안 맞는다"는 알아도 "뭐가 바뀌었나"를
+        몰랐고, 같은 초에 삭제 1 + 추가 1 이면 서명이 충돌했다.
+
+        db_connection_id 가 곧 PK 라 시퀀스를 두지 않는다. FK 도 두지 않는다 — 논리 참조뿐이고,
+        db_connection 삭제 시 정리는 app 이 명시 delete 로 한다(CLAUDE.md).
+    -->
+
+    <changeSet id="v2.6.4-create-ek-generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_generation"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_generation">
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 단조 증가. 감소·재사용 없음 -->
+            <column name="seq" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.6.4-pk-ek-generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_generation"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_generation" columnNames="db_connection_id"
+                       constraintName="pk_quvi_ek_generation"/>
+    </changeSet>
+
+</databaseChangeLog>

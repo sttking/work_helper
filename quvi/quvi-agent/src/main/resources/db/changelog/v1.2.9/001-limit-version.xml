@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+
+    <!--
+        Organization Limit 을 한 번 바꾼 것 — version_no 는 배포에 하나인 오르는 번호이고 Audit Log 의 줄(limit_version)이 가리킨다.
+        limit_kind 와 target 이 한도 하나이고 값의 집합은 앱이 쥔다. 바꾼 뒤의 내용 전체는 quring_text_store 에 둔다 — entity_type
+        limit_version, entity_id 가 이 번호, field_name content, 내용은 JSON. 더하기만 하고, Audit Log 의 보관 기간도 이 줄을 지우지 않는다.
+    -->
+    <changeSet id="v1.2.9-create-quring-limit-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_limit_version"/></not>
+        </preConditions>
+        <createTable tableName="quring_limit_version">
+            <column name="version_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="limit_kind" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target" type="${quring.human.varchar}(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet id="v1.2.9-pk-quring-limit-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_limit_version"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_limit_version" columnNames="version_no" constraintName="pk_quring_limit_version"/>
+    </changeSet>
+
+    <!-- 그 줄의 일이 있던 순간의 번호 — 근거(basis)를 적는 줄에만 있고, 그때까지 한도를 바꾼 적이 없으면 0 이다. -->
+    <changeSet id="v1.2.9-add-quring-audit-log-limit-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_audit_log" columnName="limit_version"/></not>
+        </preConditions>
+        <addColumn tableName="quring_audit_log">
+            <column name="limit_version" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

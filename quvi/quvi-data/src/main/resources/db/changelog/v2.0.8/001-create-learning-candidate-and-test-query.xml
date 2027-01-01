@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         통합 Learning Candidate (Option B):
+         gate(unknown signature, FN_MISS) / test-query 관찰을 단일 큐로 수렴.
+         quvi_yaja_unknown_pattern 을 quvi_yaja_learning_candidate 로 마이그레이션 후 drop.
+         sql_text 는 quvi_text_store(entity_type='YAJA_LEARNING_CANDIDATE') 분할 저장.
+         ============================================================ -->
+
+    <!-- ── Sequences ──────────────────────────────────────────── -->
+
+    <changeSet id="v2.0.8-seq-seq_quvi_yaja_learning_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_learning_candidate"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_learning_candidate" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.0.8-seq-seq_quvi_yaja_test_query" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_yaja_test_query"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_yaja_test_query" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- ── Tables ─────────────────────────────────────────────── -->
+
+    <changeSet id="v2.0.8-table-quvi_yaja_test_query" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_test_query"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_test_query">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_test_query">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="is_active" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.0.8-table-quvi_yaja_learning_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_learning_candidate"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_learning_candidate">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_yaja_learning_candidate">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="signature_key" type="VARCHAR(255)"/>
+            <column name="predicted_elapsed_ms" type="DOUBLE"/>
+            <column name="actual_elapsed_ms" type="BIGINT"/>
+            <column name="actual_timeout" type="BOOLEAN"/>
+            <column name="verdict" type="VARCHAR(20)"/>
+            <column name="gap_ms" type="DOUBLE"/>
+            <column name="occurrence_count" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="NEW">
+                <constraints nullable="false"/>
+            </column>
+            <column name="test_query_id" type="BIGINT"/>
+            <column name="promoted_template_id" type="BIGINT"/>
+            <column name="first_seen_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_seen_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- ── Primary Keys ───────────────────────────────────────── -->
+
+    <changeSet id="v2.0.8-pk-quvi_yaja_test_query_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_test_query"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_test_query" columnNames="id"
+                       constraintName="quvi_yaja_test_query_pkey"/>
+    </changeSet>
+
+    <changeSet id="v2.0.8-pk-quvi_yaja_learning_candidate_pkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_learning_candidate"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_learning_candidate" columnNames="id"
+                       constraintName="quvi_yaja_learning_candidate_pkey"/>
+    </changeSet>
+
+    <!-- ── Foreign Keys ───────────────────────────────────────── -->
+
+    <changeSet context="with-fk" id="v2.0.8-fk-fk_yaja_test_query_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_test_query_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_test_query" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_test_query_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.0.8-fk-fk_yaja_learning_candidate_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_learning_candidate_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_learning_candidate" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_learning_candidate_db_connection" onDelete="CASCADE"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.0.8-fk-fk_yaja_learning_candidate_test_query" author="claude">
+        <validCheckSum>9:ade15c29c23b2533283ece508707231a</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_learning_candidate_test_query"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_learning_candidate" baseColumnNames="test_query_id"
+            referencedTableName="quvi_yaja_test_query" referencedColumnNames="id"
+            constraintName="fk_yaja_learning_candidate_test_query"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.0.8-fk-fk_yaja_learning_candidate_template" author="claude">
+        <validCheckSum>9:06f387bbe5aaffc8aca12de3c30e9465</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_learning_candidate_template"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_learning_candidate" baseColumnNames="promoted_template_id"
+            referencedTableName="quvi_yaja_template" referencedColumnNames="id"
+            constraintName="fk_yaja_learning_candidate_template"/>
+    </changeSet>
+
+    <!-- ── Indexes ────────────────────────────────────────────── -->
+
+    <changeSet id="v2.0.8-idx-idx_yaja_learning_candidate_dedup" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_learning_candidate_dedup"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_learning_candidate_dedup" tableName="quvi_yaja_learning_candidate">
+            <column name="db_connection_id"/>
+            <column name="source"/>
+            <column name="signature_key"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.0.8-idx-idx_yaja_learning_candidate_status" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_learning_candidate_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_learning_candidate_status" tableName="quvi_yaja_learning_candidate">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.0.8-idx-idx_yaja_test_query_db_connection" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_yaja_test_query_db_connection"/></not>
+        </preConditions>
+        <createIndex indexName="idx_yaja_test_query_db_connection" tableName="quvi_yaja_test_query">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- ── predict_timeout_log: 회귀 신호 컬럼 (P0 follow-through) ── -->
+
+    <changeSet id="v2.0.8-add-predicted-elapsed-ms-to-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_predict_timeout_log" columnName="predicted_elapsed_ms"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_predict_timeout_log">
+            <column name="predicted_elapsed_ms" type="DOUBLE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.0.8-add-actual-elapsed-ms-to-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_predict_timeout_log" columnName="actual_elapsed_ms"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_predict_timeout_log">
+            <column name="actual_elapsed_ms" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- ============================================================
+         Migration: quvi_yaja_unknown_pattern → quvi_yaja_learning_candidate
+         source id 를 그대로 재사용 (sequence 불필요·vendor-neutral) → text_store
+         entity_id 는 유지하고 entity_type/field_name 만 갱신. SequenceSyncRunner 가
+         부팅 시 seq_quvi_yaja_learning_candidate 를 max(id)+increment 로 보정 → 충돌 방지.
+         ============================================================ -->
+
+    <changeSet id="v2.0.8-migrate-unknown-pattern-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_yaja_unknown_pattern"/>
+                <tableExists tableName="quvi_yaja_learning_candidate"/>
+            </and>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_yaja_learning_candidate
+                (id, db_connection_id, source, signature_key, verdict,
+                 occurrence_count, status, first_seen_at, last_seen_at, created_at)
+            SELECT id, db_connection_id, 'UNKNOWN', signature_key, 'UNKNOWN_SIG',
+                   occurrence_count, 'NEW', first_seen_at, last_seen_at, first_seen_at
+            FROM quvi_yaja_unknown_pattern
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.0.8-migrate-unknown-pattern-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_text_store"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_text_store
+            SET entity_type = 'YAJA_LEARNING_CANDIDATE', field_name = 'sql_text'
+            WHERE entity_type = 'YAJA_UNKNOWN_PATTERN' AND field_name = 'sample_sql'
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ── Drop legacy quvi_yaja_unknown_pattern ──────────────── -->
+
+    <changeSet id="v2.0.8-drop-fk_yaja_unknown_pattern_db_connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_unknown_pattern_db_connection"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_unknown_pattern"
+                                  constraintName="fk_yaja_unknown_pattern_db_connection"/>
+    </changeSet>
+
+    <changeSet id="v2.0.8-drop-table-quvi_yaja_unknown_pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_unknown_pattern"/>
+        </preConditions>
+        <dropTable tableName="quvi_yaja_unknown_pattern"/>
+    </changeSet>
+
+    <changeSet id="v2.0.8-drop-seq-seq_quvi_yaja_unknown_pattern" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_unknown_pattern"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_unknown_pattern"/>
+    </changeSet>
+
+</databaseChangeLog>

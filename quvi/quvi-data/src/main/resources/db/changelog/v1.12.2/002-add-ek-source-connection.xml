@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      외부 소스(Google) 자격증명을 "연결(connection)" 단위로 저장한다.
+      자격증명은 배포 전역 키가 아니라 이 테이블에 산다(뷰어 계정/SA 1개가 여러 시트 커버).
+      장수명 비밀(refresh token·SA 키)은 SecretCipher(AES-GCM)로 암호화해 *_enc 컬럼에만 둔다.
+      origin → connection 링크는 source_ref(JSON) 의 connectionId 로 — origin 컬럼 추가 없음.
+    -->
+
+    <changeSet id="v1.12.2-seq-ek-source-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_source_connection"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_source_connection" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.12.2-alter-seq-ek-source-connection-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_source_connection"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_source_connection INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.12.2-create-ek-source-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_source_connection"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_source_connection">
+            <column name="connection_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_source_connection">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 사람이 부여하는 고유 별칭 — origin 등록 시 이 이름으로 연결을 가리킨다. -->
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- GOOGLE (현재 유일 provider) -->
+            <column name="provider" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- OAUTH_VIEWER | SERVICE_ACCOUNT -->
+            <column name="auth_strategy" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- ACTIVE | REAUTH_REQUIRED -->
+            <column name="status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scopes" type="VARCHAR(2000)"/>
+            <column name="account_email" type="VARCHAR(255)"/>
+            <!-- OAUTH_VIEWER: 암호화된 refresh token (SecretCipher) -->
+            <column name="refresh_token_enc" type="VARCHAR(4000)"/>
+            <!-- SERVICE_ACCOUNT: 암호화된 SA JSON 키 (SecretCipher) -->
+            <column name="service_account_key_enc" type="VARCHAR(4000)"/>
+            <!-- 단수명 access token 캐시 -->
+            <column name="access_token" type="VARCHAR(4000)"/>
+            <column name="access_expires_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.12.2-pk-ek-source-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_source_connection"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_source_connection" columnNames="connection_id"
+                       constraintName="pk_quvi_ek_source_connection"/>
+    </changeSet>
+
+    <changeSet id="v1.12.2-uq-ek-source-connection-name" author="claude">
+        <addUniqueConstraint tableName="quvi_ek_source_connection" columnNames="name"
+                             constraintName="uq_quvi_ek_source_connection_name"/>
+    </changeSet>
+
+    <!--
+      Google 뷰어 계정 OAuth 등록의 pending state — authorize→callback 사이를 잇는다(단기 TTL).
+      HA 에서 두 호출이 다른 인스턴스로 가도 되도록 DB 에 둔다(McpAuthState 미러).
+    -->
+    <changeSet id="v1.12.2-create-ek-oauth-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_oauth_state"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_oauth_state">
+            <column name="state" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="connection_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_verifier" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="redirect_uri" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.12.2-pk-ek-oauth-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_oauth_state"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_oauth_state" columnNames="state"
+                       constraintName="pk_quvi_ek_oauth_state"/>
+    </changeSet>
+
+</databaseChangeLog>

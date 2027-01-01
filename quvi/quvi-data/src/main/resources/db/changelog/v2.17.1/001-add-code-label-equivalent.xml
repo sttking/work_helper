@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        코드값과 그 Code Mapping 이름을 같은 값으로 보는 비교 option — Test Case 값과 전역값. 둘 다 nullable 이고
+        기본값을 두지 않는다: 둘 다 비면 제품 기본(끔)을 따른다. 기본값을 넣으면 정한 사람이 없는 케이스가
+        정해 둔 것으로 굳는다.
+    -->
+    <changeSet id="v2.17.1-add-test-sql-code-label-equivalent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_test_sql" columnName="code_label_equivalent"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="code_label_equivalent" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_sql" columnName="code_label_equivalent"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.1-add-universe-config-agent-test-global-code-label-equivalent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="agent_test_global_code_label_equivalent"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="agent_test_global_code_label_equivalent" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="agent_test_global_code_label_equivalent"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

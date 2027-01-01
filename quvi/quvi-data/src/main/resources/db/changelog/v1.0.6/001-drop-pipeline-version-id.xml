@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Pipeline은 글로벌 자원으로 v1.0.2/v1.0.3에서 모든 version_id를 NULL로 정리한 상태.
+         이번 v1.0.6에서 version_id 컬럼 자체와 관련 FK/index를 제거한다. -->
+
+    <changeSet id="v1.0.6-drop-pipeline-version-fk" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_pipeline_version" foreignKeyTableName="quvi_pipeline"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline" constraintName="fk_pipeline_version"/>
+    </changeSet>
+
+    <changeSet id="v1.0.6-drop-pipeline-version-idx" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_pipeline_version"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline" indexName="idx_pipeline_version"/>
+    </changeSet>
+
+    <changeSet id="v1.0.6-drop-pipeline-version-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline" columnName="version_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline" columnName="version_id"/>
+    </changeSet>
+
+</databaseChangeLog>

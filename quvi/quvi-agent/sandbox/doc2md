@@ -1,0 +1,614 @@
+#!/usr/bin/env python3
+"""doc2md — 오피스·한글 문서를 마크다운으로 바꾼다.
+
+    doc2md <파일> [--out <경로.md>] [--media <폴더>] [--stdout]
+
+<파일>.md 에 본문·표를, <파일>.media/ 에 문서 속 그림을 꺼내 놓고 그 경로를 한 줄씩 알린다.
+대화 샌드박스에서 에이전트가 첨부를 읽을 때 쓴다 — 변환 코드를 매 turn 새로 짜면 결과가 매번 달라지므로
+이 한 스크립트로 고정한다. agent 서버는 이 파일을 열지 않는다: 신뢰할 수 없는 바이너리의 파싱은 샌드박스
+안에서만 일어난다.
+
+형식: .docx .pptx .xlsx .hwpx (ZIP+XML, 표준 라이브러리만) · .hwp (5.0 바이너리, hwplib 을 java 로 부른다 —
+본문·표 글자만, 그림은 꺼내지 않는다. 이 이미지에는 java·hwplib 이 없어 .hwp 는 한 줄로 거절한다).
+
+지키는 것
+- 문서 순서대로 낸다. 워드는 본문 자식(문단·표)을 차례로, 파워포인트는 슬라이드 순서로, 엑셀은 시트 순서로.
+- 표는 마크다운 표로. 셀 안 줄바꿈은 <br>, 파이프는 \\| 로 피한다.
+- ZIP 폭탄: 항목 하나·전체 압축 해제 크기에 상한을 두고 넘으면 멈춘다(그 값은 임의로 정했다).
+- XML 은 xml.etree — 파이썬 3.12 의 expat 은 엔티티 확장 폭탄을 기본으로 막는다.
+- 실패는 stderr 한 줄 + 종료 코드 1. 조용히 빈 파일을 만들지 않는다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+from pathlib import Path, PurePosixPath
+
+# ── 상한 (임의값) ───────────────────────────────────────────────────
+MAX_ENTRY_BYTES = 64 * 1024 * 1024  # XML 한 파일
+MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 압축 해제 합계
+MAX_ENTRIES = 20_000
+
+HWPLIB_DIR = os.environ.get('DOC2MD_HWPLIB_DIR', '/opt/doc2md')
+
+NS = {
+    'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+    'a': 'http://schemas.openxmlformats.org/drawingml/2006/main',
+    'p': 'http://schemas.openxmlformats.org/presentationml/2006/main',
+    's': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+    'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+    'rel': 'http://schemas.openxmlformats.org/package/2006/relationships',
+    'v': 'urn:schemas-microsoft-com:vml',
+    'hp': 'http://www.hancom.co.kr/hwpml/2011/paragraph',
+    'hc': 'http://www.hancom.co.kr/hwpml/2011/core',
+    'opf': 'http://www.idpf.org/2007/opf/',
+}
+
+
+def q(prefix: str, local: str) -> str:
+    return '{%s}%s' % (NS[prefix], local)
+
+
+class Fail(Exception):
+    pass
+
+
+# ── ZIP 읽기 (상한 포함) ──────────────────────────────────────────────────────
+class Package:
+    def __init__(self, path: Path):
+        try:
+            self.zip = zipfile.ZipFile(path)
+        except zipfile.BadZipFile as e:
+            raise Fail(f'ZIP 이 아니거나 깨진 파일입니다: {e}')
+        infos = self.zip.infolist()
+        if len(infos) > MAX_ENTRIES:
+            raise Fail(f'ZIP 항목이 너무 많습니다 ({len(infos)} > {MAX_ENTRIES})')
+        total = 0
+        for i in infos:
+            if i.file_size > MAX_ENTRY_BYTES and not _is_media(i.filename):
+                raise Fail(f'ZIP 항목이 너무 큽니다: {i.filename} ({i.file_size} bytes)')
+            total += i.file_size
+        if total > MAX_TOTAL_BYTES:
+            raise Fail(f'압축 해제 크기가 너무 큽니다 ({total} bytes > {MAX_TOTAL_BYTES})')
+        self.names = set(self.zip.namelist())
+
+    def has(self, name: str) -> bool:
+        return name in self.names
+
+    def xml(self, name: str) -> ET.Element:
+        if name not in self.names:
+            raise Fail(f'문서 안에 {name} 이 없습니다')
+        try:
+            return ET.fromstring(self.zip.read(name))
+        except ET.ParseError as e:
+            raise Fail(f'{name} XML 파싱 실패: {e}')
+
+    def bytes(self, name: str) -> bytes:
+        return self.zip.read(name)
+
+    def rels(self, part: str) -> dict[str, str]:
+        """part 의 관계 파일 → {rId: 절대 경로}. 없으면 빈 dict."""
+        p = PurePosixPath(part)
+        rels_name = str(p.parent / '_rels' / (p.name + '.rels'))
+        if rels_name not in self.names:
+            return {}
+        out: dict[str, str] = {}
+        for rel in self.xml(rels_name).findall(q('rel', 'Relationship')):
+            if rel.get('TargetMode') == 'External':
+                continue
+            target = rel.get('Target') or ''
+            if target.startswith('/'):
+                resolved = PurePosixPath(target[1:])
+            else:
+                resolved = PurePosixPath(os.path.normpath(str(p.parent / target)))
+            out[rel.get('Id') or ''] = str(resolved)
+        return out
+
+
+def _is_media(name: str) -> bool:
+    return '/media/' in name or name.startswith('BinData/') or name.startswith('ppt/media/')
+
+
+# ── 마크다운 조각 ─────────────────────────────────────────────────────────────
+def cell_text(s: str) -> str:
+    return s.replace('|', '\\|').replace('\r\n', '\n').replace('\n', '<br>').strip()
+
+
+def md_table(rows: list[list[str]]) -> str:
+    # 뒤쪽 빈 칸은 버린다 — 엑셀은 서식만 있는 칸도 셀로 보내와 표가 수백 칸으로 늘어난다.
+    trimmed: list[list[str]] = []
+    for r in rows:
+        r = [cell_text(c) for c in r]
+        while r and r[-1] == '':
+            r.pop()
+        trimmed.append(r)
+    rows = trimmed
+    if not rows or not any(rows):
+        return ''
+    width = max(len(r) for r in rows)
+    norm = [r + [''] * (width - len(r)) for r in rows]
+    lines = ['| ' + ' | '.join(norm[0]) + ' |', '|' + ' --- |' * width]
+    for r in norm[1:]:
+        lines.append('| ' + ' | '.join(r) + ' |')
+    return '\n'.join(lines)
+
+
+class Media:
+    """문서 속 그림을 <파일>.media/ 로 꺼낸다. 같은 그림은 한 번만."""
+
+    def __init__(self, pkg: Package, dir_: Path):
+        self.pkg = pkg
+        self.dir = dir_
+        self.saved: dict[str, str] = {}
+        self.order: list[str] = []
+
+    def take(self, part: str) -> str | None:
+        if part in self.saved:
+            return self.saved[part]
+        if not self.pkg.has(part):
+            return None
+        self.dir.mkdir(parents=True, exist_ok=True)
+        name = f'{len(self.saved) + 1:03d}_{PurePosixPath(part).name}'
+        (self.dir / name).write_bytes(self.pkg.bytes(part))
+        rel = str(self.dir.name + '/' + name)
+        self.saved[part] = rel
+        self.order.append(rel)
+        return rel
+
+
+# ── DOCX ──────────────────────────────────────────────────────────────────────
+def docx_runs(el: ET.Element, part: str, rels: dict[str, str], media: Media) -> str:
+    """문단 안의 글자·탭·줄바꿈·그림을 문서 순서대로."""
+    out: list[str] = []
+    for node in el.iter():
+        tag = node.tag
+        if tag == q('w', 't'):
+            out.append(node.text or '')
+        elif tag == q('w', 'tab'):
+            out.append('\t')
+        elif tag in (q('w', 'br'), q('w', 'cr')):
+            out.append('\n')
+        elif tag == q('a', 'blip'):
+            rid = node.get(q('r', 'embed'))
+            target = rels.get(rid or '')
+            rel = media.take(target) if target else None
+            if rel:
+                out.append(f'![그림]({rel})')
+        elif tag == q('v', 'imagedata'):
+            rid = node.get(q('r', 'id'))
+            target = rels.get(rid or '')
+            rel = media.take(target) if target else None
+            if rel:
+                out.append(f'![그림]({rel})')
+    return ''.join(out)
+
+
+def docx_paragraph(p: ET.Element, part: str, rels: dict[str, str], media: Media) -> str:
+    text = docx_runs(p, part, rels, media)
+    ppr = p.find(q('w', 'pPr'))
+    if ppr is not None:
+        style = ppr.find(q('w', 'pStyle'))
+        val = (style.get(q('w', 'val')) or '') if style is not None else ''
+        m = re.match(r'(?i)heading\s*(\d)', val) or re.match(r'(?i)제목\s*(\d)', val)
+        if m and text.strip():
+            return '#' * min(int(m.group(1)), 6) + ' ' + text.strip()
+        if val.lower() == 'title' and text.strip():
+            return '# ' + text.strip()
+        if ppr.find(q('w', 'numPr')) is not None and text.strip():
+            return '- ' + text.strip()
+    return text
+
+
+def docx_table(tbl: ET.Element, part: str, rels: dict[str, str], media: Media) -> str:
+    rows: list[list[str]] = []
+    for tr in tbl.findall(q('w', 'tr')):
+        row: list[str] = []
+        for tc in tr.findall(q('w', 'tc')):
+            row.append('\n'.join(docx_block(tc, part, rels, media)))
+        rows.append(row)
+    return md_table(rows)
+
+
+def docx_block(container: ET.Element, part: str, rels: dict[str, str], media: Media) -> list[str]:
+    out: list[str] = []
+    for child in container:
+        if child.tag == q('w', 'p'):
+            out.append(docx_paragraph(child, part, rels, media))
+        elif child.tag == q('w', 'tbl'):
+            out.append(docx_table(child, part, rels, media))
+        elif child.tag == q('w', 'sdt'):
+            content = child.find(q('w', 'sdtContent'))
+            if content is not None:
+                out.extend(docx_block(content, part, rels, media))
+    return out
+
+
+def convert_docx(pkg: Package, media: Media) -> str:
+    part = 'word/document.xml'
+    rels = pkg.rels(part)
+    body = pkg.xml(part).find(q('w', 'body'))
+    if body is None:
+        raise Fail('word/document.xml 에 body 가 없습니다')
+    blocks = docx_block(body, part, rels, media)
+    return '\n\n'.join(b for b in blocks if b.strip()) + '\n'
+
+
+# ── PPTX ──────────────────────────────────────────────────────────────────────
+def pptx_text(el: ET.Element) -> str:
+    """텍스트 상자 하나 — a:p 단위 줄, a:r/a:t 이어 붙임, a:br 은 줄바꿈."""
+    lines: list[str] = []
+    for p in el.findall('.//' + q('a', 'p')):
+        buf: list[str] = []
+        for node in p.iter():
+            if node.tag == q('a', 't'):
+                buf.append(node.text or '')
+            elif node.tag == q('a', 'br'):
+                buf.append('\n')
+        line = ''.join(buf)
+        if line.strip():
+            lines.append(line)
+    return '\n'.join(lines)
+
+
+def pptx_shapes(tree: ET.Element, part: str, rels: dict[str, str], media: Media) -> list[str]:
+    out: list[str] = []
+    for child in tree:
+        if child.tag == q('p', 'sp'):
+            t = pptx_text(child)
+            if t.strip():
+                out.append(t)
+        elif child.tag == q('p', 'graphicFrame'):
+            tbl = child.find('.//' + q('a', 'tbl'))
+            if tbl is not None:
+                rows = []
+                for tr in tbl.findall(q('a', 'tr')):
+                    rows.append([pptx_text(tc) for tc in tr.findall(q('a', 'tc'))])
+                out.append(md_table(rows))
+        elif child.tag == q('p', 'pic'):
+            blip = child.find('.//' + q('a', 'blip'))
+            rid = blip.get(q('r', 'embed')) if blip is not None else None
+            target = rels.get(rid or '')
+            rel = media.take(target) if target else None
+            if rel:
+                out.append(f'![그림]({rel})')
+        elif child.tag == q('p', 'grpSp'):
+            out.extend(pptx_shapes(child, part, rels, media))
+    return out
+
+
+def convert_pptx(pkg: Package, media: Media) -> str:
+    pres_part = 'ppt/presentation.xml'
+    pres = pkg.xml(pres_part)
+    pres_rels = pkg.rels(pres_part)
+    slides: list[str] = []
+    lst = pres.find(q('p', 'sldIdLst'))
+    if lst is not None:
+        for sld in lst.findall(q('p', 'sldId')):
+            target = pres_rels.get(sld.get(q('r', 'id')) or '')
+            if target:
+                slides.append(target)
+    if not slides:
+        # sldIdLst 가 없으면 이름 순서로라도 낸다.
+        slides = sorted((n for n in pkg.names if re.fullmatch(r'ppt/slides/slide\d+\.xml', n)),
+                        key=lambda n: int(re.findall(r'\d+', n)[-1]))
+    out: list[str] = []
+    for idx, part in enumerate(slides, 1):
+        rels = pkg.rels(part)
+        tree = pkg.xml(part).find('.//' + q('p', 'spTree'))
+        out.append(f'## 슬라이드 {idx}')
+        if tree is not None:
+            out.extend(pptx_shapes(tree, part, rels, media))
+        for target in rels.values():
+            if '/notesSlides/' in target and pkg.has(target):
+                note_tree = pkg.xml(target).find('.//' + q('p', 'spTree'))
+                note = '\n'.join(s for s in pptx_shapes(note_tree, target, pkg.rels(target), media)
+                                 if not s.startswith('![')) if note_tree is not None else ''
+                # 노트 자리의 슬라이드 번호 상자는 숫자 한 줄이라 뺀다.
+                note = '\n'.join(l for l in note.splitlines() if not re.fullmatch(r'\d+', l.strip()))
+                if note.strip():
+                    out.append('[발표자 노트]\n' + note)
+    return '\n\n'.join(out) + '\n'
+
+
+# ── XLSX ──────────────────────────────────────────────────────────────────────
+def col_index(ref: str) -> int:
+    letters = re.match(r'[A-Z]+', ref)
+    if not letters:
+        return 0
+    n = 0
+    for ch in letters.group(0):
+        n = n * 26 + (ord(ch) - 64)
+    return n - 1
+
+
+def xlsx_shared(pkg: Package) -> list[str]:
+    if not pkg.has('xl/sharedStrings.xml'):
+        return []
+    out: list[str] = []
+    for si in pkg.xml('xl/sharedStrings.xml').findall(q('s', 'si')):
+        out.append(''.join(t.text or '' for t in si.iter(q('s', 't'))))
+    return out
+
+
+DATE_BUILTIN = set(range(14, 23)) | set(range(27, 37)) | set(range(45, 48)) | set(range(50, 59))
+
+
+def xlsx_date_styles(pkg: Package) -> set[int]:
+    """날짜 서식인 cellXfs 인덱스 — 엑셀은 날짜를 1899-12-30 기준 일수로 저장해 서식 없이는 45667 로 보인다."""
+    if not pkg.has('xl/styles.xml'):
+        return set()
+    st = pkg.xml('xl/styles.xml')
+    custom: dict[int, str] = {}
+    fmts = st.find(q('s', 'numFmts'))
+    for f in (fmts.findall(q('s', 'numFmt')) if fmts is not None else []):
+        try:
+            custom[int(f.get('numFmtId') or '')] = f.get('formatCode') or ''
+        except ValueError:
+            pass
+    out: set[int] = set()
+    xfs = st.find(q('s', 'cellXfs'))
+    for i, xf in enumerate(xfs.findall(q('s', 'xf')) if xfs is not None else []):
+        try:
+            fid = int(xf.get('numFmtId') or '0')
+        except ValueError:
+            continue
+        code = custom.get(fid, '')
+        bare = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', '', code)
+        if fid in DATE_BUILTIN or (code and re.search(r'[ymdhs]', bare, re.I) and '#' not in bare and '0' not in bare):
+            out.add(i)
+    return out
+
+
+def xlsx_serial(v: str, date1904: bool) -> str:
+    from datetime import datetime, timedelta
+    try:
+        n = float(v)
+    except ValueError:
+        return v
+    base = datetime(1904, 1, 1) if date1904 else datetime(1899, 12, 30)
+    d = base + timedelta(days=n)
+    return d.strftime('%Y-%m-%d') if n == int(n) else d.strftime('%Y-%m-%d %H:%M:%S')
+
+
+def xlsx_cell(c: ET.Element, shared: list[str], date_styles: set[int] = frozenset(), date1904: bool = False) -> str:
+    t = c.get('t')
+    if t == 'inlineStr':
+        is_ = c.find(q('s', 'is'))
+        return ''.join(x.text or '' for x in is_.iter(q('s', 't'))) if is_ is not None else ''
+    v = c.find(q('s', 'v'))
+    if v is None or v.text is None:
+        return ''
+    if t == 's':
+        try:
+            return shared[int(v.text)]
+        except (ValueError, IndexError):
+            return ''
+    if t == 'b':
+        return 'TRUE' if v.text == '1' else 'FALSE'
+    if t in (None, 'n'):
+        try:
+            if int(c.get('s') or '-1') in date_styles:
+                return xlsx_serial(v.text, date1904)
+        except ValueError:
+            pass
+    return v.text
+
+
+def convert_xlsx(pkg: Package, media: Media) -> str:
+    wb_part = 'xl/workbook.xml'
+    wb = pkg.xml(wb_part)
+    rels = pkg.rels(wb_part)
+    shared = xlsx_shared(pkg)
+    date_styles = xlsx_date_styles(pkg)
+    pr = wb.find(q('s', 'workbookPr'))
+    date1904 = pr is not None and (pr.get('date1904') or '').lower() in ('1', 'true')
+    out: list[str] = []
+    sheets = wb.find(q('s', 'sheets'))
+    for sheet in (sheets.findall(q('s', 'sheet')) if sheets is not None else []):
+        name = sheet.get('name') or ''
+        part = rels.get(sheet.get(q('r', 'id')) or '')
+        out.append(f'## 시트: {name}')
+        if not part or not pkg.has(part):
+            out.append('(시트 데이터 없음)')
+            continue
+        data = pkg.xml(part).find(q('s', 'sheetData'))
+        rows: list[list[str]] = []
+        for row in (data.findall(q('s', 'row')) if data is not None else []):
+            cells: list[str] = []
+            for c in row.findall(q('s', 'c')):
+                idx = col_index(c.get('r') or '')
+                while len(cells) < idx:
+                    cells.append('')
+                cells.append(xlsx_cell(c, shared, date_styles, date1904))
+            if any(x.strip() for x in cells):
+                rows.append(cells)
+        out.append(md_table(rows) if rows else '(빈 시트)')
+        # 시트 그림 — drawing 관계를 따라간다.
+        for target in pkg.rels(part).values():
+            if '/drawings/' in target and pkg.has(target):
+                drels = pkg.rels(target)
+                for blip in pkg.xml(target).iter(q('a', 'blip')):
+                    rel = media.take(drels.get(blip.get(q('r', 'embed')) or '') or '')
+                    if rel:
+                        out.append(f'![그림]({rel})')
+    return '\n\n'.join(out) + '\n'
+
+
+# ── HWPX ──────────────────────────────────────────────────────────────────────
+def hwpx_manifest(pkg: Package) -> tuple[list[str], dict[str, str]]:
+    """(본문 섹션 경로 순서, {binaryItem id: 경로})."""
+    sections: list[str] = []
+    bindata: dict[str, str] = {}
+    if pkg.has('Contents/content.hpf'):
+        hpf = pkg.xml('Contents/content.hpf')
+        items: dict[str, str] = {}
+        for item in hpf.iter(q('opf', 'item')):
+            items[item.get('id') or ''] = item.get('href') or ''
+            if (item.get('href') or '').startswith('BinData/'):
+                bindata[item.get('id') or ''] = item.get('href') or ''
+        for ref in hpf.iter(q('opf', 'itemref')):
+            href = items.get(ref.get('idref') or '')
+            if href and re.search(r'section\d+\.xml$', href):
+                sections.append(href if pkg.has(href) else 'Contents/' + href)
+    if not sections:
+        sections = sorted((n for n in pkg.names if re.fullmatch(r'Contents/section\d+\.xml', n)),
+                          key=lambda n: int(re.findall(r'\d+', n)[-1]))
+    return sections, bindata
+
+
+def hwpx_para(p: ET.Element, pkg: Package, media: Media, bindata: dict[str, str]) -> list[str]:
+    """문단 하나 → 블록 목록(글자 줄, 표, 그림). 표·그림은 run 안에 있어 본문 순서대로 나온다."""
+    out: list[str] = []
+    buf: list[str] = []
+
+    def flush():
+        line = ''.join(buf).strip()
+        if line:
+            out.append(line)
+        buf.clear()
+
+    for run in p.findall(q('hp', 'run')):
+        for node in run:
+            if node.tag == q('hp', 't'):
+                buf.append(node.text or '')
+                for sub in node:
+                    if sub.tag == q('hp', 'tab'):
+                        buf.append('\t')
+                    elif sub.tag == q('hp', 'lineBreak'):
+                        buf.append('\n')
+                    buf.append(sub.tail or '')
+            elif node.tag == q('hp', 'tbl'):
+                flush()
+                rows = []
+                for tr in node.findall(q('hp', 'tr')):
+                    row = []
+                    for tc in tr.findall(q('hp', 'tc')):
+                        blocks: list[str] = []
+                        for sp in tc.findall(q('hp', 'subList')):
+                            for pp in sp.findall(q('hp', 'p')):
+                                blocks.extend(hwpx_para(pp, pkg, media, bindata))
+                        row.append('\n'.join(blocks))
+                    rows.append(row)
+                out.append(md_table(rows))
+            elif node.tag == q('hp', 'pic'):
+                flush()
+                img = node.find('.//' + q('hc', 'img'))
+                ref = img.get('binaryItemIDRef') if img is not None else None
+                target = bindata.get(ref or '')
+                if not target and ref:
+                    # 매니페스트가 없으면 BinData/<id>.<ext> 를 찾는다.
+                    cands = sorted(n for n in pkg.names if n.startswith('BinData/' + ref + '.'))
+                    target = cands[0] if cands else ''
+                rel = media.take(target) if target else None
+                if rel:
+                    out.append(f'![그림]({rel})')
+            else:
+                # 글상자·각주 등 다른 컨트롤 안의 문단도 순서대로 낸다.
+                inner = [b for sp in node.iter(q('hp', 'subList')) for pp in sp.findall(q('hp', 'p'))
+                         for b in hwpx_para(pp, pkg, media, bindata)]
+                if inner:
+                    flush()
+                    out.extend(inner)
+    flush()
+    return out
+
+
+def convert_hwpx(pkg: Package, media: Media) -> str:
+    sections, bindata = hwpx_manifest(pkg)
+    if not sections:
+        raise Fail('HWPX 에 본문 섹션(Contents/section*.xml)이 없습니다')
+    out: list[str] = []
+    for part in sections:
+        root = pkg.xml(part)
+        for p in root.findall(q('hp', 'p')):
+            out.extend(hwpx_para(p, pkg, media, bindata))
+    return '\n\n'.join(out) + '\n'
+
+
+# ── HWP 5.0 (hwplib) ──────────────────────────────────────────────────────────
+def convert_hwp(path: Path) -> str:
+    jar = Path(HWPLIB_DIR) / 'hwplib.jar'
+    if not jar.exists() or not (Path(HWPLIB_DIR) / 'HwpText.class').exists():
+        raise Fail(f'HWP 변환기(hwplib)가 {HWPLIB_DIR} 에 없습니다')
+    try:
+        r = subprocess.run(
+            ['java', '-Xmx1g', '-cp', f'{jar}:{HWPLIB_DIR}', 'HwpText', str(path)],
+            capture_output=True, timeout=120,
+        )
+    except FileNotFoundError:
+        raise Fail('java 가 없습니다')
+    except subprocess.TimeoutExpired:
+        raise Fail('HWP 변환이 120초를 넘겨 중단했습니다')
+    if r.returncode != 0:
+        err = r.stderr.decode('utf-8', 'replace').strip().splitlines()
+        raise Fail('HWP 변환 실패: ' + (err[-1] if err else f'exit {r.returncode}'))
+    text = r.stdout.decode('utf-8', 'replace')
+    # 빈 줄이 셋 이상 이어지면 둘로.
+    return re.sub(r'\n{3,}', '\n\n', text).strip() + '\n'
+
+
+# ── 진입점 ────────────────────────────────────────────────────────────────────
+CONVERTERS = {
+    '.docx': convert_docx,
+    '.pptx': convert_pptx,
+    '.xlsx': convert_xlsx,
+    '.hwpx': convert_hwpx,
+}
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog='doc2md', description=__doc__.splitlines()[0])
+    ap.add_argument('file')
+    ap.add_argument('--out', help='마크다운을 쓸 경로 (기본 <파일>.md)')
+    ap.add_argument('--media', help='그림을 꺼낼 폴더 (기본 <파일>.media)')
+    ap.add_argument('--stdout', action='store_true', help='파일 대신 표준 출력으로')
+    a = ap.parse_args(argv)
+
+    src = Path(a.file)
+    if not src.is_file():
+        print(f'doc2md: 파일이 없습니다: {src}', file=sys.stderr)
+        return 1
+    ext = src.suffix.lower()
+    out_path = Path(a.out) if a.out else src.with_name(src.name + '.md')
+    media_dir = Path(a.media) if a.media else src.with_name(src.name + '.media')
+
+    try:
+        if ext == '.hwp':
+            text = convert_hwp(src)
+            media_list: list[str] = []
+        elif ext in CONVERTERS:
+            pkg = Package(src)
+            if media_dir.exists():
+                shutil.rmtree(media_dir)
+            media = Media(pkg, media_dir)
+            text = CONVERTERS[ext](pkg, media)
+            media_list = media.order
+        else:
+            print(f'doc2md: 지원하지 않는 형식입니다: {ext or "(확장자 없음)"} — docx·pptx·xlsx·hwp·hwpx 만 됩니다',
+                  file=sys.stderr)
+            return 1
+    except Fail as e:
+        print(f'doc2md: {e}', file=sys.stderr)
+        return 1
+
+    if a.stdout:
+        sys.stdout.write(text)
+        return 0
+    out_path.write_text(text, encoding='utf-8')
+    print(f'{out_path} ({len(text)} chars)')
+    if media_list:
+        print(f'{media_dir}/ ({len(media_list)} 그림)')
+        for m in media_list:
+            print('  ' + m)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

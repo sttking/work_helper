@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        규칙에서 category 와 name 을 걷어내고 title 하나만 남긴다.
+
+        category 는 "이 규칙을 두 노드 중 어디에 실을까" 한 비트를 위해 있었고, 그 비트를 고르는
+        주체가 사용자였다. 매핑이 반직관적인 자리가 있어(표 구성 → SQL 작성 단계) 틀린 선택이
+        "규칙이 안 먹는다"는 침묵 실패로 나타났다. 이제 규칙은 주입 자리가 있는 노드 전부에 실리고,
+        단계에서 실현 불가능한 규칙을 무시하는 일은 주입 블록 머리말이 지시한다 — 어느 노드에
+        실을지는 노드 프롬프트에 {user_context} 를 두느냐로 운영자가 정한다.
+
+        name 은 생성 시 title 에서 파생돼 동결되는 slug 이었다. 안정 식별자는 id 가 이미 하고,
+        발동 판정의 라벨은 title 이 더 잘한다(동결된 name 은 title 을 고쳐도 따라가지 않아 판정이
+        옛 이름을 보게 된다). 남은 몫이던 살균은 앱이 title 을 정규화해 진다.
+
+        title 이 name 의 유일성을 물려받는다 — 발동 판정이 모델이 돌려준 title 로 규칙을 되찾으므로
+        소유자 안에서 겹치면 하나만 고른 판정이 둘을 싣는다.
+    -->
+
+    <!--
+        title 은 지금까지 nullable 이었다(앱만 blank 를 막았다). NOT NULL 을 걸기 전에 비어 있는
+        행을 name 으로 메운다 — name 은 소유자 안에서 유일하므로 뒤의 unique 도 함께 만족한다.
+    -->
+    <changeSet id="v2.7.5-backfill-agent-context-title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_context" columnName="name"/>
+        </preConditions>
+        <sql>UPDATE quvi_agent_context SET title = name WHERE title IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="v2.7.5-agent-context-title-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_context" columnName="title"/>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_agent_context" columnName="title"
+                              columnDataType="VARCHAR(200)"/>
+    </changeSet>
+
+    <changeSet id="v2.7.5-drop-uq-agent-context-owner-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_agent_context"
+                    constraintName="uq_quvi_agent_context_owner_type_owner_key_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_agent_context"
+                              constraintName="uq_quvi_agent_context_owner_type_owner_key_name"/>
+    </changeSet>
+
+    <changeSet id="v2.7.5-uq-agent-context-owner-title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_agent_context"
+                    constraintName="uq_quvi_agent_context_owner_type_owner_key_title"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_agent_context"
+                             columnNames="owner_type,owner_key,title"
+                             constraintName="uq_quvi_agent_context_owner_type_owner_key_title"/>
+    </changeSet>
+
+    <changeSet id="v2.7.5-drop-agent-context-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_context" columnName="name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_agent_context" columnName="name"/>
+    </changeSet>
+
+    <changeSet id="v2.7.5-drop-agent-context-category" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_agent_context" columnName="category"/>
+        </preConditions>
+        <dropColumn tableName="quvi_agent_context" columnName="category"/>
+    </changeSet>
+
+</databaseChangeLog>

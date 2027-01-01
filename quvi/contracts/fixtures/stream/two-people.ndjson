@@ -1,0 +1,11 @@
+{"seq":1,"type":"session.updated","state":"idle","title":"two people"}
+{"seq":2,"type":"message.completed","message":{"type":"userMessage","id":"u1","text":"lunch at noon?","author":{"kind":"person","id":"user1","name":"Ada"}}}
+{"seq":3,"type":"message.completed","message":{"type":"userMessage","id":"u2","text":"yes","author":{"kind":"person","id":"user2","name":"Bo"}}}
+{"seq":4,"type":"session.updated","state":"running"}
+{"seq":5,"type":"workflow.started","workflowId":"t1","trigger":"person","at":1790000000000}
+{"seq":6,"type":"message.completed","workflowId":"t1","message":{"type":"userMessage","id":"u3","text":"@default how many tables?","author":{"kind":"person","id":"user2","name":"Bo"}}}
+{"seq":7,"type":"node.started","workflowId":"t1","node":{"type":"confirmation","id":"k1","tool":"WriteRows","summary":["Add 3 rows"],"expiresAt":1790000300000,"state":"waiting","origin":"declared","author":{"kind":"agent","id":"agent-c-1","name":"default"}}}
+{"seq":8,"type":"node.completed","workflowId":"t1","node":{"type":"confirmation","id":"k1","tool":"WriteRows","summary":["Add 3 rows"],"expiresAt":1790000300000,"state":"approved","origin":"declared","author":{"kind":"agent","id":"agent-c-1","name":"default"}}}
+{"seq":9,"type":"message.completed","workflowId":"t1","message":{"type":"agentMessage","id":"a1","phase":"final","text":"Three tables.","author":{"kind":"agent","id":"agent-c-1","name":"default"}}}
+{"seq":10,"type":"workflow.completed","workflowId":"t1","status":"completed"}
+{"seq":11,"type":"session.updated","state":"idle"}

@@ -1,0 +1,14 @@
+{
+  "seq": 5,
+  "type": "node.started",
+  "workflowId": "t1",
+  "node": {
+    "type": "toolCall",
+    "id": "tc1",
+    "name": "ListTables",
+    "server": "data",
+    "target": "tables",
+    "state": "run",
+    "startedAt": 1790000001000
+  }
+}

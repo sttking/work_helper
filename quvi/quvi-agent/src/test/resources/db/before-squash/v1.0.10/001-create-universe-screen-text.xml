@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.10/001-create-universe-screen-text.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Universe 가 채팅 화면의 세 자리(빈 화면 제목·입력 안내·꼬리말)에 정한 문구 — 자리와 화면 언어마다 한 줄. 정하지 않은 자리는
+        줄이 없고 그때는 제품 문구다. 앱이 참조 무결성을 쥔다 — FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.10-create-quring-universe-screen-text" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_universe_screen_text"/></not>
+        </preConditions>
+        <createTable tableName="quring_universe_screen_text">
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="spot" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="lang" type="VARCHAR(8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="text_value" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_universe_screen_text"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.10-pk-quring-universe-screen-text" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_universe_screen_text"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_universe_screen_text" columnNames="universe_id,spot,lang"
+                       constraintName="pk_quring_universe_screen_text"/>
+    </changeSet>
+</databaseChangeLog>

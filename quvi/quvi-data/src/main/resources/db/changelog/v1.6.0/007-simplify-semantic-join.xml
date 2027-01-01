@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      SemanticJoin 4-tuple(from_model_name + to_model_name + left_column + right_column)
+      → 단일 expr 단순화. SMQ 폐기 후속(`docs/spec/smq_deprecation.md` §5).
+
+      변환 규칙:
+        - synth = "{from}.{left[i]} = {to}.{right[i]}" zip → " AND "
+        - 기존 expr가 비어 있지 않으면 "(synth) AND (expr)" 결합 (SMQ 시절 expr는 supplementary 였음)
+        - 변환은 Java customChange (SimplifySemanticJoinMigration) — JSON composite 파싱 dialect 호환
+
+      이후 4-tuple/is_default/join_key 제거, expr NOT NULL.
+      UNIQUE(version_id, expr)는 dialect별 인덱스 길이 위험으로 application-level 중복 검사로 처리.
+    -->
+
+    <changeSet id="v1.6.0-semantic-join-rewrite-expr" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="from_model_name"/>
+            <columnExists tableName="quvi_semantic_join" columnName="left_column"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.SimplifySemanticJoinMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-from_model_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="from_model_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="from_model_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-to_model_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="to_model_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="to_model_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-left_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="left_column"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="left_column"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-right_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="right_column"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="right_column"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-is_default" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="is_default"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="is_default"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-drop-join_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="join_key"/>
+        </preConditions>
+        <dropColumn tableName="quvi_semantic_join" columnName="join_key"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.6.0-semantic-join-expr-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_join" columnName="expr"/>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_semantic_join" columnName="expr" columnDataType="VARCHAR(2000)"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

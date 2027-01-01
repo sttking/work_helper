@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        구조화 테이블 registry 를 digest 에 직결한다 (ADR 0064 D4).
+
+        digest_id   정본 귀속. 지금은 조회가 digest → origins → structured_table 로 두 홉을 도는데,
+                    구조화 EK 의 소유자는 origin 이 아니라 digest 다(원본 파일 하나가 여러 digest 로
+                    갈릴 수 있고, 갱신 후에도 digest 는 같은 것이어야 한다).
+        origin_id   유지하되 감사 컬럼으로 강등한다 — 조회 경로가 안 쓴다. NOT NULL 은 그대로 둔다
+                    (지금 모든 행이 origin 에서 나온다).
+        row_count   화면 표시·diff 헤더("1,204행 → 1,205행")용. parquet 을 열지 않고 답한다.
+        column_json 컬럼명·타입 목록. 스키마 표시가 DuckDB DESCRIBE 왕복 없이 나온다.
+
+        digest_id 는 nullable — 이 재편 이전 행에는 값이 없다. 결선은 P4 에서 한다.
+    -->
+
+    <changeSet id="v2.6.4-add-ek-structured-table-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_structured_table" columnName="digest_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_structured_table">
+            <column name="digest_id" type="BIGINT"/>
+            <column name="row_count" type="INT"/>
+            <column name="column_json" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.4-idx-ek-structured-table-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_structured_table_digest"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_structured_table" indexName="idx_ek_structured_table_digest">
+            <column name="digest_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

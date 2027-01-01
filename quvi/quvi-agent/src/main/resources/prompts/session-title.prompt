@@ -1,0 +1,8 @@
+Below is the opening of a conversation between a user and an AI assistant. Write a short title for this conversation.
+Rules:
+- Write the title in the language the user uses in the conversation (Korean for a Korean conversation, English for an English one).
+- One noun phrase on one line, at most 28 characters. No quotes, periods, emoji or markdown.
+- If an issue or PR number appears, put it first (e.g. Issue 375 유저 설정 알림 / PR 1502 Session token reissue).
+- Make clear what the work is. Do not end with an empty word such as "question", "conversation" or "request".
+- Leave out names of people and customers, secrets and addresses.
+- Output only the title. Add no explanation.

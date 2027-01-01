@@ -1,0 +1,51 @@
+name: quring-web e2e
+
+# The console in a real browser (quvi-web/e2e/on-main.sh), on what was merged to main. It holds up no merge: a pull request does not
+# run it, except one that changes how it runs. A failure on main reaches quring through quring-main-ci.yml, which knows this workflow by its name.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['.github/workflows/quring-web-e2e.yml', 'quvi-web/e2e/on-main.sh']
+
+# One run at a time, so main takes one runner slot at most, however fast merges come, and the rest stay with the pull requests' checks.
+# Of the runs that wait GitHub keeps the newest, so a burst of merges is checked once, at its last commit. The running one is not cancelled:
+# merges come closer together than a run is long, and none would ever end.
+concurrency:
+  group: quring-web-e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: self-hosted
+    # Above the 15 minutes below: a job that runs out of its time ends as cancelled, and quring is called for failures only.
+    timeout-minutes: 25
+    env:
+      BOX: quring-web-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the screen and check it in a browser
+        shell: bash
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('quvi-web/e2e/package-lock.json'))['packages']['node_modules/playwright']['version'])")
+          image=mcr.microsoft.com/playwright:v$version-noble
+          docker image inspect "$image" > /dev/null 2>&1 || docker pull -q "$image"
+          tar c quvi-web/frontend quvi-web/e2e quvi-web/src/main/resources apps contracts \
+            | docker run --rm -i --init --ipc=host --name "$BOX" "$image" timeout -k 10 15m bash -ec '
+              mkdir /w && cd /w && tar x
+              (cd quvi-web/frontend && npm ci --no-audit --no-fund && npm run build) > /tmp/build.log 2>&1 || { tail -n 60 /tmp/build.log; exit 1; }
+              (cd quvi-web/e2e && npm ci --no-audit --no-fund)
+              # The voice does not start in the headless shell.
+              CHROMIUM=$(find /ms-playwright -path "*chromium-*" -name chrome -type f | head -n 1)
+              [ -n "$CHROMIUM" ] && export CHROMIUM
+              quvi-web/e2e/on-main.sh' | tee e2e.log
+      - name: results on the page of the run
+        if: ${{ !cancelled() }}
+        run: grep -E '^(PASSED|FAILED|    )' e2e.log | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+      - name: nothing stays on the runner
+        if: always()
+        run: docker rm -f "$BOX" > /dev/null 2>&1 || true

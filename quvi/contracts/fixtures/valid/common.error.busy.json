@@ -1,0 +1,4 @@
+{
+  "code": "session.busy",
+  "message": "another person's request is running; try again when it ends"
+}

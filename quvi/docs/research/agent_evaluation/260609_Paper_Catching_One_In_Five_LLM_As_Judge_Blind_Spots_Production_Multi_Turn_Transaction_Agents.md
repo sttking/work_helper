@@ -1,0 +1,16 @@
+# Catching One in Five: LLM-as-Judge Blind Spots in Production Multi-Turn Transaction Agents
+
+**Source** arXiv preprint · 2026-06-09 · [original](https://arxiv.org/abs/2606.10315) · Sawyer Zhang, Alexander Wang, Sophie Lei (affiliations not listed)
+**Difficulty** L2 · **Verdict** CORE
+---
+
+## Abstract
+
+LLM-as-judge is a default tool for evaluating conversational agents, but its reliability is almost always reported only as *agreement with human ratings*, not as *recall of real defects*. This paper targets an actually deployed multi-turn food-and-beverage (F&B) ordering agent and, using exhaustive human transcript review as ground truth, measures how many genuine quality problems that agent's built-in LLM judge catches. Across three batches the judge surfaces far less than a quarter of the human-confirmed systematic problems — in one batch it caught 2 of 9 patterns (22%), and in a batch where humans confirmed 23 distinct defects and 7 new cross-cutting patterns, the operational gate flagged **0** of 100 rounds. The blind-spot taxonomy shows that this failure is not random but *structural*: the judge catches turn-local problems (fabricated statistics, wrong language) but misses cross-turn state problems (confirm-gate lockout, cart hallucination, escalation lockout, stale referent). The cause is *routing, not perception* — of the 114 rounds where the judge's raw notes described confirm-gate/cart-state defects, 113 were scored as "brand voice," and because the operational gate is wired to hangs · hard assertions rather than to the rubric, none of them reach anywhere as an operational failure. The consequences for prevalence estimation are sharp: when the apparent defect rate is 0, the Rogan-Gladen correction is degenerate and the true rate cannot be recovered from any signal, and where the gate reports nonzero, the same estimator under the measured sensitivity implies a **3–6× undercount**. In production multi-turn agents, automated judging is *a regression floor, not a substitute for human review*.
+
+---
+
+## Progression
+- **next** [HALLMARK: Diagnosing Three Failure Modes in LLM Citation Verifiers](260720_Paper_HALLMARK_Diagnosing_Three_Failure_Modes_In_LLM_Citation_Verifiers.md) · 260720
+- **peer** [Evaluating Agentic AI in the Wild: Failure Modes, Drift Patterns, and a Production Evaluation Framework](260502_Evaluating_Agentic_AI_In_The_Wild_Failure_Modes_PAEF.md) · 260502 · [Multi-Turn Evaluation of Deep Research Agents Under Process-Level Feedback](260608_Paper_Multi_Turn_Evaluation_Deep_Research_Agents_Under_Process_Level_Feedback.md) · 260608 · [DeepResearch Bench: A Comprehensive Benchmark for Deep Research Agents](250613_Paper_DeepResearch_Bench_Comprehensive_Benchmark_For_Deep_Research_Agents.md) · 250613 · [Candidate supply and answer selection shape the value of LLM judging in multi-agent systems](260826_Paper_Candidate_Supply_And_Answer_Selection_Shape_The_Value_Of_LLM_Judging_In_Multi_Agent_Systems.md) · 260826
+- **see also** [Building a 100x Cheaper Trace Judge with Fireworks](260615_Blog_Building_A_100x_Cheaper_Trace_Judge_With_Fireworks.md) · 260615 · [The Missing Layer After Launch](260704_Blog_The_Missing_Layer_After_Launch.md) · 260704

@@ -1,0 +1,333 @@
+/* 사람에게 묻는 질문 카드 — 선택지 타일과 직접 입력 칸, 아래 줄의 진행·보내기.
+   모양의 약속: 선택지는 타일 하나(라디오·체크박스 원본은 감춘다). 고른 타일만 브랜드 색 면·테두리·체크로 말한다 —
+   고르지 않은 타일에는 아무 표시도 없다(여러 개 고르는 질문만 빈 네모를 두고, 위험 선택지만 글자·테두리가 위험 색이다). */
+
+.ask-question {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border-brand-weak);
+  border-radius: var(--radius-card);
+  background-color: var(--fill-surface-alt);
+  transition: border-color 150ms;
+}
+
+/* 답을 기다리는 동안만 브랜드 색 테두리, 잠기면(보냈거나 다른 길로 답했으면) 가라앉는다. */
+.ask-question[data-state='locked'] {
+  border-color: var(--border-line);
+}
+
+.ask-question__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* 질문이 여럿이면 상자를 겹치지 않고 가는 선으로 가른다. */
+.ask-question__item + .ask-question__item {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+.ask-question__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+/* 머리글 — 무엇을 묻는지 한 낱말. 질문 문장 위의 작은 분류 칩이다. */
+.ask-question__header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-brand-weak);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-brand);
+}
+
+/* 질문이 여럿일 때만 서는 순번 — 머리글 칩 안의 숫자. */
+.ask-question__no {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.ask-question__text {
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* 답 본문의 목록 규칙(ul 여백)이 이 목록의 여백을 되살리지 못하게 선택자를 한 단 올린다. */
+.ask-question .ask-question__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 타일 — 글은 왼쪽, 체크는 오른쪽 끝. 테두리는 box-shadow 로 그려 고를 때 글이 밀리지 않는다. */
+.ask-question__option {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  box-shadow: 0 0 0 1px var(--border-line);
+  cursor: pointer;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+
+.ask-question__option:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-primary) 30%, var(--border-line));
+}
+
+.ask-question__option:has(input:checked) {
+  background-color: var(--fill-brand-weak);
+  box-shadow: 0 0 0 2px var(--border-brand);
+}
+
+.ask-question__option:has(input:focus-visible) {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.ask-question__option:has(input:disabled) {
+  cursor: default;
+}
+
+.ask-question__option:has(input:disabled:not(:checked)) {
+  opacity: 0.55;
+}
+
+/* 원본 입력은 눈에서만 치운다 — 키보드(화살표·스페이스)와 스크린리더는 그대로 이 입력을 탄다. */
+.ask-question__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ask-question__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.ask-question__label {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.ask-question__option:has(input:checked) .ask-question__label {
+  color: var(--text-brand);
+}
+
+/* 되돌리기 어려운 선택지 — 같은 타일이고, 고르기 전부터 글자·테두리가 위험 색이다.
+   하나만 고르는 카드는 고르는 순간 보내므로 고른 뒤의 색으로는 멈출 기회가 없다. 고르면 브랜드 색 대신 위험 색으로 말한다. */
+.ask-question__option--danger {
+  box-shadow: 0 0 0 1px var(--border-danger);
+}
+
+.ask-question__option--danger:hover {
+  box-shadow: 0 0 0 1px var(--fill-danger);
+}
+
+.ask-question__option--danger .ask-question__label {
+  color: var(--text-danger);
+}
+
+.ask-question__option--danger:has(input:checked) {
+  background-color: var(--fill-danger-weak);
+  box-shadow: 0 0 0 2px var(--fill-danger);
+}
+
+.ask-question__option--danger:has(input:checked) .ask-question__label {
+  color: var(--text-danger);
+}
+
+.ask-question__option--danger:has(input:checked) .ask-question__check {
+  background-color: var(--fill-danger);
+}
+
+.ask-question__desc {
+  font-size: var(--type-caption);
+  line-height: 1.45;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+/* 고르기 전에 읽을 글(초안 전문 등) — 타일 아래에 늘 펼쳐 있다: 하나만 고르는 카드는 고르는 순간 보내므로 골라야 보이면 늦다.
+   쓰인 줄바꿈을 지키고, 길면 이 상자 안에서 스크롤한다. 글자로 그린 표·그림의 칸이 맞도록 모노스페이스다. */
+.ask-question__preview {
+  max-height: 16rem;
+  margin: 0.375rem 0 0;
+  padding: 0.625rem 0.875rem;
+  overflow: auto;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  line-height: 1.55;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ask-question__preview:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+/* 체크 — 고른 타일에만 보인다. 하나만 고르는 질문은 동그라미, 여러 개는 네모. */
+.ask-question__check {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-round);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 150ms, transform 150ms;
+}
+
+.ask-question__option:has(input[type='checkbox']) .ask-question__check {
+  border-radius: var(--radius-control);
+}
+
+.ask-question__option:has(input:checked) .ask-question__check {
+  opacity: 1;
+  transform: none;
+  background-color: var(--fill-brand);
+}
+
+/* 체크 표시는 글자색 토큰을 칠한 mask 다 — 그림 안에 색을 박으면 테마를 못 탄다. mask 는 그림의 알파만 쓴다. */
+.ask-question__option:has(input:checked) .ask-question__check::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--text-on-brand);
+  -webkit-mask: no-repeat center / 0.75rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask: no-repeat center / 0.75rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.5 3.6' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* 여러 개 고르는 질문만 빈 네모를 남긴다 — 누를 수 있는 칸이라는 단서가 이것뿐이다. */
+.ask-question__option:has(input[type='checkbox']:not(:checked)) .ask-question__check {
+  opacity: 1;
+  transform: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-tertiary) 60%, transparent);
+}
+
+.ask-question__hint {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+/* 직접 입력 — 마지막 타일처럼 선다. 연필이 "여기는 내가 쓰는 칸" 이라고 말하고, 글이 들어가면 고른 타일의 모양을 입는다. */
+.ask-question__write {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  box-shadow: 0 0 0 1px var(--border-line);
+  transition: background-color 150ms, box-shadow 150ms;
+}
+
+.ask-question__write::before {
+  content: '';
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background-color: var(--text-tertiary);
+  -webkit-mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.3 2.3a1.4 1.4 0 0 1 2 2L5.5 12.1 2.5 13l.9-3z' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+  mask: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.3 2.3a1.4 1.4 0 0 1 2 2L5.5 12.1 2.5 13l.9-3z' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.ask-question__write:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-primary) 30%, var(--border-line));
+}
+
+.ask-question__write:focus-within {
+  box-shadow: 0 0 0 2px var(--border-brand);
+}
+
+.ask-question__write:has(.ask-question__other:not(:placeholder-shown)) {
+  background-color: var(--fill-brand-weak);
+  box-shadow: 0 0 0 2px var(--border-brand);
+}
+
+.ask-question__write:has(.ask-question__other:not(:placeholder-shown))::before {
+  background-color: var(--text-brand);
+}
+
+.ask-question__write:has(.ask-question__other:disabled:placeholder-shown) {
+  opacity: 0.55;
+}
+
+.ask-question__other {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+}
+
+.ask-question__other::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 아래 줄 — 왼쪽은 지금 무엇이 모자란지, 오른쪽은 보내기. */
+.ask-question__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ask-question__status {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ask-question__submit {
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-question,
+  .ask-question__option,
+  .ask-question__write,
+  .ask-question__check {
+    transition: none;
+  }
+}

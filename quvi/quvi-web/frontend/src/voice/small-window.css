@@ -1,0 +1,60 @@
+/* 보이스의 작은 창 — 다른 탭과 다른 프로그램 위에 뜬다. 그리는 것은 smallView.ts 이고, React 가 없는 화면도 이 둘을 함께 쓴다.
+   높이가 정해진 것(머리 102, 줄 44·48·30, 목록의 여백 13)은 smallView.ts 의 값과 같다. */
+.small-window {
+  box-sizing: border-box; width: 100%; height: 100vh; overflow: hidden; background: var(--fill-surface); color: var(--text-primary);
+  font-family: var(--font-body); font-size: var(--type-label); line-height: var(--type-leading-ui); user-select: none; -webkit-user-select: none;
+}
+.small-window [hidden] { display: none; }
+.small-window button { margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.small-window button:focus-visible { outline: 2px solid var(--fill-brand); outline-offset: -2px; }
+.small-window svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.small-window__head { display: flex; box-sizing: border-box; align-items: center; gap: 12px; height: 102px; padding: 0 10px 0 14px; }
+.small-window .small-window__logo {
+  display: grid; flex: none; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; color: var(--fill-brand); font-size: 26px; touch-action: none;
+}
+.small-window .small-window__logo:disabled { cursor: default; }
+.small-window__talk { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.small-window__line { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.small-window__words { display: -webkit-box; min-width: 0; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; font-weight: 600; color: var(--text-secondary); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.small-window__acts { display: flex; flex: none; margin-left: auto; }
+.small-window .small-window__acts button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: var(--radius-control); color: var(--text-tertiary); }
+.small-window .small-window__acts button:hover { background: var(--fill-hover); color: var(--text-primary); }
+.small-window .small-window__acts button[data-closed] { color: var(--text-danger); }
+.small-window .small-window__acts button[data-done] { color: var(--text-success); }
+.small-window__acts button:is([data-closed], [data-done]) svg:first-child, .small-window__acts button:not([data-closed], [data-done]) svg:nth-child(2) { display: none; }
+/* 넘치면 앞이 잘린다 — 방금 한 말이 보인다. */
+.small-window__talk p { margin: 0 6px 0 0; overflow: hidden; }
+.small-window__person { display: flex; color: var(--text-secondary); white-space: nowrap; }
+.small-window__person span { flex: none; }
+.small-window__person[data-cut] { justify-content: flex-end; mask-image: linear-gradient(to right, transparent, currentColor 2em); }
+.small-window__person[data-unsure] { color: var(--text-tertiary); }
+.small-window__person[data-last] { order: 1; }
+.small-window__model { display: flex; flex-direction: column; justify-content: flex-end; max-height: calc(2em * var(--type-leading-ui)); font-size: var(--type-body); }
+.small-window__model[data-cut] { mask-image: linear-gradient(color-mix(in srgb, currentColor 35%, transparent), currentColor 1.3em); }
+.small-window__alert { display: -webkit-box; color: var(--text-danger); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* 줄이 설 자리가 없을 때만 선다. 누르면 창이 커진다. */
+.small-window .small-window__few { flex: none; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--fill-surface-alt); font-size: var(--type-caption); font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.small-window .small-window__few--waits { background: var(--fill-warning-weak); color: var(--text-warning); }
+
+.small-window__work { margin: 0; padding: 6px; border-top: 1px solid var(--border-line); list-style: none; }
+.small-window .small-window__row {
+  display: grid; box-sizing: border-box; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; width: 100%; height: 44px; padding: 0 10px 0 8px; border-radius: 10px;
+}
+.small-window .small-window__row:hover { background: var(--fill-hover); }
+.small-window .small-window__row--waits, .small-window .small-window__row--waits:hover { margin-bottom: 4px; background: var(--fill-warning-weak); color: var(--text-primary); }
+.small-window__row--waits > svg { width: 14px; height: 14px; color: var(--text-warning); }
+.small-window .small-window__row--quiet { height: 30px; }
+.small-window__two { min-width: 0; }
+.small-window__two > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.small-window__two b { font-weight: 500; }
+.small-window__two span, .small-window__time { font-size: var(--type-caption); color: var(--text-tertiary); }
+.small-window__row--quiet b { font-size: var(--type-caption); font-weight: 400; color: var(--text-tertiary); }
+.small-window__row--waits .small-window__two span { font-weight: 600; color: var(--text-warning); }
+.small-window__time { font-variant-numeric: tabular-nums; }
+.small-window__mark { display: grid; place-items: center; color: var(--text-tertiary); }
+.small-window__mark svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.small-window__mark .spinner { box-sizing: border-box; width: 12px; height: 12px; }
+.small-window__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fill-warning); }
+.small-window__row[data-failed] .small-window__mark, .small-window__row[data-failed] .small-window__time { color: var(--text-danger); }
+.small-window__row[data-failed] svg:first-child, .small-window__row:not([data-failed]) .small-window__mark svg + svg { display: none; }

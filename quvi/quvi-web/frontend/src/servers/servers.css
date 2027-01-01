@@ -1,0 +1,131 @@
+/* 서버 화면만의 배치 — 부품이 그리지 않는 것만. 화면 둘레는 설정 화면(`.st`)과 같다. */
+.sv { flex: 1; padding: 1.5rem clamp(1rem, 4vw, 3rem) 0; }
+
+/* 작업 공간 면: 탭 줄 아래부터 창 바닥까지. 앱이 이 자리 위에 자기 화면을 그리므로 이 면은 스크롤하지 않는다. */
+.sv-ws {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sv-ws__area {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sv-sec,
+.sv-hint {
+  margin: 0 0 0.75rem;
+}
+
+.sv-host {
+  font-weight: 600;
+}
+
+.sv-mono {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+}
+
+.sv-tier {
+  margin-left: 0.25rem;
+}
+
+/* 고객사 도메인의 대상·디렉터리·인증·에이전트 — 칸 안에서 한 줄씩 접힌다. */
+.sv-target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  color: var(--text-secondary);
+}
+
+.sv-users {
+  margin-top: 1.5rem;
+}
+
+.sv-gone {
+  margin-left: 0.5rem;
+}
+
+.sv-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.sv-add select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 보관 계정·명령 규칙 — 도메인 창 안의 구역. 계정 폼은 두 다리(대상·점프)를 위아래로 쌓는다. */
+.sv-account,
+.sv-rules {
+  margin-top: 1.5rem;
+}
+
+.sv-account__form {
+  margin-top: 1rem;
+}
+
+.sv-account__leg {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.sv-rules__list {
+  margin-top: 0.5rem;
+}
+
+.sv-rules__list > summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.sv-rules__cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+
+.sv-rules__ask {
+  margin-top: 1rem;
+}
+
+/* 항상 승인받기 패턴 — 한 줄에 하나, 표 칸 안(compact)에서는 칩처럼 이어 붙는다. */
+.sv-patterns__list {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sv-patterns__list > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sv-patterns--compact .sv-patterns__list {
+  flex-flow: row wrap;
+  margin-bottom: 0.25rem;
+}
+
+.sv-patterns--compact .sv-patterns__list > li {
+  gap: 0.125rem;
+}
+
+.sv-patterns--compact .sv-add {
+  margin-top: 0;
+}
+
+.sv-patterns--compact .settings-input {
+  min-width: 8rem;
+}

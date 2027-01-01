@@ -1,0 +1,8 @@
+# Chat-First Data Analytics
+
+**Source** QAME Working Paper 2026-001 · 2026-12-07 · [original](https://arxiv.org/abs/2612.11415) · Ulrich Matter (Bern University of Applied Sciences; University of St. Gallen)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+A widely observed workflow has users upload a dataset to a chat model that generates and executes code on a remote virtual machine, producing results that are hard to verify, hard to reproduce and incompatible with data-privacy requirements. The paper proposes chat-first data analytics on three principles: interpretation and computation are separate; methods are pre-validated, not generated; and only metadata and aggregates are transmitted, never the dataset itself. The LLM interprets the user's intent and selects tools, and pre-implemented, validated methods compute the results. prompt2analytics implements this as an econometrics and data-analytics library in pure Rust exposed through the Model Context Protocol, offering 143 statistical and econometric methods (regression, panel data, time series and others), of which the core estimators and tests are validated against established R packages (475 entries pinned to R reference cases). An end-to-end evaluation of the deployed system through its web interface completes 95.8% of scored steps with perfect context retention across conversations. A single-turn benchmark over six models and 96 prompts scores tool selection, parameter extraction and numerical correctness: a 3B model scores 84%, nine points below the best cloud model and within about five points of the next two, from which the author concludes that fully private use on consumer hardware is practical.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- head 를 학습한 때의 Semantic Layer 지문 — 화면이 지금 Version 과 견주어 다시 학습을 권한다. 없으면 견주지 않는다 -->
+    <changeSet id="v3.0.10-add-decision-head-semantic-fingerprint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_decision_head"/>
+                <not><columnExists tableName="quvi_decision_head" columnName="semantic_fingerprint"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_decision_head">
+            <column name="semantic_fingerprint" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_decision_head" columnName="semantic_fingerprint"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

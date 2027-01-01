@@ -1,0 +1,7 @@
+{
+  "title": "Modern Post-Training: A Deep Dive  — Will Brown, Prime Intellect",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-13T08:34:07-07:00",
+  "description": "Deep dive into Prime Intellect's open-source ecosystem of post-training tools, including the verifiers and prime-rl libraries, as well as the Lab platform for self-serve training and inference.\\n\\nSpeaker:\\nWill Brown — Research Lead, Prime Intellect\\n\\nWill Brown leads Applied Research at Prime Intellect and builds open research infrastructure to enable every company to train, deploy, and self-improve their own frontier agentic models. He holds a PhD in Computer Science from Columbia University.\\n\\nX: https://x.com/willccbb\\nLinkedIn: https://www.linkedin.com/in/willcb/\\nGitHub: https://github.com/willccbb\\nWebsite: https://willcb.com\\n\\nTImestamps\\n0:00 Introduction and Overview of Prime Intellect\\n4:20 Defining the Environment in Post-Training\\n9:33 Decomposing Environments: Tasks, Harnesses, and Runtimes\\n12:46 Verifiers V1: The New Modular Pattern\\n17:46 Rewards, Metrics, and Group-Level Rewards\\n20:25 Tooling, User Simulators, and MCP Integration\\n22:00 The Interception Server Pattern\\n24:13 Trace Graphs and Handling Tokenization\\n25:35 The Renderers Library for Chat Templates\\n29:20 Primaril: Asynchronous Reinforcement Learning\\n38:02 Customizing Training Algorithms and Losses\\n42:35 The Lab Platform and Hosted Training",
+  "url": "https://www.youtube.com/watch?v=V-EDrhIhHzQ"
+}

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Conversation Trigger 한 건 — 주인(owner_id) 한 사람의 것. source_kind 는 TURN_ENDED·SCHEDULE·CALL, turn_scope 는 TURN_ENDED 일 때만
+        MINE·UNIVERSE(값의 집합은 앱이 쥔다). cron_expr 는 SCHEDULE 의 여섯 칸 cron(Asia/Seoul), call_key_hash·call_key_last4 는 CALL 의
+        호출 key 의 SHA-256 hex 와 끝 4자. enabled 는 0·1. cursor_at 은 TURN_ENDED 가 읽은 자리, next_fire_at 은 SCHEDULE 의 다음 시각
+        (둘 다 UTC). 첫 말은 quring 의 긴 글 표(trigger·message)에 있다.
+        legacy_id 는 quvi-data 에서 옮긴 트리거의 옛 id(UUID 글) — 밖이 쥔 호출 주소가 그대로 맞게 하는 열쇠다(옮기지 않은 트리거는
+        비어 있다). pass_body 는 호출의 본문을 턴에 넘기는가(0 이면 본문을 읽지 않는다 — 옛 트리거의 "본문 넘기기" 끔, null 은 넘긴다).
+        skill_nm 은 비울 수 있다 — 옮긴 트리거는 skill 없이 주인의 보통 대화로 첫 말만 든다. orchestrator 는 트리거가 여는 대화가 돌
+        오케스트레이터(native·claude·codex)이고 비어 있으면 배포의 기본이다(값의 집합은 앱이 쥔다).
+    -->
+    <changeSet id="v1.0.0-create-quring-trigger" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_trigger"/></not>
+        </preConditions>
+        <createTable tableName="quring_trigger">
+            <column name="trigger_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="trigger_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="turn_scope" type="VARCHAR(16)"/>
+            <column name="cron_expr" type="VARCHAR(100)"/>
+            <column name="call_key_hash" type="VARCHAR(64)"/>
+            <column name="call_key_last4" type="VARCHAR(4)"/>
+            <column name="skill_nm" type="${quring.human.varchar}(200)"/>
+            <column name="enabled" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled_at" type="TIMESTAMP"/>
+            <column name="cursor_at" type="TIMESTAMP"/>
+            <column name="next_fire_at" type="TIMESTAMP"/>
+            <column name="failure_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="disabled_reason" type="${quring.human.varchar}(1000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="legacy_id" type="VARCHAR(36)"/>
+            <column name="pass_body" type="INTEGER"/>
+            <column name="orchestrator" type="VARCHAR(16)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_trigger"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-trigger" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_trigger"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_trigger" columnNames="trigger_id" constraintName="pk_quring_trigger"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-trigger-owner-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_owner_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_owner_id" tableName="quring_trigger">
+            <column name="owner_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- 호출이 옛 id 로 트리거를 찾는다. 유일은 이 표가 아니라 옮긴 줄 표(quring_trigger_move)가 지킨다 — NULL 이 여럿인 칸의 유일 제약은 DBMS 마다 다르다. -->
+    <changeSet id="v1.0.0-idx-quring-trigger-legacy-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_legacy_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_legacy_id" tableName="quring_trigger">
+            <column name="legacy_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

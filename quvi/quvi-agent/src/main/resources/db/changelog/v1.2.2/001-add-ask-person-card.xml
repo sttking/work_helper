@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        물은 사람 앞에 선 카드 — card_session_id 는 그 사람에게 연 대화이고, 비어 있으면 아직 세우지 못한 것이다. card_at 은 카드가 선 때다.
+    -->
+    <changeSet id="v1.2.2-add-quring-ask-person-card-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask_person" columnName="card_session_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask_person">
+            <column name="card_session_id" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.2.2-add-quring-ask-person-card-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask_person" columnName="card_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask_person">
+            <column name="card_at" type="${quring.timestamp.fraction}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

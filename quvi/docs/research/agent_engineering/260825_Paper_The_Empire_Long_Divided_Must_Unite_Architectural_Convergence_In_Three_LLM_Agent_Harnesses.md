@@ -1,0 +1,12 @@
+# The Empire, Long Divided, Must Unite: Architectural Convergence in Three LLM Agent Harnesses
+
+**Source** arXiv preprint · 2026-08-25 · [original](https://arxiv.org/abs/2608.23953) · Dai Jiahong (affiliation not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read). The pinned commits, the reading protocol, the per-harness evidence for each of the five elements, and the specific seam in which one harness reuses another's implementation are **unverified**.
+
+## Abstract
+
+An agent harness is the surrounding code that turns a language model into an autonomous agent: it **builds the model's context, mediates its tools, runs the loop, and persists state** across a long-horizon run — and that layer, not the model it wraps, is increasingly the binding constraint on agent behaviour. This is a **source-level multi-case study of three open coding-agent harnesses built from deliberately opposing philosophies**: LangChain's `deepagents` (batteries-included), Earendil's `pi` (radical minimalism), and DeepSeek's `dsh` (everything-is-a-plugin). Reading each at a **pinned commit** and following its commit history, the paper finds that the two mature harnesses have travelled in **opposite directions** — `deepagents` *subtracting* authored scaffolding, `pi` *accreting* durable infrastructure — yet converged on one architectural middle form of **five recurring elements**: a **commoditised loop**, an **append-only replayable session record**, **model quirks kept as data**, **progressive disclosure of context**, and **explicit extension seams**. A third harness, read afterward as a **held-out check**, exhibits all five, and in one seam **reuses another's implementation outright** — so the paper explicitly does *not* claim independent invention, and decomposes the convergence into **parallel discovery, diffusion, and literal reuse**. Finally, one load-bearing dimension shows **no convergence and indeed no presence**: **external verifiability**, a tamper-evident record an outside party can check without trusting the runtime. The paper reads that absence as a **predictive gap** — the next axis on which harnesses for provenance-sensitive domains will differ.
+
+## Progression
+- **prev** [Architectural Design Decisions in AI Agent Harnesses](260420_Architectural_Design_Decisions_AI_Agent_Harnesses.md) · 260420 — 70-project design-decision mining fixing essentially the same element set with far more data

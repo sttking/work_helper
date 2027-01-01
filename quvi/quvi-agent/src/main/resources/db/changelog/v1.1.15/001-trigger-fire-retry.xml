@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 대화를 열지 못해 다시 열 발화 — 못 연 횟수와 다음에 여는 때. -->
+    <changeSet id="v1.1.15-add-quring-trigger-fire-retry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger_fire" columnName="open_failures"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger_fire">
+            <column name="open_failures" type="INTEGER"/>
+            <column name="retry_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

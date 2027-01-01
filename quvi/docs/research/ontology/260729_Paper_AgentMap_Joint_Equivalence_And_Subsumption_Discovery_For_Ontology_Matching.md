@@ -1,0 +1,13 @@
+# AgentMap: Joint Equivalence and Subsumption Discovery for Ontology Matching
+
+**Source** arXiv preprint · 2026-07-29 · [original](https://arxiv.org/abs/2607.27130) · Yiping Song, Jiaoyan Chen, Renate A. Schmidt, Hui Yang (**Department of Computer Science, The University of Manchester, UK**) · Wen Zhang (**School of Software Technology, Zhejiang University, China**)
+**Difficulty** L3 · **Verdict** CORE
+- **Artifacts**: "code and data will be released" — not yet available
+
+## Abstract
+Ontology matching has been formulated for two decades as **either** equivalence discovery (find the target concept that means the same thing) **or** subsumption matching (find a target concept that subsumes the source concept) — two tasks, two evaluation tracks, two literatures. 🔴 **The paper names the task, and the earlier summary never used the name.** Its headline contribution is **Hybrid Ontology Matching (HOM)** — "a new OM task that unifies equivalence and subsumption discovery" — formalized as: given source concept `c_s` and target ontology `O_t`, produce a triple `m = (c_s, c_t, r)` with `r ∈ {equivalence, subsumption}`. **Equivalence is prioritised** "as it represents more fine-grained semantic association"; failing that, the target is the *most specific subsumer*, defined precisely as `c_s ⊑ c_t` with no named `c_t′ ≠ c_t` such that `c_s ⊑ c_t′ ⊑ c_t`.
+
+AgentMap argues the split is an artifact rather than a property of the problem: when matching real ontologies, whether a given source concept has an equivalent at all is *not known in advance*, so a matcher forced to pick a track in advance is answering a question the data has not posed. AgentMap therefore discovers both jointly — for each source concept it returns **either an equivalent concept or the most fine-grained subsumer**, using **semantic retrieval, hierarchical search, and collaborative multi-agent LLM reasoning** to progressively explore the target ontology. The authors extend four existing datasets into a **hybrid benchmark** where both relation types are present, and evaluate in three settings. AgentMap performs well on the hybrid setting and, notably, **also outperforms dedicated equivalence-matching and subsumption-matching baselines in their own individual settings** — i.e. the joint formulation is not a compromise that trades per-task accuracy for coverage.
+
+## Progression
+- **rival** [Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment](260509_Open_Ontologies_Tool_Augmented_Engineering_Stable_Matching.md) · 260509 — 1:1 equivalence pole made rigorous via stable matching; AgentMap rejects the 1:1 target

@@ -1,0 +1,198 @@
+/* version 바 — 지금 보는 version(branch)을 고르는 줄. 기본은 사이드바 바닥에 붙고, `--top` 은 화면 위 한 줄이다. */
+.version-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--fill-surface-alt);
+  border-top: 1px solid var(--border-line);
+  padding: 0.5rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.version-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-bar__icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+/* 화살표는 테마를 타도록 토큰 색의 gradient 로 그린다.
+ * 상한이 없으면 불러오는 동안(뱃지·단추가 아직 숨은 때) 줄 끝까지 늘었다가 단추가 서며 줄어든다. */
+.version-bar__select {
+  flex: 1;
+  min-width: 0;
+  max-width: 24rem;
+  padding: 0.25rem 24px 0.25rem 0.5rem;
+  font-size: var(--type-caption);
+  color: var(--text-primary);
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 13px center, right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+/* 펼친 목록은 페이지가 그린다(customizable select) — 줄 끝까지 늘어난 select 를 Windows Chrome 에서 펼치면 OS 목록 창이
+ * select 보다 좁게 열려 이름 앞쪽이 잘렸다. 목록의 생김새는 menu 의 목록·항목을 따른다. */
+@supports (appearance: base-select) {
+  .version-bar__select,
+  .version-bar__select::picker(select) {
+    appearance: base-select;
+  }
+
+  .version-bar__select {
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* base-select 의 닫힌 select 는 text-overflow 를 따르지 않아 긴 이름이 화살표 밑까지 간다 — 화살표 칸을 바탕색으로 덮어
+   * 글자가 그 앞에서 흐려지며 끝나게 한다. */
+  .version-bar__select::picker-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    content: '';
+    background:
+      linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%) right 13px center / 5px 5px no-repeat,
+      linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%) right 8px center / 5px 5px no-repeat,
+      linear-gradient(to right, transparent, var(--fill-surface) 16px);
+    border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+  }
+
+  .version-bar__select::picker(select) {
+    margin-top: 4px;
+    padding: 0.25rem;
+    background-color: var(--fill-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .version-bar__select option {
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-chip);
+    font-size: var(--type-caption);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .version-bar__select option:hover,
+  .version-bar__select option:focus-visible {
+    background-color: var(--fill-hover);
+    outline: none;
+  }
+}
+
+.version-bar__select:hover {
+  border-color: var(--border-brand);
+}
+
+.version-bar__select:focus {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 2px var(--border-brand-weak);
+}
+
+.version-bar__badge {
+  flex-shrink: 0;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-chip);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.version-bar__badge--deployed {
+  background: var(--fill-success-weak);
+  color: var(--text-success);
+}
+
+.version-bar__badge--branch {
+  background: var(--fill-brand-weak);
+  color: var(--text-brand);
+}
+
+.version-bar__badge--behind {
+  background: var(--fill-warning-weak);
+  color: var(--text-warning);
+}
+
+/* 뒤처진 branch 의 rebase — 뱃지가 상태를, 글이 동작을 말한다. */
+.version-bar__rebase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-bar__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.version-bar__copy:hover {
+  color: var(--text-brand);
+  background-color: var(--fill-hover);
+}
+
+.version-bar__copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.version-bar__merge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.version-bar__merge-icon {
+  display: inline-flex;
+}
+
+.version-bar__merge-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 화면 위 한 줄 — sticky 를 top 으로 뒤집고 테두리 방향만 바꾼다. 셸의 거터 밖으로 물려 양 끝이 화면 끝에 닿는다(거터 안이면
+ * 화면 위에 뜬 회색 상자로 보인다). 거터 값은 셸이 변수로 내걸고 여기서는 되읽기만 한다 — 숫자를 베끼면 셸이 거터를 바꿀 때
+ * 줄이 그 자리를 덮는다. */
+.version-bar--top {
+  position: sticky;
+  top: 0;
+  bottom: auto;
+  margin:
+    calc(var(--app-content-gutter-top, 0px) * -1)
+    calc(var(--app-content-gutter-x, 0px) * -1)
+    0.75rem;
+  border-top: none;
+  border-bottom: 1px solid var(--border-line);
+}

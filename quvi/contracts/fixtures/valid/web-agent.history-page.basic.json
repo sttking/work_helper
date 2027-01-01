@@ -1,0 +1,26 @@
+{
+  "events": [
+    {
+      "seq": 2048,
+      "type": "workflow.started",
+      "workflowId": "w1"
+    },
+    {
+      "seq": 3072,
+      "type": "message.completed",
+      "workflowId": "w1",
+      "message": {
+        "type": "userMessage",
+        "id": "i1",
+        "text": "hi"
+      }
+    },
+    {
+      "seq": 4096,
+      "type": "workflow.completed",
+      "workflowId": "w1",
+      "status": "completed"
+    }
+  ],
+  "earlier": 1024
+}

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        신규성 판정에 실행 좌표를 넣는다 (ADR 0094). universe_id 는 "어느 gold 셋과 비교했나" 라는
+        평가·가시성 축이고, 이 컬럼은 "그 turn 의 문장이 어느 엔진에서 돌았나" 라는 실행 축이다.
+        검수 화면의 미리보기가 저장된 SQL 을 *재실행* 하는 자리라(sql_novelty.md I6) 좌표가 없으면
+        검수자가 다른 소스의 행을 보고 gold 승급을 결정한다 — 실패하지 않고 다른 답을 낸다.
+
+        좌표는 연결이 아니라 binding(quvi_universe_source)이다 — v2.9.2/001·v2.9.9/001 과 같은 이유.
+        FK 도 NOT NULL 도 걸지 않는 것 역시 같다. 여기서 null 이 값인 경우:
+          (1) 문장이 여럿인 turn — 한 소스로 지목되지 않는다(미리보기 자체가 거부되는 turn 이다)
+          (2) 소스가 0 개거나 2 개 이상이라 백필이 지목하지 못한 행
+          (3) 좌표가 도입되기 전에 기록된 판정
+    -->
+
+    <changeSet id="v2.9.10-add-universe-source-id-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_novelty" columnName="universe_source_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_novelty">
+            <column name="universe_source_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.10-idx-quvi_sql_novelty-universe_source_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_sql_novelty_universe_source_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_sql_novelty"
+                     indexName="idx_quvi_sql_novelty_universe_source_id">
+            <column name="universe_source_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        백필 — DB 소스가 **정확히 하나**인 Universe 의 판정만 채운다. 그때는 유도가 정답과 같다.
+        둘 이상이면 답이 없으므로 채우지 않는다.
+    -->
+    <changeSet id="v2.9.10-backfill-universe-source-id-quvi_sql_novelty" author="claude">
+        <validCheckSum>9:81b89f7f082380eacb46a04a2c8ec482</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_novelty" columnName="universe_source_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_sql_novelty
+               SET universe_source_id = (SELECT MIN(us.universe_source_id)
+                                           FROM quvi_universe_source us
+                                          WHERE us.universe_id = quvi_sql_novelty.universe_id
+                                            AND us.source_kind = 'DB')
+             WHERE quvi_sql_novelty.universe_source_id IS NULL
+               AND quvi_sql_novelty.universe_id IS NOT NULL
+               AND (SELECT COUNT(*) FROM quvi_universe_source us2
+                     WHERE us2.universe_id = quvi_sql_novelty.universe_id
+                       AND us2.source_kind = 'DB') = 1
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

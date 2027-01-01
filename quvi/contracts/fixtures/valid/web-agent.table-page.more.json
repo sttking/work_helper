@@ -1,0 +1,11 @@
+{
+  "columns": [
+    { "name": "month" },
+    { "name": "orders" }
+  ],
+  "rows": [
+    ["2026-01", 31]
+  ],
+  "offset": 100,
+  "more": true
+}

@@ -1,0 +1,9 @@
+/* Copied from web_quvi static/chat-css/chat/main.css — the conversation pane's sheets in web_quvi's order. Base, parts and fonts
+   come from styles/ and components/ already. */
+@import './layout.css';
+@import './messages.css';
+@import './progress.css';
+@import './input.css';
+@import './context-menu.css';
+@import './chat-pane.css';
+@import './responsive.css';

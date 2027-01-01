@@ -1,0 +1,1576 @@
+The agent that powers engine, it
+actually uses a sandbox as a tool. A
+LangChain harness runs inside of a
+LangSmith deployment making calls to a
+LangSmith sandbox.
+>> Today I'm talking to Ben Tanneyhill, a
+product manager at LangChain. A month
+ago, his team shipped LangSmith engine,
+>> [music]
+>> our agent that hunts through your
+agent's failures, prioritizes issues,
+and [music] drafts the fix.
+>> We have this competent main agent that
+is then going to start delegating tasks
+to these screeners that are less
+competent and way cheaper, way faster
+usually. The screener sub-agent is like
+the primary way that we investigate
+traces. [music]
+>> He explains the unlikely way engine
+became a self-improving agent.
+>> Engine as an agent produces its own
+traces, and so we have another engine
+that runs on top of those traces.
+>> So meta.
+>> It is very It's super meta. We assumed
+that it would be crap. It's becoming
+more and more like one of the primary
+ways that we find improvements to be
+made on engine.
+>> We get into how you build evals for an
+agent that never stops running.
+>> We actually do this shadow production,
+taking real traces running on them but
+not creating real issues to a user.
+>> And the leap Ben's working on right now,
+>> [music]
+>> where engine proposes a fix and then
+proves it works.
+>> That process of running a new version of
+your agent with this proposed fix
+against these new evals is very
+challenging, but something I think is
+really exciting.
+>> Welcome to Max Agency, [music] the
+podcast that goes deep into how the best
+agents are being built by builders like
+you.
+>> [music]
+>> LangSmith has been around for a few
+years. LangSmith engine is much newer.
+Before diving into engine, what is
+LangSmith?
+>> Yeah, uh LangSmith is our platform for
+observing and evaluating agents in
+production. And so, we have obviously
+our observability platform, which is for
+sending your agent's traces so that you
+can understand what is your agent doing
+in production, how is it making certain
+tool calls, how is it utilizing the
+different prompts that you give it to
+better understand how your agent
+actually performs in the wild. LangSmith
+also offers this ability to run
+evaluations and to run experiments. Um
+So, we have the ability to store data
+sets within LangSmith and you can easily
+pass those to your agent so that it can
+then run it and then you can view these
+experiments after the fact within
+LangSmith. There's lots of other fun
+features that we have like an easy way
+to create data sets using annotation
+queues,
+a playground where you can tweak and and
+experiment on different prompts. But,
+that's LangSmith as a whole.
+>> And that's it just for a while and then
+Engine came out about a month ago. And
+so, what is Engine and why did you build
+Engine?
+>> Engine in in some ways is like the agent
+for LangSmith or the agent for an agent
+engineer.
+>> What does that mean?
+>> Yeah, it's great it's a great uh it's
+kind of metaphorical, right? The agent
+for agent engineer. When we built
+Engine, we noticed this this process
+that an agent engineer was going through
+where they were building or modifying
+agent that they had in production,
+making adjustments to the prompt, to its
+code, etc. Running tests to ensure that
+those changes that they made were
+adequate and that they passed the
+different evals that they had or were
+appropriate. And then deploying those
+into production and then coming back to
+LangSmith and monitoring using our
+observability tool to understand, you
+know, what was their agent doing. So,
+that process which we've talked about is
+like the agent development life cycle
+has a lot of manual steps to it. And so,
+Engine is effectively an agent that
+tries to, you know, encourage the the
+process of moving through that loop of
+helping an agent engineer to better
+understand their agent and the traces
+that it produces, to
+more easily create fixes for errors that
+they see, and then to more easily run
+tests on those. So, those are kind of
+the main buckets, right? Like, finding
+problems from your traces, putting up
+fixes for those issues that it finds,
+and then assisting in the process of
+testing those fixes that it proposes all
+before you deploy.
+>> Diving into some more of the details,
+what exactly does Engine do under the
+hood?
+>> Yeah, under the hood Engine is an agent.
+And that's why we call it like the the
+LangSmith agent or the agent for agent
+agent for agent engineer.
+>> It's a mouthful.
+>> It is a mouthful. And so that's why
+we've just started calling it Engine.
+The agent under the hood is a deep
+agent, one of our our LangChain
+products, right? This agent harness. And
+the deep agent runs to uh
+ingest and understand a huge number of
+traces from your LangSmith observability
+project. Um it ingests those traces and
+does an analysis to understand are there
+very explicit errors? Are there places
+where uh users' needs are unmet in some
+way? Are there interesting signals for
+fixes that can be made? And it takes
+these different errors and it clusters
+them into these actionable issues and
+then surfaces the those issues to a user
+where they can say, "Yeah, this is very
+real. You know, we're making an
+incorrect tool call in this
+circumstance."
+And Engine takes the next step and
+proposes a fix, usually via a PR against
+your agent's repo. And so then I can
+very quickly implement a prompt change
+or middleware that would improve my
+agent and directly address this fix. And
+then that agent, again, kind of
+completing the loop here, would suggest
+data set examples for me to add to my
+LangSmith evals so that I can run those
+those examples later on. But all of that
+is powered by this agent that is
+investigating, clustering, and then
+generating this code fix, and generating
+these evals later.
+>> Let's maybe break it down a little bit.
+So so how does Engine get kicked off?
+Does a human message or does it run in
+the background? What happens?
+>> Yeah, today it runs in the background
+and it runs on a schedule. Um the Engine
+can be configured within LangSmith and
+it allows the user to basically
+configure what repo that their agent is
+using as well as define maybe some of
+the priorities that they have, things
+that they might be particularly
+interested in seeing. And then Engine is
+on always and is running and monitoring
+the incoming traces that are that are
+coming into LangSmith. So suddenly as my
+agent is producing a ton of traces on a
+Monday afternoon, Engine is picking
+those up, clustering those, and
+surfacing issues. There's probably a
+world where, you know, Engine is
+invocable in a different way.
+Right now it is kind of just run on the
+schedule and it is is clustering on its
+own.
+>> How does this clustering work? In
+particular when I I know we have
+customers with millions of traces in
+their tracing project. How does
+clustering over large amounts of traces
+work?
+>> It is very difficult for us and the
+ingestion of a ton of different traces
+is one of the things that we are just
+constantly trying to improve.
+Realistically, Engine can't ingest
+millions of traces at once and so it is
+something that we're always trying to
+get better at to to be able to in a
+cost-effective way ingest more and more
+traces. The manner in which we do that
+is
+a very complex agent that has these
+different sub-agents that are running
+different tasks. One of the ways that we
+work to, you know, handle this massive
+load of traces is by doing an initial
+pass on these kind of condensed or
+summarized versions of traces. So rather
+than ingesting the entirety of a, you
+know, 500 kilobyte trace
+or 10,000 of those different traces,
+Engine will, using one of our like
+LangSmith command line interface tools,
+will allow it to send a condensed
+version to the engine. And so maybe that
+condensed version just has the total
+size of the trace, the input, and some
+interesting qualities about it that
+>> Yeah, I was going to ask like what
+exactly does this condensed version look
+like and and did this exist before
+Engine or was this purpose built for
+Engine?
+>> Yeah, this like many other things was
+purpose built for Engine. That's one of
+the like the perks of building an agent
+internally for our own software tool is
+that it's highlighted a lot of ways that
+we can make our own software tool,
+LangSmith, way more agent friendly and
+and agent native really.
+Um and so this summarized version, yeah,
+it can like I said it it contains kind
+of the input, the total number of tokens
+used, the total time of that trace.
+That's kind of just a starting place
+though. It's just an initial pass that
+the agent has access to and it's a
+really easy way to detect obvious
+errors. If the baseline for a trace is
+going to take 2 minutes to run, suddenly
+when it sees 10 traces that are
+exceeding 10 minutes, it's a far more
+interesting signal for Engine to dive
+into more closely and investigate. But
+yeah, coming back to your to your
+earlier question, that's exactly right.
+This this summarized version of that
+trace is something that we worked on
+um to allow Engine to run more easily
+and to have more access and it's one of
+the many things that we've done to
+improve LangSmith for agents.
+>> Are there other examples of
+of improving LangSmith for agents that
+have made that particularly in the realm
+of kind of like context engineering for
+agents? Like when you interact with all
+this LangSmith data, how do you best
+present it to agents? Are there any
+other learnings or changes that you guys
+made there?
+>> Yeah, another one something that has
+been uh
+interesting is that it it's kind of like
+we need to dive deeper and deeper into
+what is valuable out of a trace and we
+want to present as little of that
+information to the agent as is
+necessary. If we're feeding it more
+context than is necessary, it's just
+going to drive up our cost of running
+this this always-on agent and so the
+first is this kind of like very
+ultra-condensed version and it's going
+to show basic stats about the trace. The
+next is that we've improved Within
+LangSmith we have what's called a
+messages view and it's like a very nice
+proper UI for viewing the turns of
+between a user and an agent. There
+wasn't a very good endpoint for an agent
+to actually pull that uh
+nice view and instead our options were
+really this brand new kind of high-level
+stats option that we had or the full and
+the entirety of the trace. And so now we
+have this kind of middle option which is
+uh it doesn't contain the
+every single piece of metadata
+associated with the trace, but it does
+have now the back and forth conversation
+between a user and an agent, which has
+more context, is suddenly more valuable,
+allows the the engine to understand even
+more about the conversation. Was there
+an error in this conversation? Was a
+user frustrated in this conversation?
+And so that process of of kind of like
+defining more and more of these uh
+endpoints that engine can pull from to
+find what is valuable out of a trace is
+is I think probably the the best answer
+to that question of like making
+LangSmith more agent-friendly.
+>> You mentioned it was part of a CLI. So
+do you give the whole CLI to the agent?
+And is is this the same CLI that that
+humans can use to interact with
+LangSmith? Do you control what the agent
+does with this CLI or is it really
+open-ended?
+>> Yeah, I mean we could talk about just
+that one question for the rest of our of
+our chat here. There have been so many
+interesting discussions about
+what do we kind of like make a workflow
+out of or what do we just handle hand
+over to the agent and let it run with.
+>> And when you say work workflow, like
+what exactly do you mean by workflow?
+>> when I say workflow I mean something
+more deterministic, right? I could tell
+the agent Would that be like a tool or a
+script? How do you represent Yeah,
+something like a script. Like whenever
+this response is received by an agent,
+then always execute this script, right?
+Suddenly it's it's very deterministic.
+I'm not giving an agent the controls to
+Yeah, to say it it wants to interact in
+this way. It's really easy to kind of
+come up with these workflows and say oh
+we're going to
+workflow-ize this entire process. And
+the first step of the agent it should
+always call this CLI command. And then
+it's called this one. It's very easy to
+do that. And it's very easy to be wrong
+as well and to create these ineffi-
+inefficient workflows that also have a
+an enormous amount of code. And so the
+power really of agents is that you don't
+have to do that kind of work. And
+suddenly they're they're capable and
+competent enough to define what are the
+the efficient workflows.
+That isn't to say that with engine, we
+give the agent like no guidance, right?
+We certainly do give it controls and the
+ability to make these CLI commands as
+tool calls, but we do give it a lot of
+guidance over time when we see places
+where it's acting in an inefficient
+manner. So, maybe like in a in a more
+narrative format. Like I said it early
+on, we were kind of tempted by these
+different workflows and and by being
+very explicit with the different steps
+that the agent should take.
+>> And and just to like make that concrete,
+early on was engine basically like a
+laying graph workflow? Like is that what
+you mean by like giving the explicit
+steps and and being concrete?
+>> Early on it was still it was still a
+deep agent, but we would we would write
+scripts for the different things that
+were happening. So, like before the deep
+agent was actually running in any
+fashion, we would have already pulled
+down all of the traces from a certain
+window that we thought were going to be
+valuable. And we would filter them on
+certain things and then pass that
+filtered version of the traces to the
+agent. So, suddenly like we've already
+made a decision. We've already
+determined something that an agent could
+determine on its own. Um, but because we
+thought it was maybe more efficient or
+the smarter way to do it, we did that.
+But over time, we would start making
+adjustments to this and understanding
+that like
+maybe we don't have to be that explicit
+with this workflow and maybe the agent
+having the controls to do those things
+at the right time is just a simpler way
+to design this. And so, there's kind of
+like this stripping back experience as
+well and handing over more. When it
+comes to like the the full breadth of
+what the agent has access to and what it
+can do, the agent has, like we talked
+about, access to these CLI commands. And
+so, it can pull when it's when it's
+deployed in its own environment, it can
+pull from LangSmith traces and it can
+pull the existing evaluators that you
+have, understand those. And so, it has
+this this entire process of pulling
+information from LangSmith.
+>> Yeah, I was going to ask about sandboxes
+cuz we were talking about the CLI and
+I'm assuming that runs inside a sandbox.
+And I think there's a bunch of talk
+about how how agents interact with
+sandboxes. Do they run inside the
+sandbox or do they run outside and
+connect to the sandbox via a tool? I'm
+curious if you can share any insight on
+how Engine works in that regard.
+>> Yeah, so the agent that powers Engine,
+it actually uses a sandbox as a tool.
+Rather than being spun up within that
+sandbox, it calls out to a LangSmith
+sandbox. We actually use our own product
+for that sandboxing to run and execute
+those different scripts. The agent
+actually runs in a LangSmith deployment
+as well, another one of our products.
+So, our deep agents, you know, a a
+LangChain harness that we have, runs
+inside of a LangSmith deployment making
+calls to a LangSmith sandbox outside for
+that execution.
+>> So much LangSmith products.
+>> It is a lot of LangSmith products.
+Everything across that loop, we got.
+>> Um you mentioned sub-agents before. How
+many different sub-agents does Engine
+use and and what are they?
+>> Yeah, right now I think it has four
+different sub-agents. This is Again,
+this is one of the things that we're
+just always experimenting with and
+trying to understand like what is the
+optimal structure. The different
+sub-agents that we have right now, the
+the most
+important is a screener. And so,
+I should say that we have kind of a main
+agent that is the the brain of the
+operation and is determining when to
+spin out these different sub-agents.
+It's making some of the initial calls to
+set up the environment. It is making the
+initial poll of what we use as like a
+user's memory.
+And then it immediately executes this
+screener sub-agent. The screener
+sub-agent is is like the primary way
+that we investigate traces. In order to
+avoid exploding the content, or excuse
+me, the context of the agent, we send
+out these screener agents that that will
+always be the ones that have access to
+the entirety of a trace. If ever there's
+a need to look at not this extremely
+summarized condensed view of a trace,
+not even like this middle ground view of
+a trace, but the full length of a trace.
+If that ever needs to be investigated
+for Engine to determine something is
+wrong in a trace, all of that is always
+handled by a screener. So, the screener
+is the one that's ultimately kind of
+making a call on the way that this is
+something interesting to surface back to
+that original
+main agent. The main agent main agent
+also handles that hands that over to a
+verifier agent. And the verifier agent
+is kind of doing a final very quick,
+very light check to ensure that this is
+a problematic trace. It should be
+contained in an issue, etc. Like I said,
+we're kind of always experimenting with
+the different sub agents that we have in
+the different structure. We do have a
+sub agent that is actually creating an
+issue. It's writing out a nice diagnosis
+and it is like linking the specific
+traces to it. It always changes though.
+I think one of the things that we're
+learning is it's
+there's something kind of weirdly
+familiar to to designing an org chart in
+a way. Like we have this competent
+main model main agent that is then going
+to start delegating tasks to the
+screeners that are less competent and
+way cheaper, way faster usually.
+But they're less capable of these more
+complex decisions. Um but maybe they're
+very good at reading traces and
+understanding very small problems in
+them. So, similar to like an org chart
+or the way that like we're fanning
+things out and determining who's best
+for what job.
+>> Does Engine use skills at all or or not
+an avenue that that we've explored yet?
+>> It's not an avenue that we've explored
+yet. We've talked a ton about it. Um I
+mean, we talked about it actually just
+yesterday talking about how we should
+definitely be skillifying our prompt,
+right? It's just like a super obvious
+way to reduce context. Not you know,
+every portion of the run needs to
+understand the entire context of our
+system prompt. So, something that we
+need to improve on.
+>> A a lot of the things that we've talked
+about recently, it seems like you know,
+our active areas of exploration. I
+imagine in order to do exploration, you
+need good evals. Um so, maybe pivoting
+to that. What what do evals for Engine
+look like?
+>> It's super complex as you're as you're
+very familiar. And um
+it is a it's a difficult challenge.
+Engine is
+evaluating several different things
+during its run, right? It isn't just
+doing a very single obvious task that we
+can eval with one single set of data set
+of inputs and outputs. Instead, there's
+all these different phases to engines
+run. It's finding a needle in a
+haystack, right? It's finding
+problematic traces in this large
+potentially massive list of traces and
+determining that one of those has a
+problem. And then it's correctly
+classifying that issue and determining
+what exactly is wrong with it. Does it
+match with existing issues? It's
+generating fixes. It's generating eval.
+So, there's all these different phases
+to it.
+What we have landed on as maybe like the
+the most important of those phases for
+us to really nail in order for engine to
+be a high-quality agent is the the
+process of identifying an error trace
+from this haystack of of okay issue or
+okay traces, I should say. So, we have
+had and you've been very involved in
+this, the process of creating
+effectively a a benchmark for us to
+understand engine's performance against
+a a set of traces and and a
+a a subset of error traces in a larger
+set of traces.
+>> Yeah, maybe I can talk about this for a
+little bit cuz uh this is one of been
+This has been the only place that I've
+been fortunate enough to contribute to
+engine in some form, but yeah, we we're
+we're going to have something we call
+kind of like issue bench. It's a
+collection of hopefully around like 50
+or so tasks, very much aimed at least
+initially on kind of like issue
+identification. We use uh Harbor, which
+is a great open-source framework that
+powers other benchmarks like like
+Terminal Bench 2. We create synthetic
+environments for these traces. So, what
+we want to do cuz cuz we want to seed We
+want to know exactly what the issue
+traces are. Exactly which ones are
+issues, what their category is, cuz one
+of the things uh that engine also does
+has different categories of errors. And
+we want to make sure that's clustered
+together. So, in order to do that, we
+create this in sets this synthetic
+environment with these issues kind of
+like pre-populated in it so that we
+don't have to take
+real data and then try to label it
+because labeling tens of thousands of
+traces would be really really hard. So,
+we create the synthetic environment,
+spin up a bunch of traces, and then and
+then run it in in Harbor. And And the
+other thing that's really interesting
+here is that Engine interacts with a lot
+of stateful services. So, it's using the
+CLI that you mentioned earlier that can
+interact with LangSmith. And yes, a lot
+of that is reading, but some of that can
+be writing back to LangSmith as well.
+And so, obviously, we don't We We don't
+even want to read from real LangSmith,
+and we definitely don't want to write to
+real LangSmith as part of these evals.
+So, we've we've created kind of like a
+stub server, and basically used that to
+interact with and mocked out all of
+these different endpoints. And I do
+think that this is pretty generalizable
+in the future of where where evals for a
+lot of like long-running stateful agents
+will be. That's kind of like the offline
+eval kind of like benchmarking side of
+things. There's been another side of
+things which I haven't been involved in,
+which I think
+we do more kind of like online shadow
+testing. I don't know if you can talk
+about that.
+>> The biggest way that we do like online
+testing is still running on our internal
+agents, right? We have like our
+go-to-market agent internally. We have
+an asynchronous coding agent that we
+that we send traces to LangSmith with,
+and we can do all sorts of testing and
+working on on Engine to improve it based
+on the traces from those. We're taking
+real traces, running on them, but not
+creating real issues to a user.
+>> Do we like fork the project? Do we
+create like a new project?
+>> right.
+>> Yeah.
+>> So, that's that's running really on like
+our internal agents. We create real
+issues. The teams that are working on
+those agents actually are able to to
+view those issues, etc., and and kind of
+understand the changes that we've made
+there. And maybe like an earlier stage
+of development, we actually do this
+shadow production, where we actually
+take a fork of those tracing projects,
+this storage of traces that are being
+sent to LangSmith, and we run Engine on
+this, you know, forked batch of traces.
+And this, you know, development version
+of Engine is going to create new issues.
+Sometimes they're terrible issues, and
+we can understand what's gone wrong.
+These aren't creating issues for our
+teams that are working on our internal
+issues. They're not seeing these, but it
+gives us kind of like a a second pass or
+like another quick check on the issues
+that are being created. Do they look
+right? Are they written appropriately?
+Are they high quality? In a way that is
+a little bit the more difficult to grasp
+from these benchmark evals that we're
+running um
+on on Harbor.
+>> When we have agent running in production
+in in real life, what what metrics do we
+track to to get a sense of how it's
+doing?
+>> We we track a ton and we have so many
+cool uh tools that make this really easy
+for us, right? We use uh we have like
+our actual database tables that can
+inform us like
+what customers have engine actively
+running, who's turned it on,
+how frequently is it running, how many
+traces is it ingesting in each one of
+those runs. Those actual like databases
+are very helpful for us to just get that
+high-level view of who's using the tool.
+Um
+engine actually reports back on a lot of
+its metrics as well. Like I like I just
+mentioned that it we'll be able to see
+the number of traces that are ingested
+by engine. There are a variety of things
+that engine will kind of spin back to us
+and inform us like
+x amount of traces were were analyzed.
+It gives us insight into the size of
+those traces that it's ingesting, the
+latency of its own runs. Like we start
+to understand a little bit more about
+how engine is running for the different
+customers that we work with. So that's
+kind of like the the engine internal
+stats that we get to see as well. Uh we
+also do a lot of user tracking to
+understand how users are engaging with
+the actual issues. Right? We've talked a
+ton about the agent and like the under
+the engine behind the engine, right?
+Like how it's how it's all investigating
+and servicing these issues. But there's
+also this entire product side where
+users are interacting with those issues
+and um
+making adjustments to the fixes that it
+proposes. And so we have lots of user
+analytics there as well. But I mentioned
+that we have like so many awesome tools.
+We use the Hex agent a ton to spin up
+like
+dashboard new dashboards every day for
+the things that we're looking at and it
+is
+in my mind like one of the agents I use
+most frequently.
+>> One of the most interesting things about
+Engine I think is the fact that it's
+like an ambient style agent. It just
+runs in the background, runs on a
+schedule. I think that also makes for
+really interesting UI UX considerations.
+When do you bring the human in?
+Um how does the human interact with this
+agent that's running in the background?
+Um could you speak a little bit about
+how you think about UI UX for Engine,
+any evolutions that have taken place,
+and and and what that like human in the
+loop looks like for these ambient style
+agents?
+>> The very first version of Engine, like
+this the simplest form, was that it
+would just spin up PR's. And it would
+just create PR's for different issues
+that it found, and so many of those PR's
+were bad. And it suddenly was just super
+noisy, right? Like no one wants to deal
+with a huge list of PR's that they had
+to go sort through and understand the
+commits. No matter how good your
+description of that PR is, like it's
+just too much. And so very quickly this
+concept of like an inbox became
+like a good option.
+>> one that we started to kind of
+socializing with our early testers and
+customers. Um and it just made sense
+because
+there are there are these different
+clustered problems that Engine will be
+able to identify that have their own
+history. And so this inbox gives you a
+very clear diagnosis of you know what
+problem it has been encountered, what
+exactly is going on, as well as a look
+into how frequently has this been going
+on. Is this is this a long-term thing
+that you've seen for a month? Is it
+happening to every one of your traces or
+some small subset of that? But all of
+that is kind of like a new alert that a
+user can interact with. Um but with each
+one of those alerts, rather than just
+something to be made aware of, there's a
+series of actions that can be taken. Um
+and so this is something that we're like
+everyday making tweaks to is what are
+the optimal steps for a user to take?
+What are the easiest ways for a user to
+take a set of problematic traces and
+come out with a better agent? And like
+yeah, how can we optimize that flow from
+seeing and understanding this is going
+wrong in my agent, this is the exact fix
+I need to make, and this is
+how to deploy it or test it
+most effectively. So, that process has
+been a lot. It's It's honestly been a
+challenge to go from like just sort of
+saying a problem or a PR to informing
+user in the right way and encouraging
+them to fix it in the right way. The
+last thing I'll note on that as well
+that has been also difficult to kind of
+bake into the equation here. A user has
+so many unique preferences and so many
+unique insights into the uh issues and
+into the agent themself.
+We often find that things that are real
+issues that we can, you know, say are
+objectively problems with the agent are
+just unimportant to an issue. They're
+just unimportant to a human. And so,
+that team might not care about times
+when the context has exploded or they
+might not care about these minor
+hallucinations. And so, that process of
+saying yes, this is a real problem. I
+don't care enough to solve it. Let's
+move past it has also been interesting
+as we've tried to like make Engine learn
+more and more from a user.
+>> One of the big things that we try to
+talk with customers about when they're
+building agents is try to try to figure
+out the the bodies of work where you can
+do a ton of work, but there's still like
+a human involved at the end. And I think
+we practice what we preach a little bit
+with Engine cuz I think it does do all
+this work, but there's still human
+involved before it opens up that PR,
+before it adds in evaluator, before it
+adds a data set. But it But But But I
+think we can have it do a lot a lot of
+this work. You mentioned at the end kind
+of like there's all these issues that
+that that people might not care about
+for whatever reason. I imagine it would
+be pretty annoying if we kept on
+bringing up the same issues over and
+over to to users. How How do you think
+about memory in Engine?
+>> Within Engine specifically, I mentioned
+at the beginning that there's an
+opportunity for a user to kind of
+describe things that they're interested
+in right up front before you know,
+Engine even does its first run. That
+might be like we've talked about, you
+know, specific categories that are
+important to the user. that might also
+be like important nodes of information
+that engine should have about my agent.
+Like, "Hey, it calls this separate sub
+agent. It's important for you to
+understand the distinction between the
+two." All sorts of these different
+preferences or understandings that the
+user can express to our agent. The way
+that we handle memory is through what we
+call this agent overview document. Um
+it basically is like a like a quad MD or
+an agent's MD file that engine is able
+to reference and it does reference on
+every single run to understand, you
+know, has the has the user's preferences
+changed? Are their interests different?
+Has the structure of the agent been
+adjusted? Um and so that's referenced on
+each run. It's updated on each run. It's
+updated as a user interacts with these
+different issues. The process of
+creating a memory storage and updating
+it is super simple. It's very hard to do
+so in a context-efficient way. Um it's
+also very hard to
+like the user interface to encourage the
+kind of extraction of important
+information from a user to add to that
+memory. Like, obviously, engine will not
+work very well for a certain subset of
+customers right out of the box and it
+will work really poorly with, you know,
+like a a muddled
+memory that has all sorts of things they
+don't care about. But, trying to really
+understand what are the things that a
+user cares about is super super
+challenging.
+>> Do we give people the ability to leave
+natural language feedback on issues?
+>> Yeah, we do. Every time they Every time
+they ignore or they resolve or they say
+that this is not a high priority, this
+is a low priority, they have the option
+to add in like, "Just low priority.
+Don't tell me about this in the future."
+>> Yeah, I think that's great and I think
+capturing all of that and then passing
+it The The thing that I think is really
+interesting about memory with uh engine
+actually is there generally we see that
+there's kind of like
+uh two different ways that you could do
+memory for agents. One, you could have
+the agent as it's running and
+interacting with the user, basically
+update its own memory. And then the
+other way you could do it is you could
+have a process that runs in the
+background and looks at all the
+interactions it's had recently and then
+and then updates its memory kind of like
+in the background.
+Kind of combine them here because
+there's never a place where the human's
+directly interacting with engine.
+They're leaving feedback but then that
+gets picked up on a background run. And
+so it's it's kind of something that's
+yeah, twisted my mind a little bit where
+it's this it's this weird hybrid of like
+yes, the engine is doing it. Engine can
+update its agent overview whenever it
+does a run and it looks at all this
+feedback and it has that. But it is like
+a a background process of sorts. So I
+thought that was kind of like an
+interesting middle ground for some of
+these things. We talked about cost
+a little bit earlier on. And yeah, I
+mean I imagine running engine over a ton
+of traces can get expensive. How are we
+making sure we don't make LangChain go
+bankrupt?
+>> Yeah, it is it is very hard and
+I often get messages from from you or
+from from our
+head of engineering letting me know that
+our our bills for our inferences are
+going crazy. Um
+It's something that we're always working
+on and improving. It has become one of
+the things that has been fun to
+experiment on. In the process of
+improving the agent, there are all sorts
+of these different obstacles or or
+different bottlenecks that we are able
+to identify and then work on improving.
+If we were to run like a
+state-of-the-art Opus model to do
+everything that the agent does, a
+screener is using Opus or
+state-of-the-art model from OpenAI. If
+it's running on on one of these
+high-powered models, it's going to run
+up a huge bill for us. And so the
+process of determining, again going back
+to like model selection, determining
+which models can be used for different
+tasks has been very interesting. Where
+can we use a less competent, much
+cheaper model to run this process? And
+that all goes back to this kind of like
+process of running evals where
+we have a hypothesis. We might do
+investigation to understand that this
+portion of the run is responsible for
+33% of our total cost. How can we reduce
+that specific part of the run? Can we
+switch out elements of that to a
+different model? That kind of
+investigation is super interesting and
+then it's a ton of of experimenting and
+hill climbing against our eval with the
+different changes that we've made.
+>> Practically speaking, what what models
+are we using today for different parts
+of the agent?
+>> Right now we use honestly a cocktail of
+different models. We use Anthropic
+models, we use Opus as a as a main
+agent. We also use
+models from OpenAI like 5.5. We use
+Haiku models for a lot of our our
+screeners or our verifiers. We've
+swapped in Gemini models at different
+times. We've also explored a lot of
+different
+open source models for especially for
+these less challenging tasks like for
+these screener sub agents that are doing
+just like a very quick analysis of a
+trace. But it is it is really changing
+frequently.
+>> We launched engine I think publicly
+about a month ago at this point. What
+did what did the rollout of engine look
+like from kind of like initial idea to
+to now I guess and like who have we
+launched it to, how have we how have we
+incorporated feedback, what what what is
+that kind of like rollout of an of an
+agent look like?
+>> It's really just been like a slow
+expansion of customers that have been
+onboarded to this new feature and you
+know, we've had really awesome design
+partners earlier on early on that were
+excited about the vision and very
+trusting in a you know, a very early
+very bad version of what the agent was.
+The earliest version of the agent we
+call it we called it forge back then.
+This kind of
+early prototype was running with some of
+our customers like Credit Genie or Unify
+and I I mentioned before that it was
+putting up these these PRs and it was
+very easy to get feedback because these
+teams are super familiar with their
+agents and the the the kinds of errors
+that they should be looking out for.
+These teams are agent engineers that are
+used to looking through LangSmith traces
+and identifying problems and then
+putting out fixes for those exact
+problems that they've identified. And
+so, feedback loop was really strong,
+especially when it comes to the agent's
+ability to find traces that were
+meaningful and to put up good fixes for
+them. But, it really has just been this
+this process of expanding the group of
+users that are using it. Sometime in, I
+believe it was in March, we started
+rolling out the earliest version of of
+of Engine
+to maybe five to 10 customers. We had
+kind of like a
+an expanded beta private beta where we
+had more customers using it. We had
+suddenly an interface within LangSmith
+that they could interact with.
+Again, low quality, but something that
+was
+able to get us a lot of feedback. And
+then, just at Interop, we launched our
+more available version of Engine. And
+then, we've had this, you know, deluge
+of feedback that has come in.
+>> I think one of the things that we
+emphasize as a company is is shipping
+quickly and then and then iterating
+rapidly after that. And I And I think I
+think we did a pretty good job with that
+here. I remember you and and Palak and
+some of the team members shipped like a
+version of this so fast, and it was
+incredible to see. As you say, we
+basically grew the blast radius. We
+tried it out on internal agents, and
+then we tried it out with like two
+design partners. And then, I think by
+the time we launched it, we had like 20
+or so design partners using it. And then
+and then it went GA. So, I think like
+yeah, we I think we definitely practice
+that like launch quickly, iterate
+rapidly philosophy that we have.
+>> And I think that what has made that so
+possible is like our ability to to write
+and ship code is extremely fast with
+coding engines. Now, like we really
+could be making meaningful changes to
+the agent in a matter of hours. So, we
+hear feedback in the morning from one of
+our design partners, make a quick
+change, run Engine again for them, and
+get additional feedback by the
+afternoon. And so, the the pace has been
+kind of frightening.
+>> Let's maybe talk about that for a little
+bit. Like, what does the team building
+Engine look like?
+>> It's very different from what I'm used
+to as a product manager. I'm used to
+like a team of product engineers and
+some kind of, you know, architect really
+that's doing more of like the infra on
+the team. We still obviously have a lot
+of product engineering to be done. We
+have an interface within LangSmith.
+There's obviously a lot of components of
+infra as we use our LangSmith
+deployments product. We have the
+sandboxes that that engine utilizes. But
+there's also this kind of newer branch
+where we have our agent engineers on the
+team. There's a very different process
+for the two teams, right? We have
+It's not quite agile anymore with the
+speed that we're working with with new
+coding agents. Like it's extremely fast.
+But it involves us saying, "Here's a
+very specific product outcome that we
+want. We're going to do some kind of
+like early design doc or or spike on
+that." And then we'll implement that
+very quickly uh now with coding agents.
+The process for like the second part of
+our team, this applied agent engineering
+team, is very different where as we've
+been talking about, it's more of like
+this experimentation flow where we are
+sitting down together and coming up
+with, you know, "Wow, the agent is
+taking a ton of tokens to be running
+this specific process or this sub agent
+is taking forever." What are some
+potential ways that we could reduce
+that? And coming up with these different
+hypotheses.
+And then throughout the course of a
+week, usually, we'll say like, "These
+are the hypotheses we want to implement.
+Let's test them out." We run our evals
+against them. And then usually the
+latter half of the week we're
+implementing something like that. So,
+the flows and kind of like the the style
+of engineering is so different across
+the two teams. And then there's
+obviously places where they interlap or
+they overlap. So.
+>> We have other AI products in LangSmith
+as well.
+Um and I think in some ways engine is an
+evolution of them, but then also in
+other ways we still need to figure out
+how to make them work well together.
+Maybe I can talk a little bit about how
+I view some of the evolution bits and
+then I'd be really curious to hear your
+take on on A, anything that I missed,
+but then B, what the future looks like.
+So, I think two of the previous AI
+experiences we we had and still have in
+LangSmith are insights and Poly. And so
+insights it basically clusters uh it
+runs over traces, similar to Engine. It
+clusters them. It does two levels of
+hierarchical clustering and basically
+shows you insights, different trends of
+what's happening in your trace data.
+Polly is a chatbot that sits inside
+Langfuse. I'm actually not sure which
+one was launched Do you know which one
+was launched first?
+>> no idea. I think it was before my time
+here, actually.
+>> I think I think Insights was launched
+first, even though the chat's the more
+basic thing. But the chat we we really
+didn't want to do kind of just a general
+chatbot, and so we tried to focus on
+places where it would provide value. Two
+of those places were within the tracing
+project. It was within a trace and
+within a thread, and you could basically
+ask it what what was going wrong. And
+then the other place was in a
+playground, and you could ask it to fix
+the the the prompt that was there. And
+in some ways I kind of view Engine as
+combining the best parts of both of
+them. So Insights ran over all your
+traces, interesting but not actionable.
+Like in order to take an action, you'd
+have to think about what to do and then
+go do it. And and then Insights also was
+kind of broad. It gave you these
+clusters. Polly was very focused on on
+specific things. And in playground you
+could you could actually ask it to fix
+things. And so Engine I think kind of
+combines the best of both worlds because
+one one downside of Polly is we never
+had it had a mode where you could chat
+with it and ask it to do like massive
+trace analysis, because that's a hard
+problem. And so Engine A, it lets you
+run over all your traces just like
+Insights and and and and solve the pain
+point of Polly, but then it produces
+these really actionable things that you
+can do, which was a pain point of of
+Insights, but something that Polly did
+well. So I kind of view it as bringing
+the best of both worlds together. I'm
+I'm curious from your perspective,
+building out Engine and interacting with
+these others, will they all just be part
+of Engine in the future? What are there
+differences? How how how do you think
+about that?
+>> There are differences between the three
+nodes that we've talked about, between
+Insights, Engine, and Polly. I think
+that there is something really exciting
+to me about the actionability of Engine,
+right? Now I'm going not just from like
+understanding my traces, but I can now
+use those to make a change to my agent,
+which I think is really cool and I think
+is like the
+the right direction. I still think that
+there are like components of insights
+and poly that engine does not do very
+well. For example, engine is really good
+at giving you, you know, very specific
+uh issues that I'm going to go fix, but
+I I actually don't understand that much
+about the status of my of my agent from
+engine. I might look at a list of issues
+and determine I have 15 issues here,
+something is majorly broken. When in
+reality, they might be smaller issues
+and and that isn't a great sense of like
+the health of my agent or its general
+metrics. And so, insights maybe doesn't
+do that perfectly today, right? It gives
+us nice clusters of what's how are users
+interacting with my agent, but there is
+this zoomed out view of insights that I
+think is really important and I think
+engine is lacking that. So, maybe
+there's like a a combination of the two
+where I can see both a very actionable
+set of issues that I'm going to resolve
+as well as a as a high-level view of is
+everything okay on my agent? How are
+people using my agent? What are they
+asking it? You know, what are general
+problems that we're seeing or categories
+of issues that we're seeing? Moving on
+to poly, like
+we we've talked about how engine is
+running on a schedule right now and it
+doesn't have the interface to
+necessarily interact with the user in an
+easy way.
+But, we've also seen times where a user
+doesn't want to just be fed this list of
+alerts or issues and they want to ask
+questions to engine like
+you know, across across my agent what
+is my latency getting worse? This is
+something that engine, with its ability
+to look through traces, could very
+easily do with, you know, some minor
+tweaks to it. But, right now it doesn't
+allow for it. So, I think there's
+there's kind of like elements of these
+other components that we've built in
+LangSmith today that I think engine
+should probably adopt or maybe there is
+a world where they totally all just melt
+into one agent that runs on top of
+LangSmith. Um but, I think they all
+could mesh together nicely.
+>> Kind of continuing this, you know, we
+talk about engine as an agent for agent
+engineering. What other parts of agent
+engineering could we help automate or
+help do with agents in the future,
+whether it's part of engine or some
+other thing.
+>> The biggest one that I feel really
+excited about, and there are a lot of
+unknowns too, and a lot of challenges
+that that we've talked about and
+outlined, but um right now, engine I
+think sits more squarely on this like
+monitoring function of an agent
+engineer's work. It is It is looking at
+traces and investigating clustering them
+into things that are more easily
+digestible for an agent engineer. It's
+what it does that functionality really
+well. It could probably improve a lot on
+its ability to make fixes and to build
+for an for uh these agents and to make
+those agents better, but it does that
+today. The component The component that
+I think engine is missing today is this
+testing ability. Right now, engine will
+find an issue, surface it to a user
+alongside a proposed fix. The user, if
+they if they're kind of like following
+standard agent engineering practices,
+before they implement or merge that fix
+into production, they're going to ensure
+that it passes their evals, and they're
+going to run these regression tests to
+ensure that this is an appropriate fix.
+It's not going to, you know, nuke all
+these other use cases that we've seen
+previously. With agents, that's super
+easy to do if we're making a tweak to a
+prompt. And so, right now, engine will
+create data set examples
+>> Mhm.
+>> based on those production traces. If a
+user said, "S- you know, something
+inappropriate," and your agent handled
+that poorly, it will create a golden uh
+data set example of that input so that
+your evals can include that in the
+future. That's really as far as it goes.
+Right now, it it doesn't actually run
+that experiment. That process of of
+running your agent, not really your
+agent, but a a new version of your agent
+with this proposed fix against these new
+evals, is very challenging, but
+something I think is really exciting.
+What that would effectively mean is
+engine would find issues from your
+production traces,
+propose fixes that are tested and kind
+of like hardened because they have been
+running against your evals so that we
+can say, with some degree of confidence,
+you know, this this phase a good fix. It
+will not regress other inputs that
+you've seen with uh your agent in the
+past. So, that's a direction I'm super
+excited about. There are a ton of
+challenges to that.
+>> We've talked about this a bit. What what
+are some of the challenges?
+>> The the first is this like this this
+question of running
+your branched version of your agent,
+right? Like if Engine is going to make a
+proposed fix, it is going to make an
+adjustment to your agent, and how do we
+how do we run that agent?
+We have to have all the
+environment variables. We have to have
+like the API keys available to us. It's
+easy to make the change and to make a
+pull request against a specific agent.
+It's very difficult to run that agent in
+some environment. The components that
+are necessary to run that agent, I
+think, are kind of difficult to scope
+out. That's one of the components.
+The other element that I think is very
+challenging is that there are a subset
+of agents that are
+making read-only tool calls.
+I like a we have a an agent internally
+called Chat LangChain that is like our
+docs agent, and it will ask or it will
+answer questions about our documentation
+or about what is LangSmith capable of,
+what are deep agents. An agent like that
+is just reading from different data
+sources, and it's not making any updates
+to those data sources. To run a branched
+version of that agent, it's very easy
+because it can make these tool calls
+with no real-world effect. It doesn't
+matter if it calls my production tool
+call to my documentation. It's not going
+to make an adjustment. If I'm running a
+branched version of my agent that makes
+real-world right access tool calls,
+suddenly I might be modifying my
+database. I might be sending out emails
+to a customer, and interacting with the
+real world in a way that is still in a a
+development stage. It's really a process
+of creating an eval environment for
+these right access agents.
+I think it's super challenging. I
+actually don't think that
+a lot of teams that are building agents
+know exactly the right way to to build
+those environments.
+>> Yeah, I completely agree. I mean, I
+think the running evals is is is really
+interesting, but but you have to have
+evals first kind of and and and unless
+unless we help people create evals as
+well, which I think is also a really
+interesting direction.
+>> You spoke about the process of of like
+recreating these environments to run
+evals for engine, right? Where we have
+like these stubs for LangSmith. Maybe
+you can speak to that like like what is
+that that feels like the process that
+customers would have to undergo if they
+want to run evals as well.
+>> Open research question, unfortunately. I
+think it's really really hard.
+And and part of the reason is because
+there is a lot of domain expertise
+involved. So, let's take the chat
+LangChain example. If we wanted to
+create let's say this is a real thing.
+Like we use Mental Five for for our docs
+and we use it in chat LangChain, but we
+didn't want to use it for our evals
+because we were potentially thinking
+about doing RL and we didn't want to do
+a ton of rollouts and slam the Mental
+Five servers. So, we thought about
+creating a synthetic environment. And
+and one way to do it would be to okay,
+let's point it at the traces. We can get
+a good sense of like what questions are
+asked. That's definitely feasible. We
+can have some sense of what like we can
+get a good sense of the tools that are
+used in the input out schemas and the
+output schemas. Totally feasible. We can
+get some sense of the documents and the
+underlying data. Not all of it, but we
+can get some of it there. And you could
+imagine pointing a coding agent at a
+bunch of traces and be like, "Hey, go
+create like some synthetic mock server."
+That's just not the the the right way to
+create it. The easiest way to create it
+is like, "Hey, we we have all the docs
+in markdown format in our repo. Like
+let's just pull those down, put those on
+desk, create some synthetic
+questions by basically taking a
+document, finding an answer, and then
+creating a question for that, and then
+and then basically use like grep or
+something as a as a as a fake search and
+and use that to mock out the server.
+It's far more reliable. It's just better
+to do. And so, that's an like I don't I
+don't think a coding agent that was
+tasked with looking at a bunch of traces
+ever come up with that. I mean, and so
+maybe you just say, "Hey, like in those
+scenarios like yeah, human should be
+involved and and do that." But for other
+scenarios, like we can automate that and
+and that's more of an open research
+question, a really hard problem, but I
+think would be super super interesting.
+>> It's funny cuz like it's very applicable
+to engine and making engine better, but
+the reason that it's applicable to
+engine is because it's so applicable
+just to these agent engineers. Like that
+process of defining that environment is
+so so challenging. And so many of the
+customers I'll talk to will ask this
+question. They're like, wow, cool that
+engine proposes a fix, but how does it
+test the fix?
+>> Yeah.
+>> And I'll explain like, well, you have to
+test it. And they're like, oh, we No, we
+can't. We we don't have a really obvious
+way to create this environment to run
+evals in.
+>> Right now, engine's mostly used for
+first-party agents that teams are
+building. And it suggests a bunch of
+code fixes and adds evals and and adds
+data sets. I think it's also But but
+this process of running uh
+agent over traces is I think a general
+process. And I think there's other
+things you can use it for. I have one
+idea that's top of mind and then I'd be
+curious what other ones you have. So,
+one I'd say is is is for memory. Um so,
+we released a video earlier today of
+using engine to power long-term memory
+for an agent, specifically using it as
+like sleep time compute. So, we traced
+all the interactions to LinkSmith with
+just normal tracing. And then we ran
+engine over all those traces, and we
+pointed it at our context hub. And in
+our context hub, we had the agent's
+memory. We had its like agent.md files
+and some skills. And then this
+background process, engine, basically
+suggested changes to the skill files and
+to the agent's .md. And then and then
+and then once those were merged, those
+could be pulled back in for future runs
+for the agent. And so, in that way, I
+think you can use engine as as memory.
+What else could you use engine for?
+>> Something that we've gotten a lot of
+requests for as well as for running
+engine on top of coding agents. And that
+is It sounds very similar to like what
+we'd do for these bespoke agents that
+our customers build and then trace to
+LinkSmith.
+The difference is that they aren't
+making modifications to the middleware,
+to the prompting of the agent. Instead,
+they're making adjustments to skills or
+you know, to these these agents MD
+files. It is very similar, right? Like
+at its core, it's still the same thing
+of ingesting and analyzing for issues
+across different traces, clustering
+those into things that make sense as a
+group, and then proposing a specific
+fix. In this case, the fix is maybe not
+a prompt change or a code adjustment, it
+is just like the creation of a new skill
+or the adjustment of an existing skill.
+So, it's it's I mean, it's very very
+similar, but there is a difference to
+that in the sense that like it needs to
+be tuned for
+cloud code traces or for codex traces,
+right? It needs to be modified slightly
+and then it has this uh
+in a sense, it is it is very related to
+your point on memory, right? Like it's a
+different kind of file that is that is
+being output of this. It actually brings
+up another point that I wanted to
+mention, which was that
+we currently run engine on top of engine
+traces. Hmm.
+Um
+>> Does it find a lot of stuff?
+>> It does. It's super valuable. So, engine
+is running on top of traces from an
+existing agent. Sometimes that's
+customer agent, but you know, for this
+use case that I'm describing, it's our
+internal agents. Engine as an agent
+produces its own traces.
+And so, we have another engine that runs
+on top of those traces.
+>> So meta.
+>> It is very It's super meta. When we
+first thought about this, it's like very
+early on that we kind of joked about
+this, and we assumed that it would be
+crap and that it wouldn't actually help
+in any way to find real traces, but it's
+been extremely helpful. And it's
+actually one of It's becoming more and
+more like
+one of the primary ways that we
+find improvements to be made on engine.
+Like my my dream is that our team just
+uses engine for any of the agent
+engineering, so that we can find
+problems in our production traces and
+make fixes. So, it it is a it is an
+interesting process, but what you're
+describing of like using memory and and
+uh using engine for these different
+things has just, you know, brought this
+to mind that like engine is kind of just
+this improvement loop for whatever kind
+of agent, whether it is a coding agent,
+whether it is something that relies on
+memory, whether it is engine itself, or
+like it just is this improvement driver.
+>> Thanks for listening to Max Agency. If
+you liked this episode, leave a review
+and subscribe. Send feedback or
+questions to maxagency@langchain.dev.
+[music]
+We want to hear from you.

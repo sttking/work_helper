@@ -1,0 +1,8 @@
+# Adaptive-Elbow Graph Traversal for Schema Retrieval in Text-to-SQL
+
+**Source** ITADATA 2026 (CEUR Workshop Proceedings) · 2026-11-16 · [original](https://arxiv.org/abs/2611.20979) · Fabio Picariello, Salvatore Cipolla, Susanna Bonura, Vito Morreale (Engineering Ingegneria Informatica S.p.A.)
+**Difficulty** L1 · **Verdict** KEEP
+
+## Abstract
+
+An NL-to-SQL generator is only as good as the slice of schema it is shown. On databases with hundreds of tables that slice must be selected, and the cost is two-sided: a missing table makes the query unrecoverable, while extra tables add noise. When an agentic retriever is too slow or costly, the usual fallback is a local embedder that ranks tables by cosine similarity and keeps a fixed top-k. That fallback has two weaknesses. A fixed budget is wrong question by question, and embedding similarity misses foreign-key-linked tables that joins need. AEGT (ElbowHop) is a property-graph table retriever that fixes both. An adaptive elbow cutoff on the score curve sets a per-question budget under a single aggressiveness parameter, and bidirectional foreign-key traversal deterministically recovers the bridge tables. The two mechanisms are isolated under a per-question budget-matched protocol on three pools of growing size: BIRD Mini-Dev per database (3–13 tables), its eleven schemas merged (74) and a merged Spider-train graph (546). The elbow is the dominant mechanism: at matched recall it roughly doubles precision over a fixed budget on the larger pools, and the margin widens as the pool grows. FK traversal pays off on the join-critical bridge tables, in the single-hop, tight-budget case. The authors position the method as a low-cost, recall-robust first stage beneath a downstream selection or generation step.

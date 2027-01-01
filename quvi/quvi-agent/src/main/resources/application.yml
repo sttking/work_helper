@@ -1,0 +1,372 @@
+server:
+  port: ${QUVI_AGENT_PORT:8020}
+
+spring:
+  application:
+    name: quring-agent
+  # quvi-data 의 메타 DB 그 자체 — quvi-data 의 사람 표(계정·역할·Custom Role·Signup Code)와 사람 소유 custom context(그 표·긴 글 표)를
+  # 같이 쓴다. 그 밖의 자기 표는 quring_* 이다.
+  # quvi-data 의 다른 표는 읽지 않는다. 접속은 spring.datasource.*(env SPRING_DATASOURCE_URL·_USERNAME·_PASSWORD)가 준다.
+  # 스키마를 접속(URL·사용자의 기본 스키마)으로 못 정하는 배포는 SPRING_LIQUIBASE_DEFAULT_SCHEMA 와
+  # SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA 를 같은 값으로 준다.
+  datasource:
+    hikari:
+      # 저장된 시각을 옮기는 동안 요청을 DB 앞에서 세워 둔다(StoredTimeMove).
+      allow-pool-suspension: true
+  liquibase:
+    enabled: ${LIQUIBASE_ENABLED:true}
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    # 추적 표 이름은 quvi-data(quvi_databasechangelog)와 겹치지 않는다 — 한 스키마를 나눠 쓰는 배포에서도 두 체인이 섞이지 않는다.
+    database-change-log-table: quring_databasechangelog
+    database-change-log-lock-table: quring_databasechangeloglock
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          # 시각 칸은 UTC 벽시계로 저장한다 — JVM 시간대와 무관하게 인스턴스들이 같은 값을 본다.
+          time_zone: UTC
+
+# 헬스 경로는 quvi-data·web_quvi 와 같은 모양이다(`/health/live`·`/health/ready`) — actuator 를 루트에 두고 두 그룹만 연다.
+# `/info` 는 빌드 정보와 License 의 상태·칸(배포처 이름·기한·설명·id)만 싣는다 — env·java·os 기여자는 기본으로 꺼져 있다.
+management:
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: never
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState, listeners
+
+app:
+  egress:
+    # 고객사 사내 CA·self-signed 내부망 주소의 TLS 검증 skip — quvi-data 와 같은 키, 같은 .env 값이다. true 만 켠다. 공인 CA 제공자는 늘 검증한다.
+    insecure-tls: ${EGRESS_INSECURE_TLS:false}
+    # 한 칸에 여러 서버를 적은 주소(LLM·MCP 서버)에서 살아 있는 쪽을 고르는 점검 — quvi-data 와 같은 키, 같은 .env 값이다.
+    # probe-mode: http(기본) = 5xx 가 아닌 답이면 산다, strict = probe-path 에 200 만 산다, tcp = 연결만 본다.
+    failover:
+      probe-interval-ms: ${EGRESS_FAILOVER_PROBE_INTERVAL_MS:10000}
+      probe-timeout-ms: ${EGRESS_FAILOVER_PROBE_TIMEOUT_MS:2000}
+      probe-path: ${EGRESS_FAILOVER_PROBE_PATH:/health}
+      probe-mode: ${EGRESS_FAILOVER_PROBE_MODE:http}
+
+quvi:
+  # Daquv 가 서명한 이 배포의 License(QVL1.…) — quvi-data 와 같은 .env 값이다. 앱은 늘 기동하지만, 없거나 서명이 틀리거나 기한(그날
+  # 끝, Asia/Seoul)이 지나면 상태 경로 말고는 모든 요청을 거절하고 일정 실행을 멈춘다 — DB 는 그대로 둔다.
+  license:
+    value: ${QUVI_LICENSE:}
+  # 자동 UI 점검이 로그인 화면 없이 들어오는 문(/ui-probe-entry)의 열쇠. 비면 문이 없다 — 사내 공유 시험 서버만 준다.
+  ui-probe:
+    token: ${QUVI_UI_PROBE_TOKEN:}
+  apps:
+    # 시작할 때 이 디렉터리 아래의 앱(<앱>/manifest.json + 정적 파일, 공유 _kit/)을 앱 저장소로 가져온다. 비우면 가져오지 않는다.
+    import-dir: ${QUVI_APPS_IMPORT_DIR:}
+    # 번들 하나의 한도(기본값의 근거는 AppLimits 에 있다) — 파일 하나·파일 전체 바이트, 파일 개수.
+    max-file-bytes: ${QUVI_APPS_MAX_FILE_BYTES:10485760}
+    max-bundle-bytes: ${QUVI_APPS_MAX_BUNDLE_BYTES:10485760}
+    max-files: ${QUVI_APPS_MAX_FILES:200}
+    # 사람이 가진 앱 하나가 두는 Report Version(저장마다 남는 정의) 수 — 넘으면 가장 오래된 것부터 지운다. 정하지 않으면 quvi-data 가
+    # 보고서마다 두는 수(같은 .env 의 QUVI_REPORT_VERSIONS_TO_KEEP, 기본 20)를 따른다.
+    versions-to-keep: ${QUVI_APPS_VERSIONS_TO_KEEP:${QUVI_REPORT_VERSIONS_TO_KEEP:20}}
+  agent:
+    # 로그인 전 화면과 언어를 고르지 않은 사람의 화면 언어: en | ko. 신원 토큰의 locale 은 쓰지 않는다.
+    default-language: ${QUVI_AGENT_DEFAULT_LANGUAGE:ko}
+    # quring 이 자기 자신을 운영하는 도구(GetAgentLog·ListAgentWorkflows·GetAgentWorkflowTrace·GetAgentStatus)가 읽는 것 — 계약:
+    # docker-compose.quring.yml 의 [운영 도구]. 로그 ring 은 quvi-data 로 아무것도 보내지 않는다.
+    ops:
+      log-ring-capacity: ${QUVI_AGENT_LOG_RING_CAPACITY:5000}        # 소스마다 최근 이벤트 수 — 넘으면 가장 오래된 것부터 민다
+      log-ring-max-chars: ${QUVI_AGENT_LOG_RING_MAX_CHARS:2000000}   # 소스마다 든 글자 수의 상한
+      # quring-web 이 자기 로그 줄을 밀어 넣는 문(POST /internal/logs/ingest)의 key — quring-web 의 QUVI_WEB_LOG_KEY 와 같은 값이다.
+      # 비면 문이 닫힌다(web 소스는 비어 있다).
+      web-log-key: ${QUVI_AGENT_WEB_LOG_KEY:}
+    # 저장된 시각의 기준은 DB 의 표시가 정한다(storedTime.basis) — 표시가 없던 DB 에 처음 적을 때만 읽는다. 표시를 모르던 quring 이 돌던
+    # 시간대(예: Asia/Seoul)이고, 비면 지금 JVM 의 시간대로 보되 DB 의 로그인 기록과 어긋나면 기동하지 않는다.
+    stored-time:
+      former-zone: ${QUVI_AGENT_STORED_TIME_FORMER_ZONE:}
+    # 저장 비밀(2차 인증 비밀·서명 키·배포 비밀)을 봉인하는 키 — base64 32바이트. 비면 기동하지 않는다(평문으로 저장하는 모드가 없다).
+    # 키를 갈 때는 새 키를 at-rest-key 에, 옛 키를 at-rest-previous-keys(쉼표로)에 둔다 — 옛 키의 값은 열리고 기동 때 새 키로 옮겨진다.
+    at-rest-key: ${QUVI_AT_REST_KEY:}
+    at-rest-previous-keys: ${QUVI_AT_REST_PREVIOUS_KEYS:}
+    issuer:
+      # 이 quring 의 공개 주소(브라우저가 여는 quring-web 의 주소) — 토큰의 iss 다. quring 이 발급자로 서고 신원 검증기는 이 발급자의
+      # 토큰만 받는다. 꼭 있어야 한다 — 비면 기동하지 않는다(대화·릴레이·사람의 설정이 늘 서고 모두 신원을 쓴다). IdP 가 있어도 토큰은
+      # 늘 quring 이 찍는다.
+      url: ${QUVI_AGENT_ISSUER_URL:}
+      # 밖의 MCP 클라이언트에게 토큰을 낼 수 있는 resource(aud) — quring 자신은 늘 들고, 이 quring 을 인가 서버로 믿는 MCP 서버
+      # 주소를 쉼표로 더한다.
+      resources: ${QUVI_AGENT_ISSUER_RESOURCES:}
+      # 토큰 수명 — 화면(로그인 세션이 받아 가는 것), MCP 클라이언트, refresh.
+      browser-token-minutes: ${QUVI_AGENT_ISSUER_BROWSER_TOKEN_MINUTES:5}
+      person-token-minutes: ${QUVI_AGENT_ISSUER_PERSON_TOKEN_MINUTES:5}
+      client-token-minutes: ${QUVI_AGENT_ISSUER_CLIENT_TOKEN_MINUTES:60}
+      refresh-days: ${QUVI_AGENT_ISSUER_REFRESH_DAYS:30}
+      # 서명 키를 새로 뽑는 나이. 옛 키는 그 키로 찍은 토큰이 만료될 때까지 JWKS 에 남는다.
+      signing-key-max-age-days: ${QUVI_AGENT_ISSUER_SIGNING_KEY_MAX_AGE_DAYS:90}
+      cimd:
+        # Client ID Metadata Document 를 읽을 호스트(쉼표, *.example.com 꼴 허용). 비면 끈다 — DCR 만으로 클라이언트가 선다.
+        trusted-hosts: ${QUVI_AGENT_ISSUER_CIMD_TRUSTED_HOSTS:}
+    login:
+      # 비밀번호 로그인. 끄면 비밀번호를 내미는 모든 문이 비밀번호를 보기 전에 거절하고, IdP 만 남는다.
+      password-enabled: ${QUVI_AGENT_LOGIN_PASSWORD_ENABLED:true}
+      # Signup Code 로 가입하는 화면. 꺼져 있으면 코드를 가진 사람도 가입하지 못한다.
+      signup-enabled: ${QUVI_AGENT_LOGIN_SIGNUP_ENABLED:false}
+      # 쓰지 않은 채 이만큼 지나면 로그인 세션이 끝난다(5..1440). 동시 세션 한도는 0 이면 없다. 두 값 모두 quvi-data 의 배포 행
+      # (quvi_universe_config, universe_id 0)에 운영자가 정한 값이 있으면 그것이 먼저고, 이 값은 그 칸이 빈 배포의 기본이다.
+      idle-minutes: ${QUVI_AGENT_LOGIN_IDLE_MINUTES:120}
+      concurrent-limit: ${QUVI_AGENT_LOGIN_CONCURRENT_LIMIT:0}
+      # 로그인 쿠키의 Secure — http 로 여는 로컬 개발에서만 끈다.
+      secure-cookie: ${QUVI_AGENT_LOGIN_SECURE_COOKIE:true}
+      pause:
+        # 한 id 에 window 안에 max-failures 번 틀리면 pause 동안 멈춘다. 0 이하면 끈다. 인스턴스마다 센다.
+        max-failures: ${QUVI_AGENT_LOGIN_PAUSE_MAX_FAILURES:5}
+        window-minutes: ${QUVI_AGENT_LOGIN_PAUSE_WINDOW_MINUTES:15}
+        pause-minutes: ${QUVI_AGENT_LOGIN_PAUSE_MINUTES:5}
+      second-factor:
+        # 인증 앱에 보이는 발급자 이름(비면 배포 설정의 제품 이름), 그리고 2차 인증을 등록해야 들어오는 역할(쉼표).
+        issuer: ${QUVI_AGENT_LOGIN_SECOND_FACTOR_ISSUER:}
+        required-roles: ${QUVI_AGENT_LOGIN_SECOND_FACTOR_REQUIRED_ROLES:}
+        # 기기를 잃은 마지막 관리자를 위한 길 — 이 목록(쉼표)의 사람은 기동할 때마다 2차 인증 등록이 풀린다. 푼 뒤에는 비운다.
+        reset-user-ids: ${QUVI_AGENT_LOGIN_SECOND_FACTOR_RESET_USER_IDS:}
+        # 비밀번호 단계와 2차 인증 단계 사이 ticket 이 사는 분.
+        ticket-minutes: ${QUVI_AGENT_LOGIN_SECOND_FACTOR_TICKET_MINUTES:5}
+      # 첫 System Admin — Access Admin 이 한 명도 없을 때만 만든다. 첫 로그인에서 비밀번호를 바꾸게 태어난다.
+      bootstrap-admin:
+        user-id: ${QUVI_AGENT_BOOTSTRAP_ADMIN_USER_ID:}
+        password: ${QUVI_AGENT_BOOTSTRAP_ADMIN_PASSWORD:}
+    # 고객 IdP(OIDC) 로그인. issuer-uri·client-id 가 있으면 로그인 화면에 버튼이 선다. IdP 에 등록할 redirect URI 는
+    # <issuer.url>/api/auth/idp/callback 이다. 역할은 IdP 역할 매핑이 준다.
+    idp:
+      issuer-uri: ${QUVI_AGENT_IDP_ISSUER_URI:}
+      client-id: ${QUVI_AGENT_IDP_CLIENT_ID:}
+      client-secret: ${QUVI_AGENT_IDP_CLIENT_SECRET:}
+      scopes: ${QUVI_AGENT_IDP_SCOPES:openid profile email}
+      name: ${QUVI_AGENT_IDP_NAME:}
+      require-verified-email: ${QUVI_AGENT_IDP_REQUIRE_VERIFIED_EMAIL:true}
+      # 들어올 수 있는 도메인(쉼표). 비면 IdP 가 들이는 누구나 들어온다.
+      allowed-domains: ${QUVI_AGENT_IDP_ALLOWED_DOMAINS:}
+    signup-code:
+      # 발행 폼이 만료를 비웠을 때 쓰는 기본 유효기간(일).
+      default-validity-days: ${QUVI_AGENT_SIGNUP_CODE_DEFAULT_VALIDITY_DAYS:14}
+    # 대화와 앱이 붙는 MCP Server 는 설정이 아니라 quring 등록부(Settings 의 MCP Server 탭)가 든다 — 관리자가 등록한 서버는 모든
+    # 대화에 붙는다. 이 설정에 서버 목록도, 등록할 수 있는 주소의 목록도 없다(루프백·링크 로컬·quring 자신만 코드로 막는다).
+    session:
+      # Session 면(/api/capabilities·sessions)은 늘 선다.
+      # Workflow 는 사람이 보낸 토큰을 넘기지 않는다 — 턴마다 quring 이 그 사람의 지금 계정으로 붙은 MCP 서버(등록부)마다 토큰을
+      # 찍고, 막힌 계정이면 붙은 서버가 없어도 턴을 시작하지 않는다.
+      # 스트림이 다른 인스턴스가 쓴 새 사건을 보는 간격(ms). 인스턴스당 하나의 읽기가 붙은 스트림이 있는 Session 모두를 한꺼번에 읽고,
+      # 붙은 스트림이 없으면 질의하지 않는다. 0 이하면 읽지 않는다 — 인스턴스가 하나인 배포에서만 끈다. 대화 목록 스트림도 이
+      # 간격으로 다른 인스턴스의 바뀜을 읽는다.
+      stream-poll-ms: ${QUVI_AGENT_SESSION_STREAM_POLL_MS:1000}
+      # 배포자가 quring 옆에 붙인 서비스가 "이 대화는 누구의 것이고 아직 도는가"를 묻는 문(GET /internal/sessions/{id})과 컨테이너 IP 로 대화를 찾는 문(GET /internal/sandboxes?address=)이
+      # 나눠 쓰는 비밀값 — 그 서비스가 Bearer 로 보낸다. 비면 문이 없는 것처럼 404 다. 이 문은 공개 경로로 나가지 않는다(quring-web 이 /internal/** 을 넘기지 않는다).
+      owner-lookup-key: ${QUVI_AGENT_SESSION_OWNER_LOOKUP_KEY:}
+      # 그림 첨부(CW-I20)의 배포 전체 스위치 — 끄면 하한선(운영자가 설정 화면에서 역할별로 고른다)과 무관하게 모두에게 닫힌다. 켜져 있어도
+      # 작성란은 그 사람의 하한선이 열렸고 모델이 그림을 받는다고 알려진 때만 그림을 받는다. 끄면 이미 올라온 그림도 모델에 보이지
+      # 않는다 — 그림 속 글은 어느 글 검사도 지나지 않으니, 그림의 개인정보를 모델에 보내지 않으려는 배포가 끈다.
+      image-attachment: ${QUVI_AGENT_SESSION_IMAGE_ATTACHMENT:true}
+      # 한 대화의 Canvas 가 두는 탭의 수. 넘으면 보고 있지 않은 탭 가운데 가장 오래 앞에 두지 않은 것부터 닫는다(파일은 그대로다).
+      # 0 이면 제한이 없다 — 탭은 사람이 닫는다.
+      canvas-max-tabs: ${QUVI_AGENT_SESSION_CANVAS_MAX_TABS:0}
+    # 자체 루프의 도구·턴 끝.
+    nativeloop:
+      # SaveResultToFile 이 한 파일에 저장하는 행의 상한. 넘으면 그 행까지 저장하고 truncated 로 알린다. 파일은 메모리에서
+      # 만들어지므로 힙에 맞춰 낮춘다.
+      save-result-max-rows: ${QUVI_AGENT_NATIVELOOP_SAVE_RESULT_MAX_ROWS:50000}
+      # LookAtCanvas 가 사람의 화면의 답을 기다리는 시간(ms). 화면은 이 안에서 사본을 그리고 데이터·글꼴을 기다려 잰다. 지나면
+      # SCREEN_DID_NOT_ANSWER 다.
+      canvas-look-wait-ms: ${QUVI_AGENT_NATIVELOOP_CANVAS_LOOK_WAIT_MS:20000}
+      # ControlCanvas 가 사람의 화면의 답을 기다리는 시간(ms). 보이는 화면에 입력하고 가라앉기를 기다려 읽는다 — look 보다 짧다.
+      canvas-control-wait-ms: ${QUVI_AGENT_NATIVELOOP_CANVAS_CONTROL_WAIT_MS:10000}
+      # ControlCanvas 한 번이 받는 단계의 수, 1~20. 벗어나면 기동하지 않는다. 늘리면 그 단계들이 기다리는 시간 안에 끝나야 한다.
+      canvas-control-max-steps: ${QUVI_AGENT_NATIVELOOP_CANVAS_CONTROL_MAX_STEPS:5}
+      # 끝난 턴 뒤에 이어 물을 질문(followUps)을 LLM 한 번으로 만든다. 끄면 그 호출이 없다.
+      follow-ups: ${QUVI_AGENT_NATIVELOOP_FOLLOW_UPS:true}
+      # 한 턴에 동시에 도는 서브에이전트(delegate)의 상한. 0 이면 delegate 를 내놓지 않는다.
+      max-subagents: ${QUVI_AGENT_NATIVELOOP_MAX_SUBAGENTS:3}
+      # 서브에이전트 깊이 상한 — 0(끔) 또는 1(서브에이전트는 서브에이전트를 낳지 못한다)만 된다.
+      max-depth: ${QUVI_AGENT_NATIVELOOP_MAX_DEPTH:1}
+    # 주소로 웹 페이지 읽기(FetchWeb). 켜고 끄는 것은 설정 화면의 웹 검색이다 — 여기는 이 서버를 지키는 상한뿐이다.
+    web-fetch:
+      # 리다이렉트까지 한 호출 전체의 시간(ms).
+      timeout-ms: ${QUVI_AGENT_WEB_FETCH_TIMEOUT_MS:30000}
+      # 받는 응답의 크기(바이트). 넘는 글은 앞부분만 읽고, 넘는 파일은 받지 않는다. 메모리에서 읽으므로 힙에 맞춘다.
+      max-bytes: ${QUVI_AGENT_WEB_FETCH_MAX_BYTES:10485760}
+    # 기본 채팅이 맡긴 세션.
+    sub-session:
+      # 결과를 전한 뒤 이만큼(시간) 이어지지도, 끝내지도, 무엇을 기다리지도 않는 세션을 기본 채팅에 한 번 알린다. 0 이면 알리지 않는다.
+      idle-tell-hours: ${QUVI_AGENT_SUB_SESSION_IDLE_TELL_HOURS:24}
+    # 대화가 바깥의 일 하나를 기다리는 것(WaitFor).
+    wait:
+      # 기한을 말하지 않은 기다림이 끝나는 날수. 0 이면 가장 긴 기한(366일)이다.
+      default-days: ${QUVI_AGENT_WAIT_DEFAULT_DAYS:7}
+      # 한 대화가 함께 기다리는 것의 상한. 0 이면 막지 않는다.
+      max-per-conversation: ${QUVI_AGENT_WAIT_MAX_PER_CONVERSATION:0}
+    # 인스턴스 이름. 이중화 배포는 인스턴스마다 다르고 재시작해도 같은 이름을 준다(컨테이너 id 가 아닌, 운영자가 칸마다 정한 이름) —
+    # 비우면 호스트 이름이라 "내 이전 프로세스" 를 가리지 못해 시간 기반 정리만 일한다. 같은 이름을 둘에게 주면 한쪽이 뜰 때마다 다른 쪽의
+    # 도는 턴을 끝낸다.
+    instance-id: ${QUVI_INSTANCE_ID:}
+    # 한 DB 를 함께 쓰는 두 인스턴스로 돌 때 다른 쪽이 이 인스턴스의 API 를 직접 부르는 주소(http://<호스트>:<포트>, 앞의 프록시가 아니다). 비면
+    # 인스턴스가 하나다 — 늘 새 턴을 연다. 정하면 둘 가운데 DB 가 가리키는 하나만 새 턴을 열고, instance-id 가 있어야 기동한다.
+    instance-address: ${QUVI_AGENT_INSTANCE_ADDRESS:}
+    # 배포가 인스턴스를 바꿔 끼울 때 부르는 문(/internal/instance)의 비밀값 — Bearer 로 보낸다. 비면 문이 없는 것처럼 404 다. 다른 서비스에
+    # 주는 owner-lookup-key 와 같은 값을 쓰지 않는다: 이 문은 새 턴을 여는 인스턴스를 바꾼다.
+    instance-key: ${QUVI_AGENT_INSTANCE_KEY:}
+    # 인스턴스 협조(등록·Lease·끊긴 턴 기록). 끄는 것은 DB 를 나누지 않는 시험 실행뿐이다.
+    coordination:
+      enabled: ${QUVI_AGENT_COORDINATION_ENABLED:true}
+      heartbeat-ms: ${QUVI_AGENT_COORDINATION_HEARTBEAT_MS:15000}
+      # heartbeat 가 이보다 늦은 프로세스는 죽은 것이다 — 그 프로세스가 돌리던 턴은 끊긴 턴으로 기록된다
+      stale-ms: ${QUVI_AGENT_COORDINATION_STALE_MS:90000}
+      sweep-ms: ${QUVI_AGENT_COORDINATION_SWEEP_MS:60000}
+      sweep-lease-ms: ${QUVI_AGENT_COORDINATION_SWEEP_LEASE_MS:120000}
+    # 서버가 다시 떠 끊긴 턴을 앱이 이어 간다. false 면 전처럼 끊긴 채로 두고 사람의 다음 말을 기다린다.
+    restart-continuation:
+      enabled: ${QUVI_AGENT_RESTART_CONTINUATION_ENABLED:true}
+    # Claude 세션의 이벤트를 번호로 읽고 어디까지 적었는지를 턴의 줄에 적는다 — 다른 인스턴스가 도는 턴을 이어받을 준비다.
+    turn-takeover:
+      enabled: ${QUVI_AGENT_TURN_TAKEOVER_ENABLED:false}
+    relay:
+      # 오케스트레이터가 붙는 릴레이(늘 선다)의 저장소 — db(운영 기본) | memory(시험·DB 없는 실행).
+      store: ${QUVI_AGENT_RELAY_STORE:db}
+    # 대화의 파일 작업 공간. dir 이 비면 꺼진다(경로 기본값이 없다 — 컨테이너는 compose 가 volume 자리를 준다).
+    workspace:
+      dir: ${QUVI_AGENT_WORKSPACE_DIR:}
+      # 대화의 파일을 마지막 활동 뒤 며칠 두는가. 0 이면 지우지 않는다. 대화에서 저장한 값이 있으면 그것이 이 값보다 앞선다.
+      retention-days: ${QUVI_AGENT_WORKSPACE_RETENTION_DAYS:90}
+      max-file-bytes: ${QUVI_AGENT_WORKSPACE_MAX_FILE_BYTES:10485760}
+      # 답이 고친 결과 파일마다 남기는 앞 판의 수. 0 이면 지우지 않는다(위 보관 기간이 지나면 함께 지워진다).
+      versions-to-keep: ${QUVI_AGENT_WORKSPACE_VERSIONS_TO_KEEP:0}
+    # 사람이 첨부하는 파일의 상한. 0 이면 그 상한이 없고, 기본은 없음이다. System Admin 이 대화에서(attachment-limits) 저장한 값이 있으면 그것이
+    # 앞선다. 화면은 이 값을 받아 올리기 전에 거른다. 앞에 선 프록시(nginx 의 client_max_body_size)가 더 좁으면 그것이 먼저 거절한다.
+    attachments:
+      max-files: ${QUVI_AGENT_ATTACHMENTS_MAX_FILES:0}
+      # 글·문서·그림 파일 하나와, 글·문서 파일을 모두 더한 것.
+      max-file-bytes: ${QUVI_AGENT_ATTACHMENTS_MAX_FILE_BYTES:0}
+      max-total-bytes: ${QUVI_AGENT_ATTACHMENTS_MAX_TOTAL_BYTES:0}
+      # 동영상·소리 파일 하나 — 위의 합계에 들지 않는다. 답이 만든 동영상·소리도 이만큼까지 샌드박스에서 나온다.
+      max-media-bytes: ${QUVI_AGENT_ATTACHMENTS_MAX_MEDIA_BYTES:0}
+      # 첨부를 받고도 서버의 디스크에 남아 있어야 하는 공간(기본 2GB). 모자라면 새 첨부를 까닭과 함께 거절한다. 0 이면 보지 않는다.
+      min-free-bytes: ${QUVI_AGENT_ATTACHMENTS_MIN_FREE_BYTES:2147483648}
+      # 사람끼리의 방에서 말 하나에 붙는 파일 수. 방의 파일 하나의 크기는 위의 것을 따른다.
+      max-room-files: ${QUVI_AGENT_ATTACHMENTS_MAX_ROOM_FILES:0}
+      # 첨부한 zip 하나에서 푸는 파일 수(기본 1만)와 푼 크기의 합. 넘는 것은 zip 안에만 남고 사람과 에이전트에게 알린다. 크기는 정하지 않아도 min-free-bytes 가
+      # 지키지만, 빈 파일이 수십만 개 든 zip 은 디스크를 쓰지 않고도 목록을 읽는 서버를 붙들어 수에만 기본값이 있다.
+      max-zip-entries: ${QUVI_AGENT_ATTACHMENTS_MAX_ZIP_ENTRIES:10000}
+      max-zip-bytes: ${QUVI_AGENT_ATTACHMENTS_MAX_ZIP_BYTES:0}
+      # 받지 않을 확장자(쉼표로). 비면 어떤 형식이든 받는다 — 여는 것은 화면이 아는 형식뿐이고 나머지는 내려받기만 된다.
+      blocked-extensions: ${QUVI_AGENT_ATTACHMENTS_BLOCKED_EXTENSIONS:}
+    # 받아쓰기(다른 프로그램에 말로 쓰기) 한 번의 상한(초). 0 이면 없다 — 화면이 말하는 동안 조각으로 나눠 적으므로 길이를 막을 까닭이 모델이나 전송에는 없다.
+    dictation:
+      max-seconds: ${QUVI_AGENT_DICTATION_MAX_SECONDS:0}
+    # 문서 미리 보기(docx·pptx·xlsx·xls·pdf). docx·pptx 는 샌드박스 단계 container 에서 그 docker 의 표준 이미지로 뜨는 한 번짜리 컨테이너(네트워크 없음)가 PDF 로
+    # 바꾸고, 단계 none 에서는 글만 보인다. pdf 와 엑셀은 어느 단계에서나 보인다.
+    preview:
+      # 0 이면 상한이 없다. pdf 는 화면이 보는 쪽만 나눠 읽고, 큰 그림은 줄인 사본을, 엑셀은 앞부분을 보인다.
+      max-file-bytes: ${QUVI_AGENT_PREVIEW_MAX_FILE_BYTES:0}
+      # 문서 하나를 바꾸는 시간·메모리의 상한과, 이 인스턴스가 한 번에 바꾸는 문서 수.
+      timeout-seconds: ${QUVI_AGENT_PREVIEW_TIMEOUT_SECONDS:60}
+      memory: ${QUVI_AGENT_PREVIEW_MEMORY:1g}
+      concurrent: ${QUVI_AGENT_PREVIEW_CONCURRENT:2}
+    # 어느 오케스트레이터가 대화를 도는가 — native 는 모델이 등록돼 있을 때, claude·codex 는 컨테이너 벽 안에서 자기 도구로(AGH-I30) 계정 풀에 쓸 계정이 있을 때 선다.
+    orchestrator:
+      # 배포의 기본 오케스트레이터(native|claude|codex). 비면 native. 서지 못하면 설 수 있는 첫 것이다.
+      default: ${QUVI_AGENT_ORCHESTRATOR_DEFAULT:}
+      # 컨테이너 안의 Claude Code·Codex 가 도구를 만나는 릴레이의 주소(…/mcp-relay) — 컨테이너에서 닿는 주소여야 한다(SBX-I14). 비면 claude·codex 는 서지 않는다.
+      relay-url: ${QUVI_AGENT_ORCHESTRATOR_RELAY_URL:}
+      # 릴레이의 전용 listener — 포트가 있으면 agent 의 API 포트와 따로 이 포트에서 릴레이 경로(/mcp-relay)만 답하고(다른 경로는 404), API 포트는 릴레이 경로를 닫는다(SBX-I14).
+      # relay-url 은 이 포트를 가리키는 주소여야 한다. 비면 릴레이는 API 포트에서 답한다 — 컨테이너 벽 안에서 쓰는 배포는 이 포트를 켜고 그것만 벽 밖으로 연다.
+      relay-port: ${QUVI_AGENT_ORCHESTRATOR_RELAY_PORT:}
+      # Claude Code·Codex 의 도는 턴이 이만큼(분) 아무 말이 없으면 멈춘 것으로 보고 끝낸다. 사람의 답·승인을 기다리는 동안은 세지 않는다.
+      silence-timeout-minutes: ${QUVI_AGENT_ORCHESTRATOR_SILENCE_TIMEOUT_MINUTES:15}
+      # An open conversation that has said nothing for this long lets its channel to the sandbox go; the next message opens it again where it was.
+      rest-minutes: ${QUVI_AGENT_ORCHESTRATOR_REST_MINUTES:15}
+    # 샌드박스 단계 — none(기본, JVM 안의 셸 해석기, 컨테이너 런타임 불필요) | container(대화마다 컨테이너·볼륨 하나, 고객의 docker).
+    # 컨테이너는 네트워크 없이 읽기 전용 루트로 돌고 그 대화의 볼륨만 마운트한다. 작업 파일은 호스트 경로가 아니라 tar 스트림으로 들고 난다. 값의 뜻은 deploy-tuning 스킬.
+    sandbox:
+      tier: ${QUVI_AGENT_SANDBOX_TIER:none}
+      docker: ${QUVI_AGENT_SANDBOX_DOCKER:docker}
+      # 버전 태그를 준다 — 이미지가 달라지면 대화의 컨테이너는 다음 호출에 바뀐다(볼륨은 그대로).
+      image: ${QUVI_AGENT_SANDBOX_IMAGE:ghcr.io/daquv-core/quvi-agent-sandbox:latest}
+      # 메모리는 비면, 프로세스·스레드 수(pids-limit)는 0 이면 상한 없음(기본) — 배포가 서버의 메모리와 함께 도는 대화 수를 보고 정한다.
+      memory: ${QUVI_AGENT_SANDBOX_MEMORY:}
+      cpus: ${QUVI_AGENT_SANDBOX_CPUS:1}
+      pids-limit: ${QUVI_AGENT_SANDBOX_PIDS_LIMIT:0}
+      tmp-size: ${QUVI_AGENT_SANDBOX_TMP_SIZE:64m}
+      idle-ttl-minutes: ${QUVI_AGENT_SANDBOX_IDLE_TTL_MINUTES:120}
+      stopped-ttl-days: ${QUVI_AGENT_SANDBOX_STOPPED_TTL_DAYS:7}
+      reap-ms: ${QUVI_AGENT_SANDBOX_REAP_MS:300000}
+      user: ${QUVI_AGENT_SANDBOX_USER:}
+      # docker 데몬에 닿는 길 — 다른 박스의 docker 면 ssh://user@box 또는 tcp://box:2376(TLS). 비면 agent 프로세스의 DOCKER_HOST 등을 따른다.
+      # 인증서·키는 이 값이 아니라 docker-cert-path 의 파일이다(ca.pem·cert.pem·key.pem) — 내용은 읽지도 남기지도 않는다.
+      docker-host: ${QUVI_AGENT_SANDBOX_DOCKER_HOST:}
+      docker-cert-path: ${QUVI_AGENT_SANDBOX_DOCKER_CERT_PATH:}
+      docker-tls-verify: ${QUVI_AGENT_SANDBOX_DOCKER_TLS_VERIFY:false}
+      shared: ${QUVI_AGENT_SANDBOX_SHARED:false}
+      # 비면 컨테이너는 네트워크가 없다. 이름을 주면 컨테이너는 그 docker 네트워크에만 붙고, 거기서 닿는 곳은 SBX-I14 의 목록뿐이어야 한다. 같은 박스의 docker 면
+      # 도구 서버에만 닿는 `docker network create --internal` 네트워크로, 다른 박스의 docker 면 그 박스의 벽이 연 목적지에만 닿는 일반 bridge 로 그렇게 한다
+      # (--internal 네트워크는 박스 밖의 도구 서버에 닿지 못한다).
+      network: ${QUVI_AGENT_SANDBOX_NETWORK:}
+      # 패키지 pull-through 미러의 주소(<주소>/go·/npm/·/pypi/simple). 주면 go·npm·pip 이 그것을 쓴다. 다른 도구의 미러 설정은 샌드박스 프로필이 건넨다 — 미러가 sandbox.network 에서 닿아야 한다. 비면 고르지 않는다.
+      package-mirror: ${QUVI_AGENT_SANDBOX_PACKAGE_MIRROR:}
+      # Claude Code·Codex 가 자기 도구로 일하는 컨테이너(벽 안, AGH-I30)의 이미지 — 오케스트레이터의 실행 파일과 사이드카가 든다. 표준 이미지와 따로다.
+      orchestrator-image: ${QUVI_AGENT_SANDBOX_ORCHESTRATOR_IMAGE:ghcr.io/daquv-core/quvi-agent-orchestrator:latest}
+      # 모델 제공자 앞의 내부 egress 프록시 하나(http://host:port) — 그 컨테이너가 제공자에 닿는 유일한 길이고(SBX-I14), 제공자 호스트로만 전달하는 것은 이 프록시의 일이다.
+      # 비면 Claude Code·Codex 는 설 수 있는 오케스트레이터가 아니다.
+      provider-proxy: ${QUVI_AGENT_SANDBOX_PROVIDER_PROXY:}
+    # 하니스 어댑터(claude)가 쓰는 자격의 출처 — single(계정 하나) | perPerson(사람마다 설정 디렉토리 하나) | pool(계정 여럿을 대화에 나눠 주고
+    # 한도가 나면 다른 계정으로). 말하지 않으면 샌드박스 단계 container 에서는 pool, none 에서는 single(config-dir·token 을 말했으면 container 에서도
+    # single). pool 은 샌드박스 단계 container 에서만 쓴다 — 단계 none 에서 고르면 기동하지 않는다. 자체 루프(nativeloop)는 읽지 않는다.
+    credentials:
+      source: ${QUVI_AGENT_CREDENTIALS_SOURCE:}
+      config-dir: ${QUVI_AGENT_CREDENTIALS_CONFIG_DIR:}
+      token: ${QUVI_AGENT_CREDENTIALS_TOKEN:}
+      per-person:
+        root: ${QUVI_AGENT_CREDENTIALS_PER_PERSON_ROOT:}
+      pool:
+        # 표가 비었을 때 한 번 채우는 씨앗 — 쉼표로 가른 `이름=디렉토리`. 이름을 빼면 디렉토리의 마지막 조각이 이름이다. 그 뒤는 관리 화면이 쥔다.
+        accounts: ${QUVI_AGENT_CREDENTIALS_POOL_ACCOUNTS:}
+        # 관리 화면이 이름 하나로 계정의 디렉토리(`.claude-<이름>`·`.codex-<이름>`)를 만드는 자리 — agent 의 디스크 경로다. 샌드박스에는 마운트하지 않는다(SBX-I3·I12).
+        root: ${QUVI_AGENT_CREDENTIALS_POOL_ROOT:}
+        limit-hold-minutes: ${QUVI_AGENT_CREDENTIALS_POOL_LIMIT_HOLD_MINUTES:60}
+    audit-log:
+      # 보관 일수. 0 이면 영구 보관(기본) — 설정하지 않은 기간이 증거를 지우지 않게.
+      retention-days: ${QUVI_AGENT_AUDIT_LOG_RETENTION_DAYS:0}
+      # Audit Log 화면과 그 읽기(/api/admin/audit-log). 기본 꺼짐 — Audit Log 는 에이전트가 읽고, 화면은 감사인이 화면을 요구하는 배포만
+      # 켠다. 꺼지면 그 경로가 없어(404) quring-web 의 메뉴에도 없다. 줄은 켜고 끔과 상관없이 남는다.
+      screen-enabled: ${QUVI_AGENT_AUDIT_LOG_SCREEN_ENABLED:false}
+    conversation-retention:
+      # 대화(와 그 턴·기록)의 보관 일수. 0 이면 지우지 않는다(기본) — 설정하지 않은 기간이 증거를 지우지 않게. 설정 화면에서 저장한 값이
+      # 있으면 그것이 이 값보다 앞선다(quvi-data 의 QUVI_CONVERSATION_RETENTION_DAYS 와 같은 동작).
+      days: ${QUVI_AGENT_CONVERSATION_RETENTION_DAYS:0}
+    # 데스크톱 앱 릴리스 — 출처(디렉토리·GitHub 저장소·토큰)의 키는 docker-compose.quring.yml 의 [데스크톱 앱 릴리스].
+    native:
+      # 출처 대신 사람이 브라우저로 여는 릴리스 페이지(https:// 주소). 출처가 없을 때만 쓴다 — 그때 내려받기 화면은 이 페이지로 가는
+      # 링크 하나를 보이고, 설치한 앱은 이 서버로 스스로 업데이트하지 않는다. 형식이 틀리면 기동하지 않는다.
+      release-page: ${QUVI_AGENT_NATIVE_RELEASE_PAGE:}
+    # 원격 서버의 배포 설정 여섯 가지(RD-C8). 모두 선택이고 비면 앞의 넷은 그 기능이 꺼진 상태다 — 값이 있는데 형식이 틀리면 기동하지 않는다.
+    remote:
+      # 누가 어느 서버에 닿는지 적은 reach 파일(ssh-reach.json)의 컨테이너 안 경로. 비거나 파일이 없으면 사내 박스도 jump 경로도 없다.
+      reach-file: ${QUVI_AGENT_REMOTE_REACH_FILE:}
+      # 고객사 도메인 설정(.env.<도메인>)이 놓인 디렉토리 — 모든 인스턴스에 읽기 전용으로 마운트한다. 비면 고객사 도메인이 없다.
+      domains-dir: ${QUVI_AGENT_REMOTE_DOMAINS_DIR:}
+      # SSH 인증서 발급기의 주소 — 순수 https:// URL(자격·query·fragment 없이). 비면 인증서가 필요한 연결은 열리지 않는다.
+      ssh-issuer-url: ${QUVI_AGENT_REMOTE_SSH_ISSUER_URL:}
+      # 신뢰하는 git 조직 목록 — 쉼표로 나눈 git 호스트/owner(github.com/acme,git.example.com/team). 비면 사내 박스의 모든 git clone·fetch·pull 을 묻는다.
+      trusted-git-orgs: ${QUVI_AGENT_REMOTE_TRUSTED_GIT_ORGS:}
+      # password 도메인의 파일 창이 올리거나 내려받는 파일 하나의 최대 크기(bytes). 비거나 0 이면 제한이 없다.
+      files-max-bytes: ${QUVI_AGENT_REMOTE_FILES_MAX_BYTES:}
+      # 원격 서버 MCP Server 를 등록부에 등록한 주소(경로 /mcp/remote 까지). 비면 http://quring-agent:<server.port>/mcp/remote.
+      mcp-address: ${QUVI_AGENT_REMOTE_MCP_ADDRESS:}

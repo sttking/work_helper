@@ -1,0 +1,14 @@
+# COSMIC: Mutual Information for Task-Agnostic Summarization Evaluation
+
+**Source** ACL 2024 · 2024-02-29 · [original](https://arxiv.org/abs/2402.19457) · Maxime Darrin (International Laboratory on Learning Systems, Mila - Quebec AI Institute, McGill University), Philippe Formont (Université Paris-Saclay, CNRS, CentraleSupélec), Jackie Chi Kit Cheung (Mila - Quebec AI Institute, McGill University, Canada CIFAR AI Chair), Pablo Piantanida (International Laboratory on Learning Systems, Université Paris-Saclay, École de technologie supérieure)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+Evaluating summarization systems carries a fundamental problem: gold reference summaries are hard to obtain, and the suitability of a reference varies by intended use. To solve this, COSMIC proposes a **task-oriented extrinsic evaluation** approach: it evaluates a summarizer by how well it preserves the downstream task outcome, and theoretically proves that the **mutual information (MI)** between the source text and the generated summary determines both the upper and lower bounds of the downstream task error rate. Note that the unit of evaluation is the **summarizer** (the induced summary *distribution*), not an individual summary — this is stated as the paper's first of two modifications to the standard paradigm. COSMIC, implemented as a concrete metric, is computed reference-free by embedding source texts and summaries with AnglE and estimating **Arimoto information** with the KNIFE estimator; on CNN/DailyMail·XSum·MultiNews it correlates with downstream-task outcome preservation competitively with BERTScore and BARTScore, and consistently with the SEAHORSE metrics trained on human judgement. The paper's claim is **correlational** — summarizers with higher MI tend to preserve downstream task outcomes — not a demonstrated causal reduction in error, and Proposition 1 is what supplies the information-theoretic grounding.
+
+## Progression
+- **prev** [G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment](230329_Paper_G_Eval_NLG_Evaluation_GPT4_Better_Human_Alignment.md) · 230329
+- **prev** [AlignScore: Evaluating Factual Consistency with a Unified Alignment Function](230526_Paper_AlignScore_Evaluating_Factual_Consistency_Unified_Alignment_Function.md) · 230526
+- **peer** [QuestEval: Summarization Asks for Fact-based Evaluation](210323_Paper_QuestEval_Summarization_Asks_For_Fact_Based_Evaluation.md) · 210323 · [Is Summary Useful or Not? An Extrinsic Human Evaluation of Text Summaries on Downstream Tasks](230524_Paper_Is_Summary_Useful_Or_Not_Extrinsic_Human_Evaluation_Downstream_Tasks.md) · 230524
+- **see also** [AutoGraph-R1: End-to-End Reinforcement Learning for Knowledge Graph Construction](251017_Paper_AutoGraph_R1_End_To_End_Reinforcement_Learning_For_Knowledge_Graph_Construction.md) · 251017

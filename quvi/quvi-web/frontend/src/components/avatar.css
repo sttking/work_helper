@@ -1,0 +1,31 @@
+/* 아바타 — 사람은 둥글게, 에이전트는 모서리를 둔 네모. 색은 이름에서 고른 톤(data-tone 1–6). */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--radius-round);
+  color: var(--text-on-avatar);
+  font-size: 0.71875rem;
+  font-weight: 700;
+  background: var(--fill-avatar-1);
+}
+.avatar[data-kind='agent'] { border-radius: var(--radius-control); }
+.avatar[data-tone='2'] { background: var(--fill-avatar-2); }
+.avatar[data-tone='3'] { background: var(--fill-avatar-3); }
+.avatar[data-tone='4'] { background: var(--fill-avatar-4); }
+.avatar[data-tone='5'] { background: var(--fill-avatar-5); }
+.avatar[data-tone='6'] { background: var(--fill-avatar-6); }
+.avatar--sm { width: 1.125rem; height: 1.125rem; font-size: 0.59375rem; }
+.avatar--md { width: 2.25rem; height: 2.25rem; font-size: var(--type-heading); }
+/* 여러 사람의 방 — 사람의 색 대신 옅은 바탕에 선 아이콘. 바탕은 비치는 색이라 다가간 줄과 사이드바 위에서도 보인다. */
+.avatar--room { --room-ground: color-mix(in srgb, var(--text-secondary) 16%, transparent); --room-icon: 60%; background: var(--room-ground); color: var(--text-secondary); }
+.avatar--room > .icon { width: var(--room-icon); height: var(--room-icon); }
+/* 이 크기에서는 바탕을 두르면 그림이 뭉개진다 — 사이드바의 다른 아이콘처럼 그림만, 그 줄의 글자색으로 선다. */
+.avatar--room.avatar--sm { --room-ground: none; --room-icon: 100%; color: inherit; }
+.avatar-stack { display: inline-flex; align-items: center; }
+.avatar-stack .avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--fill-ground); }
+.avatar-stack .avatar:first-child { margin-left: 0; }
+.avatar--lg { width: 2.75rem; height: 2.75rem; font-size: var(--type-heading); border-radius: var(--radius-card); }
+.avatar--lg[data-kind='agent'] { border-radius: var(--radius-card); }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_semantic_model_column 을 걷는다. v1.0.0 이 만든 뒤로 Java entity / repository / SQL 어디에도 쓰는
+        코드가 생긴 적이 없다. v2.11.7 은 FK(fk_qsmc_model)만 떼고, v2.19.0 은 Semantic Table 개명에서 건너뛰었다 —
+        그래서 이름과 model_id 컬럼이 지금은 없는 quvi_semantic_model 을 가리킨 채 새 설치와 baseline DDL 마다
+        만들어져, Semantic Layer schema 의 일부로 읽힌다.
+
+        <b>데이터를 지운다 — 되돌릴 수 없다.</b> 삽입 경로가 코드에 없어 정상 배포라면 비어 있지만, 덤프 복원·수동
+        INSERT 로 행이 들어간 배포가 있을 수 있다. text_store 고아는 없다 — Java 매핑이 없어 entity_type 을 가진 적이 없다.
+
+        FK 는 v2.11.7 이 이미 뗐고 다시 단 changeset 이 없다. PK(pk_qsmc)·UNIQUE(uq_qsmc_model_col)·
+        인덱스(idx_qsmc_model)는 표와 함께 사라진다. 순서: 표 → 시퀀스.
+    -->
+
+    <changeSet id="v2.19.1-drop-semantic-model-column" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_semantic_model_column"/></preConditions>
+        <dropTable tableName="quvi_semantic_model_column"/>
+    </changeSet>
+
+    <changeSet id="v2.19.1-drop-seq-semantic-model-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_model_column"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_semantic_model_column"/>
+    </changeSet>
+
+</databaseChangeLog>

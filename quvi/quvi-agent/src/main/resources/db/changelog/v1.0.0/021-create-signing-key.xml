@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        발급자의 서명 키 — 한 줄이 키 쌍 하나다. private_key_enc 는 PKCS#8 을 at-rest 키로 봉인한 글자이고 평문 키는 DB 에 없다.
+        public_jwk 는 JWKS 에 내는 공개 키(JSON). status 는 ACTIVE(지금 서명하는 키, 하나)·RETIRED(서명하지 않고 그 키로 찍은 토큰이
+        다 만료될 때까지 JWKS 에만 남음). 교체는 새 ACTIVE 를 넣고 옛 것을 RETIRED 로 돌리는 일이고, retired_at 이 오래된 줄은
+        지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-signing-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_signing_key"/></not>
+        </preConditions>
+        <createTable tableName="quring_signing_key">
+            <column name="key_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="algorithm" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="private_key_enc" type="VARCHAR(4000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="public_jwk" type="VARCHAR(2000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="retired_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_signing_key"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-signing-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_signing_key"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_signing_key" columnNames="key_id"
+                       constraintName="pk_quring_signing_key"/>
+    </changeSet>
+</databaseChangeLog>

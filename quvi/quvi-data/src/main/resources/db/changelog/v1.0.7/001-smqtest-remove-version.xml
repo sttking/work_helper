@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SmqTest를 SL 버전 관리 대상에서 제거.
+        target_db가 이미 quvi_db_connections.id FK 역할을 하므로 version_id 불필요.
+        deployed version의 row만 남기고 나머지 중복 삭제 후 version_id 컬럼 제거.
+    -->
+
+    <!-- 1. deployed version이 아닌 row 삭제 (버전별로 복사된 중복 제거) -->
+    <changeSet id="v1.0.7-delete-non-deployed-smqtests" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_smq" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_test_smq
+            WHERE version_id NOT IN (
+                SELECT deployed_version_id FROM quvi_db_connections
+                WHERE deployed_version_id IS NOT NULL
+            )
+        </sql>
+    </changeSet>
+
+    <!-- 2. 인덱스 삭제 -->
+    <changeSet id="v1.0.7-drop-idx-smq-test-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_test_smq" indexName="idx_smq_test_version"/>
+        </preConditions>
+        <dropIndex tableName="quvi_test_smq" indexName="idx_smq_test_version"/>
+    </changeSet>
+
+    <!-- 3. version_id 컬럼 삭제 -->
+    <changeSet id="v1.0.7-drop-smqtest-version-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_smq" columnName="version_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_test_smq" columnName="version_id"/>
+    </changeSet>
+
+</databaseChangeLog>

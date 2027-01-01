@@ -1,0 +1,18 @@
+# An AI Agent Became the #1 Contributor in OpenAI's Hiring Challenge — Zhengyao Jiang, Weco
+
+**Source** Weco AI (AI Engineer World's Fair 2026) · 2026-07-16 · [original](https://www.youtube.com/watch?v=iCj_ATyThvc) · Zhengyao Jiang (CEO & Cofounder, Weco AI — an "auto-research product research lab" founded ~2.5 years before the talk; prev. PhD in ML at UCL) · AI Engineer World's Fair 2026, Main Stage (channel: AI Engineer)
+**Difficulty** L2 · **Verdict** CORE
+- **Title note**: this document is titled after the **talk** ("An AI Agent Became the #1 Contributor in OpenAI's Hiring Challenge", per the session listing in the video description). The **video** is published under a different title — "How Autoresearch is changing ML research — Zhengyao Jiang, Weco".
+
+## Summary
+- The largest public natural experiment in human-AI research collaboration to date: an autonomous research agent competing in OpenAI's Parameter Golf hiring challenge.
+- The finding is a **division of labor** — humans supply the creative ideas, including ones they abandoned as too hard, and the agent supplies tireless execution and combination search.
+- Doing auto-research is itself like training a model: your **codebase abstraction is the architecture** and your **eval is the loss function**.
+
+## Progression
+The first large-scale **empirical realization** of the autoresearch "emulate a research community" vision in the foundations Karpathy-loop cluster. Where ["The Karpathy Loop": autonomous agents ran 700 experiments (260317)](260317_blog_the_karpathy_loop_autonomous_agents_700_experiments.md) defined autoresearch's three components (a single modifiable file + a single measurable metric + a fixed experiment time) and ["Skill Issue: Karpathy on the Loopy Era of AI" (260320)](260320_blog_karpathy_code_agents_auto_research_loopy_era_ai.md) proposed expanding it from a single-agent loop into a distributed collaboration "emulating a research community," Aiden is the vision *run in a real human community* — with the collaboration measured (H-index, hit-rate, idea provenance) rather than hypothesized. Its meta-thesis (execution is commoditized; judgment to design the eval/abstraction is the new leverage; humans move up the stack) is the research-domain instance of methodology's 「"Understanding Is the New Bottleneck" (260710)」 and 「"From Writing Code to Designing Systems" (260711)」.
+
+- **next** [First Steps Toward Automated AI Research — Richard Socher, CEO Recursive AI](260730_Blog_First_Steps_Toward_Automated_AI_Research_Richard_Socher.md) · 260730 — second empirical entry on the autoresearch line: three leaderboard results at once, plus the weak-vs-true-RSI distinction that classifies the Weco result as not RSI
+- **next** [Ryan Greenblatt — What happens once AI can automate AI research?](260811_Blog_Ryan_Greenblatt_What_Happens_Once_AI_Can_Automate_AI_Research.md) · 260811 — autoresearch empirics that this generalizes into a training loop
+- **next** [Adaption Labs: Gradient-Free Continual Learning — Sara Hooker, Adaption](260812_Blog_Adaption_Labs_Gradient_Free_Continual_Learning_Sara_Hooker.md) · 260812 — Autoresearch line: AutoScientist is the line's first entry aimed at model training itself rather than leaderboard optimization
+- **empirical_backup** ['The Karpathy Loop': Former OpenAI researcher's autonomous agents ran 700 experiments in 2 days—and gave a glimpse of where AI is heading](260317_blog_the_karpathy_loop_autonomous_agents_700_experiments.md) · 260317 · [Skill Issue: Andrej Karpathy on Code Agents, AutoResearch, and the Loopy Era of AI](260320_blog_karpathy_code_agents_auto_research_loopy_era_ai.md) · 260320

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        그 사람이 고른 화면 언어(en·ko). nullable 이고 기본값을 두지 않는다: null 은 "아직 안 골랐다" 이고 그때는
+        배포 기본 언어가 선다. chat 사용자 설정 표가 아니라 여기인 것은 chat part 를 끈 배포에도 운영자 화면의
+        언어가 있어야 해서다 — 그 배포에는 chat 흔적이 DB 에 남지 않는다.
+    -->
+    <changeSet id="v2.15.0-add-user-ui-language" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="ui_language"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="ui_language" type="VARCHAR(10)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="ui_language"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

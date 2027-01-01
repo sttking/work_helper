@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.llm_parallel_tool_calls (INT 0/1).
+
+      한 턴에 여러 tool 을 동시에 호출할 수 있는지 여부.
+      false(0, 기본): 한 번에 하나의 tool 만 호출하도록 강제.
+      true(1): 모델이 여러 tool 을 동시에 호출 가능.
+    -->
+    <changeSet id="v1.9.3-add-quvi_setting-llm_parallel_tool_calls" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="llm_parallel_tool_calls"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="llm_parallel_tool_calls" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

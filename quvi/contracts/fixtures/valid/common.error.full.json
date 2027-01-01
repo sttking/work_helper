@@ -1,0 +1,8 @@
+{
+  "code": "turn.busy",
+  "message": "a turn is running",
+  "retryable": true,
+  "details": {
+    "workflowId": "t1"
+  }
+}

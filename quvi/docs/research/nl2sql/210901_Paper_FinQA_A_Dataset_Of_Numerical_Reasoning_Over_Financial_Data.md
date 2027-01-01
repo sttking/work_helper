@@ -1,0 +1,13 @@
+# FinQA: A Dataset of Numerical Reasoning over Financial Data
+
+**Source** EMNLP 2021 · 2021-09-01 · [original](https://arxiv.org/abs/2109.00122) · Zhiyu Chen, Wenhu Chen, Iana Borova, Dylan Langdon, Reema Moussa, Matt Beane, William Yang Wang (UC Santa Barbara) · Charese Smiley, Sameena Shah (J.P. Morgan) · Ting-Hao Huang (Penn State) · Bryan Routledge (Carnegie Mellon)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+FinQA is the twin of [TAT-QA (210517)](210517_Paper_TAT_QA_A_Question_Answering_Benchmark_On_A_Hybrid_Of_Tabular_And_Textual_Content_In_Finance.md), arrived four months later and built on a different bet about *who should write the questions*: **8,281 examples over 2,789 report pages, annotated by financial professionals rather than crowdworkers**, each carrying an executable **reasoning program** (`add`, `subtract`, `divide`, `table-max`, …) rather than only an answer. The paper turns that annotation choice into its central measurement: **expert humans reach 91.16% execution accuracy while general MTurk crowdworkers reach 50.68%** on the same questions, so the ~40-point gap between them *is* the domain knowledge, quantified. Their FinQANet reaches **61.24%** — above the crowd, far below the experts. The finding that survives the model generation is the error split: **half of non-retrieval errors are missing financial knowledge, not reasoning failures**, and programs requiring an implicit **constant** (the `1,000` that converts billions to millions, the `3` in "average of 2012–2014") drop to 43.88%.
+
+## Progression
+- **next** [MultiHiertt: Numerical Reasoning over Multi Hierarchical Tabular and Textual Data](220603_Paper_MultiHiertt_Numerical_Reasoning_Over_Multi_Hierarchical_Tabular_And_Textual_Data.md) · 220603 — MultiHiertt names FinQA's single-flat-table limit as its gap; FinQANet is its baseline at 31.72 EM
+- **peer** [TAT-QA: A Question Answering Benchmark on a Hybrid of Tabular and Textual Content in Finance](210517_Paper_TAT_QA_A_Question_Answering_Benchmark_On_A_Hybrid_Of_Tabular_And_Textual_Content_In_Finance.md) · 210517 · [HiTab: A Hierarchical Table Dataset for Question Answering and Natural Language Generation](210815_Paper_HiTab_A_Hierarchical_Table_Dataset_For_Question_Answering_And_Natural_Language_Generation.md) · 210815
+- **see also** [HybridQA: A Dataset of Multi-Hop Question Answering over Tabular and Textual Data](200415_Paper_HybridQA_A_Dataset_Of_Multi_Hop_Question_Answering_Over_Tabular_And_Textual_Data.md) · 200415 · [Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task](180924_Spider_Large_Scale_Cross_Domain_Text_to_SQL.md) · 180924

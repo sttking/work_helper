@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         quvi_yaja_execution_result.sql_pool_id 에 UNIQUE 제약 추가.
+
+         execute 단계는 findIdsForExecution(NOT EXISTS) + insert-only persistResult 로
+         sql_pool 당 정확히 1건만 기록하도록 설계됐으나, 동시 execute(수동 run-step 과
+         cron cycle 겹침 등) 시 read-then-write race 로 중복 insert 가 둘 다 commit 될 수
+         있다. UNIQUE 가 그 중복을 DB 레벨에서 근본 차단한다. (애플리케이션은
+         DataIntegrityViolationException 을 dup-skip 으로 흡수.)
+
+         UNIQUE INDEX 대신 UNIQUE constraint(addUniqueConstraint)를 쓰는 이유:
+         sql_pool_id 에는 이미 (1) FK fk_yaja_execution_result_sql_pool 와
+         (2) v1.2.0 이 만든 non-unique 인덱스 idx_yaja_execution_result_sql_pool 가 걸려 있다.
+           - 같은 컬럼에 별도 UNIQUE INDEX 를 추가하면 Oracle 이 ORA-01408(동일 컬럼 리스트
+             중복 인덱스)로 거부한다.
+           - 기존 인덱스를 drop 후 unique 로 재생성하려 해도, 그 인덱스가 FK 의 backing index
+             이므로(H2/일부 DBMS) 단독 drop 이 거부된다.
+         addUniqueConstraint 는 인덱스/FK 를 전혀 건드리지 않는다: Oracle 은 기존 non-unique
+         인덱스를 재사용해 제약을 강제(ORA-01408 회피)하고, PostgreSQL/H2/MySQL 은 제약 전용
+         unique 인덱스를 만들어 기존 인덱스와 공존시킨다. uniqueness 강제 효과는 dialect 전반
+         동일하며, 멱등성은 repo 표준 패턴인 <uniqueConstraintExists> precondition 으로 보장한다
+         (script/generate_liquibase.py · v1.0.4/002 와 동일 패턴).
+         ============================================================ -->
+
+    <changeSet id="v2.0.9-uq-quvi_yaja_execution_result_sql_pool" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_yaja_execution_result"
+                                        constraintName="uq_yaja_execution_result_sql_pool"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_yaja_execution_result"
+                             columnNames="sql_pool_id"
+                             constraintName="uq_yaja_execution_result_sql_pool"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,128 @@
+/* 이름–값 목록 — 사람이 읽기만 하는 명세 줄(라벨 … 값). 값을 고치는 손잡이가 서는 줄은 settings-field 다. */
+.kv-list {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--type-body);
+}
+
+.kv-list__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.kv-list__title-action {
+  margin-left: auto;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-brand);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kv-list__title-action:hover {
+  text-decoration: underline;
+}
+
+/* 제목 아래 목록에 거는 button 묶음 — 제목의 대문자를 물려받지 않는다. */
+.kv-list__title-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.kv-list + .kv-list__title,
+.kv-list__title + .kv-list__title,
+.kv-list__title--spaced {
+  margin-top: 1.1rem;
+}
+
+.kv-list__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border-line);
+}
+
+.kv-list__row:first-child {
+  border-top: 0;
+}
+
+.kv-list__key {
+  flex: 0 0 9rem;
+  color: var(--text-secondary);
+}
+
+/* 좁은 상자 — 이름을 값 위에 쌓아 값이 상자 폭을 다 쓴다(긴 주소가 9rem 옆에서 글자마다 꺾이지 않게). */
+.kv-list--stacked .kv-list__row {
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.kv-list--stacked .kv-list__key {
+  flex-basis: auto;
+  font-size: var(--type-caption);
+}
+
+.kv-list__key--sub {
+  padding-left: 0.75rem;
+  font-size: var(--type-caption);
+}
+
+/* 공백 없는 긴 주소·경로가 카드 밖으로 나가 끝이 안 보이지 않게 아무 데서나 꺾는다. */
+.kv-list__value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.kv-list__value--chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.kv-list__note {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+/* 본문은 접어 둔다. summary 의 기본 마커 대신 ▸/▾ 를 그린다. */
+.kv-list__fold > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kv-list__fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kv-list__fold > summary::before {
+  content: '\25B8';
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.kv-list__fold[open] > summary::before {
+  content: '\25BE';
+}
+
+.kv-list__fold > .code-preview {
+  margin-top: 0.4rem;
+}

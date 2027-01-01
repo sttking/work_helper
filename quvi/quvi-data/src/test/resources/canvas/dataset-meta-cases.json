@@ -1,0 +1,78 @@
+{
+  "now": "2026-01-01T16:30:00Z",
+  "cases": [
+    {
+      "name": "같은 이름 컬럼·빈 글자·불리언·16진 글자·10진 글자·전부 null",
+      "columns": [
+        {"name": "amount", "type": "DECIMAL"},
+        {"name": "amount", "type": "DECIMAL"},
+        {"name": "flag", "type": "BOOLEAN"},
+        {"name": "code", "type": "VARCHAR"},
+        {"name": "blank", "type": "VARCHAR"},
+        {"name": "spelled", "type": "VARCHAR"},
+        {"name": "nothing", "type": "INTEGER"}
+      ],
+      "rows": [
+        [1, 10, true, "0x1F", "", " 2.5 ", null],
+        [2, 20, false, "7", "3", "1e1", null],
+        [3, 30, true, "8", null, "-0.5", null]
+      ],
+      "meta": {
+        "row_count": 3,
+        "generated_date": "2026-01-02",
+        "columns": [
+          {"name": "amount", "type": "number"},
+          {"name": "amount", "type": "number"},
+          {"name": "flag", "type": "text"},
+          {"name": "code", "type": "text"},
+          {"name": "blank", "type": "text"},
+          {"name": "spelled", "type": "number"},
+          {"name": "nothing", "type": "text"}
+        ],
+        "agg": {
+          "amount": {"sum": 60.0, "avg": 20.0, "max": 30.0, "min": 10.0},
+          "spelled": {"sum": 12.0, "avg": 4.0, "max": 10.0, "min": -0.5}
+        }
+      }
+    },
+    {
+      "name": "같은 이름의 뒤 컬럼이 글자면 집계가 없다",
+      "columns": [
+        {"name": "v", "type": "INTEGER"},
+        {"name": "v", "type": "VARCHAR"}
+      ],
+      "rows": [
+        [1, "a"],
+        [2, "b"]
+      ],
+      "meta": {
+        "row_count": 2,
+        "generated_date": "2026-01-02",
+        "columns": [
+          {"name": "v", "type": "number"},
+          {"name": "v", "type": "text"}
+        ],
+        "agg": {}
+      }
+    },
+    {
+      "name": "0행은 헤더의 소스 타입으로 가른다",
+      "columns": [
+        {"name": "n", "type": "BIGINT"},
+        {"name": "s", "type": "VARCHAR"}
+      ],
+      "rows": [],
+      "meta": {
+        "row_count": 0,
+        "generated_date": "2026-01-02",
+        "columns": [
+          {"name": "n", "type": "number"},
+          {"name": "s", "type": "text"}
+        ],
+        "agg": {
+          "n": {"sum": 0.0, "avg": 0.0, "max": 0.0, "min": 0.0}
+        }
+      }
+    }
+  ]
+}

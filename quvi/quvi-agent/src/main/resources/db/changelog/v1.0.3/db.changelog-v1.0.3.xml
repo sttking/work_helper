@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 원격 디렉토리(quvi#11558 조각 3): 대화에 붙인 목록, 고객사 도메인을 쓸 사람, 사내 박스의 스위치. -->
+    <include file="db/changelog/v1.0.3/001-create-session-remote-dir.xml"/>
+    <include file="db/changelog/v1.0.3/002-create-domain-user.xml"/>
+    <include file="db/changelog/v1.0.3/003-create-box-switch.xml"/>
+</databaseChangeLog>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- supervisor가 sub-agent(NL2SQL 등)에 위임할 때 child workflow를 생성하고
+         parent_workflow_id 로 자신의 chat-turn workflow를 가리킨다 (conversation.md I4).
+         direct caller(/nl2sql)의 standalone workflow는 NULL. -->
+    <changeSet id="v1.8.0-add-parent-workflow-id-to-quvi_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="parent_workflow_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="parent_workflow_id" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="parent_workflow_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- chat 진입 워크플로우는 conversation session에 속한다 (conversation.md I2).
+         direct caller workflow는 NULL. -->
+    <changeSet id="v1.8.0-add-session-id-to-quvi_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="session_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="session_id" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="session_id"/>
+        </rollback>
+    </changeSet>
+
+    <!-- workflow trace 분류용 (supervisor 진입 vs NL2SQL direct 등). supervisor.md I9. -->
+    <changeSet id="v1.8.0-add-workflow-type-to-quvi_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="workflow_type"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="workflow_type" type="VARCHAR(100)" defaultValue="NL2SQL"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="workflow_type"/>
+        </rollback>
+    </changeSet>
+
+    <!-- parent → child lookup, session → workflows lookup용 인덱스 -->
+    <changeSet id="v1.8.0-add-idx-quvi_workflow-parent_workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <columnExists tableName="quvi_workflow" columnName="parent_workflow_id"/>
+                <not><indexExists indexName="idx_quvi_workflow_parent_workflow_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_parent_workflow_id">
+            <column name="parent_workflow_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_parent_workflow_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.8.0-add-idx-quvi_workflow-session_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <columnExists tableName="quvi_workflow" columnName="session_id"/>
+                <not><indexExists indexName="idx_quvi_workflow_session_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_session_id">
+            <column name="session_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_session_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

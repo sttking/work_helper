@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/010-create-audit-log.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        릴레이의 감사 — 한 줄이 조작 한 건이다(quvi_audit_log 의 열 이름을 따른다). append-only: 고치는 길이 없고, 지우는 길은 보관
+        기간 정리 하나뿐이며 나이로만 고른다. 글은 두지 않는다 — 도구 인자·결과는 고객 데이터라 크기(arg_bytes·result_bytes)와
+        이름꼴 코드만 남는다(그래서 quvi 의 request_summary 가 없다). target 은 조작한 도구, reason 은 결과 코드이고 allowed 는
+        그 조작이 거절되지 않았는지다(1·0 — BOOLEAN 은 DBMS 마다 다른 형이 된다). actor 밖의 문자 칸은 앱이 이름꼴로 접어 64자 안에 넣는다. 기본 키는 앱이 짓는 UUID 글자다.
+        actor 는 행위자의 user_id(로그인 id, 100자까지)다 — 64자로 접으면 긴 id 의 끝이 잘려 다른 사람과 같아 보인다. app_id 는 그
+        호출을 낸 Quvi App 의 id 다(행위자는 권한을 빌려 준 사람이다 — 앱이 내지 않은 줄은 비어 있다). token_id·call_id 는 quvi-data 를
+        부른 호출이 실어 보낸 token 의 jti 와 X-Request-Id 로 보낸 호출 id 다 — quvi-data 의 Audit Log 줄이 같은 두 값을 token id·요청
+        ID 로 들어, 두 기록이 token id 로는 한 실행의 호출들로, 호출 id 로는 호출 하나로 이어진다. 서버를 부르지 않은 줄은 비어 있다.
+        verb 는 행위 이름이고 action 이라 쓰지 않는다(DBMS 마다 예약어 취급이 갈린다).
+    -->
+    <changeSet id="v1.0.0-create-quring-audit-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_audit_log"/></not>
+        </preConditions>
+        <createTable tableName="quring_audit_log">
+            <column name="audit_log_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="logged_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actor" type="VARCHAR(100)"/>
+            <column name="verb" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target" type="VARCHAR(64)"/>
+            <column name="allowed" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="VARCHAR(64)"/>
+            <column name="session_id" type="VARCHAR(64)"/>
+            <column name="workflow_id" type="VARCHAR(64)"/>
+            <column name="confirmation_id" type="VARCHAR(64)"/>
+            <column name="arg_bytes" type="INTEGER"/>
+            <column name="result_bytes" type="INTEGER"/>
+            <column name="app_id" type="VARCHAR(64)"/>
+            <column name="token_id" type="VARCHAR(64)"/>
+            <column name="call_id" type="VARCHAR(64)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_audit_log"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-audit-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_audit_log"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_audit_log" columnNames="audit_log_id"
+                       constraintName="pk_quring_audit_log"/>
+    </changeSet>
+    <!-- 읽기와 보관 기간 정리가 시각으로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-audit-log-logged-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_audit_log_logged_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_audit_log_logged_at" tableName="quring_audit_log">
+            <column name="logged_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

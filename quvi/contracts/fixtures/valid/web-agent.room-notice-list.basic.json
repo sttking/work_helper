@@ -1,0 +1,28 @@
+{
+  "rooms": [
+    {
+      "id": "r-2",
+      "title": "Company",
+      "groupId": "7",
+      "groupName": "Everyone",
+      "writers": [
+        {
+          "id": "user1",
+          "name": "Lee"
+        }
+      ],
+      "people": 120,
+      "agentsRead": true
+    }
+  ],
+  "groups": [
+    {
+      "id": "7",
+      "name": "Everyone"
+    },
+    {
+      "id": "8",
+      "name": "Sales"
+    }
+  ]
+}

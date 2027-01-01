@@ -1,0 +1,10 @@
+# A Knowledge Hypergraph-Based Planning and Reasoning Framework for Retrieval-Augmented Generation
+
+**Source** WWW 2026 · 2026-07-17 · [original](https://arxiv.org/abs/2510.12434) · Xiangjun Zai, Xingyu Tan, Xiaoyang Wang, Qing Liu, Xiwei Xu, Wenjie Zhang
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+Knowledge Hypergraphs (KHs) represent **multi-entity (n-ary) relations natively** as hyperedges, a richer substrate than the binary-edge knowledge graphs most GraphRAG systems traverse. This framework (PRoH) argues that prior KH-based RAG under-uses that substrate and fixes three failures: **static retrieval planning** (the plan is decided up front and never adapts), **non-adaptive retrieval execution** (retrieval can't adjust mid-reasoning), and **superficial use of KH structure/semantics**. It contributes a context-aware planning module that sketches the local KH neighborhood before planning, a structured question decomposition that grows subquestions as an evolving DAG for adaptive multi-trajectory exploration, and an Entity-Weighted Overlap (EWO) reasoning-path retriever that prioritizes semantically coherent hyperedge traversals. Across multiple QA domains it surpasses the prior SOTA HyperGraphRAG by **+19.73% F1** and **+8.41%** generation-evaluation score, with the largest gains on long-range multi-hop questions. For this collection its salient claim is the **substrate** one: n-ary relations are represented natively and reasoning *plans over a subgraph* rather than prefilling the full graph.
+
+## Progression
+- **peer** [SAG: SQL-Retrieval Augmented Generation with Query-Time Dynamic Hyperedges](260614_Paper_SAG_SQL_Retrieval_Augmented_Generation_With_Query_Time_Dynamic_Hyperedges.md) · 260614 · [Query-Aware Flow Diffusion for Graph-Based RAG with Retrieval Guarantees](260520_Paper_Query_Aware_Flow_Diffusion_Graph_RAG_Retrieval_Guarantees.md) · 260520 · [PersonalAI 2.0: Enhancing knowledge graph traversal/retrieval with planning mechanism for Personalized LLM Agents](../ontology/260513_PersonalAI2_KG_Traversal_Planning.md) · 260513

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        요소의 가산성 — 그 값을 어느 축으로 합해도 되는가 (ADR 0151). nullable 이고 기본값을 두지 않는다:
+        null 은 "판정할 수 없음" 이지 "합산 가능" 이 아니라서, 기본값을 넣는 순간 저작되지 않은 카탈로그가
+        통째로 합산 가능으로 읽힌다.
+    -->
+
+    <changeSet id="v2.13.0-add-element-additivity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element" columnName="additivity"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="additivity" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.13.0-add-element-additivity-check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_ADDITIVITY'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_additivity
+            CHECK (additivity IN ('ADDITIVE', 'SEMI_ADDITIVE', 'NON_ADDITIVE'))
+        </sql>
+        <rollback>
+            <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_additivity</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.0-add-element-additivity-check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_ADDITIVITY'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_additivity
+            CHECK (additivity IN ('ADDITIVE', 'SEMI_ADDITIVE', 'NON_ADDITIVE'))
+        </sql>
+        <rollback>
+            <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_additivity</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

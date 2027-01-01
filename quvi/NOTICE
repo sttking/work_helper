@@ -1,0 +1,174 @@
+quvi
+Copyright (c) DAQUV
+
+이 제품은 아래 서드파티 저작물을 포함하거나 그로부터 파생됐다.
+
+────────────────────────────────────────────────────────────────────────────
+sqlglot — https://github.com/tobymao/sqlglot
+Copyright (c) 2023 Toby Mao
+MIT License
+
+`com.daquv.quvi.sqlast` 는 sqlglot 의 tokenizer·parser·AST·scope 설계를 JVM 으로 이식한
+것이다(ADR 0115). 노드 클래스 이름과 인자 키를 상류와 맞춰 두는데, 그래야 이식본과 상류를
+같은 입력으로 대조할 수 있기 때문이다.
+
+sqlglot 테스트 픽스처(`v26.33.0`)에서 가져온 코퍼스:
+  - `quvi-data/src/test/resources/sqlast/identity.sql` — tests/fixtures/identity.sql 그대로
+  - `quvi-data/src/test/resources/sqlast/tpc.sql`      — tests/fixtures/optimizer/tpc-{h,ds}/ 의
+    입력 질의만 추출
+
+같은 질의문이 아래 골든에도 **원문 그대로** 실려 있다(대조 대상과 나란히 두어야 재현이 되므로):
+  - `quvi-data/src/test/resources/sqlast/golden/*.jsonl`
+  - `quvi-data/src/test/resources/similarity/golden/*.jsonl`
+
+MIT License 전문:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+quvi-web 이미지가 화면 번들에 파일로 싣는 브라우저 라이브러리·글꼴
+
+목록(이름·버전·라이선스·경로)은 `quvi-web/frontend/src/vendor/vendor-libraries.json` 이 가진다. 아래 고지는 그 목록과
+같이 고친다.
+
+MIT License (전문은 위 sqlglot 항목의 MIT License 전문과 같다):
+  - monaco-editor 0.52.2      — Copyright (c) 2016 - present Microsoft Corporation
+  - Chart.js 4.4.7            — Copyright (c) 2014-2024 Chart.js Contributors
+  - qrcode-generator 1.4.4    — Copyright (c) 2009 Kazuhiko Arase
+  - marked 15.0.6             — Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/)
+                                Copyright (c) 2011-2018, Christopher Jeffrey (https://github.com/chjj/)
+  - sql-formatter 15.4.10     — Copyright (c) 2016-2020 ZeroTurnaround LLC
+                                Copyright (c) 2020-2021 George Leslie-Waksman and other contributors
+                                Copyright (c) 2021-Present inferrinizzard and other contributors
+  - exceljs 4.3.0             — Copyright (c) 2014-2019 Guyon Roche
+  - mermaid 12.1.0            — Copyright (c) 2014 - 2022 Knut Sveidqvist
+  - flatpickr 4.6.13          — Copyright (c) 2017 Gregory Petrosyan
+
+BSD 3-Clause License:
+  - highlight.js 11.9.0       — Copyright (c) 2006, Ivan Sagalaev. All rights reserved.
+  - diff (jsdiff) 5.2.2       — Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com>
+                                All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+SIL Open Font License 1.1 (전문은 글꼴 옆 `OFL.txt` 에 함께 실린다):
+  - Pretendard 1.3.9          — Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name Pretendard
+                                (`shared-css/vendor/pretendard/OFL.txt`)
+  - JetBrains Mono 2.304      — Copyright 2020 The JetBrains Mono Project Authors
+                                (`shared-css/vendor/jetbrains-mono/OFL.txt`)
+
+이 이미지는 두 글꼴을 화면 번들과, 보고서를 옮긴 앱에 내는 `apps-fonts/`(앱 주소의 `_fonts/`) 두 곳에 싣고, 둘 다 글꼴 옆에
+`OFL.txt` 를 함께 싣는다. 글꼴 파일은 고치지 않는다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+pdf.js (pdfjs-dist 6.5.438) — https://github.com/mozilla/pdf.js
+Copyright Mozilla Foundation
+Apache License 2.0
+
+quvi-web 이미지가 문서 보기에 쓴다. 전문은 화면 번들의 `vendor/pdfjs-<버전>/LICENSE` 에 함께 실리고, 고치지 않는다(worker 의 확장자만
+`.js` 로 싣는다). 같은 자리에 실리는 것:
+  - `cmaps/` (Adobe CMap Resources)      — Copyright 1990-2009 Adobe Systems Incorporated, BSD 3-Clause (`cmaps/LICENSE`)
+  - `standard_fonts/Foxit*.pfb`          — Copyright 2014 PDFium Authors, BSD 3-Clause (`standard_fonts/LICENSE_FOXIT`)
+  - `wasm/` 의 OpenJPEG·JBIG2 해독기(.js) — 각각의 고지는 `wasm/LICENSE_*`
+패키지에 든 Liberation 글꼴(GPL-2.0, 예외 있음)은 싣지 않는다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+Silero VAD — https://github.com/snakers4/silero-vad
+Copyright (c) 2020-present Silero Team
+MIT License (전문은 위 sqlglot 항목의 MIT License 전문과 같다)
+
+quring-web 화면이 사람의 말소리가 시작되고 끝나는 때를 알아내는 데 쓴다. 16 kHz 모델의 weight 를 `quvi-web/frontend/src/voice/speech.bin` 에
+담고, 계산은 곁의 `speechDetector.ts` 로 옮겨 썼다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+rhwp (@rhwp/core 0.8.7) — https://github.com/edwardkim/rhwp
+Copyright (c) 2025-2026 Edward Kim
+MIT License (전문은 위 sqlglot 항목의 MIT License 전문과 같다)
+
+quvi-web 이미지가 한글 문서(.hwp·.hwpx) 보기에 쓴다. 고치지 않는다 — wasm 은 gzip 으로 눌러 싣고, wasm 을 제 옆에서 찾는 한 줄만 뺀다.
+함께 컴파일된 라이브러리의 목록과 라이선스는 화면 번들의 `vendor/rhwp-<버전>/` 에 `LICENSE`·`THIRD_PARTY_LICENSES.md` 로 실린다(모두 MIT·
+Apache-2.0·BSD 등 허용형). 그 목록의 글꼴 파일은 이 패키지에 없고 싣지 않는다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+libheif-js 1.23.7 (libheif · libde265) — https://github.com/catdad-experiments/libheif-js
+GNU Lesser General Public License v3.0
+
+quvi-web 이미지와 샌드박스 이미지가 아이폰의 사진(.heic)을 그림으로 펴는 데 쓴다. 고치지 않고 npm 의 배포본 그대로 싣는다. 화면에서는 제 worker 파일
+하나(`workers/heic.worker-*.js`)에만 들고, 샌드박스에서는 `/opt/libheif` 에 따로 있다 — 같은 이름의 다른 버전으로 바꿔 넣을 수 있다. 라이선스 전문은
+`vendor/libheif-<버전>/LICENSE` 와 `/opt/libheif/libheif-wasm/LICENSE` 에, 소스는 위 주소와 https://github.com/strukturag/libheif ·
+https://github.com/strukturag/libde265 에 있다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+Excalidraw (@excalidraw/excalidraw 0.18.1) — https://github.com/excalidraw/excalidraw
+Copyright (c) 2020 Excalidraw
+MIT License (전문은 위 sqlglot 항목의 MIT License 전문과 같다)
+
+quvi-web 이미지가 화이트보드(.excalidraw) 보기와 고치기에 쓴다. 고치지 않는다 — 글꼴을 바깥 CDN 에서 받는 주소 하나만 우리 서버의 자리로
+바꾼다. 함께 실리는 글꼴(OFL-1.1, Comic Shanns 는 MIT)과 라이브러리의 목록·라이선스는 화면 번들의 `vendor/excalidraw-<버전>/` 에
+`THIRD_PARTY_LICENSES.md` 로 실린다. 패키지에 든 Liberation 글꼴은 싣지 않는다.
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+quvi-agent 의 pdf 양식 글꼴 — SIL Open Font License 1.1
+
+pdf 양식에 쓴 글자를 그 pdf 에 담을 때 쓴다. 전문은 글꼴 옆 `quvi-agent/src/main/resources/fonts/OFL.txt` 에 함께 실린다. 고치지 않는다.
+  - 나눔고딕 — Copyright (c) 2010, NAVER Corporation
+────────────────────────────────────────────────────────────────────────────
+
+────────────────────────────────────────────────────────────────────────────
+quvi-agent-sandbox·quvi-agent-orchestrator 이미지의 글꼴 — SIL Open Font License 1.1
+
+오피스 문서를 쪽으로 바꿀 때 쓴다. 전문은 이미지의 `/usr/share/doc/<패키지>/copyright` 와 `/usr/share/doc/quring-fonts/` 에 함께 실린다.
+  - 나눔고딕·나눔바른고딕·나눔명조·나눔스퀘어 — Copyright (c) 2010, NAVER Corporation
+  - Pretendard 1.3.9                          — Copyright (c) 2021, Kil Hyung-jin
+  - Carlito                                   — Copyright 2013 The Carlito Project Authors
+  - Caladea                                   — Copyright 2012 The Caladea Project Authors
+  - Liberation 2.1.5                          — Copyright (c) 2012 Red Hat, Inc.
+  - Quring Gothic                             — 나눔고딕의 글자 폭과 줄 높이를 고친 글꼴(`quvi-agent/sandbox/fonts/substitute.py`). OFL 의 뜻에
+                                                따라 원래 이름을 쓰지 않으며, 같은 OFL 1.1 로 낸다.
+────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.9.2-add-llm-override-to-node-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_node_config" columnName="llm_override"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_node_config">
+            <column name="llm_override" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

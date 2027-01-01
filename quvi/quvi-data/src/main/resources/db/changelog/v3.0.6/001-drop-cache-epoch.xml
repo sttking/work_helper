@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        cache epoch 표를 걷어낸다 — 쓰는 자리가 없어 한 번도 행이 생기지 않은 표다.
+        행이 없으므로 옮길 데이터는 없다.
+    -->
+
+    <changeSet id="v3.0.6-drop-quvi-cache-epoch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_cache_epoch"/>
+        </preConditions>
+        <dropTable tableName="quvi_cache_epoch"/>
+        <rollback>
+            <createTable tableName="quvi_cache_epoch">
+                <column name="cache_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+                <column name="scope_key" type="VARCHAR(255)"><constraints nullable="false"/></column>
+                <column name="epoch" type="BIGINT"><constraints nullable="false"/></column>
+            </createTable>
+            <addPrimaryKey tableName="quvi_cache_epoch" columnNames="cache_name, scope_key" constraintName="pk_quvi_cache_epoch"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

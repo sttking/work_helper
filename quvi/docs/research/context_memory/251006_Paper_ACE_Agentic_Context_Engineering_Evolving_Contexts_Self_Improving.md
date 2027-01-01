@@ -1,0 +1,18 @@
+# Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models
+
+**Source** ICLR 2026 · 2025-10-06 · [original](https://arxiv.org/abs/2510.04618) · Qizheng Zhang, Changran Hu, Shubhangi Upasani, Boyuan Ma, Fenglu Hong, Vamsidhar Kamanuru, Jay Rainton, Chen Wu, Mengmeng Ji, Hanchen Li, Urmish Thakker, James Zou, Kunle Olukotun (Stanford, SambaNova, UC Berkeley)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+ACE is a self-improving framework that treats context as an **evolving playbook**, accumulating, refining, and organizing strategies. It resolves the two failure modes of existing context adaptation — **brevity bias** (collapsing domain insight into terse summaries) and **context collapse** (repeated rewriting eroding detail) — through structured incremental updates. A Generator-Reflector-Curator 3-role structure represents context as a set of itemized bullets and merges them deterministically, delta by delta, via non-LLM logic. It improves agent tasks by +10.6% and finance by +8.6%, and on the AppWorld leaderboard it matches production agents while using a smaller open-source model.
+
+## Progression
+- **prev** [GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning](250725_Paper_GEPA_Reflective_Prompt_Evolution_Outperform_RL.md) · 250725 — ACE uses GEPA as primary baseline; ACE's itemized-bullet delta updates outperform GEPA's monolithic prompt evolution by +12.3pp on AppWorld
+- **next** [Reflective Context Learning: Studying the Optimization Primitives of Context Space](260403_Reflective_Context_Learning_Optimization_Primitives_Context_Space.md) · 260403 — ACE is RCL's primary baseline; RCL adds optimization primitives (batching, credit assignment, momentum) on top of ACE's grow-and-refine
+- **next** [MCE: Meta Context Engineering via Agentic Skill Evolution](260121_MCE_Meta_Context_Engineering_Via_Agentic_Skill_Evolution.md) · 260121 — MCE improves ACE (prior SOTA): 13.6x faster / 4.8x fewer rollouts via meta-base separation
+- **next** [Scoped Verification for Reliable Long-Horizon Agentic Context Evolution under Distribution Shift](260710_Paper_Scoped_Verification_For_Reliable_Long_Horizon_Agentic_Context_Evolution_Under_Distribution_Shift.md) · 260710 — structural answer to context collapse: typed graph plus local neighborhood validation plus consolidation
+- **next** [ACE-GraphRAG: Agentic Context Engineering for Hierarchical GraphRAG](260802_Paper_ACE_GraphRAG_Agentic_Context_Engineering_For_Hierarchical_GraphRAG.md) · 260802 — agentic context construction applied per query over a graph hierarchy instead of an accumulating playbook
+- **rival** [TextReg: Mitigating Prompt Distributional Overfitting via Regularized Text-Space Optimization](260520_Paper_TextReg_Mitigating_Prompt_Distributional_Overfitting_Regularized_Text_Space.md) · 260520 — Opposing pressures: ACE preserves detail (anti-brevity-bias), TextReg suppresses narrow rules — detail preservation vs overfitting defense
+- **rival** [Beyond Static Intelligence: Evaluating Continual Learning — Parth Asawa, UC Berkeley](../agent_evaluation/260812_Blog_Beyond_Static_Intelligence_Evaluating_Continual_Learning_Parth_Asawa.md) · 260812 — Adverse result: CL-Bench evaluates ACE directly, 9th of 12 (4.6% reward, 8.6% gain) at $62.8 — the most expensive system in the field. Not the floor on either axis, but the worst cost-effectiveness; the top ICL configuration beats it on all three
+- **peer** [SkillOpt: Agent Skills as Trainable Parameters](../agent_engineering/260630_Blog_SkillOpt_Agent_Skills_As_Trainable_Parameters.md) · 260630 · [Don't Ask the LLM to Track Freshness: A Deterministic Recipe for Memory Conflict Resolution](260531_Paper_Deterministic_Recipe_For_Memory_Conflict_Resolution.md) · 260531

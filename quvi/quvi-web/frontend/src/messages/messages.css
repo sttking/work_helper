@@ -1,0 +1,133 @@
+/* 메시지 — 방 목록·새 채팅방·방의 배치. 말풍선과 대화 칸은 session/chat/*.css, 이름으로 고르는 칸과 얼굴은 components 의 것이다. */
+
+/* ---------- 목록과 새 채팅방 — 대화와 같은 기둥 ---------- */
+.rooms-keep { flex: none; margin: 0; padding: 0.5rem 1rem; background: var(--fill-surface-alt); color: var(--text-secondary); font-size: var(--type-caption); }
+.rooms-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 1.5rem var(--chat-gutter); }
+.rooms-column { width: min(100%, var(--chat-column-max)); margin: 0 auto; }
+.rooms-bar { display: flex; align-items: center; gap: 0.625rem; }
+.rooms-bar--to { align-items: flex-start; margin-bottom: 0.75rem; }
+.rooms-bar--to > .form__people { flex: 1; min-width: 0; }
+.rooms-label { display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: var(--type-label); }
+/* 둥근 큰 칸 곁의 단추 — 칸과 같은 키의 알약이다. */
+.rooms-pill { flex: none; height: 2.875rem; padding: 0 1.25rem; border-radius: var(--radius-pill); }
+
+.rooms-find { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.rooms-find > .icon { position: absolute; left: 1.25rem; width: 1.125rem; height: 1.125rem; color: var(--text-tertiary); pointer-events: none; }
+.rooms-find input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 2.875rem;
+  padding: 0 1.25rem 0 2.875rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-heading);
+  outline: none;
+}
+.rooms-find input:focus { border-color: var(--border-brand); box-shadow: 0 0 0 3px var(--border-brand-weak); }
+.rooms-find input::placeholder { color: var(--text-tertiary); }
+
+.rooms-rows { margin-top: 1rem; }
+.rooms-found { margin: 1.25rem 0 0.25rem; color: var(--text-tertiary); font-size: var(--type-caption); font-weight: 600; }
+
+/* 줄의 얼굴이 기둥의 왼쪽 끝에 서고, 다가간 줄의 바탕만 바깥으로 나간다. */
+.room-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.125rem;
+  margin: 0 -0.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.room-row:hover { background: var(--fill-hover); }
+.room-row:focus-visible { outline: 2px solid var(--border-brand); outline-offset: -2px; }
+.room-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.room-row__head { display: flex; align-items: baseline; gap: 0.4375rem; min-width: 0; }
+.room-row__name { min-width: 0; overflow: hidden; font-size: var(--type-heading); line-height: var(--type-leading-ui); text-overflow: ellipsis; white-space: nowrap; }
+.room-row__last { overflow: hidden; color: var(--text-secondary); font-size: var(--type-label); line-height: var(--type-leading-ui); text-overflow: ellipsis; white-space: nowrap; }
+.room-row__side { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; padding-top: 1rem; color: var(--text-secondary); font-size: var(--type-caption); line-height: var(--type-leading-ui); }
+.room-row__dot { width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--fill-brand); }
+.room-row--unread .room-row__name { font-weight: 700; }
+.room-row--unread .room-row__last { color: var(--text-primary); }
+.room-count { flex: none; color: var(--text-tertiary); font-size: var(--type-label); white-space: nowrap; }
+
+.rooms-notices,
+.room-people { margin: 0; padding: 0; list-style: none; }
+.rooms-notices > li,
+.room-people > li { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; }
+
+/* ---------- 방 ---------- */
+.cv--room { display: flex; }
+.cv--room > .chat-pane { flex: 1 1 0; min-width: 0; }
+.cv--room > .cv-turn { flex: 0 0 clamp(26rem, 50%, 48rem); min-width: 0; }
+
+/* 내용이 적으면 입력 칸 바로 위에 붙는다 — 넘치면 auto 여백은 사라져 처음부터 굴려 볼 수 있다. */
+.room-column { margin-top: auto; }
+.room-column > .message-list { padding-bottom: 0.25rem; }
+/* 말하는 쪽이 바뀐 자리. */
+.room-column .room-head { margin-top: 0.5rem; }
+.room-column .message-list > :has(> .message-user) { margin-bottom: 0; }
+.room-column .message-list > :has(> .message-user):not(.room-head) { margin-top: 0; }
+
+.room-column .said-mark + .room-head { margin-top: 0; }
+/* 이름 줄 없이 이어지는 말은 앞의 말에 붙는다. */
+.room-column [data-message-id]:not(.room-head) .said-line:not(.said-line ~ *) { margin-top: 0; }
+/* 손잡이는 시각의 왼쪽에 뜬다 — 위에 쌓으면 보이지 않는 동안에도 한 줄짜리 말의 키를 늘린다. */
+.room-column .said-line--mine .said-side { position: relative; }
+@media (hover: hover) {
+  .room-column .message-user-actions { position: absolute; right: calc(100% + 0.375rem); bottom: 0; }
+}
+
+.room-indent { flex: none; width: 26px; }
+.room-event,
+.room-keep { margin: 0; padding: 0.375rem 0; color: var(--text-tertiary); font-size: var(--type-caption); text-align: center; }
+.room-gone { margin: 0; padding: 0.6875rem 1rem; border: 1px dashed var(--border-line); border-radius: var(--radius-card); color: var(--text-tertiary); font-size: var(--type-body); line-height: var(--type-leading-body); }
+.room-unread { color: var(--text-brand); font-size: var(--type-caption); font-weight: 600; line-height: var(--type-leading-ui); }
+.room-files { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 18.5rem; max-width: 100%; }
+.message-user > .room-files { justify-content: flex-end; }
+.cv-said-body > .room-files { margin: 4px 0 0.5rem; }
+.room-sending { opacity: 0.6; }
+.is-found .message-user-bubble,
+.is-found .message-agent-content { box-shadow: 0 0 0 2px var(--border-brand); }
+
+/* 입력칸 위 — 누구의 어느 말에 답장하는지. */
+.reply-bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; padding: 0.375rem 0.375rem 0.375rem 0.75rem; border-left: 3px solid var(--border-strong); }
+.reply-bar__what { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--text-secondary); font-size: var(--type-caption); }
+.reply-bar__line { overflow: hidden; color: var(--text-primary); font-size: var(--type-label); text-overflow: ellipsis; white-space: nowrap; }
+
+/* 내가 부른 에이전트의 지금 — 답이 설 자리와 같은 줄에서 시작한다. */
+.room-turn { display: flex; flex-direction: column; gap: 0.625rem; margin-left: 36px; }
+.room-only { margin: 0; color: var(--text-tertiary); font-size: var(--type-caption); }
+.room-share { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.375rem; }
+
+/* 쓸 수 없는 공지방 — 입력 칸 자리. */
+.room-readonly {
+  flex: none;
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--chat-gutter), var(--chat-column-max));
+  margin: 0.5rem auto 1.25rem;
+  padding: 0.8125rem 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  .cv--room > .cv-turn { flex: 1 1 auto; border-left: none; }
+}
+
+@media (max-width: 767px) {
+  .rooms-scroll { padding: 1rem; }
+  .rooms-find > .icon { left: 1rem; }
+  .rooms-find input { padding: 0 1rem 0 2.5rem; }
+  /* 폰의 방 — 칸이 좁아 멘션 단추 대신 글을 칠 자리를 넓힌다. @ 를 치면 같은 목록이 선다. */
+  .cv--room .question-field { --composer-pad-x: 0.25rem; }
+  .cv--room .question-mention-btn { display: none; }
+}

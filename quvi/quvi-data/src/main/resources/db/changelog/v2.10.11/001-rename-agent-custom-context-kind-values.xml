@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        AgentCustomContextKind 값 개명: ALWAYS → MEMORY, TRIGGERED → SKILL (ADR 0112).
+
+        @Enumerated(STRING) 이라 자바 상수명이 그대로 저장된다 — 코드만 바꾸면 배포 DB 의 옛 값이
+        읽히는 순간 IllegalArgumentException 이다. 이 changeset 은 코드 개명과 <b>같은 PR</b>로 가야
+        하며, 따로 가면 부팅이 깨진다.
+
+        옛 값을 남기고 converter 로 읽는 길은 택하지 않았다 — 그러면 모든 행에 폐기 어휘가 영구히
+        남고, 개명의 목적이 사라진다.
+
+        "changeset 으로 context 데이터를 INSERT/UPDATE/DELETE 하지 말 것"(CLAUDE.md)의 예외다.
+        그 규칙이 막는 것은 운영자가 저작한 내용(본문·설명·켜짐 여부)을 배포가 덮어쓰는 일이고,
+        여기서 옮기는 kind 는 저작 대상이 아니라 코드(enum)에 종속된 값이다 — v2.1.9 의
+        SUPERVISOR→NL2SQL, v2.10.10 의 ASSAYER→ALCHEMIST repoint 와 같은 근거·같은 패턴.
+
+        멱등: 구 값만 매칭하므로 재실행은 0행, 신규 배포도 no-op. portable ANSI SQL.
+    -->
+
+    <changeSet id="v2.10.11-rename-agent-custom-context-kind-always-to-memory" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_agent_custom_context"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="kind" value="MEMORY"/>
+            <where>kind = 'ALWAYS'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.10.11-rename-agent-custom-context-kind-triggered-to-skill" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_agent_custom_context"/>
+        </preConditions>
+        <update tableName="quvi_agent_custom_context">
+            <column name="kind" value="SKILL"/>
+            <where>kind = 'TRIGGERED'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

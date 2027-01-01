@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 모델 하나가 한 시간에 쓴 토큰의 합 — 누가 어느 대화에서 썼는지는 없다. 대화를 지워도 남는다. -->
+    <changeSet id="v1.1.20-create-quring-model-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_model_usage"/></not>
+        </preConditions>
+        <createTable tableName="quring_model_usage">
+            <column name="orchestrator" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_nm" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bucket_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cached_input_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="output_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_model_usage"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.20-pk-quring-model-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_model_usage"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_model_usage" columnNames="orchestrator, model_nm, bucket_start"
+                       constraintName="pk_quring_model_usage"/>
+    </changeSet>
+    <!-- 기간으로 읽고 보관 기간이 지난 줄을 지운다. -->
+    <changeSet id="v1.1.20-idx-quring-model-usage-bucket-start" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_model_usage_bucket_start"/></not>
+        </preConditions>
+        <createIndex tableName="quring_model_usage" indexName="idx_quring_model_usage_bucket_start">
+            <column name="bucket_start"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 오케스트레이터가 마지막으로 말한 그 대화의 모델별 합계 — 다음 합계에서 이것을 뺀 만큼이 새로 쓴 것이다. 대화와 함께 지운다. -->
+    <changeSet id="v1.1.20-create-quring-session-model-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_session_model_usage"/></not>
+        </preConditions>
+        <createTable tableName="quring_session_model_usage">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="orchestrator" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_nm" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cached_input_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="output_tokens" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_session_model_usage"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.20-pk-quring-session-model-usage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_session_model_usage"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_session_model_usage" columnNames="session_id, orchestrator, model_nm"
+                       constraintName="pk_quring_session_model_usage"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,2386 @@
+/* 목록·상세 화면의 공용 부품 — quring-web frontend/src/components 의 같은 이름 파일을 그대로 옮겨 둔 것(components.css 와 같은 출처).
+ * Analysis Evidence·Trace·Query Guard 화면이 쓰는 부품만, quring-web components/index.css 의 싣는 순서대로 — components.css 뒤에 싣는다. 고칠 때는 quring-web 의
+ * 그 파일과 함께 고친다. */
+
+/* ===== alert.css ===== */
+/* 인라인 경고 — 화면 안에 머무는 경고·결과 한 줄. 종류 success·error·failure·warning·info·neutral, button 옆 자리는 `--compact`. */
+
+.alert {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-left-width: 4px;
+  border-left-style: solid;
+  border-radius: var(--radius-control);
+}
+
+.alert__message {
+  flex: 1;
+  font-size: var(--type-body);
+  font-weight: 500;
+}
+
+.alert__close {
+  margin: -0.09375rem -0.09375rem -0.09375rem auto;
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 0.25rem 0.375rem;
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.alert__close:hover {
+  background-color: var(--fill-hover);
+}
+
+/* 한 줄짜리 결과(연결 시험 등)가 서는 자리. 기본 alert 는 문단 단위 경고라 padding 이 1rem 이고, 버튼 옆에 그대로 두면
+   줄 높이가 두 배가 된다. */
+.alert--compact {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+}
+
+/* 결과 뒤에 붙는 흐린 덧말 — 그 결과가 어느 값의 것인지·언제 걷히는지. */
+.alert__note {
+  margin-left: 0.5rem;
+  font-size: var(--type-micro);
+  opacity: 0.7;
+}
+
+/* 가장자리는 web_quvi 처럼 상태 점과 같은 진한 색이다 — 옅은 테두리 색이면 옅은 바탕에 묻혀 종류가 갈리지 않는다. */
+.alert--success {
+  background-color: var(--fill-success-weak);
+  color: var(--text-success);
+  border-left-color: var(--fill-success);
+  --alert-edge: var(--fill-success);
+}
+
+.alert--error,
+.alert--failure {
+  background-color: var(--fill-danger-weak);
+  color: var(--text-danger);
+  border-left-color: var(--fill-danger);
+  --alert-edge: var(--fill-danger);
+}
+
+.alert--warning {
+  background-color: var(--fill-warning-weak);
+  color: var(--text-warning);
+  border-left-color: var(--fill-warning);
+  --alert-edge: var(--fill-warning);
+}
+
+.alert--info {
+  background-color: var(--fill-brand-weak);
+  color: var(--text-brand);
+  border-left-color: var(--fill-brand);
+  --alert-edge: var(--fill-brand);
+}
+
+/* 잘된 것도 잘못된 것도 아닌 결과 — 취소, 버림 */
+.alert--neutral {
+  background-color: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  border-left-color: var(--border-strong);
+  --alert-edge: var(--border-strong);
+}
+
+/* 한 상자가 단을 위아래로 잇는 경고 — 첫 단(`__line`)은 글과 단추 한 줄, 다음 단은 들인 결과(`--joined`).
+   같은 값에 대한 말을 상자 여럿에 흩지 않고 한 상자에서 위에서 아래로 읽게 한다. */
+.alert--stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.alert__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* 다른 경고 상자 안으로 들인 결과 — 제 바탕·테두리를 걷고 점선 아래 제 색 글로만 선다. 종류 규칙보다 뒤에 둔다(같은 무게라 뒤가 이긴다). */
+.alert > .alert--joined {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  background: none;
+  border-left: 0;
+  /* 선은 들인 결과의 색이 아니라 상자의 색이다 — 제 종류가 건 값을 걷고 상자의 값을 받는다. */
+  --alert-edge: inherit;
+  border-top: 1px dashed var(--alert-edge, currentColor);
+  border-radius: 0;
+}
+
+/* 요약 한 줄 + 줄별 사유 목록 */
+.alert__content { flex: 1; }
+.alert__summary { font-weight: 600; }
+
+.alert__detail-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0 0;
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: var(--type-caption);
+  border-top: 1px solid currentColor;
+  opacity: 0.9;
+}
+
+.alert__detail-item { padding: 0.25rem 0; display: flex; gap: 0.5rem; align-items: baseline; }
+.alert__detail-row { font-weight: 600; white-space: nowrap; min-width: 3rem; }
+.alert__detail-msg { flex: 1; }
+
+/* ===== admin-list.css ===== */
+/* 목록 골격 — 조건 줄·고른 것 줄·페이지 바는 고정하고 표만 스크롤시키는 화면 루트. 탭 판마다 `__panel`. */
+
+/* 루트가 높이 고정 flex column 이고 넘치면 스스로 스크롤한다 — 바닥(--admin-list-floor) 아래로는 표가 줄지 않고 루트가
+ * 스크롤한다. 높이는 부모(셸·판)가 준다.
+ * ⛔ 부모 chain 의 높이 잠금을 풀어 body scroll 로 떨어뜨리지 말 것 — 사이드바가 함께 스크롤된다. */
+.admin-list {
+  --admin-list-floor: 18rem;
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-list > .admin-filters,
+.admin-list > .admin-bulkbar,
+.admin-list > .admin-pagination {
+  flex: 0 0 auto;
+}
+
+/* 표는 거터용 컨테이너를 한 겹 두는 화면이 있어 descendant 로 잡는다. wrapper 가 flex 사이징 없이 overflow:hidden 이면
+ * min-height:auto→0 으로 줄어 표를 중간에서 자르고 sticky thead 도 걸리지 않는다. */
+.admin-list .admin-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* overflow:auto 는 admin-table.css 가 갖는다 — 여기서는 높이만 제약한다. */
+.admin-list .admin-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 행이 없어 표 안 빈 상태 문구가 보이면 스크롤 상자는 늘지 않는다 — 늘면 머리줄 아래가 통째로 비고 문구는 바닥에 붙는다. */
+.admin-list .admin-table-wrapper:has(> .admin-table-empty:not([hidden])) > .admin-table-scroll {
+  flex-grow: 0;
+}
+
+/* 바닥은 화면의 주 목록에만 건다(루트·판의 직계, 또는 거터 한 겹 아래) — 폼 본문 안의 작은 표에 걸면 두 행짜리 표가
+ * 바닥 높이의 빈 상자가 된다.
+ * trap: 바닥을 건 표의 조상(거터·판)은 min-height:auto 여야 한다 — 0 이면 표가 조상 밖으로 넘쳐 페이지 바를 덮는다.
+ *       flex-basis 0 도 같은 짝이다 — auto 면 조상의 최소 높이가 표 전체 높이가 되어 표가 스크롤하지 않는다. */
+.admin-list > .admin-table-wrapper,
+.admin-list > :not(.admin-form__body) > .admin-table-wrapper,
+.admin-list__panel > .admin-table-wrapper,
+.admin-list__panel > :not(.admin-form__body) > .admin-table-wrapper {
+  flex-basis: 0;
+  min-height: var(--admin-list-floor);
+}
+
+.admin-list > :not(.admin-form__body):has(> .admin-table-wrapper),
+.admin-list__panel > :not(.admin-form__body):has(> .admin-table-wrapper),
+.admin-list__panel:not(.admin-form):has(.admin-table-wrapper) {
+  min-height: auto;
+}
+
+/* 탭 판 — 판 하나가 루트 자리에 서고, 판 안의 판(부분 탭)에도 같은 규칙이 한 겹 더 걸린다. 판의 flex 를 화면에서 다시 쓰면
+ * 판 높이가 화면마다 어긋난다. */
+.admin-list__panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-list__panel > .admin-filters,
+.admin-list__panel > .admin-bulkbar,
+.admin-list__panel > .admin-pagination,
+.admin-list__panel > .admin-page-header,
+.admin-list__panel > .tabs,
+.admin-list__panel > .alert {
+  flex: 0 0 auto;
+}
+
+/* ===== admin-filters.css ===== */
+/* 조건 줄 — 목록 위에 서는 검색·거르기 줄. 줄이 안의 컨트롤 높이·글자크기를 스스로 정한다(--admin-filter-control-height). */
+
+/* 높이를 자리마다 고르게 두면 button 이 입력칸보다 작고 아래로 처진다 — 줄이 정하면 어떤 크기 modifier 를 달아도 맞는다.
+ * 바탕 판은 깔지 않는다 — 표 위에 덩어리가 하나 더 얹혀 표보다 먼저 눈에 든다. */
+.admin-filters {
+  --admin-filter-control-height: 2rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  margin-bottom: 0.875rem;
+  flex-wrap: wrap;
+}
+
+/* compact 경고는 아래 여백이 0 이라 바로 아래 조건 줄과 붙는다. 사이에 숨은 경고가 끼는 화면이 있어 형제(~) 선택자다. */
+.alert--compact:not([hidden]) ~ .admin-filters {
+  margin-top: 0.75rem;
+}
+
+/* height 로 못박으므로 안쪽 padding 이 무엇이든 높이가 흔들리지 않는다. */
+.admin-filters .admin-filter-input,
+.admin-filters .button {
+  height: var(--admin-filter-control-height);
+  font-size: var(--type-label);
+}
+
+/* 하나 고르기 줄은 줄바꿈 없이 줄 폭까지만 서고 옆으로 민다. 밀 수 있는 쪽 가장자리에 그림자가 선다 — 없으면 잘린 칸이
+ * 끝 칸으로 읽힌다(admin-table-scroll--edges 와 같은 기법, 덮개 색은 칸 줄의 바탕이다). */
+.admin-filters > .segmented {
+  --segmented-edge: color-mix(in srgb, var(--text-primary) 22%, transparent);
+
+  max-width: 100%;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--fill-hover) 40%, transparent) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--fill-hover) 40%, transparent) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--segmented-edge), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--segmented-edge), transparent) right / 0.75rem 100% no-repeat scroll,
+    var(--fill-hover);
+}
+
+/* 이름표는 칸 앞에 한 줄로 선다 — 위에 쌓으면 이름표 있는 칸과 없는 칸의 높이가 갈린다. 좁은 폭에서는 꺾는다. */
+.admin-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.admin-filter-label {
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 날짜 칸은 'YYYY-MM-DD' 와 달력 아이콘 폭이면 된다 — 검색어 칸 폭을 따르면 기간 한 쌍이 한 줄을 다 차지한다. */
+.admin-filter-group > .admin-filter-input[type='date'] {
+  width: 8.5rem;
+  min-width: 0;
+}
+
+.admin-filter-input {
+  padding: 0 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  min-width: 9rem;
+  outline: none;
+  box-shadow: var(--shadow-raised);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.admin-filter-input:focus {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.admin-filter-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* select 의 화살표는 테마를 타도록 토큰 색의 gradient 로 그린다 — 없으면 글자 넣는 칸과 구별되지 않는다. 아랫단 칸은 padding 을
+ * 통째로 다시 걸므로 화살표 자리를 그 특정도로 한 번 더 비운다. */
+select.admin-filter-input:not([multiple]) {
+  appearance: none;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 0.875rem center, right 0.5625rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+select.admin-filter-input:not([multiple]),
+.admin-filters .admin-filters__row--sub select.admin-filter-input:not([multiple]) {
+  padding-right: 1.75rem;
+}
+
+/* 좁은 폭에서는 꺾는다 — 꺾지 않으면 끝의 만들기 button 이 화면 밖으로 나가고 밀 수도 없다. */
+.admin-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-filter-actions .button {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* 건수는 거르기의 결과라 조건을 바꾼 자리에 선다 — 표 위에 따로 줄을 만들지 않는다. */
+.admin-filter-count {
+  font-size: var(--type-label);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* 숫자 자리는 세 자리 폭을 미리 잡는다 — 읽는 동안의 '—' 가 숫자로 바뀌며 폭이 달라지면 뒤 칸이 모두 밀려 누르려던 자리를 빗나간다. */
+.admin-filter-count strong {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* 두 단 — 윗단은 무엇을 찾나(검색·기간), 아랫단은 어디서. 칸 일고여덟을 한 단에 세우면 꺾이는 자리가 창 폭마다 달라진다. */
+.admin-filters--stacked {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.625rem;
+}
+
+.admin-filters__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* 아랫단은 한 단계 작다 — 높이는 줄이 내건 변수를 다시 걸어 바꾼다(칸마다 height 를 쓰지 않는다). */
+.admin-filters__row--sub {
+  --admin-filter-control-height: 1.75rem;
+}
+
+.admin-filters .admin-filters__row--sub .admin-filter-input {
+  width: 9.5rem;
+  min-width: 0;
+  padding: 0.25rem 0.625rem;
+  font-size: var(--type-caption);
+}
+
+.admin-filters__end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-filters .admin-filter-input--set {
+  border-color: var(--border-brand);
+  color: var(--text-brand);
+  background-color: var(--fill-brand-weak);
+}
+
+.admin-filter-search {
+  position: relative;
+  display: block;
+  flex: 1 1 20rem;
+  min-width: 16rem;
+}
+
+.admin-filter-search__icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+
+.admin-filters .admin-filter-search .admin-filter-input {
+  width: 100%;
+  padding-left: 2.25rem;
+}
+
+/* ===== admin-pagination.css ===== */
+/* 페이지 바 — 목록 화면 바닥의 페이지 이동 줄. 한 화면 안 여러 섹션이 각자 페이징하는 자리에는 맞지 않는다. */
+
+/* 위에 선을 하나 더 긋지 않는다 — 표의 마지막 줄선과 겹쳐 두 겹이 된다. */
+.admin-pagination {
+  padding: 0;
+}
+
+.admin-pagination__gap {
+  color: var(--text-tertiary);
+  font-size: var(--type-body);
+}
+
+.admin-pagination__inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 0 0.25rem;
+}
+
+/* ===== admin-page-header.css ===== */
+/* 상세 헤더 — 다른 화면에서 들어온 항목 하나의 화면 맨 위, 뒤로가기·상태·보조 조작 줄. */
+.admin-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-page-header__left,
+.admin-page-header__right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 오른쪽은 button 이 여럿이라 꺾는다 — 폰 폭에서 끝 button 이 화면 밖으로 나간다. 왼쪽은 꺾지 않고 이름을 말줄임으로 줄인다. */
+.admin-page-header__right {
+  margin-left: auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ===== form.css ===== */
+/* 폼 — 라벨과 컨트롤의 쌍(.form__group)을 세로로 쌓는다. 여럿 고르기(checklist)와 값을 칩으로 쌓는 칸(tags)도 여기다. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* 간격은 `.form__group` 의 gap 이 소유한다 — 여기에 margin-bottom 을 또 두면 라벨과 입력칸 사이만 두 벌로 벌어진다. */
+.form__label {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* 라벨과 컨트롤이 한 줄에 서는 칸 — 폭을 다 쓸 이유가 없는 짧은 컨트롤(켬/끔 세그먼트)에 단다.
+   컨트롤은 라벨 바로 곁에 붙인다 — 오른쪽 끝에 두면 넓은 창에서 눈이 폭을 건너야 둘이 이어진다. */
+.form__group--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  /* 힌트가 붙으면 라벨과 컨트롤 사이로 끼어든다 — 줄바꿈을 허용해 아래로 내린다. */
+  flex-wrap: wrap;
+  min-height: var(--settings-control-height, 1.75rem);
+}
+
+.form__group--inline .form__label {
+  cursor: default;
+}
+
+.form__group--inline .settings-hint,
+.form__group--inline .form__hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 세로로 쌓는 칸은 자식을 폭대로 늘린다 — 늘이면 선택지가 왼쪽에 몰리고 빈 바탕이 남는다. */
+.form__group > .segmented {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* 값이 아니라 보여 주는 칸(정해진 주소·저장된 key 의 표시) — 표시와 그 옆 손잡이가 한 줄에 선다. */
+.form__static {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form__static > .code-preview--block {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.form__static-body {
+  display: contents;
+}
+
+/* 값 하나와 손잡이(복사) — 값은 남는 폭을 쓰고 손잡이는 오른쪽 끝, 값의 윗줄에 붙는다. */
+.form__static--value {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.form__static--value .code-preview--block {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.form__static--value > .status-badge {
+  margin-right: auto;
+}
+
+.form__static-more {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.form__static-more > .form__static {
+  margin-top: 0.5rem;
+}
+
+.form__required {
+  color: var(--text-danger);
+}
+
+/* 클래스 없는 맨 컨트롤도 같은 칸으로 그린다. `:where()` 로 특정도를 낮춰 클래스를 단 칸(.settings-input 등)이 언제나 이긴다. */
+.form__textarea,
+:where(.form__group) > textarea {
+  margin-top: 0.25rem;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+  padding: 0.75rem;
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  transition: all 200ms;
+}
+
+.form__textarea:focus,
+:where(.form__group) > textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-brand);
+  border-color: transparent;
+}
+
+/* 한 줄 입력칸 — 높이·모서리·글자·포커스는 조건 줄(admin-filter-input)과 같다. 화면마다 다른 칸으로 보이지 않게. */
+.form__input,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select) {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  transition: box-shadow 200ms, border-color 200ms;
+}
+
+.form__input:focus,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select):focus {
+  outline: none;
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.form__input::placeholder,
+.form__textarea::placeholder,
+:where(.form__group) > :where(input, textarea)::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 바탕을 직접 칠해 UA 의 비활성 회색이 안 보이므로 여기서 흐린다. 값은 읽혀야 한다. */
+.form__input:disabled,
+.form__textarea:disabled,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 화살표를 다시 그린다 — 지우면 곁의 글자 칸과 구별되지 않는다. select 에는 ::after 가 없어 mask 를 쓸 수 없으므로
+   토큰 색의 gradient 두 조각으로 꺾쇠를 긋는다(data-URI 에 색을 박으면 테마를 못 탄다). 조건 줄의 select 와 같은 모양·자리다. */
+select.form__input:not([multiple]),
+:where(.form__group) > select:not([multiple]) {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 1.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 0.875rem center, right 0.5625rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.form__hint {
+  margin: 0 0 0.75rem;
+  font-size: var(--type-caption);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* 여럿을 고르는 칸. `<select multiple>` 을 쓰지 않는다 — ctrl-클릭을 아는 사람만 여럿을 고를 수 있고,
+   모르는 사람에게는 "하나만 골라진다" 는 버그로 보인다. */
+.form__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  background: var(--fill-surface);
+}
+
+.form__checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0.25rem;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.form__checklist-item:hover {
+  background: var(--fill-surface-alt);
+  border-radius: var(--radius-chip);
+}
+
+/* 크기를 못박는다 — 브라우저 기본값이 13px 안팎으로 갈려 같은 줄의 다른 칸과 높이가 흔들린다. 체크 글리프는 지우지 않는다. */
+.form__checklist-item input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* 묶음 체크리스트 — 고를 것이 수십 개이고 저마다 설명이 붙는 자리. 거르기 칸은 스크롤해도 위에 남는다. */
+.form__checklist--grouped {
+  gap: 0;
+  max-height: 28rem;
+  padding: 0;
+}
+
+.form__checklist-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  background: var(--fill-surface);
+}
+
+.form__checklist-filter {
+  flex: 1;
+}
+
+.form__checklist-total {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.form__checklist-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.form__checklist-group + .form__checklist-group {
+  border-top: 1px solid var(--border-line);
+}
+
+.form__checklist-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.25rem;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.form__checklist-group-head input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.form__checklist-group-count {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.form__checklist--grouped .form__checklist-item {
+  align-items: flex-start;
+  padding: 0.25rem;
+}
+
+/* 첫 줄(이름)의 글자 높이에 맞춘다 — 설명이 두 줄이 되면 가운데 정렬은 상자를 줄 사이에 띄운다. */
+.form__checklist--grouped .form__checklist-item input[type='checkbox'] {
+  margin-top: 0.125rem;
+}
+
+.form__checklist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.form__checklist-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* 설명은 두 줄로 자르고 전문은 title 이다 — data-tooltip 은 스크롤하는 상자에 잘린다. */
+.form__checklist-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  /* 한글이 음절 단위로 끊기지 않게 어절을 묶는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.form__checklist-none {
+  padding: 0.5rem;
+}
+
+/* 짧은 이름 열 개 안팎을 한 줄에 흘린다 — 세로로 쌓으면 카드 높이를 다 먹는다. 항목만 알약으로 그린다. */
+.form__checklist--chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  max-height: none;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.form__checklist--chips .form__checklist-item {
+  gap: 0.375rem;
+  max-width: 16rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  background: var(--fill-surface);
+}
+
+.form__checklist--chips .form__checklist-item:has(input:checked) {
+  border-color: var(--border-brand);
+  background: var(--fill-brand-weak);
+}
+
+.form__checklist--chips .form__checklist-desc {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 고른 것인데 지금 목록에 없는 항목 — 누르면 빠진다. */
+.form__checklist--chips .form__checklist-item--missing {
+  border-style: dashed;
+  border-color: var(--border-warning);
+  background: transparent;
+  color: var(--text-warning);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+/* 값마다 칩으로 감싸 쌓는 칸 — 메일 받는 사람 칸처럼 칩과 칠 자리가 한 상자 안에 흐른다.
+   칩은 분류가 아니라 친 값이라 `.pill` 을 빌리지 않는다. 상자의 테두리·초점은 `.settings-input` 과 같다. */
+.form__tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form__tags-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--settings-control-height, 1.75rem);
+  max-height: 12rem;
+  overflow-y: auto;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--fill-surface);
+  cursor: text;
+}
+
+.form__tags-box:focus-within {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.form__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  padding: 0 0.125rem 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+  color: var(--text-primary);
+  font-size: var(--type-caption);
+  line-height: 1.5rem;
+  cursor: default;
+}
+
+.form__tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form__tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: var(--type-body);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.form__tag-remove:hover,
+.form__tag-remove:focus-visible {
+  background: var(--border-line);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.form__tags-input {
+  flex: 1 1 8rem;
+  min-width: 8rem;
+  height: 1.5rem;
+  padding: 0 0.125rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--type-label);
+}
+
+.form__tags-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 고칠 수 없는 사람에게 보이는 칸 — 값은 읽혀야 하니 흐리기만 한다. */
+.form__tags--disabled .form__tags-box {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form__tags-bar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 칸 아래 한 줄 사유 — 그 칸이 왜 저장되지 않는지. 칸이 여럿 걸린 거절은 저장 줄의 Alert 다. */
+.form__error {
+  margin: 0;
+  color: var(--text-danger);
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+/* 코드·JSON 을 쓰는 칸 — 자리가 맞아야 읽힌다. */
+.form__textarea--code {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+}
+
+/* 아래 셋은 quring-web form.css 에 없는 web_quvi form.css 의 규칙이다 — formModal 의 저장 검사가 짚은 칸과 그 바닥 줄(Query Guard 의 편집 창). */
+
+/* 라벨 뒤 짧은 꼬리표 — 칸의 값이 사람이 친 것이 아니라 다른 칸에서 채운 것임을 알린다(`formModal` 의 fill). */
+.form__label-note {
+  margin-left: 0.375rem;
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: var(--text-brand);
+}
+
+/* 입력 곁의 손잡이(연결 시험) — 입력이 남는 폭을 쓴다. */
+.form__beside {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form__beside > .settings-input {
+  flex: 1;
+}
+
+.form__beside > .button {
+  flex: none;
+}
+
+/* 칸 아래 결과 — 통과는 읽고 지나갈 한 줄이라 상자를 걷는다. 실패·주의는 사유를 읽어야 해 alert 상자 그대로다. */
+[data-field-result].alert--success {
+  padding: 0;
+  border-left: 0;
+  background: none;
+  font-size: var(--type-label);
+}
+
+[data-field-result].alert--success::before {
+  content: '\2713';
+  margin-right: 0.375rem;
+  font-weight: 700;
+}
+
+/* 저절로 채워진 칸들을 접어 둔 상자(`formModal` 의 fold) — 지금 값만 보이고, 펼치면 같은 자리에 칸이 선다. */
+.form__fold {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface-alt);
+}
+
+.form__fold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.form__fold-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.form__fold-summary {
+  font-size: var(--type-label);
+}
+
+.form__fold-summary > .kv-list__row {
+  padding: 0.1875rem 0;
+  border-top: 0;
+}
+
+.form__fold-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* 저장 검사가 짚은 칸(formModal 의 check 가 돌려준 field). 사유 문장은 바닥 줄에만 뜨고 칸은 테두리로 가리킨다.
+   묶음 체크리스트는 안의 거르기 칸이 아니라 목록 상자가 짚인 것이다. */
+.form__group--error .settings-input:not([data-checklist-filter]),
+.form__group--error .form__textarea,
+.form__group--error .form__checklist,
+.form__group--error .code-field {
+  border-color: var(--border-danger);
+}
+
+/* 바닥 줄 사유 끝의 「… 칸으로 이동」 — 문장 안의 손잡이라 단추가 아니라 밑줄 글로 그린다. */
+.form__error-go {
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* ===== admin-form.css ===== */
+/* 폼 골격 — 표가 아닌 화면의 루트. 위 줄(__bar)은 고정하고 본문(__body)만 스크롤시킨다. `admin-list` 의 폼 판이다. */
+
+/* 부모가 높이 고정 flex column 이라 안쪽 상자가 남은 공간까지 줄어든다 — 이게 없으면 저장 버튼이 긴 폼 아래로 밀려 화면 밖에 선다.
+   ⛔ 조건 줄이 필요하면 `admin-filters` 를 쓴다 — `__bar` 는 화면 전체에 걸리는 손잡이(탭·다시 읽기·저장)의 자리다. */
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 조건 줄과 같은 이유로 바탕 판이 없다 — 밑줄 줄이 머리의 끝을 긋는다. 왼쪽 끝이 아래 본문과 같은 선에 선다. */
+.admin-form__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0 0 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.admin-form__bar:has(> .tabs) {
+  padding-bottom: 0;
+}
+
+/* 줄 안의 탭은 자기 아래 선을 내려놓고 줄의 선 위에 고른 탭의 밑줄을 겹친다 — 선이 탭 폭에서 끊기지 않고 줄 끝까지 간다. */
+.admin-form__bar > .tabs {
+  align-self: flex-end;
+  border-bottom: none;
+  margin-bottom: -1px;
+}
+
+/* 지금 무엇을 고치고 있는가(범위 좌표 등) — 손잡이가 아니라 꼬리표.
+   ⛔ nowrap 으로 묶지 않는다 — 꼬리표는 켜짐·꺼짐 같은 상태를 싣는데, 좁은 폭에서 넘친 끝 낱말이 말없이 잘린다. */
+.admin-form__bar-note {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 저장은 언제나 줄의 같은 끝에 있다. */
+.admin-form__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.admin-form__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* 스크롤 끝에 선 마지막 버튼 줄이 상자 가장자리에 붙어 위아래가 잘려 보인다. */
+  padding-bottom: 1rem;
+}
+
+/* 가운데 선 45rem 기둥(Chrome 설정창의 그 모양). 폭을 다 쓰면 왼쪽 라벨과 오른쪽 컨트롤이 멀어져 눈이 그 사이를 건너야 한다.
+   표가 든 탭도 같은 폭이다 — 탭마다 기둥 폭이 바뀌면 화면이 흔들리는 것으로 읽힌다. 열이 안 들어가면 표가 가로로 스크롤한다. */
+.admin-form__panel {
+  width: 100%;
+  max-width: 45rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 유일한 예외 — 45rem 에서 열이 접혀 행마다 높이가 달라지는 표. 폼에는 달지 않는다(라벨·컨트롤 거리 문제가 돌아온다). */
+.admin-form__panel--wide {
+  max-width: none;
+}
+
+/* 둘째 판의 제목은 앞 판의 다음 묶음이다 — body 의 gap 만으로는 앞 판의 버튼 줄에 붙어 읽힌다. */
+.admin-form__panel + .admin-form__panel--wide > .settings-title:first-child {
+  margin-top: 1rem;
+}
+
+/* 한 패널에 제목이 둘 이상 서면 — 제목의 아래 여백만으로는 앞 표에 붙어 그 표의 꼬리로 읽힌다. */
+.admin-form__panel > * + .settings-title {
+  margin-top: 2rem;
+}
+
+/* 패널 안의 버튼 줄 — 읽는 순서의 끝(오른쪽 아래)에 선다. 조건 줄의 `admin-filter-actions` 를 빌리면 그쪽 높이 규칙이 따라온다. */
+.admin-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+/* 시험 결과는 버튼 줄 아래 한 줄을 다 쓴다 — 결과의 길이가 달라져도 버튼이 제자리라 같은 자리를 이어 누를 수 있다. */
+.admin-form__actions > .alert {
+  margin-bottom: 0;
+  flex: 1 0 100%;
+  text-align: left;
+}
+
+/* ===== settings-field.css ===== */
+/* 설정 카드의 줄 — `.card` 안에 `[ 라벨 · 설명 ⋯ 컨트롤 ]` 이 한 줄씩 쌓이고 줄 사이는 실선이다(Chrome 설정창의 모양). */
+
+/* 입력칸과 켬/끔이 같은 anatomy 를 쓴다 — 다른 것은 컨트롤뿐이다. 둘을 다른 부품으로 그리면 한 카드 안에서
+   줄 높이와 라벨 자리가 두 벌이 된다. */
+.settings-fields {
+  /* 줄 높이(2.75rem)에 견줘 `.settings-input` 의 기본 1.75rem 은 눌린 것처럼 보인다 — `.settings-input` 이 이 값을 되읽는다. */
+  --settings-control-height: 2rem;
+  --settings-control-width: 12rem;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-fields:empty {
+  display: none;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+}
+
+/* 카드(`.card`)가 padding 을 갖지 않아야 이 선이 카드 폭을 가득 채운다. */
+.settings-field + .settings-field {
+  border-top: 1px solid var(--border-line);
+}
+
+.settings-field__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.settings-field__label {
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* 라벨 아래 한 줄 — 지금 상태나 짧은 단서. 배경·사용법·예시는 i 로 접는다. */
+.settings-field__desc {
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+}
+
+.settings-field__desc:empty {
+  display: none;
+}
+
+/* 고른 값과 지금 먹는 값이 갈릴 때만 채워진다. `__desc` 와 색이 다른 이유: 저건 언제나 참인 말이고 이건 지금 상태라,
+   같은 색이면 운영자가 자기가 고른 값이 안 먹고 있다는 것을 못 읽는다. */
+.settings-field__note {
+  font-size: var(--type-micro);
+  color: var(--text-warning);
+}
+
+.settings-field__note:empty {
+  display: none;
+}
+
+/* 위 줄의 켬에 기대는 줄이 그 켬이 꺼져 쓰이지 않는 동안. 켠 스위치의 파랑도 걷는다 — 그대로 두면 지금 먹는 값으로 읽힌다.
+   칸은 그대로 고친다. ⛔ opacity 를 쓰지 않는다 — 쌓임 맥락을 세워 i 설명을 가린다. */
+.settings-field--off .settings-field__label,
+.settings-field--off .settings-input {
+  color: var(--text-tertiary);
+}
+
+.settings-field--off .toggle__input:checked ~ .toggle__track {
+  background-color: var(--text-tertiary);
+}
+
+/* 컨트롤은 줄마다 같은 폭으로 오른쪽 끝선에 선다 — 늘어나게 두면 오른쪽 가장자리가 톱니가 된다.
+   값이 12rem 에 안 들어가는 카드는 줄이 아니라 카드(`--wide-control`)를 넓힌다. */
+.settings-field__control {
+  flex: 0 0 var(--settings-control-width);
+  max-width: var(--settings-control-width);
+}
+
+/* 컨트롤 열에 상태 칩과 손잡이처럼 서로 다른 것이 쌓일 때 — 오른쪽 끝선에 맞춰 세로로 선다. */
+.settings-field__control--stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.375rem;
+}
+
+/* 스위치는 폭이 좁아 칸 왼쪽에 서면 드롭다운들의 오른쪽 끝선에서 떨어진다. */
+.settings-field--switch .settings-field__control {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 컨트롤이 12rem 에 들어가지 않는 줄(여러 줄 글·긴 주소·칩을 쌓는 칸) — 라벨 아래로 내려 카드 폭을 쓴다. */
+.settings-field--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.settings-field--stacked .settings-field__control {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+/* 라벨 아래로 내리되 컨트롤은 제 폭을 지킨다 — 오른쪽 끝에 세우면 라벨과 멀어지는 짧은 컨트롤. */
+.settings-field--stacked-fit .settings-field__control {
+  flex: 0 0 auto;
+  width: var(--settings-control-width);
+  max-width: 100%;
+}
+
+/* 라벨 아래 칩 줄 — 앞에 이름표 하나, 칩이 많으면 줄을 바꾼다. */
+.settings-field__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.settings-field__chips-label {
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+  margin-right: 0.25rem;
+}
+
+/* 줄 바로 아래 그 칸의 결과·안내 — 컨트롤 열과 왼쪽 모서리를 맞춘다. 비어 있으면(자식이 모두 hidden) 자리를 먹지 않도록
+   간격을 aside 가 아니라 자식이 갖는다. */
+.settings-field__aside {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-field__aside > .alert,
+.settings-field__aside > p {
+  margin: 0 1rem 0.5rem calc(1rem + var(--settings-label-width, 0rem) + 1rem);
+}
+
+/* 값이 고른 공급자와 어긋난 칸 — 경고와 같은 색으로 칸을 짚는다. 포커스 링은 그대로 둔다. */
+.settings-input--warn:not(:focus) {
+  border-color: var(--border-warning);
+}
+
+/* 기둥을 다 쓰는 카드에서 컨트롤을 오른쪽 끝에 세우면 라벨과 줄마다 멀리 떨어진다 — 라벨 열을 고정하고 컨트롤을 바로 옆에 세워
+   왼쪽 모서리를 한 선에 맞춘다. 들여쓴 줄·섹션이 없는 카드에만 단다(줄마다 왼쪽 padding 이 다르면 그 선이 어긋난다). */
+.settings-fields--beside {
+  --settings-label-width: 14rem;
+}
+
+.settings-fields--beside .settings-field {
+  justify-content: flex-start;
+}
+
+.settings-fields--beside .settings-field__text {
+  flex: 0 0 var(--settings-label-width);
+}
+
+.settings-fields--beside .settings-field--switch .settings-field__control {
+  justify-content: flex-start;
+}
+
+/* 12rem 에 앞부분만 보이는 긴 값(주소·경로) 줄 — 컨트롤이 줄의 남은 폭을 다 쓴다. */
+.settings-fields--beside .settings-field--fill .settings-field__control {
+  flex: 1 1 0;
+  max-width: none;
+}
+
+/* 숫자·짧은 선택지 줄 — 라벨 곁에 선 컨트롤이 12rem 을 다 쓰면 짧은 값 뒤가 비어 보인다. */
+.settings-fields--beside .settings-field--short {
+  --settings-control-width: 9rem;
+}
+
+/* 성격이 다른 줄이 섞인 카드의 묶음 — 실선은 묶음 사이에만 긋는다. 줄마다 그으면 묶음이 안 보인다. */
+.settings-fields__group {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.375rem;
+}
+
+.settings-fields__group + .settings-fields__group {
+  border-top: 1px solid var(--border-line);
+}
+
+.settings-fields__group .settings-field + .settings-field {
+  border-top: 0;
+}
+
+.settings-fields__group-title {
+  padding: 0.625rem 1rem 0.125rem;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/* 줄의 단추가 그 줄 바로 아래에 펼치는 칸(web_quvi 사용자 모달의 `gnb-account__sub`) — 비밀번호 칸 셋, 2차 인증의 단계.
+   바탕을 깔아 위 줄에 딸린 것으로 읽히게 하고, 안의 입력칸은 줄 폭을 다 쓴다. */
+.settings-field__sub {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--fill-surface-alt);
+}
+
+.settings-field + .settings-field__sub,
+.settings-field__sub + .settings-field {
+  border-top: 1px solid var(--border-line);
+}
+
+/* 카드의 끝 줄이면 바탕이 카드의 둥근 모서리 밖으로 비어져 나온다. */
+.settings-field__sub:last-child {
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+}
+
+.settings-field__sub .settings-input {
+  width: 100%;
+}
+
+.settings-field__sub-label {
+  font-size: var(--type-label);
+  color: var(--text-tertiary);
+}
+
+.settings-field__sub-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+/* 묶음 이름과 그 묶음 전체에 거는 조작(연결 시험)이 한 줄에 선다. */
+.settings-fields__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-right: 1rem;
+}
+
+/* 컨트롤에 12rem 보다 긴 값이 드는 카드 — 한 줄만 넓히면 오른쪽 끝선이 톱니가 되므로 카드 단위로 넓힌다. */
+.settings-fields--wide-control {
+  --settings-control-width: 15rem;
+}
+
+/* 좁아지면 컨트롤을 라벨 아래로 내린다 — 12rem 을 떼고 나면 라벨이 앉을 폭이 안 남는다. */
+@media (max-width: 40rem) {
+  .settings-field {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .settings-field__control {
+    flex: 0 0 auto;
+    max-width: none;
+  }
+
+  /* 세로로 서면 flex-basis 가 높이가 된다 — 라벨 열 폭을 그대로 두면 라벨 칸이 14rem 높이로 선다. */
+  .settings-fields--beside .settings-field__text,
+  .settings-fields--beside .settings-field--fill .settings-field__control {
+    flex: 0 0 auto;
+  }
+
+  .settings-field__aside > .alert,
+  .settings-field__aside > p {
+    margin-left: 1rem;
+  }
+}
+
+/* ===== settings-grid.css ===== */
+/* 설정 카드 조각 — 카드 안의 제목·안내글·입력칸·입력 표. 줄 배치는 settings-field 가 맡는다. */
+.settings-title {
+  margin: 0 0 0.5rem 0;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* 제목 줄에 요약(`__aside`)과 조작(`__end`)이 함께 서는 제목 — 기본 제목은 양끝으로 벌린다. */
+.settings-title--bar {
+  justify-content: flex-start;
+}
+
+.settings-title__aside {
+  font-size: var(--type-caption);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.settings-title__end {
+  margin-left: auto;
+}
+
+.settings-hint {
+  font-size: var(--type-micro);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+/* 제목 다음에 오면 카드 위 절 설명이고, 칸 목록 다음에 오면 그 목록의 꼬리말이다. */
+.settings-fields + .settings-hint {
+  margin-top: 0.5rem;
+}
+
+.settings-title + .settings-hint {
+  margin-bottom: 0.75rem;
+}
+
+.settings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-caption);
+}
+
+.settings-table th,
+.settings-table td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  vertical-align: middle;
+}
+
+.settings-table tr:last-child th,
+.settings-table tr:last-child td {
+  border-bottom: none;
+}
+
+.settings-table th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--text-secondary);
+  width: 50%;
+  white-space: nowrap;
+}
+
+.settings-table td {
+  text-align: right;
+}
+
+/* 줄마다 몇 칸을 채우는 입력 표. 기본 표는 머리칸이 50% 인데, 칸이 셋을 넘으면 그 50% 가 폭을 먹고 글 칸이 글자 하나
+   폭으로 접힌다 — 이름·드롭다운은 내용만큼, 글 칸(`__fill`)이 남는 폭을 나눈다. */
+.settings-table--inputs th,
+.settings-table--inputs td {
+  width: 1%;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.settings-table--inputs select.settings-input {
+  width: auto;
+}
+
+.settings-table--inputs .settings-table__fill {
+  width: 50%;
+}
+
+.settings-table--inputs .settings-table__fill--narrow {
+  width: 20%;
+}
+
+/* 표가 기대는 켬이 꺼져 표가 쓰이지 않는 동안 — `.settings-field--off` 와 같은 결이다. 칸은 그대로 고친다. */
+.settings-table--off th,
+.settings-table--off .settings-input {
+  color: var(--text-tertiary);
+}
+
+/* 높이는 감싼 쪽(`.settings-fields`)이 `--settings-control-height` 로 내건다. */
+.settings-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--settings-control-height, 1.75rem);
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+}
+
+/* 화살표를 다시 그린다 — 없으면 입력칸과 구별되지 않는다. 테마를 타도록 토큰 색의 gradient 로 긋는다(select 엔 ::after 가 없다). */
+select.settings-input:not([multiple]) {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 0.875rem center, right 0.5625rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.settings-input--multiline {
+  height: auto;
+  min-height: 4.5rem;
+  padding: 0.375rem 0.5rem;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.settings-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+/* 바탕을 직접 칠해 UA 의 비활성 회색이 안 보이므로 여기서 흐린다. 값은 읽혀야 한다. */
+.settings-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== toggle.css ===== */
+/* 스위치 — 켬/끔은 전부 이것. 체크박스를 숨기고 track·thumb 을 그린다. label 로 감싸 JS 없이 스스로 토글된다. */
+
+/* `.toggle-switch` 가 아니라 `.toggle__switch` 인 것은 chat 쪽이 `.toggle-switch` 를 이미 갖고 있어서다 —
+   같은 이름의 규칙 두 벌은 콘솔에도 테스트에도 안 잡힌다. */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 200ms;
+  background-color: var(--fill-surface);
+}
+
+.toggle:hover {
+  background-color: var(--fill-surface-alt);
+}
+
+.toggle__label {
+  font-size: var(--type-caption);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-primary);
+  letter-spacing: 0.025em;
+}
+
+.toggle__switch {
+  position: relative;
+  display: inline-block;
+  width: 2.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.toggle__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* `display: block` 이 있어야 한다 — `<span>` 은 인라인이라 width/height 가 무시되고 트랙 상자가 0 이 되어 켠 색이 안 보인다. */
+.toggle__track {
+  display: block;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+  transition: background-color 200ms;
+  /* 끈 길은 web_quvi 처럼 테두리 색이다 — 회색 면(--fill-strong)은 점에 맞춘 진한 회색이라 길에 깔면 켠 것처럼 무겁다. */
+  background-color: var(--border-line);
+}
+
+.toggle__thumb {
+  position: absolute;
+  left: 0.125rem;
+  top: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  transition: transform 200ms;
+  box-shadow: var(--shadow-raised);
+  background-color: var(--fill-knob);
+}
+
+/* 모양은 값에서 직접 그린다(형제 선택자) — 화면이 클래스나 transform 을 심으면 프로그램으로 바꾼 `checked` 와 어긋난다. */
+.toggle__input:checked ~ .toggle__track {
+  background-color: var(--fill-brand);
+}
+
+.toggle__input:checked ~ .toggle__thumb {
+  transform: translateX(1rem);
+}
+
+/* input 이 `opacity: 0` 이라 포커스 표시가 어디에도 안 보인다 — 트랙에 링을 그린다. */
+.toggle__input:focus-visible ~ .toggle__track {
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.toggle__input:disabled ~ .toggle__track,
+.toggle__input:disabled ~ .toggle__thumb {
+  opacity: 0.5;
+}
+
+/* 스위치는 label 안에 둔다 — 눌러야 안의 체크박스가 native 로 토글된다. div 로 감싸면 input 이 `pointer-events: none` 이라
+   눌러도 닿지 않는다. */
+label.toggle__switch {
+  cursor: pointer;
+}
+
+/* 폼 안(모달·팝오버·설정)의 작은 스위치 — 바탕 판 없이 이름과 한 덩어리로 선다. */
+.toggle--mini {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.toggle--mini:hover {
+  background: none;
+}
+
+/* ===== modal.css ===== */
+/* 모달 — 폼 계열(`.modal`)과 app 계열(`.modal.modal--app`). 긴 본문은 `--scroll`, 단계마다 높이가 다르면 `__container--tall`. */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  overflow-y: auto;
+  height: 100%;
+  width: 100%;
+  z-index: 50;
+}
+
+.modal--hidden {
+  display: none;
+}
+
+.modal__container {
+  position: relative;
+  top: 5rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  width: 600px;
+  max-width: 90%;
+}
+
+.modal--medium .modal__container {
+  width: 600px;
+}
+
+.modal__header {
+  margin-top: 0.75rem;
+}
+
+.modal__title {
+  margin: 0 0 1rem;
+  font-size: var(--type-title);
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* 본문이 긴 모달 — 컨테이너 높이를 뷰포트에 묶고 body 만 스크롤시킨다.
+   기본 .modal 은 페이지가 스크롤되는 모델이라(top:5rem) 본문이 길면 헤더가 위로 밀려 나가 닫기 버튼이 화면 밖에 선다. */
+.modal--scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: hidden;
+}
+
+.modal--scroll.modal--hidden {
+  display: none;
+}
+
+.modal--scroll > .modal__container {
+  top: 0;
+  padding: 0;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal__header--bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal__header--bar .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+}
+
+.modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal__body {
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+/* footer·field·container 크기 변형은 계열을 안 가린다. 체크박스만 `--app` 에 묶는다 — 안 붙인 모달의 겉모습까지 바꾼다. */
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 저장 사유·시험 결과 — 본문 끝이 아니라 바닥 줄 위에 한 줄을 다 쓴다. 바닥 줄은 스크롤하지 않아 늘 보인다. */
+.modal__footer--message {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.modal__footer--message > [data-test-result] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 바닥 왼쪽 손잡이가 없는 모달 — 사유가 단추와 한 줄에 서서 줄이 서고 걷혀도 창 높이와 [저장] 자리가 그대로다.
+   `.alert` 의 flex 로 두면 사유와 「칸으로 이동」이 따로 칸이 되어 단추 밑으로 넘친다. */
+.modal__footer--message-inline > [data-test-result] {
+  display: block;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.modal__footer-left {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* 바닥 왼쪽의 상태 글(고른 수) — 버튼 글과 같은 크기라 버튼 옆에서 따로 놀지 않는다. */
+.modal__footer-note {
+  font-size: var(--type-label);
+  align-self: center;
+  color: var(--text-secondary);
+}
+
+/* 바닥 줄 왼쪽의 거절 줄 — 단추와 한 줄에 서서 줄이 서고 걷혀도 단추가 움직이지 않는다. */
+.modal__footer .modal__footer-alert {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.modal__footer-right {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.modal__footer .button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.modal__field {
+  margin-bottom: 0.75rem;
+}
+
+.modal__label {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.modal__field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__field--checkbox .modal__label {
+  display: inline;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 같은 목록에서 여럿을 순서대로 고르는 자리 — 칸 하나가 단일 select 와 같은 컨트롤이고 칸이 늘 뿐이라, 배치만 둔다. */
+.modal__picklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal__picklist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__picklist-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__picklist-row > .button {
+  flex: none;
+}
+
+.modal__picklist-add {
+  margin-top: 0.5rem;
+}
+
+.modal--app input[type='checkbox'] {
+  appearance: auto !important;
+  width: 16px !important;
+  height: 16px;
+  accent-color: var(--fill-brand);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* 크기 변형은 `width` 를 올린다 — `max-width` 만 올리면 기본 600px 에 못박혀 아무 일도 하지 않고, base 의 90% 가드까지
+   덮어 좁은 화면에서 모달이 뷰포트 밖으로 나간다. 그래서 90% 가드를 같이 쓴다. */
+.modal__container--lg {
+  width: 640px;
+  max-width: 90%;
+}
+
+.modal__container--xl {
+  width: 800px;
+  max-width: 90%;
+}
+
+/* 여러 칸을 나란히 세우는 모달(목록 · 상세 · 고른 것, 또는 `.modal__columns` 의 폼 · 읽기 두 열). 한 칸짜리 폼에는 쓰지 않는다. */
+.modal__container--wide {
+  width: 1100px;
+  max-width: 94%;
+}
+
+/* 단계마다 내용 높이가 다른 모달 — 높이를 고정해 바닥 단추가 단계를 넘어 같은 자리에 선다. `.modal--scroll` 과 함께 쓴다. */
+.modal__container--tall {
+  height: min(88vh, 760px);
+}
+
+/* 폼 계열은 본문이 남는 높이를 먹지 않아 바닥 줄이 본문 바로 밑에 떠 버린다. */
+.modal__container--tall > .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.modal__container--diff {
+  width: 1100px;
+  max-width: 90%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal--app .modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal--app .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal--app .modal__close {
+  color: var(--text-tertiary);
+  padding: 0 4px;
+}
+
+.modal--app .modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal--app .modal__body {
+  padding: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 두 열 — 왼쪽 폼, 오른쪽 읽기. 폭은 `__container--wide` 가 준다.
+   스크롤은 modal__body 가 소유한다 — 열이 높이를 정하면 두 겹으로 스크롤된다. */
+.modal__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.modal__aside {
+  min-width: 0;
+  border-left: 1px solid var(--border-line);
+  padding-left: 1.25rem;
+}
+
+/* 머리줄의 보기 토글(읽기 열 열기·닫기) — 제목과 닫기 사이, 닫기 바로 옆. 켜진 동안은 눌린 모양으로 선다. */
+.modal__header-toggle {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+.modal__header-toggle[aria-expanded='true'] {
+  background-color: var(--fill-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+}
+
+.modal__columns--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.modal__columns--solo { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 60rem) {
+  .modal__columns { grid-template-columns: minmax(0, 1fr); }
+  .modal__aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-line); padding-top: 1rem; }
+}
+
+/* 머리 줄을 잡고 끌어 창 옮기기(Modal.tsx). 한 번 옮긴 창은 막을 걷고 누름을 뒤로 흘려, 뒤 화면을 넘기고 고르며 쓸 수 있게 한다. */
+.modal__header--grip {
+  cursor: move;
+}
+
+.modal--floating {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.modal--floating > .modal__container {
+  position: fixed;
+  margin: 0;
+  pointer-events: auto;
+}
+
+body.modal-dragging {
+  user-select: none;
+  cursor: move;
+}
+
+/* ===== result-preview.css ===== */
+/* 결과 미리보기 — 쿼리 결과 표. 200px 안에서 스크롤, 머리는 sticky. 일부 열만 비교한 결과는 열마다 `__col--compared`·`__col--skipped`. */
+.result-preview {
+  margin-top: 0.75rem;
+}
+
+.result-preview__header {
+  margin-bottom: 0.375rem;
+}
+
+.result-preview__label {
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.result-preview__table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.result-preview__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-caption);
+  white-space: nowrap;
+}
+
+.result-preview__table th,
+.result-preview__table td {
+  padding: 0.25rem 0.625rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-line);
+  border-right: 1px solid var(--border-line);
+}
+
+/* 결과 격자는 칸 선을 남긴다(값을 칸마다 맞춰 읽는 표다) — 머리만 관리 표와 같은 말투로 가볍게. */
+.result-preview__table th {
+  background-color: var(--fill-surface-alt);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.result-preview__table td {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 비교에 쓰인 열 — 머리 윗변의 띠가 열을 세로로 이어 읽게 한다. */
+.result-preview__table th.result-preview__col--compared {
+  color: var(--text-brand);
+  /* 배경색을 바꿔 끼우면 sticky 머리 밑으로 행이 비칠 수 있다 — 불투명 바탕 위에 덧칠한다. */
+  background-image: linear-gradient(var(--fill-brand-weak), var(--fill-brand-weak));
+  box-shadow: inset 0 2px 0 var(--border-brand);
+}
+
+.result-preview__table td.result-preview__col--compared {
+  background-color: var(--fill-brand-weak);
+}
+
+/* 비교하지 않은 열 — 값은 읽히게 두고(투명도를 걸면 글자까지 옅어진다) 색만 뺀다. */
+.result-preview__table .result-preview__col--skipped {
+  color: var(--text-tertiary);
+}
+
+.result-preview__col-tag {
+  display: block;
+  font-size: var(--type-micro);
+  font-weight: 400;
+}
+
+.result-preview__empty {
+  padding: 0.5rem 0.75rem;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  border: 1px dashed var(--border-line);
+  border-radius: var(--radius-chip);
+  text-align: center;
+}
+
+/* ===== start-guide.css ===== */
+/* 첫 순서 카드 — 목록이 거르기 없이 비어 아직 시작하지 않은 자리에 표 대신 선다(.card 위에 얹는다). 칸 안의 조작은 바닥에 붙여 줄을 맞춘다. */
+.start-guide {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.5rem;
+}
+
+.start-guide__title {
+  margin: 0 0 0.25rem;
+  font-size: var(--type-heading);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.start-guide__sub {
+  margin: 0 0 1rem;
+  font-size: var(--type-body);
+  color: var(--text-secondary);
+}
+
+.start-guide__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-guide__step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--fill-surface-alt);
+}
+
+.start-guide__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.start-guide__no {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-round);
+  background: var(--fill-brand);
+  color: var(--text-on-brand);
+  font-size: var(--type-caption);
+  font-weight: 700;
+}
+
+.start-guide__no--done {
+  background: var(--fill-success);
+}
+
+.start-guide__desc {
+  font-size: var(--type-body);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.start-guide__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.start-guide__link,
+.start-guide__action {
+  margin-top: auto;
+}
+
+.start-guide__link {
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-brand);
+}
+
+.start-guide__action {
+  align-self: flex-start;
+}
+
+.start-guide__note {
+  margin: 0.75rem 0 0;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+/* 앞 칸을 마쳐야 할 수 있는 칸 — 지금 누를 것이 없다는 것을 흐린 글로 말한다. */
+.start-guide__step--later .start-guide__desc {
+  color: var(--text-tertiary);
+}
+
+
+/* ===== detail-panel.css ===== */
+/* 상세의 칸·본문·대화·답변 폼 — 한 건의 상세를 구역으로 쌓는다(메타 칸 격자, 본문 글 상자, 주고받은 말, 답 쓰기).
+   클래스 이름의 `voc-` 는 옛 상세 화면에서 온 것이다 — 그 화면이 없다고 바꾸지 말 것(web_quvi 와 같은 이름이어야 한다). */
+
+.voc-detail-section {
+  background: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.voc-detail-section h2 {
+  font-size: var(--type-heading);
+  font-weight: 700;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.voc-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 16px;
+  font-size: var(--type-label);
+}
+
+.voc-detail-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voc-detail-meta-label {
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ID 를 훑어 읽는 칸이라 mono 다. */
+.voc-detail-meta-value {
+  color: var(--text-primary);
+  word-break: break-all;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+}
+
+.voc-detail-text {
+  background: var(--fill-surface-alt);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-family: var(--font-mono);
+  max-height: 300px;
+  overflow: auto;
+}
+
+.voc-detail-text--empty {
+  color: var(--text-tertiary);
+  font-style: italic;
+  font-family: var(--font-body);
+}
+
+/* ===== upload.css ===== */
+/* 업로드 — 파일을 끌어다 놓거나 골라 올리는 자리. 끌어 놓기는 markup 만으론 안 걸린다(formModal 의 file 칸이 건다). */
+
+/* ⛔ `.upload__zone` 을 따로 만들지 않는다 — 같은 모양이 두 클래스로 갈렸던 자리다. */
+.upload {
+  border: 2px dashed var(--border-line);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  text-align: center;
+  background-color: var(--fill-surface-alt);
+  transition: border-color 200ms;
+}
+
+.upload:hover,
+.upload--dragover {
+  border-color: var(--border-brand);
+  background-color: var(--fill-brand-weak);
+}
+
+.upload__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload__icon-circle {
+  width: 4rem;
+  height: 4rem;
+  background-color: var(--fill-success-weak);
+  border-radius: var(--radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.upload__icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--text-success);
+}
+
+.upload__label {
+  cursor: pointer;
+}
+
+.upload__title {
+  font-size: var(--type-heading);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.upload__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: var(--type-body);
+  color: var(--text-tertiary);
+}
+
+.upload__input {
+  display: none;
+}
+
+/* label 로도 button 으로도 선다 — 숨은 input 을 여는 손잡이라 Tab 이 닿아야 하는 자리는 button 이다.
+   web_quvi 의 초록 바탕은 그 위 글자색 토큰(--text-on-success)이 없어 주 버튼과 같은 파랑으로 그린다. */
+.upload__select-btn {
+  display: inline-block;
+  border: 0;
+  cursor: pointer;
+  margin-top: 1rem;
+  padding: 0.625rem 1.5rem;
+  background-color: var(--fill-brand);
+  color: var(--text-on-brand);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised);
+}
+
+.upload__select-btn:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.upload__selected-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

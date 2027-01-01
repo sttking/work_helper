@@ -1,0 +1,8 @@
+{
+  "seq": 6,
+  "type": "usage",
+  "context": {
+    "used": 100,
+    "window": 1000
+  }
+}

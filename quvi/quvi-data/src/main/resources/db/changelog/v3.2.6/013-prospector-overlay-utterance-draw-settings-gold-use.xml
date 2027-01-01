@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- text_store 에서 자기 자리로 옮기는 값 둘(DL-I20).
+     1) Universe Admin 이 자기 turn 에 채운 Prospector 항목 — 사람마다 한 벌이라 그 사람의 계정 행 컬럼이다(llm_override 와 같은 꼴).
+        JSON 한 칸이고 쓰기 전에 byte 길이를 잰다.
+     2) 발화 뽑기의 칸 수와 수확 시간 — Universe 마다 한 벌이라 Universe 설정 행 컬럼이다. 칸 수는 고정 세 칸, 수확 시간은 시간대
+        목록(개수 상한을 둔다)과 간격·확인 실행 상한의 JSON 한 칸이다. MySQL 행 크기를 아껴 수확 시간 칸은 그 상한이 드는 만큼만 둔다.
+     옛 칸은 기동 보정이 옮긴다(ProspectorOverlayColumnMigration, UtteranceDrawSettingsColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_user-prospector_overlay" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_user"/>
+                <not><columnExists tableName="quvi_user" columnName="prospector_overlay"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="prospector_overlay" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="prospector_overlay"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-utterance_draw_simple" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="utterance_draw_simple"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_draw_simple" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_draw_simple"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-utterance_draw_compound" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="utterance_draw_compound"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_draw_compound" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_draw_compound"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-utterance_draw_operator_user_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="utterance_draw_operator_user_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_draw_operator_user_id" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_draw_operator_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-utterance_harvest_schedule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="utterance_harvest_schedule"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_harvest_schedule" type="VARCHAR(1200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_harvest_schedule"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

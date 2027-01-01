@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        계정의 만료와 회수, 그리고 발급 사유. 셋 다 nullable 이고 기본값을 두지 않는다 — null 은 "만료 없음"·"회수되지
+        않음"·"적은 사유 없음" 이라는 값이다. 만료·회수는 모든 진입 문이 매 호출 읽는 상태라 text_store 가 아니라 컬럼이다.
+    -->
+    <changeSet id="v2.17.11-add-user-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="expires_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="expires_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="expires_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.11-add-user-revoked-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="revoked_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="revoked_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="revoked_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.11-add-user-issue-reason" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="issue_reason"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="issue_reason" type="VARCHAR(1000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="issue_reason"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

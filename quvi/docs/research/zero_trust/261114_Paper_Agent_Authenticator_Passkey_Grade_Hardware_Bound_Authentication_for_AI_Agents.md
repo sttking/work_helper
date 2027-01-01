@@ -1,0 +1,14 @@
+# Agent Authenticator: Passkey-Grade, Hardware-Bound Authentication for AI Agents
+
+**Source** arXiv preprint · 2026-11-14 · [original](https://arxiv.org/abs/2611.19536) · Harish Santhanalakshmi Ganesan (Independent Researcher)
+**Difficulty** L3 · **Verdict** KEEP
+⚠️ Design paper: the author states no full implementation exists, reports no performance, usability or deployment measurements, and the security analysis is informal. The mapping of five incidents to outcomes (Table 4) is labelled qualitative judgment, not measurement.
+
+## Abstract
+
+Coding agents authenticate to code hosts, registries, MCP servers and cloud APIs with the same bearer secrets humans use, readable by the model, its subprocesses and co-resident code. The paper analyzes five 2025-2026 incidents (GitHub MCP prompt injection, Comment and Control, coding-agent exploits, Nx s1ngularity, Shai-Hulud worm) and names four failure classes: ambient bearer secrets, controls inside the agent, over-broad scope, missing attribution. It proposes the Agent Authenticator (AA), a daemon in a separate privilege domain that holds non-exportable, per-agent and per-relying-party keys in secure hardware. The runtime, not the model, supplies the origin from the live TLS connection. Authority comes from a human-signed mandate (a JWT naming the agent key thumbprint, permitted relying parties, RAR authorization details, step-up actions, delegability, expiry), signed by an ordinary WebAuthn assertion. Each assertion carries an AgentData structure with a counter, the mandate hash, and flags for acting within the mandate and for human approval; risky actions need a cross-device passkey approval over that one action. Child mandates must be subsets of the parent, so authority narrows along a delegation chain. The AA converts platform evidence into an EAT with a normalized assurance level (AL0-AL3), revokes via OpenID Shared Signals, and writes a signed, hash-chained action record anchored to a SCITT transparency service. It deploys as a profile over MCP authorization, OAuth token exchange and ID-JAG with DPoP-bound tokens, git and SSH.
+
+## Progression
+- **next** [AuTHENA: Verifiable Identity, Delegation, and Mandates for Autonomous AI Agents](261212_Paper_AuTHENA_Verifiable_Identity_Delegation_And_Mandates_For_Autonomous_AI_Agents.md) · 261212 — a human-signed RAR mandate and one-action approval specified without implementation; AuTHENA builds both and checks 6,663 requests
+- **peer** [Who is the "I" in AI? Establishing Decentralized Identity and Accountability for Autonomous Agents](261012_Paper_Who_Is_The_I_In_AI_Establishing_Decentralized_Identity_And_Accountability_For_Autonomous_Agents.md) · 261012
+- **see also** [Authorization (2026-07-28 Specification)](260728_Blog_Authorization_2026_07_28_Specification.md) · 260728

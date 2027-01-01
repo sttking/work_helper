@@ -1,0 +1,15 @@
+# A Cube Algebra with Comparative Operations: Containment, Overlap, Distance and Usability
+
+**Source** arXiv preprint · 2022-03-17 · [original](https://arxiv.org/abs/2203.09390) · Panos Vassiliadis (Dept. of Computer Science and Engineering, University of Ioannina)
+**Difficulty** L4 · **Verdict** CORE
+**Source access** Read the arXiv abstract page and the front matter of the 71-page v2 PDF (2023-01-10); the theorem statements and algorithms in the body were not read line by line.
+
+## Abstract
+
+A rigorous model for multidimensional spaces whose dimensions are hierarchically structured across several layers of abstraction, and for the data cubes that live in those spaces. The paper models cube queries and their semantics, defines the usual OLAP operators (Selection, Roll-Up, Drill-Down and others), and on that basis contributes **theorems and algorithms that relate two cube queries through comparative operations evaluated only on the syntax of the queries** — no execution, no data access. Five operations are defined: **(a) foundational containment**, coverage of common parts at the *most detailed* level of aggregation of the space; **(b/c) same-level containment and intersection**, inclusion or existence of common parts between two query results defined at the *same* aggregation levels; **(d) query distance**, assessing the similarity of two queries in one multidimensional space; and **(e) cube usability**, "the possibility of computing a new cube from a previous one, defined at a different level of abstraction." The last is the aggregation-grain relation stated as a decidable syntactic property: whether one result is derivable from another sitting at a different node of the roll-up hierarchy.
+
+## Progression
+- **peer** [Algorithms for Rewriting Aggregate Queries Using Views](000501_Paper_Algorithms_For_Rewriting_Aggregate_Queries_Using_Views.md) · 000501 — two formalizations of the same derivability question: cube usability on OLAP query syntax vs rewriting aggregate queries using views in logic
+- **peer** [Containment of Aggregate Queries](050301_Paper_Containment_Of_Aggregate_Queries.md) · 050301 — grain derivability from two sides: expandable aggregation functions decide when containment reduces to equivalence, cube usability decides it on query syntax
+- **peer** [One Index for Subsumption and Roll-up across Time, Geography, and Ontology](../ontology/260623_Paper_One_Index_For_Subsumption_And_Roll_Up_Across_Time_Geography_And_Ontology.md) · 260623 — both formalize hierarchical roll-up; OEH indexes the subsumption poset for retrieval, the cube algebra decides containment and usability between cube queries
+- **peer** [PIVOT and UNPIVOT: Optimization and Execution Strategies in an RDBMS](040831_Paper_Pivot_And_Unpivot_Optimization_And_Execution_Strategies_In_An_RDBMS.md) · 040831 — both decide a relation between two queries on syntax alone with no data access; cube usability spans abstraction levels, the pivot identity spans the row/column exchange

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Assayer(EK 정비 스케줄러) 멀티인스턴스 single-flight sentinel (ADR 0042 D7 / ADR 0033 Class 3,
+        yaja quvi_yaja_scheduler_lock 선례). 고정 행(lock_id=1) 하나뿐 — 비즈니스 데이터가 아니라 조정
+        메커니즘이라 changeset 으로 시딩한다. lease(owner_instance·leased_until)는 크래시 안전용:
+        점유 인스턴스가 죽어도 lease 만료 후 다른 인스턴스가 인계한다. 획득은 SELECT ... FOR UPDATE
+        (JPA PESSIMISTIC_WRITE) 로 벤더중립 직렬화.
+    -->
+
+    <changeSet id="v2.2.1-create-ek-assayer-lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_assayer_lock"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_assayer_lock">
+            <column name="lock_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_instance" type="VARCHAR(255)"/>
+            <column name="leased_until" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.1-pk-ek-assayer-lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_assayer_lock"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_assayer_lock" columnNames="lock_id"
+                       constraintName="pk_quvi_ek_assayer_lock"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-seed-ek-assayer-lock-row" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_ek_assayer_lock WHERE lock_id = 1</sqlCheck>
+        </preConditions>
+        <insert tableName="quvi_ek_assayer_lock">
+            <column name="lock_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

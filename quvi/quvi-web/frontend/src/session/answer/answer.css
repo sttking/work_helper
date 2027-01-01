@@ -1,0 +1,72 @@
+/* 답 글 — web_quvi 채팅의 .message-markdown 과 같은 간격. 색·모서리·글꼴은 토큰으로(SHL-I8). */
+.message-markdown { line-height: var(--type-leading-body); word-break: break-word; white-space: normal; }
+.message-markdown > :first-child { margin-top: 0; }
+.message-markdown p { margin: 0 0 0.5rem; }
+.message-markdown p:last-child { margin-bottom: 0; }
+/* 브라우저 기본(700)은 답 안의 제목(600)보다 굵어, 글 속 강조가 제목보다 먼저 보인다. */
+.message-markdown strong, .message-markdown b { font-weight: 600; }
+
+/* 답 안의 제목은 구획을 가르는 것이지 문서 제목이 아니다 — 본문보다 한 단계만 크다. */
+.message-markdown h1, .message-markdown h2, .message-markdown h3,
+.message-markdown h4, .message-markdown h5, .message-markdown h6 {
+  margin: 1rem 0 0.5rem; font-size: var(--type-title); line-height: var(--type-leading-ui); font-weight: 600;
+}
+.message-markdown h1, .message-markdown h2 { font-size: 1.125em; }
+
+.message-markdown ul, .message-markdown ol { margin: 0 0 0.5rem 1.5rem; padding: 0; }
+.message-markdown ul { list-style: disc; }
+.message-markdown ol { list-style: decimal; }
+.message-markdown ul ul { list-style: circle; }
+.message-markdown li { margin-bottom: 0.25rem; }
+
+.message-markdown :not(pre) > code { background: var(--fill-surface-alt); padding: 0.125rem 0.375rem; border-radius: var(--radius-chip); font-size: 1em; font-family: var(--font-mono); }
+.message-markdown pre { margin: 0 0 0.5rem; padding: 1rem; overflow-x: auto; background: var(--fill-surface-alt); border-radius: var(--radius-control); }
+/* 강조된 블록은 테마(github-dark)의 바탕을 그대로 둔다 — 그 글자색은 어두운 바탕에 맞춘 것이라 밝은 바탕에 얹으면 흐리다. */
+.message-markdown pre:has(> code.hljs) { padding: 0; }
+.message-markdown pre > code.hljs { padding: 1rem; }
+
+.message-markdown blockquote { margin: 0 0 0.5rem; padding-left: 1rem; border-left: 3px solid var(--border-brand); color: var(--text-secondary); }
+.message-markdown a { color: var(--text-brand); text-decoration: underline; }
+.message-markdown hr { border: 0; border-top: 1px solid var(--border-line); margin: 0.75rem 0; }
+
+/* 코드 상자 — 머리줄 [언어 · 복사] 와 본문이 한 덩어리다. web_quvi 채팅의 상자(response-display.js frameCodeBlocks)와 같은 markup·class 라
+   복사 단추도 Button 이 아니라 그 상자의 `__copy` 다. */
+.message-codeblock { margin-bottom: 0.5rem; border-radius: var(--radius-control); overflow: hidden; background: var(--fill-surface-alt); }
+.message-codeblock > pre { margin-bottom: 0; border-radius: 0; }
+.message-codeblock__bar { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px 2px 1rem; border-bottom: 1px solid var(--border-line); font-size: var(--type-caption); color: var(--text-secondary); user-select: none; }
+.message-codeblock__lang { font-family: var(--font-mono); }
+.message-codeblock__copy { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; background: none; border: none; border-radius: var(--radius-chip); color: var(--text-tertiary); cursor: pointer; }
+.message-codeblock__copy:hover { color: var(--text-primary); }
+.message-codeblock__copy.is-copied { color: var(--text-success); }
+
+/* 답이 쓴 표 — 둥근 틀이 가로 스크롤을 지고 숫자 열은 오른쪽에 선다(markdown-renderer.js decorateTables). */
+.message-markdown__table { max-width: 100%; margin: 0.5rem 0; border: 1px solid var(--border-line); border-radius: var(--radius-control); overflow-x: auto; }
+.message-markdown__table table { width: 100%; border-collapse: collapse; font-size: var(--type-body); line-height: var(--type-leading-ui); }
+/* 칸은 단어 단위로만 끊는다 — 부모의 break-word 를 받으면 열이 한 글자 폭까지 줄어 글자가 세로로 쌓인다. */
+.message-markdown__table th, .message-markdown__table td { padding: 0.3125rem 0.75rem; text-align: left; word-break: keep-all; overflow-wrap: normal; }
+.message-markdown__table th { background: var(--fill-surface-alt); color: var(--text-secondary); font-weight: 500; }
+.message-markdown__table tbody td { border-top: 1px solid var(--border-line); color: var(--text-primary); }
+/* 답이 적은 맞춤은 오른쪽만 따른다 — 가운데는 답마다 표 모양을 다르게 하므로 글 열은 왼쪽에 서고, 숫자 열은 무엇을 적었든 오른쪽에 선다. */
+.message-markdown__table [align='right'] { text-align: right; }
+.message-markdown__table .is-numeric { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 폰에서 글 많은 표는 행마다 카드로 선다 — 첫 칸이 카드의 제목, 나머지는 [열 이름 | 값] 한 줄씩(markdown-renderer.ts readsAsCards). */
+@media (max-width: 767px) {
+  .message-markdown .message-markdown__table.message-markdown__table--cards { border: 0; border-radius: 0; background: none; overflow: visible; }
+  .message-markdown__table--cards :is(table, tbody) { display: block; }
+  .message-markdown__table--cards thead { display: none; }
+  .message-markdown__table--cards tbody tr { display: grid; gap: 0.25rem; padding: 0.625rem 0.75rem; background: var(--fill-surface); border: 1px solid var(--border-line); border-radius: var(--radius-control); }
+  .message-markdown__table--cards tbody tr + tr { margin-top: 0.5rem; }
+  .message-markdown .message-markdown__table--cards tbody td { display: block; min-width: 0; padding: 0; border: 0; text-align: left; font-size: var(--type-body); overflow-wrap: anywhere; }
+  .message-markdown .message-markdown__table--cards tbody td:first-child { margin-bottom: 0.25rem; font-weight: 600; }
+  .message-markdown .message-markdown__table--cards tbody td:first-child:has(> span:empty) { display: none; }
+  .message-markdown .message-markdown__table--cards tbody td[data-label] { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0.5rem; }
+  .message-markdown__table--cards td[data-label]::before { content: attr(data-label); color: var(--text-secondary); }
+}
+
+/* 차트 — 코드 상자 안에서 원문 자리에 선다. 높이를 정해 두어야 반응형 차트가 늘어나지 않는다. */
+.message-chart { position: relative; height: 300px; padding: 12px; background: var(--fill-surface); }
+.message-mermaid { padding: 0.5rem; overflow-x: auto; background: var(--fill-surface); }
+.message-mermaid svg { max-width: 100%; height: auto; }
+/* 그리지 못한 차트·다이어그램의 사유 한 줄은 Alert 부품(markup 은 AnswerText 가 class 로 낸다) — 여기는 상자 안 자리만. */
+.message-codeblock > .alert { margin: 0.5rem; }

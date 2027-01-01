@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- MODEL_SELECTOR 노드 → TABLE_SELECTOR 리네임에 맞춰 저장된 string identifier 마이그레이션 -->
+    <include file="db/changelog/v2.4.0/001-rename-model-selector-to-table-selector.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,118 @@
+name: Two quring-agent instances
+
+# script/two-instance-it on a runner: by hand on any branch, and on a pull request that changes the harness itself.
+# Not part of the PR check - it builds the image, starts a docker daemon of its own and takes minutes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'script/two-instance-it/**'
+      - '.github/workflows/two-instance-it.yml'
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  run:
+    name: ${{ matrix.suite }}
+    # One of each at a time: the runners are shared with the PR checks and the deploys.
+    concurrency:
+      group: two-instance-it-${{ matrix.suite }}
+      cancel-in-progress: ${{ matrix.suite == 'single' }}
+    runs-on: self-hosted
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # single: one instance as production runs it now, replaced and brought back. two: the switch between two.
+        # rest: conversations let go after a minute without words, and taken up again.
+        suite: [single, two, rest]
+    env:
+      PROJECT: quring-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+      # What is tested instead of this branch; empty is this one.
+      CANDIDATE: ''
+      # The version before: the one production runs.
+      BEFORE: 5da08075e1a103134fcba215e20c5452ea36e2d2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"; fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create --name "$BUILDER" --driver docker-container --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      # The unit tests are the PR check's. Without the lines that wait for them, the runtime image needs no test stage. A build
+      # with no commit stamped in serves without a License; a published image does not.
+      - name: Build the agent images without their unit tests - this branch, and the version before it
+        run: |
+          build() {
+            sed -e '/^COPY --from=test /d' -e '/^COPY --from=js-test /d' -e '/^RUN grep -qx ok /d' \
+              "$1/quvi-agent/Dockerfile" > "$RUNNER_TEMP/agent.Dockerfile"
+            docker buildx build --target runtime --load -t "$PROJECT:$2" -f "$RUNNER_TEMP/agent.Dockerfile" \
+              --build-arg JAR_FROM=jar $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG \
+              --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:latest "$1"
+          }
+          build_ref() {
+            git fetch -q --depth 1 origin "$1"
+            git worktree add -q --detach "$RUNNER_TEMP/$2" FETCH_HEAD
+            git -C "$RUNNER_TEMP/$2" log -1 --format="$2: %h %s"
+            build "$RUNNER_TEMP/$2" "$2"
+            git worktree remove --force "$RUNNER_TEMP/$2"
+          }
+          build_ref "$BEFORE" before
+          if [ -n "$CANDIDATE" ]; then build_ref "$CANDIDATE" after; else build . after; fi
+      # The conversations' containers and the agent that starts them are one version: what the agent passes in is what the image reads.
+      - name: Build the conversations' images of this branch
+        run: |
+          image() {
+            docker buildx build --load -t "ghcr.io/daquv-core/$1:$PROJECT" -f "$2" $BASE_REGISTRY_ARG \
+              --cache-from "type=registry,ref=ghcr.io/daquv-core/$1-buildcache:latest" "$3"
+          }
+          image quvi-agent-sandbox quvi-agent/sandbox/Dockerfile quvi-agent/sandbox
+          if [ "$SUITE" != single ]; then image quvi-agent-orchestrator quvi-agent/orchestrator/Dockerfile .; fi
+          echo "SANDBOX_IMAGE=ghcr.io/daquv-core/quvi-agent-sandbox:$PROJECT" >> "$GITHUB_ENV"
+          echo "ORCHESTRATOR_IMAGE=ghcr.io/daquv-core/quvi-agent-orchestrator:$PROJECT" >> "$GITHUB_ENV"
+        env:
+          SUITE: ${{ matrix.suite }}
+      - name: One instance, replaced and brought back
+        if: matrix.suite == 'single'
+        timeout-minutes: 25
+        run: python3 script/two-instance-it/run.py --single --old-image "$PROJECT:before" --agent-image "$PROJECT:after" --project "$PROJECT" --sandbox-image "$SANDBOX_IMAGE" --orchestrator-image "$ORCHESTRATOR_IMAGE"
+      - name: Switch
+        if: matrix.suite == 'two'
+        timeout-minutes: 50
+        run: python3 script/two-instance-it/run.py --agent-image "$PROJECT:after" --project "$PROJECT" --sandbox-image "$SANDBOX_IMAGE" --orchestrator-image "$ORCHESTRATOR_IMAGE"
+      - name: Rest
+        if: matrix.suite == 'rest'
+        timeout-minutes: 30
+        run: python3 script/two-instance-it/run.py --rest --agent-image "$PROJECT:after" --project "$PROJECT" --sandbox-image "$SANDBOX_IMAGE" --orchestrator-image "$ORCHESTRATOR_IMAGE"
+      - name: The version before works on this one's schema
+        if: ${{ !cancelled() && matrix.suite == 'two' }}
+        timeout-minutes: 12
+        run: python3 script/two-instance-it/run.py --agent-image "$PROJECT:after" --old-image "$PROJECT:before" --project "$PROJECT" --sandbox-image "$SANDBOX_IMAGE" --orchestrator-image "$ORCHESTRATOR_IMAGE"
+      - name: Remove this run's containers and image
+        if: always()
+        run: |
+          docker ps -aq --filter "label=com.docker.compose.project=$PROJECT" | xargs -r docker rm -fv
+          docker volume ls -q --filter "label=com.docker.compose.project=$PROJECT" | xargs -r docker volume rm
+          docker network ls -q --filter "label=com.docker.compose.project=$PROJECT" | xargs -r docker network rm
+          docker image rm "$PROJECT:before" "$PROJECT:after" "$PROJECT-agent" "$PROJECT-agent-old" "$PROJECT-llm" \
+            "ghcr.io/daquv-core/quvi-agent-sandbox:$PROJECT" "ghcr.io/daquv-core/quvi-agent-orchestrator:$PROJECT" 2>/dev/null || true

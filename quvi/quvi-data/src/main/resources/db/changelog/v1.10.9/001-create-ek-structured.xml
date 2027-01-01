@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        External Knowledge 구조화(DuckDB) 확장 (docs/spec/external_knowledge.md §3 I16~I23).
+        origin/digest 에 kind 마커, origin 에 DuckDB backing 참조, 구조화 테이블→backend 라우팅
+        registry 신설. 구 xl2sql 흡수.
+    -->
+
+    <!-- origin: 구조화 판정 결과(kind) + DuckDB backing 참조 -->
+    <changeSet id="v1.10.9-alter-ek-origin-add-kind" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_external_knowledge_origin"/>
+                <not><columnExists tableName="quvi_external_knowledge_origin" columnName="kind"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <!-- DOCUMENT | STRUCTURED -->
+            <column name="kind" type="VARCHAR(16)" defaultValue="DOCUMENT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.10.9-alter-ek-origin-add-duckdb-ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_external_knowledge_origin"/>
+                <not><columnExists tableName="quvi_external_knowledge_origin" columnName="duckdb_ref"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <!-- STRUCTURED origin 의 engine DuckDB 데이터셋 식별자. DOCUMENT 면 null. -->
+            <column name="duckdb_ref" type="VARCHAR(512)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- digest: 구조화 여부 마커 (한 digest 는 kind 동질 — 문서/구조화 혼합 불가) -->
+    <changeSet id="v1.10.9-alter-ek-digest-add-kind" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_external_knowledge_digest"/>
+                <not><columnExists tableName="quvi_external_knowledge_digest" columnName="kind"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_digest">
+            <column name="kind" type="VARCHAR(16)" defaultValue="DOCUMENT">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- 시퀀스: 구조화 테이블 registry -->
+    <changeSet id="v1.10.9-seq-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_external_knowledge_structured_table"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_external_knowledge_structured_table" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.10.9-alter-seq-ek-structured-table-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_structured_table"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_structured_table INCREMENT BY 50</sql>
+    </changeSet>
+
+    <!--
+        quvi_external_knowledge_structured_table: 구조화 EK 테이블 → DuckDB backing 라우팅 registry.
+        구조화 origin 1 : 테이블 N (시트→테이블 1:1, I17). ExecuteSql resolver 가 (db_connection_id,
+        table_name) 으로 lookup 해 DuckDB 로 라우팅 (I20). 실제 DuckDB 파일은 origin.duckdb_ref.
+    -->
+    <changeSet id="v1.10.9-create-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_external_knowledge_structured_table"/></not>
+        </preConditions>
+        <createTable tableName="quvi_external_knowledge_structured_table">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_external_knowledge_structured_table">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="origin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- agent 가 SQL 에서 참조하는 테이블 이름 -->
+            <column name="table_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 원본 시트 이름 (CSV 등 단일 시트면 파일명) -->
+            <column name="sheet_name" type="VARCHAR(200)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.9-pk-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_external_knowledge_structured_table"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_external_knowledge_structured_table"
+                       columnNames="id"
+                       constraintName="pk_quvi_ek_structured_table"/>
+    </changeSet>
+
+    <changeSet id="v1.10.9-uq-ek-structured-table-dbconn-name" author="claude">
+        <addUniqueConstraint tableName="quvi_external_knowledge_structured_table"
+                             columnNames="db_connection_id, table_name"
+                             constraintName="uq_ek_structured_table_dbconn_name"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.9-fk-ek-structured-table-origin" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_external_knowledge_structured_table"
+                                 baseColumnNames="origin_id"
+                                 referencedTableName="quvi_external_knowledge_origin"
+                                 referencedColumnNames="origin_id"
+                                 constraintName="fk_ek_structured_table_origin"/>
+    </changeSet>
+
+    <changeSet id="v1.10.9-idx-ek-structured-table-origin" author="claude">
+        <createIndex tableName="quvi_external_knowledge_structured_table" indexName="idx_ek_structured_table_origin">
+            <column name="origin_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

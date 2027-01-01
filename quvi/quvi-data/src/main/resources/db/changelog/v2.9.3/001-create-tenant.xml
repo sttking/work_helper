@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Tenant — 격리 경계. 오늘 이 역할을 하는 것은 User.domain_name 이라는 plain String 이고,
+        같은 값을 든 사용자끼리가 곧 한 고객사다. 관계를 관계로 세운다(ADR 0087 D1).
+
+        Universe 축과 이름이 다른 것은 의도다: 사람은 고객사에 *속하고*(membership), Universe 는
+        소스 집합이라 속하는 대상이 아니라 닿느냐 아니냐다(ADR 0087 D2).
+
+        domain_name 은 이 changeset 에서 지우지 않는다 — 한 릴리스 동안 병기하고 읽기를 tenant_id 로
+        옮긴 뒤 별도 changeset 으로 뗀다.
+    -->
+
+    <changeSet id="v2.9.3-seq-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_tenant"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_tenant" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-create-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tenant"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tenant">
+            <column name="tenant_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_tenant">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.9.3-pk-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tenant"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tenant" columnNames="tenant_id"
+                       constraintName="pk_quvi_tenant"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-seq-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_tenant_membership"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_tenant_membership" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-create-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tenant_membership"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tenant_membership">
+            <column name="tenant_membership_id" type="BIGINT"
+                    defaultValueSequenceNext="seq_quvi_tenant_membership">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenant_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.9.3-pk-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tenant_membership"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tenant_membership" columnNames="tenant_membership_id"
+                       constraintName="pk_quvi_tenant_membership"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-uq-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_tenant_membership"
+                                         constraintName="uq_quvi_tenant_membership_tenant_id_user_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_tenant_membership"
+                             columnNames="tenant_id, user_id"
+                             constraintName="uq_quvi_tenant_membership_tenant_id_user_id"/>
+    </changeSet>
+
+    <!-- 신규 FK 는 onDelete 없음(NO ACTION) + context="with-fk" — CLAUDE.md 규약.
+         Tenant 삭제 시 자식 정리는 app 의 명시 repo delete 가 소유한다. -->
+    <changeSet id="v2.9.3-fk-tenant-membership" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_tenant_membership_tenant_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_tenant_membership" baseColumnNames="tenant_id"
+                                 referencedTableName="quvi_tenant" referencedColumnNames="tenant_id"
+                                 constraintName="fk_quvi_tenant_membership_tenant_id"/>
+    </changeSet>
+
+</databaseChangeLog>

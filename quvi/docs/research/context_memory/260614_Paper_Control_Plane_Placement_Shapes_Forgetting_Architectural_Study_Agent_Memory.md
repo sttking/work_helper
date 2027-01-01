@@ -1,0 +1,17 @@
+# Control-Plane Placement Shapes Forgetting: An Architectural Study of Agent Memory Across Thirteen System Configurations
+
+**Source** arXiv preprint · 2026-06-14 · [original](https://arxiv.org/abs/2606.15903) · Dongxu Yang (affiliation not listed)
+**Difficulty** L3 · **Verdict** CORE
+---
+
+## Abstract
+
+The agent memory pipeline splits into two planes — the **recall plane** that *reads* stored facts (already extensively benchmarked), and the **control plane** that *mutates* facts via supersede, release, and purge (scarcely measured). The paper's core proposition is that **where you place the LLM in this pipeline (control-plane placement) determines which forgetting failure mode can be recovered**. Comparing **13 system configurations** on a 385-case adversarial surface, it observes three partially complementary placement regimes. (1) the deterministic primitive suffices for the lexical/temporal category but collapses on canonicalization (identifier-obfuscation 5%, cross-lingual 0%), (2) the inscribe-time LLM recovers canonicalization 100% but intent-aware deletion 0% (prefix-collision, compound-fact), (3) the **mutation-time hook** recovers intent-aware deletion (78–85%) while simultaneously lifting nearly all categories (overall 91.7–93.2%, $0.17/385-run, mutation latency 2.3s/case vs. deterministic 64–191ms/case, recall path unchanged). It exposes this trade-off with **ForgetEval** (1000-case templated suite + 385-case adversarial layer), paired with the 6-method **Adapter Protocol** (honest N/A scoring) that admits a heterogeneous memory store in 130 lines. Core conclusion: **production memory failures are dominated by forgetting failures rather than recall failures, yet existing benchmarks measure only recall.**
+
+---
+
+## Progression
+- **prev** [FSFM: A Biologically-Inspired Framework for Selective Forgetting of Agent Memory](260422_FSFM_Biologically_Inspired_Selective_Forgetting_Agent_Memory.md) · 260422 — The deliberate-forgetting mechanism → shifting measurement to a placement ablation
+- **prev** [Oblivion: Self-Adaptive Agentic Memory Control through Decay-Driven Activation](260331_Oblivion_Self_Adaptive_Agentic_Memory_Control_Decay_Driven_Activation.md) · 260331 — From when to forget (decay) → to where mutation is judged (placement)
+- **peer** [Agent Memory: Characterization and System Implications of Stateful Long-Horizon Workloads](260605_Paper_Agent_Memory_Characterization_System_Implications_Stateful_Long_Horizon_Workloads.md) · 260605 · [DYNA : Dynamic Episodic Memory Networks for Augmenting Large Language Models with Temporal Knowledge Graphs in Continuous Learning](260614_Paper_DYNA_Dynamic_Episodic_Memory_Networks_Temporal_Knowledge_Graphs_Continuous_Learning.md) · 260614 · [User as Code: Executable Memory for Personalized Agents](260615_Paper_User_As_Code_Executable_Memory_Personalized_Agents.md) · 260615 · [From Memory to Skills: Evidence-Grounded Co-Evolution Governance for Long-Horizon LLM Agents](260718_Paper_From_Memory_To_Skills_Evidence_Grounded_Co_Evolution_Governance_Long_Horizon_LLM_Agents.md) · 260718 · [Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding](260811_Paper_Why_Does_CLAUDE_Md_Keep_Growing_Catastrophic_Remembering_In_Agentic_Coding.md) · 260811
+- **see also** [Accurate and Efficient Long-Term Memory for LLM Agents](260515_Paper_Accurate_And_Efficient_Long_Term_Memory_For_LLM_Agents.md) · 260515

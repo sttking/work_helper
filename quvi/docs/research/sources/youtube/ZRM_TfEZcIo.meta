@@ -1,0 +1,7 @@
+{
+  "title": "Turn 10,994 Notes Into Memory - Paul Iusztin, Decoding AI \\u0026 Louis-François Bouchard, Towards AI",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-26T07:00:07-07:00",
+  "description": "Full implementation is open-source: https://github.com/iusztinpaul/ai-research-os-workshop\\nAgent Engineering: Building Multi-Agent Systems Course: https://academy.towardsai.net/courses/agent-engineering\\n\\nTurning thousands of notes, videos, documents, and repositories into usable AI context requires more than a bigger context window. It requires memory and context engineering: organizing sources, indexing what matters, and loading only what the model needs.\\n\\nThe talk shows how the authors turn an Obsidian vault of 10,000+ notes, documents, videos, and repositories from a passive knowledge archive into live context for AI agents. A system that the authors use daily as their personal AI research OS for writing code and creating content.\\n\\nYou'll learn to design a deep research algorithm that runs across both the open web and your personal \\",
+  "url": "https://www.youtube.com/watch?v=ZRM_TfEZcIo"
+}

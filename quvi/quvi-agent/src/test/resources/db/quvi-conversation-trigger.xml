@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- quvi-data 의 Conversation Trigger 실행 상태 표 사본 — quring 이 옮길 때 마지막 실행을 읽는 열만 둔다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="fixture-quvi-conversation-trigger-run" author="claude">
+        <createTable tableName="quvi_conversation_trigger_run">
+            <column name="trigger_id" type="VARCHAR(36)"><constraints nullable="false" primaryKey="true" primaryKeyName="pk_quvi_conversation_trigger_run"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="revision" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="last_attempt_at" type="TIMESTAMP"/>
+            <column name="last_workflow_id" type="VARCHAR(255)"/>
+            <column name="last_result" type="VARCHAR(20)"/>
+            <column name="skipped_since_last_run" type="INT"><constraints nullable="false"/></column>
+            <column name="last_called_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,11 @@
+{
+  "type": "toolCall",
+  "id": "tc4",
+  "name": "AskData",
+  "server": "data",
+  "target": "sales by region",
+  "state": "fail",
+  "startedAt": 1790000000000,
+  "endedAt": 1790000000400,
+  "errorCode": "INQUIRY_PURPOSE_REQUIRED"
+}

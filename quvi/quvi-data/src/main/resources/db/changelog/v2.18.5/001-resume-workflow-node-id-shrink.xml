@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v2.18.1 의 id 길이 정리가 중간에 멈춘 배포가 다음 기동에 그 changeset 을 처음부터 다시 돌 수 있게 한다.
+
+        v2.18.1 의 shrink·pk changeset 은 한 changeset 에 DDL 을 여럿 쌓았다. DDL 이 transaction 밖인
+        DBMS(MySQL·MariaDB·Oracle·MSSQL·H2)에서 중간 문장이 실패하면 앞 문장은 이미 적용되고 changeset 은 미적용으로
+        남아, 다음 기동이 이미 지운 index·PK 를 다시 지우려다(또는 이미 건 PK 를 다시 걸려다) 멈춘다. 배포된
+        changeset 은 고칠 수 없으므로, 그 changeset 이 미적용일 때만 첫 문장이 기대하는 모양으로 되돌린다 —
+        shrink 앞에는 지운 index·PK 를 다시 세우고, pk 앞에는 먼저 걸린 PK·index 를 걷는다.
+
+        ⚠️ master 에서 v2.18.1 보다 앞에 include 한다 — 뒤에 두면 멈춘 v2.18.1 이 먼저 실패해 여기에 닿지 않는다.
+        ⚠️ runAlways — 이 changeset 들이 MARK_RAN 으로 끝난 같은 기동에서 v2.18.1 이 처음 돌다 멈출 수 있다.
+        한 번만 돌면 그 배포는 다음 기동에 다시 막힌다. 평소에는 모든 precondition 이 거짓이라 아무것도 하지 않는다.
+
+        NOT NULL 을 다시 거는 changeset 은 v2.18.1 과 같은 이유로 Oracle 을 뺀다 — ALTER COLUMN 이 MSSQL 에서는
+        NOT NULL 을 풀어 PK 를 못 걸고, Oracle 에서는 남아 있어 다시 걸면 ORA-01442 다.
+    -->
+
+    <!-- quvi_node: shrink 가 멈춘 채면 지운 PK·index 를 다시 세운다 -->
+
+    <changeSet id="v2.18.5-restore-not-null-quvi_node-node_id" author="claude" runAlways="true" dbms="!oracle">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_node-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><primaryKeyExists tableName="quvi_node"/></not>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_node" columnName="node_id" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.18.5-restore-pk-quvi_node" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_node-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><primaryKeyExists tableName="quvi_node"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_node" columnNames="node_id" constraintName="pk_quvi_node"/>
+    </changeSet>
+
+    <changeSet id="v2.18.5-restore-idx-quvi_node-workflow_id" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_node-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><indexExists tableName="quvi_node" indexName="idx_quvi_node_workflow_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_node" indexName="idx_quvi_node_workflow_id">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_node: pk 가 멈춘 채면 먼저 걸린 PK 를 걷는다 (index 는 마지막 문장이라 남지 않는다) -->
+
+    <changeSet id="v2.18.5-unwind-pk-quvi_node" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <changeSetExecuted id="v2.18.1-shrink-quvi_node-ids" author="claude"
+                               changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/>
+            <not><changeSetExecuted id="v2.18.1-pk-quvi_node" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <primaryKeyExists tableName="quvi_node"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quvi_node"/>
+    </changeSet>
+
+    <!-- quvi_workflow: shrink 가 멈춘 채면 지운 PK·index 를 다시 세운다 -->
+
+    <changeSet id="v2.18.5-restore-not-null-quvi_workflow-workflow_id" author="claude" runAlways="true" dbms="!oracle">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><primaryKeyExists tableName="quvi_workflow"/></not>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_workflow" columnName="workflow_id" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.18.5-restore-pk-quvi_workflow" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><primaryKeyExists tableName="quvi_workflow"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_workflow" columnNames="workflow_id" constraintName="pk_quvi_workflow"/>
+    </changeSet>
+
+    <changeSet id="v2.18.5-restore-idx-quvi_workflow-owner_instance-workflow_status" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><indexExists tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status">
+            <column name="owner_instance"/>
+            <column name="workflow_status"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 옛 이름 그대로 세운다 — v2.18.1 shrink 의 첫 문장이 이 이름을 지운다 -->
+    <changeSet id="v2.18.5-restore-idx-quvi_workflow-status_start" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <not><changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <not><indexExists tableName="quvi_workflow" indexName="idx_quvi_workflow_status_start"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_status_start">
+            <column name="workflow_status"/>
+            <column name="workflow_start"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_workflow: pk 가 멈춘 채면 먼저 걸린 PK·index 를 걷는다 (owner_instance index 는 마지막 문장이라 남지 않는다) -->
+
+    <changeSet id="v2.18.5-unwind-pk-quvi_workflow" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                               changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/>
+            <not><changeSetExecuted id="v2.18.1-pk-quvi_workflow" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <primaryKeyExists tableName="quvi_workflow"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quvi_workflow"/>
+    </changeSet>
+
+    <changeSet id="v2.18.5-unwind-idx-quvi_workflow-workflow_status-workflow_start" author="claude" runAlways="true">
+        <preConditions onFail="MARK_RAN">
+            <changeSetExecuted id="v2.18.1-shrink-quvi_workflow-ids" author="claude"
+                               changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/>
+            <not><changeSetExecuted id="v2.18.1-pk-quvi_workflow" author="claude"
+                                    changeLogFile="db/changelog/v2.18.1/001-shrink-workflow-node-ids.xml"/></not>
+            <indexExists tableName="quvi_workflow" indexName="idx_quvi_workflow_workflow_status_workflow_start"/>
+        </preConditions>
+        <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_workflow_status_workflow_start"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        구 1:1 External Knowledge 모델 제거 (docs/spec/external_knowledge.md §3 I4·I5).
+        version-scoped quvi_external_knowledge (name/description/origin_id/has_summary/default_body_kind)
+        → origin↔digest N:M 모델(quvi_external_knowledge_digest 등)로 대체 완료. 레거시 테이블/시퀀스 drop.
+        주의: quvi_external_knowledge_origin 은 신규 모델이 계속 사용하므로 보존한다 (drop 대상 아님).
+    -->
+
+    <!-- 1) 레거시 테이블 drop (PK/UNIQUE/FK 는 테이블과 함께 제거됨) -->
+    <changeSet id="v1.10.10-drop-legacy-external-knowledge-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge"/>
+        </preConditions>
+        <dropTable tableName="quvi_external_knowledge"/>
+    </changeSet>
+
+    <!-- 2) 레거시 시퀀스 drop (origin 시퀀스 seq_quvi_external_knowledge_origin 은 보존) -->
+    <changeSet id="v1.10.10-drop-legacy-external-knowledge-sequence" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_external_knowledge"/>
+    </changeSet>
+
+</databaseChangeLog>

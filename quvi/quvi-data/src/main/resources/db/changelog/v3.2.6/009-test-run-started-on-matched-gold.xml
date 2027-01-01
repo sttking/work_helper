@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test Run 이 시작할 때 적는 시작한 Branch·분기점(고정 일곱 칸)과 대체 Gold 로 통과한 결과의 그 번호 — 한 행에 속하고 한
+     컬럼에 들어가는 값이라 text_store 칸이 아니라 그 행의 컬럼이다(DL-I20). 없으면 NULL 이다. 실행 조건(모델 이름·Test Profile 이름
+     목록)과 대체 Gold 의 이유 글은 길이가 정해지지 않아 text_store 에 남는다. 옛 text_store(TEST_RUN settingsOrigin,
+     TEST_RUN_RESULT matched_gold) 칸은 기동 보정이 옮긴다(TestRunStartedOnColumnsMigration·TestRunResultMatchedGoldMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_kind" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_kind"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_kind" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_kind"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_branch_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_branch_name"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_branch_name" type="VARCHAR(200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_branch_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_branch_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_branch_version"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_branch_version" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_branch_version"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_branch_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_branch_version_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_branch_version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_branch_version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_base_version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_base_version_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_base_version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_base_version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_base_version_number" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_base_version_number"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_base_version_number" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_base_version_number"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run-started_on_base_branch_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="started_on_base_branch_name"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="started_on_base_branch_name" type="VARCHAR(200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="started_on_base_branch_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_test_run_result-matched_gold_variant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="matched_gold_variant"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="matched_gold_variant" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run_result" columnName="matched_gold_variant"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

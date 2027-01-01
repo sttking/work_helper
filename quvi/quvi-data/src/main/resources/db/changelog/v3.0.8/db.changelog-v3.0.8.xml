@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v3.0.8/001-user-effort-preset-default.xml"/>
+    <include file="db/changelog/v3.0.8/002-workflow-effort-preset.xml"/>
+    <include file="db/changelog/v3.0.8/003-test-case-pass-level.xml"/>
+    <include file="db/changelog/v3.0.8/004-test-run-effort-preset.xml"/>
+</databaseChangeLog>

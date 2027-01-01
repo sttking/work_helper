@@ -1,0 +1,43 @@
+{
+  "_doc": "The images build-images.yml builds and pushes to ghcr.io/daquv-core/<name>. Adding or changing an image is an edit to this file, not to the workflow. This file says WHAT is built; WHEN it runs, with which permissions and secrets, and which run builds which image, stays in the workflows (deploy.yml, deploy-quring-agent.yml, deploy-quring-web.yml, build-images.yml). Fields: name (package name), dockerfile, context, paths (path prefixes whose change triggers a build), build_args (optional), timeout_minutes (per build attempt, 3 attempts), also_as (optional: more package names pushed with the same bytes and tags, for deployments that still pull an old name), test (optional argv run in the built image before anything is pushed; a non-zero exit publishes nothing).",
+  "images": [
+    {
+      "name": "quvi-data",
+      "also_as": ["quvi"],
+      "dockerfile": "quvi-data/Dockerfile",
+      "context": ".",
+      "paths": ["quvi-data/"],
+      "timeout_minutes": 30
+    },
+    {
+      "name": "quvi-agent",
+      "dockerfile": "quvi-agent/Dockerfile",
+      "context": ".",
+      "paths": ["quvi-agent/", "contracts/fixtures/", "apps/_kit/"],
+      "timeout_minutes": 30
+    },
+    {
+      "name": "quvi-agent-sandbox",
+      "dockerfile": "quvi-agent/sandbox/Dockerfile",
+      "context": "quvi-agent/sandbox",
+      "paths": ["quvi-agent/sandbox/"],
+      "timeout_minutes": 45,
+      "test": ["doc2md", "--help"]
+    },
+    {
+      "name": "quvi-agent-orchestrator",
+      "dockerfile": "quvi-agent/orchestrator/Dockerfile",
+      "context": ".",
+      "paths": ["quvi-agent/orchestrator/", "quvi-agent/sidecar/", "quvi-agent/sandbox/"],
+      "timeout_minutes": 45,
+      "test": ["node", "--version"]
+    },
+    {
+      "name": "quvi-web",
+      "dockerfile": "quvi-web/Dockerfile",
+      "context": ".",
+      "paths": ["quvi-web/", "apps/", "contracts/fixtures/"],
+      "timeout_minutes": 30
+    }
+  ]
+}

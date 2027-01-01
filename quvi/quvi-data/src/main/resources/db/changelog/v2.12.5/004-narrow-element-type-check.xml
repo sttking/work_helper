@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        요소 종류에서 UNSTRUCTURED 를 뺀다 (ADR 0146). 002 가 모든 버전의 그 값을 EXCLUDED 로 바꾼
+        뒤라 좁혀도 걸리는 행이 없다.
+
+        표현식 제약이라 rename·alter 가 없어 drop 후 다시 건다.
+    -->
+
+    <changeSet id="v2.12.5-narrow-element-type-check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.5-narrow-element-type-check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

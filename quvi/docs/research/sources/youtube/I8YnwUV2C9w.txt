@@ -1,0 +1,326 @@
+We're part of the research team at B 10.
+Um, and one of the big problems we
+focused on a lot is the memory problem.
+Um, and a lot of the stuff that Ben
+talked about was really useful
+motivation for the stuff we're going to
+talk about. Um, and hopefully we are
+kind of one step closer to this kind of
+lossless retrieval of the relevant
+context at inference time, which is a
+lot of what our research has been
+recently.
+So, in terms of memory, I guess we see
+there kind of borly being two main
+types. You've obviously got your
+relatively lossless
+memory which is your full KV cache and
+as we know that kind of is scales
+linearly in terms of the memory
+requirement but this does become a very
+clear bottleneck when you are trying to
+do long horizon aentic use cases and
+we've then got kind of highly compressed
+versions of memory
+and this includes things like
+fine-tuning
+rag systems and kind
+writing to markdown style files um in
+the form of kind of natural language
+compaction. What is missing is this
+intermediate memory layer which we
+really believe is important to get these
+long horizon agentic use cases um
+working. And taking a step back I guess
+like what are the key components to
+getting a reliable long horizon agent to
+do useful things? We see there being
+three main components. So we have to
+have an effective version of compressed
+memory
+and for us that looks like compression
+in the KVK space. The second piece is
+being able to use memory in the loop.
+And
+and the main idea here is if memory can
+be used in a loop repetitively, this is
+how you're effectively going to get
+these really long horizon tasks to be
+able to use the memory effectively. And
+then the third and final component is
+some sort of mechanism to project the
+memory
+back into the weights. And the idea here
+is how do we turn these experiences into
+some sort of durable knowledge. As kind
+of mentioned, we really believe
+compression of the KVK space is the
+thing that is emerging as the way to be
+able to do this effectively. And we see
+these kind of existing in a 2x2 matrix
+in terms of the methods that exist. So
+on one axis we've got selection
+versus synthesis.
+And on the other axis
+we've got
+per context
+or
+amortizing this cost in a way. So per
+context selection involves looking at
+the full KVK space and having some sort
+of scoring and being able to choose
+which parts or which parts to evict of
+the KVK so that that can be used for
+future um for future calls.
+In terms of amortization, what we mean
+by here is paying the cost of training
+up front and that cost is therefore
+immortized on all the inference time
+contexts that are going to be used um
+for that compressed KVK space. In terms
+of per context synthesis, I guess the
+key distinction here that we're saying
+between selection and synthesis,
+selection is still represent some subset
+of the original KVK space. But when we
+say synthesis, we are saying some
+learned representation often through
+backdrop into the KVK. And a really good
+example of this is the cartridges paper
+where we see an effective representation
+in KVK space that is done at context
+time. Our method of still exists in this
+quadrant here. Um, and Charlie will
+motivate that a little bit later. And
+just for the sake of completeness, I
+guess at pre-training time,
+we see methods that exist both in
+selection and synthesis. Um, so deepseek
+as Ben has already talked about,
+deepseek spouse attention is a great
+example of selection of appropriate
+parts of the KVK space and then
+synthesis again with their compressed
+spouse attention and heavily compressed
+attention. There are components in there
+that is synthesizing parts of the KVK.
+So I'll pass over to Charlie now to talk
+about our method which exists in this
+culture.
+>> So I guess a big motivation for this
+work was this idea of immortization and
+so a lot of people are familiar with the
+idea of like sparse auto encoders and
+sparse coding in general. So if I have
+some sort of input that might be like
+you know neural activity in the brain or
+a dense vector in an LM
+very dense there's a lot of
+superposition a lot of stuff going on
+the traditional sparse coding would run
+this iterative algorithm every time I
+fed in a new input to try and figure out
+what the latence were so this might
+eventually figure out that the active
+latenc you know dog and ocean if it's a
+picture of a dog by the beach then
+sparse autoenccoders came along and what
+they said was okay instead of running
+this iterative optimization for every
+new input that I feed in what I'm going
+to do is learn a general function
+so an f I can apply to my x which should
+across all my training data
+wx plus b
+learn to output roughly the same correct
+codes. And so the idea here is you're
+immortizizing all of your inference
+compute over training. And essentially
+what you're doing is learning the
+optimizer.
+And so basically we just said we're
+going to apply this same idea to our
+problem which is compressing the KVK
+cage. So as Moody said we have this full
+KV cach most of the time with like
+cartridges and selection methods and all
+this sort of stuff. We're running an
+expensive inference time algorithm to
+optimize what the compressed KVK should
+be.
+And we said, okay, instead of doing
+that,
+what would this blackbox function
+equivalent
+look like,
+so we can take the full KV cache and
+output a compressed KV cache. And so
+that was the motivation. When you get
+down into the weeds of like what this
+should look like, essentially we have a
+variablesized KV cach because it can be
+a variable number of tokens and we want
+to compress it. So we already know we
+need to use some form of attention or
+transformer. Let's say I have
+two queries. So lowerase t= 2. I'm going
+to learn queries which are able to ask
+general questions about the kvk that I
+have. So this kvk might be you know any
+number of tokens long. So let's say in
+this case I have five. So capital t
+equals 5. And what I'm going to do is
+I'm going to take my queries that are
+going to be learned by a still model and
+I'm going to cross attend
+and learn to ask questions of every
+single token in the KVK. So here you can
+imagine this is a big X and we've kind
+of just concatenated our keys and
+values.
+Cool. And so we get a very familiar
+formula. So, I'm going to have some
+attention score, which is just soft max
+of my Q's applied to my kxs. And kx here
+is simply what I get when I take my
+concatenated K's and V's and apply my
+learned key matrix. Same with V.
+Cool. So, I get this sphere of
+dimension. And so I have an attention
+score over my queries. Great. Basically
+then we can get the output by simply
+taking these attention scores
+matrix multiplication with vx and then
+having some sort of output projection.
+So this is the like the attention that
+everyone knows and loves. Uh this
+actually be the
+identity. And so at the beginning of
+training all we're doing is taking
+mixtures of existing K's and V's and
+outputting that. And then essentially
+the loss function here is the KL
+of the model with the full KV
+and the model
+with the compressed KV. And we're trying
+to get the model to output the same
+stuff with the compressed KV. And that's
+a really nice kind of very natural next
+token loss function that we use. But
+I'll pass over to Harry to talk about
+some specific implementation stuff.
+Cool. Um Charlie basically here was
+talking about doing a single compaction
+and I what we want to use this for is
+actually like infinite context. Um and
+so I'm going to talk about how we
+actually some problems that we
+encountered and how we solved them for
+doing iterative compraction. So just rub
+this off.
+So the naive implementation if we want
+to use this kind of compactor
+iteratively is so we'll have a KV cache
+block and we compress that into a
+smaller block and then let's just say
+okay now we're going to start generating
+from this KV compressed KV cache we're
+going to generate a new block and then
+we're going to compress that
+and then we're going to keep going. Um
+so this is the naive implementation and
+it it works to some extent but basically
+we find that if we train with just
+single pass compaction and then try to
+use this iteratively it doesn't uh work
+for many iterations after a few
+iterations it starts to collapse and
+what we found is that a key thing to
+stabilize this uh was instead of when
+we're doing the kale divergence the
+typical training objective that we use
+is to have the full context and the
+compacted context text and then have the
+next KV cache and compute KL divergence
+on this next cache between this full
+context and compacted cache. So what we
+found is that instead of computing on
+this next block if we instead have a the
+subsequent block here and then we
+compute KL divergence of the model with
+this full context compare and this block
+here. So we compare this full section to
+this section here and we comput
+divergence on this subsequent block. So
+that was one uh technique which we used
+to essentially and now we can do like
+you know 16 or even 32 iterations of
+compaction um and and it's still
+retaining quite high accuracy. So the
+next thing I wanted to talk about was
+what is actually happening to this
+compacted cache as we do this iterative
+process and what is what really is this
+compacted cache. So something which I I
+like to talk about is that um
+essentially a KV cache I'm going to draw
+this as just first of all draw the the
+keys and then I'm going to draw the
+values as being transposed.
+So if we think about what happens with a
+single query when we have a single query
+coming in here is our Q vector or maybe
+I'll make it a lower case Q. So your
+query vector comes in you matrix
+multiply with your set of keys and you
+get an initial attention scores. You
+apply a softmax to these attention
+scores. So we apply a nonlinearity
+and then we have this nonlinear this
+these attention like pro softmax scores.
+Now we matrix multiply with the values
+and we get the final outputs here and we
+might also have a output projection. Now
+the key thing is you'll notice that this
+is actually basically exactly the same
+procedure as a normal MLP. Like this is
+the up projection of an MLP and this is
+a down projection of an MLP and we have
+a nonlinearity in between. So really
+what's going on here is a compacted KD
+cache is an MLP. We have constructed
+from the context an MLP and this is
+basically a new form of producing
+weights like the traditional way in
+which we produce refined weights is
+through gradient descent but basically
+what we're doing here is producing
+weights through compaction. And the
+potential advantage of this is that in
+context learning is incredibly sample
+efficient. you can just have you know
+you just say one thing in in context and
+the model obviously remembers that fact
+because it can see it in this context.
+Whereas traditional gradient descent is
+very sample inefficient. It takes many
+many examples in order to learn
+something. But if we now have a
+mechanism to produce weights directly
+from the KV cache. This allows us to to
+have us have like just have some said
+something once in the KV cache and then
+compress it uh and then if we can
+combine that with the weights or or just
+retain it as it already is a set of
+weights essentially um then then we
+basically have much more sample
+efficient learning. That's where we're
+we're interested in going in the future
+and and basically trying to do gradient
+descent and compaction simultaneously.
+So we might want to do compaction to
+producing in the first place and then
+also do gradient descent into that same
+block and that is uh something which
+we're going to experiment with. Cool.

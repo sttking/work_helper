@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/013-create-instance.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        살아 있는 agent 프로세스(quvi_instance 와 같은 열) — 기동이 적고 heartbeat 가 seen_at 을 늘리며 정상 종료가 지운다. 프로세스는
+        (instance_id, boot_id) 쌍이다: 같은 이름으로 다시 뜬 프로세스는 boot_id 가 새로 생겨 이전 프로세스의 행과 다르다. seen_at 은
+        DB 의 시각으로 적고 DB 의 시각으로 판정한다. data-mcp 의 quvi_instance 와 같은 규칙을 agent 자기 표에 둔 것이다 — 그 표를
+        읽거나 나누지 않는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-instance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_instance"/></not>
+        </preConditions>
+        <createTable tableName="quring_instance">
+            <column name="instance_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="boot_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="started_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seen_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_instance"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-instance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_instance"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_instance" columnNames="instance_id,boot_id"
+                       constraintName="pk_quring_instance"/>
+    </changeSet>
+</databaseChangeLog>

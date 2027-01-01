@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        별표를 사람마다 하나로 — 키가 (user_id, universe_id) 에서 user_id 가 된다. 키를 바꾸기 전에 Universe 마다 달았던 별표 중 가장 늦게
+        단 하나만 남긴다(같은 때면 작은 앱 id).
+    -->
+    <changeSet id="v1.0.1-keep-latest-app-star-per-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_star" columnName="universe_id"/>
+        </preConditions>
+        <customChange class="com.daquv.quring.agent.migration.AppsWithoutUniverseMigration">
+            <param name="part" value="stars"/>
+        </customChange>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-pk-quring-app-star" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_star" columnName="universe_id"/>
+            <primaryKeyExists tableName="quring_app_star"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quring_app_star" constraintName="pk_quring_app_star"/>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-quring-app-star-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app_star" columnName="universe_id"/>
+        </preConditions>
+        <dropColumn tableName="quring_app_star" columnName="universe_id"/>
+    </changeSet>
+    <changeSet id="v1.0.1-pk-quring-app-star-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_star"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_star" columnNames="user_id" constraintName="pk_quring_app_star"/>
+    </changeSet>
+</databaseChangeLog>

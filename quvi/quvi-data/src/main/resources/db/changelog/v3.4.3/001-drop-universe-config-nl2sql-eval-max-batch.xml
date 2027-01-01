@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Eval 의 batch 크기 칸을 걷는다. 서버가 질문을 직접 푸는 실행이 없어진 뒤 이 값을 읽는 곳이 없다.
+    -->
+
+    <changeSet id="v3.4.3-drop-column-quvi_universe_config-nl2sql_eval_max_batch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="nl2sql_eval_max_batch"/>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_config" columnName="nl2sql_eval_max_batch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK 배경 작업 sentinel 을 job 전용에서 subsystem 공용으로 돌린다.
+
+        왜: 이 sentinel 은 만들 때 assayer 전용이었는데(v2.2.1), 이후 GC 스케줄러가 같은 행을 함께
+        잡게 되면서 테이블 이름이 실제 용도와 어긋났다. 그리고 그 공유는 필요보다 넓다 — GC 가 정말
+        필요로 하는 배타성은 "GC 끼리" 뿐이고, 동시에 도는 쓰기(정비 agent·관리자 편집)로부터의 안전은
+        나이 가드(quvi.ek.gc.min-age-hours)가 쥔다(EkGcService 클래스doc). 열쇠를 공유한 탓에 정비
+        사이클이 길어지면 일일 GC 가 그 tick 을 통째로 굶는 부작용만 남았다.
+
+        그래서 행을 lock_name 으로 가르고(assayer / gc) 테이블 이름에서 job 을 뺀다. lock_id(PK)는
+        건드리지 않는다 — PK 수술은 위험 대비 이득이 없다.
+    -->
+
+    <changeSet id="v2.6.7-rename-ek-assayer-lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_ek_assayer_lock"/>
+                <not><tableExists tableName="quvi_ek_scheduler_lock"/></not>
+            </and>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_assayer_lock" newTableName="quvi_ek_scheduler_lock"/>
+    </changeSet>
+
+    <changeSet id="v2.6.7-add-ek-scheduler-lock-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_scheduler_lock" columnName="lock_name"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_scheduler_lock">
+            <column name="lock_name" type="VARCHAR(32)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 기존 행(lock_id=1)은 assayer 의 것이었다. not-null 을 걸기 전에 채운다. -->
+    <changeSet id="v2.6.7-backfill-ek-scheduler-lock-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_ek_scheduler_lock WHERE lock_name IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <update tableName="quvi_ek_scheduler_lock">
+            <column name="lock_name" value="assayer"/>
+            <where>lock_id = 1</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.6.7-seed-ek-scheduler-lock-gc-row" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_ek_scheduler_lock WHERE lock_name = 'gc'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="quvi_ek_scheduler_lock">
+            <column name="lock_id" valueNumeric="2"/>
+            <column name="lock_name" value="gc"/>
+        </insert>
+    </changeSet>
+
+    <!-- 조회 키라 not-null. 이름이 비면 어느 작업의 열쇠인지 알 수 없어 잠금이 조용히 무력해진다. -->
+    <changeSet id="v2.6.7-ek-scheduler-lock-name-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_ek_scheduler_lock WHERE lock_name IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_ek_scheduler_lock" columnName="lock_name"
+                              columnDataType="VARCHAR(32)"/>
+    </changeSet>
+
+    <!-- 한 작업에 sentinel 이 둘이면 두 인스턴스가 각자 다른 행을 잡고 동시에 돈다(잠금 무력화). -->
+    <changeSet id="v2.6.7-ek-scheduler-lock-name-unique" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_ek_scheduler_lock"
+                                        constraintName="uk_quvi_ek_scheduler_lock_name"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_ek_scheduler_lock" columnNames="lock_name"
+                             constraintName="uk_quvi_ek_scheduler_lock_name"/>
+    </changeSet>
+
+</databaseChangeLog>

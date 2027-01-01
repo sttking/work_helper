@@ -1,0 +1,7 @@
+{
+  "title": "MCP Agent Fine tuning Workshop - Ronan McGovern",
+  "channel": "AI Engineer",
+  "upload_date": "2025-06-03T15:22:28-07:00",
+  "description": "This is a hands on workshop where students will run an agent with access to MCP servers (a playwright browser, although others can be added), generate high quality reasoning traces, and then train a Qwen3 model on those traces.\\n\\nStudents will learn:\\n- How to generate high quality MCP agent reasoning traces, via an OpenAI style endpoint\\n- How to save tools and multi-turn traces\\n- Fine-tune a Qwen3 model on those traces with unsloth\\n- Run the fine-tuned model",
+  "url": "https://www.youtube.com/watch?v=Nqb7JTx0Pqo"
+}

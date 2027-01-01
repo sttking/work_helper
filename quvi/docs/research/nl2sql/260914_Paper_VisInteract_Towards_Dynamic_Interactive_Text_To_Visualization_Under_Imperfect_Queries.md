@@ -1,0 +1,8 @@
+# VisInteract: Towards Dynamic Interactive Text-to-Visualization under Imperfect Queries
+
+**Source** arXiv preprint · 2026-09-14 · [original](https://arxiv.org/abs/2609.15182) · Wenxin Xu, Jinwei Lu, Hwanhee Kim, Chen Jason Zhang, Xiao-Yong Wei, Haoyang Li, Yuanfeng Song
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+Real-world visualization requests are routinely ambiguous, incomplete, or factually incorrect, yet Text-to-Visualization systems assume a well-specified input and produce a chart in a single pass. VisInteract reframes the task as interaction-driven intent recovery: when the query is imperfect the system must interact with the user to recover the true intent. The paper contributes VisInteract-Bench, the first benchmark for dynamic interactive Text-to-Vis, built from controlled imperfection injection, a leakage-controlled User Agent that supplies realistic multi-turn feedback, and dual-perspective automated evaluation over both the generated code and the rendered chart. The method, Vis-MCTS, adapts Monte Carlo Tree Search with three changes: Progressive Widening to tame the unbounded tool-argument space, cross-rollout information sharing so a clarification or critique obtained in one rollout benefits the whole tree, and Dimension-Aware Reward Decomposition, which routes a scalar user signal along data-fidelity, visual-design, and intent-alignment dimensions to assign credit across heterogeneous actions. Across two LLM backbones Vis-MCTS beats every Text-to-Vis baseline, improving end-to-end task success by 13.40%–16.27% over the strongest interactive baseline and by more than 5× over non-interactive ones.

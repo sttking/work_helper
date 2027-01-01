@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      소유(owner) 축 — Google 자격증명 연결을 "현재 dbConnection" 단위로 스코프할 수 있게
+      db_connection_id 를 추가한다. nullable: null = 전역 연결(admin 웹/REST 로 등록된 기존 연결, 어느
+      dbConnection 에서나 사용 가능), 값 있으면 그 dbConnection 소유. TUI /gsheet 부트스트랩은 현재
+      dbConnection 을 소유로 박는다. 인증 ≠ 권한 경계 — 이 소유 축은 origin ACL(dbConnection 도메인
+      격리)과 별개다. FK 는 걸지 않는다(연결은 별개 인증 축, 소프트 참조).
+    -->
+
+    <changeSet id="v1.12.3-add-db-connection-id-ek-source-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_ek_source_connection"/>
+                <not><columnExists tableName="quvi_ek_source_connection" columnName="db_connection_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_ek_source_connection">
+            <column name="db_connection_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.3-add-db-connection-id-ek-oauth-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_ek_oauth_state"/>
+                <not><columnExists tableName="quvi_ek_oauth_state" columnName="db_connection_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_ek_oauth_state">
+            <column name="db_connection_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/v1.7.0/001-add-sql-test-thresholds.xml"/>
+    <include file="db/changelog/v1.7.0/002-create-sql-test-tool-limit.xml"/>
+    <include file="db/changelog/v1.7.0/003-create-test-run.xml"/>
+    <include file="db/changelog/v1.7.0/004-create-test-run-result.xml"/>
+    <include file="db/changelog/v1.7.0/005-create-test-run-result-tool-call.xml"/>
+    <include file="db/changelog/v1.7.0/006-add-agent-test-global-thresholds.xml"/>
+
+</databaseChangeLog>

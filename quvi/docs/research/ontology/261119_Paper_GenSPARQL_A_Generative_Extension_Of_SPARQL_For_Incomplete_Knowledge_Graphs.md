@@ -1,0 +1,8 @@
+# GenSPARQL: A Generative Extension of SPARQL for Incomplete Knowledge Graphs
+
+**Source** arXiv preprint (demo, submitted to WWW 2027) · 2026-11-19 · [original](https://arxiv.org/abs/2611.26062) · Jingcheng Wu et al. (University of Stuttgart, Iowa State University)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+SPARQL answers only from stored triples, so facts an incomplete graph lacks come back empty; an LLM can supply them but returns names, not IRIs, and needs one call per binding. GenSPARQL extends the SPARQL 1.1 algebra with an operator, GENOP, that binds LLM-generated values to query variables during evaluation. It has a context mode, with one prompt per solution through placeholders, and a base mode, with a single prompt. A similarity join (embedding cosine or Jaccard, threshold θ, default 0.85) maps generated names to entities that already exist in the graph. The planner schedules GENOP after the non-generative triple patterns and filters, so the LLM is called only for the bindings those select: 104 Group A players instead of 1,248, and 17 Physics awards instead of 230. It is built on Apache Jena ARQ and demoed over two Wikidata-derived graphs. The evaluation uses three open-weight LLMs (Qwen3-30B, Qwen3-8B, Mistral-7B). The 83% figure is recall over 145 graph entities named by the LLMs, with embedding similarity at θ=0.85 and one incorrect match. Jaccard reaches 67% recall with precision 1. Precision falls to 0.64 at θ=0.7. Between 20% and 61% of generated names denote no graph entity. Generated attribute values are often wrong: positions are 55–59% correct and birth years 69–90%. The authors note that mapped entities are always in-graph, but value correctness depends on the LLM, and propagating that uncertainty is left open.

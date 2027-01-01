@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK catalog projection (ADR 0041 / docs/spec/_drafts/ek_catalog_projection.md §4).
+        digest 의 emergent entity(도메인 개념 태그) · alias(수동 synonym) 자식 테이블 신설.
+        digest 1 : entity N, digest 1 : alias N. catalog projection 의 FTS·faceted recall booster.
+
+        참조무결성·cascade 는 app(Java) 단일 소유: FK 는 NO ACTION +
+        context="with-fk"(no-fk 배포 토글 대비), 부모 digest 삭제 시 자식 정리는
+        ExternalKnowledgeDigestService.remove() 의 명시 ANSI delete 가 담당한다.
+    -->
+
+    <!-- ═══ entity 자식 테이블 ═══ -->
+    <changeSet id="v2.2.0-seq-ek-digest-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_digest_entity"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_digest_entity" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.0-alter-seq-ek-digest-entity-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_entity"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest_entity INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.2.0-create-ek-digest-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_digest_entity"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_digest_entity">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_digest_entity">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.0-pk-ek-digest-entity" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_digest_entity"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_digest_entity" columnNames="id"
+                       constraintName="pk_quvi_ek_digest_entity"/>
+    </changeSet>
+
+    <changeSet id="v2.2.0-idx-ek-digest-entity-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_digest_entity_digest"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_digest_entity" indexName="idx_ek_digest_entity_digest">
+            <column name="digest_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.2.0-fk-ek-digest-entity-digest" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_ek_digest_entity"
+                                 baseColumnNames="digest_id"
+                                 referencedTableName="quvi_external_knowledge_digest"
+                                 referencedColumnNames="digest_id"
+                                 constraintName="fk_ek_digest_entity_digest"/>
+    </changeSet>
+
+    <!-- ═══ alias 자식 테이블 ═══ -->
+    <changeSet id="v2.2.0-seq-ek-digest-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_digest_alias"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_digest_alias" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.0-alter-seq-ek-digest-alias-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_alias"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest_alias INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.2.0-create-ek-digest-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_digest_alias"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_digest_alias">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_digest_alias">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alias" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.0-pk-ek-digest-alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_digest_alias"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_digest_alias" columnNames="id"
+                       constraintName="pk_quvi_ek_digest_alias"/>
+    </changeSet>
+
+    <changeSet id="v2.2.0-idx-ek-digest-alias-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_digest_alias_digest"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_digest_alias" indexName="idx_ek_digest_alias_digest">
+            <column name="digest_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.2.0-fk-ek-digest-alias-digest" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_ek_digest_alias"
+                                 baseColumnNames="digest_id"
+                                 referencedTableName="quvi_external_knowledge_digest"
+                                 referencedColumnNames="digest_id"
+                                 constraintName="fk_ek_digest_alias_digest"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        앱에 남기는 사람의 자국 — 한 사람이 한 Universe 에서 한 앱에 핀을 꽂았는가(pinned 0/1, pinned_at)와 마지막으로 연 때
+        (last_opened_at). (user_id, universe_id, app_id) 가 키라서 한 앱에 줄은 하나다. 핀도 연 적도 없는 줄은 두지 않는다.
+        app_id 는 앱 줄(quring_app)이나 마켓에서 고른 앱의 별칭을 가리키지만 FK 를 두지 않는다 — 앱이 지워지거나 공유가
+        풀려도 줄은 남는다. 사람의 계정을 지우면 앱이 그 사람의 줄을 지운다. 폴더는 이 표가 아니라 quring_text_store 의
+        app_folders 칸에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-app-mark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_app_mark"/></not>
+        </preConditions>
+        <createTable tableName="quring_app_mark">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="app_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pinned" type="INTEGER" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pinned_at" type="TIMESTAMP"/>
+            <column name="last_opened_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_app_mark"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-app-mark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_mark"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_mark" columnNames="user_id,universe_id,app_id"
+                       constraintName="pk_quring_app_mark"/>
+    </changeSet>
+</databaseChangeLog>

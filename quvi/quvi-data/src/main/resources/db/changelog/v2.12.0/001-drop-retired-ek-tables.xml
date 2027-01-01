@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        영구 지식의 입구가 「고객 RDB 의 지정된 컬럼」 하나로 좁아지면서 없어진 축들의 표를 걷는다
+        (ADR 0138). 파일 소스·무인 편입·셀 편집·영구 구조화 적재는 코드에서 이미 사라졌고, 여기서
+        그 자리를 스키마에서도 지운다.
+
+        ⚠️ quvi_ek_blob_event 는 여기 없다 — 그 축은 본문 이관이 끝난 뒤에야 걷힌다.
+
+        순서는 자식 → 부모다: quvi_ek_structured_table_part 가 quvi_ek_structured_table 을 FK 로
+        가리키므로(with-fk 배포에서만 실재) 자식을 먼저 지운다. no-fk 배포에서는 순서가 무의미하지만
+        같은 changeset 이 두 배포에서 같은 결과를 내야 하므로 순서를 고정한다.
+
+        본문은 blob 저장소에 살고 이 표들은 해시 포인터만 들었다 — text_store 에 딸린 행이 없으므로
+        여기서 지울 긴 텍스트도 없다.
+    -->
+
+    <changeSet id="v2.12.0-drop-table-ek-structured-table-part" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_structured_table_part"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_structured_table_part"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-table-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_structured_table"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_structured_table"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-table-ek-mutate-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_mutate_history"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_mutate_history"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-table-ek-file-source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_file_source"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_file_source"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-table-ek-auto-ingest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_auto_ingest"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_auto_ingest"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-seq-ek-structured-table-part" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_structured_table_part"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_structured_table_part"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-seq-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_structured_table"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_structured_table"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-seq-ek-mutate-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_mutate_history"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_mutate_history"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-seq-ek-file-source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_file_source"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_file_source"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-drop-seq-ek-auto-ingest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_auto_ingest"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_auto_ingest"/>
+    </changeSet>
+
+</databaseChangeLog>

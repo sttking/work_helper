@@ -1,0 +1,26 @@
+{
+  "type": "confirmation",
+  "id": "conf-9",
+  "tool": "EditSettings",
+  "summary": [
+    "Set erp/ListOrders"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "changes": [
+    {
+      "target": "Tool Screen",
+      "from": "(none)",
+      "to": "orders.html"
+    }
+  ],
+  "preview": {
+    "sessionId": "s-1",
+    "workflowId": "w-1",
+    "callId": "preview-1",
+    "summary": [
+      "Set erp/ListOrders"
+    ]
+  }
+}

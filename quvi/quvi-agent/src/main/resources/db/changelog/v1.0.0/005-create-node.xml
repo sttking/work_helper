@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Node — Workflow 의 한 단계 = 한 책임(quvi_node 를 따른다). node_seq 는 Workflow 안에서 기록된 순서다. node_name 은 단계의
+        종류다: 스트림에 나가는 toolCall · question · compaction · file · task · confirmation 과, 모델이 받는 대화를 되살리는 데만 쓰는
+        llmMessage · llmCompaction, Generation 을 매다는 llmCall(셋은 구독자에게 나가지 않는다). 도구 이름은 본문에 있다.
+        source_id 는 그 단계가 스트림에서 쓰는 id 다. node_status 는 종류마다의 상태다(toolCall 의 run · ok · failed 등 — 값의
+        집합은 앱이 쥔다). node_end 는 완료 사건을 낸 때이고 비어 있으면 끝나지 않은 단계다.
+        visibility 가 requester 면 그 Workflow 를 일으킨 사람에게만 보인다(비어 있으면 Session 전체). 입력·결과는
+        quring_text_store(entity_type node, entity_id {node_id}, field_name body)에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_node"/></not>
+        </preConditions>
+        <createTable tableName="quring_node">
+            <column name="node_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_seq" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_name" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_end" type="TIMESTAMP"/>
+            <column name="visibility" type="VARCHAR(16)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_node"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_node"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_node" columnNames="node_id"
+                       constraintName="pk_quring_node"/>
+    </changeSet>
+    <changeSet id="v1.0.0-uq-quring-node-workflow-id-node-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_node" columnNames="workflow_id,node_seq"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_node_workflow_id_node_seq"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_node" columnNames="workflow_id,node_seq"
+                             constraintName="uq_quring_node_workflow_id_node_seq"/>
+    </changeSet>
+</databaseChangeLog>

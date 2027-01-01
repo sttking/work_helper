@@ -1,0 +1,13 @@
+# Synthesize and Reward — Reinforcement Learning for Multi-Step Tool Use in Live Environments
+
+**Source** arXiv preprint · 2026-06-02 · [original](https://arxiv.org/abs/2606.03892) · Ibrahim Abdelaziz, Asim Munawar, Kinjal Basu, Maxwell Crouse, Chulaka Gunasekara, Suneet Katrekar, Pavan Kapanipathi — all **IBM Research**. The record said affiliations were unstated
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+Training LLMs to orchestrate multi-step tool calls is blocked by three coupled obstacles: (1) realistic stateful execution environments are expensive to build, (2) synthesized training queries are disconnected from the server's actual state, so the generated tool calls fail to execute, and (3) recall-based RL rewards encourage verbose tool-calling patterns.
+**Whereas [SIRI(260601)](260601_SIRI_Self_Internalizing_RL_With_Intrinsic_Skills.md) improved single-agent tool-use through self-internalized skills on simulated ALFWorld·WebShop, this paper synthesizes trajectories grounded in live-sampled state on top of 20 stateful MCP servers exposing 343 tools and designs a programmatic reward (PROVE) that suppresses verbosity, ensuring that synthesized queries reference actually existing entities.** This paper proposes **PROVE (Programmatic Rewards On Verified Environments)**. Three contributions: (1) a library of 20 stateful MCP (Model Context Protocol) servers exposing 343 tools that enables live-execution RL training under session-scoped state isolation, (2) a state-machine data synthesis pipeline that generates multi-turn tool-call trajectories grounded in live-sampled server state so that the generated queries reference actually existing entities, and (3) a multi-component programmatic reward including an adaptive efficiency penalty that offsets the verbosity incentive of recall-based rewards.
+
+## Progression
+- **prev** [SIRI: Self-Internalizing Reinforcement Learning with Intrinsic Skills for LLM Agent Training](260601_SIRI_Self_Internalizing_RL_With_Intrinsic_Skills.md) · 260601
+- **peer** [RODS: Reward-Driven Online Data Synthesis for Multi-Turn Tool-Use Agents](260617_Paper_RODS_Reward_Driven_Online_Data_Synthesis_For_Multi_Turn_Tool_Use_Agents.md) · 260617 · [Connect the Dots: Training LLMs for Long-Lifecycle Agents with Cross-Domain Generalization Via Reinforcement Learning](260618_Paper_Connect_The_Dots_Training_LLMs_For_Long_Lifecycle_Agents_With_Cross_Domain_Generalization_Via_Reinforcement_Learning.md) · 260618 · [Beyond Next-Token Prediction: An RLVR Proof of Concept for Tool-Use Agents on Atlassian Workflows](260701_Paper_Beyond_Next_Token_Prediction_RLVR_Proof_Of_Concept.md) · 260701

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Workflow — 한 턴이 한 행이다(quvi_workflow 를 따른다). workflow_type 이 AGENT 면 사람의 말 하나(합류한 말 포함)가 에이전트를
+        불러 시작해 끝날 때까지이고, POSTED 면 에이전트를 부르지 않은 사람의 말 하나다(여러 사람 Session 에서 — Node·Generation 이 없고
+        만들 때 끝난다). 값의 집합은 앱이 쥔다.
+        메시지 표를 두지 않는다 — 그 턴의 사람의 말과 에이전트의 답은 이 행의 글로 quring_text_store(entity_type workflow,
+        entity_id {workflow_id}, field_name user.{n} · agent.{n} — n 은 그 턴 안에서 나온 차례)에 있고, 화면 모양은 이 행과 Node 에서
+        다시 짓는다. 그 말이 언제 스트림에 나갔는지와 보이는 범위는 quring_event 가 말한다.
+        workflow_seq 는 Session 안의 순서다(시각은 DBMS 마다 정밀도가 달라 순서를 못 맡긴다). user_id 는 이 턴을 일으킨 사람(POSTED 면
+        말한 사람)의 키다 — 그 도구 호출과 쓰기 확인은 이 사람의 권한이다.
+        owner_instance·owner_boot_id 는 이 Workflow 를 돌리는 인스턴스의 쌍이다. workflow_status 는 running · completed ·
+        interrupted · failed · error 이고 error 는 기록을 DB 에 쓰지 못했다는 뜻이다.
+        interrupted_reason 은 소유 프로세스가 사라져 다른 프로세스가 interrupted 로 바꾼 Workflow 에만 있다(owner_lost: 소유자 쌍의
+        heartbeat 가 만료했다, restarted: 같은 이름의 새 boot 가 이전 boot 의 일을 끝냈다) — 사람이 중지한 Workflow 는 비어 있다.
+        visibility 가 requester 면 이 Workflow 의 시작·끝 사건은 user_id 의 사람에게만 보인다. 비어 있으면 Session 전체다.
+        trigger_id 는 이 턴을 연 Conversation Trigger 다 — 사람이 친 턴은 비어 있다. 트리거가 연 턴은 사람의 질문이 아니라, 끝난 턴을 읽는
+        트리거(TURN_ENDED)와 skill 이 읽는 사람의 턴에 들지 않는다.
+        retracted_at 은 질문 고치기(CV-I11)로 물러난 때다. retracted_from 은 질문만 남기고 물러난 Workflow 에만 있다 — 그 Workflow 에
+        합류한 사람의 말(그 말의 스트림 id)부터 아래를 고쳤다는 뜻이고, 화면은 그 말부터 아래를 접고 다음 턴의 맥락은 그 Workflow 의
+        질문만 읽는다. retracted_at 이 있고 retracted_from 이 비었으면 Workflow 가 통째로 물러났다.
+        analysis_intent(not_analysis · analysis)와 starter_rating(시작 질문 평가의 JSON — 점수·혼자 읽히는가·사람을 가리키지
+        않는가·날짜 표현·평가를 낸 prompt 와 모델, 그 턴의 SQL 모양과 성공한 data question 의 수)은 배포가 켰을 때 quring-agent 가 턴이
+        끝난 뒤 따로 판정해 남긴다 — 판정하지 않았거나 정하지 못한 턴은 비어 있다. starter_rating 은 quvi-data 의 turn 이 같은 평가를
+        담는 칸과 같은 폭이고, 칸에 들지 않는 평가는 남기지 않는다.
+        parent_workflow_id(서브에이전트 sub-run 의 부모)·failure_category 는 아직 쓰는 코드가 없다 — 서브에이전트는 지금 부모
+        Workflow 안의 task Node 로 기록된다.
+    -->
+    <changeSet id="v1.0.0-create-quring-workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_workflow"/></not>
+        </preConditions>
+        <createTable tableName="quring_workflow">
+            <column name="workflow_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_seq" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_type" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="parent_workflow_id" type="VARCHAR(64)"/>
+            <column name="user_id" type="VARCHAR(255)"/>
+            <column name="workflow_status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_end" type="TIMESTAMP"/>
+            <column name="owner_instance" type="VARCHAR(64)"/>
+            <column name="owner_boot_id" type="VARCHAR(64)"/>
+            <column name="interrupted_reason" type="VARCHAR(32)"/>
+            <column name="failure_category" type="VARCHAR(64)"/>
+            <column name="visibility" type="VARCHAR(16)"/>
+            <column name="retracted_at" type="TIMESTAMP"/>
+            <column name="retracted_from" type="VARCHAR(64)"/>
+            <column name="analysis_intent" type="VARCHAR(32)"/>
+            <column name="starter_rating" type="VARCHAR(4000)"/>
+            <column name="trigger_id" type="BIGINT"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_workflow"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_workflow"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_workflow" columnNames="workflow_id"
+                       constraintName="pk_quring_workflow"/>
+    </changeSet>
+    <changeSet id="v1.0.0-uq-quring-workflow-session-id-workflow-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_workflow" columnNames="session_id,workflow_seq"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_workflow_session_id_workflow_seq"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_workflow" columnNames="session_id,workflow_seq"
+                             constraintName="uq_quring_workflow_session_id_workflow_seq"/>
+    </changeSet>
+    <!-- 도는 Workflow 중 소유자가 죽은 것을 찾는 스윕이 상태로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-workflow-workflow-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_workflow_workflow_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_workflow_workflow_status" tableName="quring_workflow">
+            <column name="workflow_status"/>
+        </createIndex>
+    </changeSet>
+    <!-- 훑은 자리 뒤에 끝난 턴을 찾는다 — 턴은 대화마다 쌓여 줄지 않는다. -->
+    <changeSet id="v1.0.0-idx-quring-workflow-workflow-end" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_workflow_workflow_end"/></not>
+        </preConditions>
+        <createIndex tableName="quring_workflow" indexName="idx_quring_workflow_workflow_end">
+            <column name="workflow_end"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

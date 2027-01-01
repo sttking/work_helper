@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- quvi_agent_custom_context 의 제목 유일성을 소유 유형까지 포함한 전체 컬럼 집합으로 되돌린다.
+     v2.9.11 은 이름이 63자를 넘는다는 이유로 owner_type 을 집합에서 뺐다 — 이름이 길면 줄일 것은 이름의 컬럼 부분이지
+     가르는 집합이 아니다. 새 집합은 옛 집합의 상위라 이미 있는 행은 그대로 통과한다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.36-drop-uq-quvi_agent_custom_context_version_id_owner_key_title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_agent_custom_context"
+                                    constraintName="uq_quvi_agent_custom_context_version_id_owner_key_title"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_agent_custom_context"
+                              constraintName="uq_quvi_agent_custom_context_version_id_owner_key_title"/>
+        <rollback>
+            <addUniqueConstraint tableName="quvi_agent_custom_context"
+                                 columnNames="version_id, owner_key, title"
+                                 constraintName="uq_quvi_agent_custom_context_version_id_owner_key_title"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.36-add-uq-quvi_agent_custom_context_title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_agent_custom_context"
+                                        constraintName="uq_quvi_agent_custom_context_title"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_agent_custom_context"
+                             columnNames="version_id, owner_type, owner_key, title"
+                             constraintName="uq_quvi_agent_custom_context_title"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_agent_custom_context"
+                                  constraintName="uq_quvi_agent_custom_context_title"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

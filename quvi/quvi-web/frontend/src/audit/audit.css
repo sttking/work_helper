@@ -1,0 +1,253 @@
+/* Audit Log — web_quvi 의 audit-log.css 를 옮긴 것(색·모서리·글꼴만 토큰). 조건 줄·범위 줄 두 줄에 열 칸을 세우려고 칸 폭을 좁게 잡는다
+ * (1366 에서 표가 행을 더 보이게). */
+
+/* 셸이 이 화면에 내주는 거터 — web_quvi 의 .app-content 거터와 같은 수치다. */
+.audit-log {
+  padding: 0.75rem 1.5rem 1rem;
+}
+
+.audit-log .admin-filters .audit-log__date {
+  width: 7.75rem;
+  min-width: 0;
+  padding: 0 0.375rem;
+}
+
+.audit-log .admin-filters .audit-log__text {
+  width: 8rem;
+  min-width: 0;
+}
+
+.audit-log .admin-filters .audit-log__select {
+  width: 7rem;
+  min-width: 0;
+}
+
+/* 갈래 칩은 범위 옆의 남는 폭에 한 줄로 선다. 넘치면 오른쪽 끝이 흐려지고 옆으로 밀어 본다 —
+ * 칩이 줄을 바꾸면 줄 수가 창 폭마다 달라진다. 같은 조건은 Action 칸에도 있다. */
+.audit-log__chips {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-right: 1.5rem;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, var(--fill-inverse) 94%, transparent);
+  mask-image: linear-gradient(90deg, var(--fill-inverse) 94%, transparent);
+}
+
+.audit-log__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.audit-log__chips > * {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* 막힌 줄 칩(판정)과 갈래 칩(분류) 사이의 선 — 축이 다른 두 칩이 한 줄에 선다. */
+.audit-log__chips-sep {
+  width: 1px;
+  height: 1.125rem;
+  background: var(--border-line);
+}
+
+/* 줄을 누르면 그 아래로 사유·요청·출처가 펼쳐진다 — 손잡이는 첫 칸의 단추라 키보드로 닿고, 줄 전체 click 도 같은 일을 한다. */
+.audit-log .admin-table td.audit-log__expand-cell,
+.audit-log .admin-table th.audit-log__expand-col {
+  width: 2rem;
+  padding-right: 0;
+}
+
+.audit-log .admin-table tr.audit-log__row {
+  cursor: pointer;
+}
+
+.audit-log__expand {
+  min-width: 1.5rem;
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.audit-log__expand[aria-expanded='true'] {
+  transform: rotate(90deg);
+}
+
+.audit-log .admin-table tr.audit-log__row--open > td {
+  background: var(--fill-surface-alt);
+  border-bottom-color: transparent;
+}
+
+.audit-log .admin-table tr.audit-log__detail > td {
+  padding-top: 0;
+  padding-bottom: 0.75rem;
+  background: var(--fill-surface-alt);
+  max-width: none;
+  overflow: visible;
+  white-space: normal;
+}
+
+.audit-log__detail-body {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  background: var(--fill-surface);
+}
+
+.audit-log__detail-label {
+  margin-right: 0.5rem;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.audit-log__detail-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.audit-log__detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-size: var(--type-caption);
+}
+
+.audit-log__detail-meta .button {
+  margin-left: auto;
+}
+
+/* 시각은 날짜·시각 두 줄로 내용만큼만 쓴다. 남는 폭은 사유(Clip)가 받는다 — Target(cell-clip)만 17rem 에서 자른다.
+ * 종류 칩이 앞을 차지하므로 12rem 기본보다 넓힌다. */
+.audit-log .admin-table td.audit-log__target {
+  max-width: 17rem;
+}
+
+.audit-log__target-kind {
+  margin-right: 0.5rem;
+}
+
+.audit-log .admin-table td.audit-log__time {
+  width: 1%;
+}
+
+.audit-log .admin-table td.audit-log__time > span {
+  white-space: nowrap;
+}
+
+.audit-log .admin-table td.audit-log__reason {
+  min-width: 10rem;
+  max-width: 24rem;
+}
+
+/* 사유는 막힌 요청이 무엇을 하려 했는지 말하는 글이라 한 줄로는 첫 낱말만 남는다 — 사유는 두 줄까지 보인다(전문은 펼침에). */
+.audit-log .admin-table td.audit-log__reason .clip {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* 접은 줄 — 같은 줄이 잇달아 온 건수를 사유 끝에 붙인다. 판정도 분류도 아니라 칩이 아니라 건수 표시다. */
+.audit-log__reason-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.audit-log__repeat {
+  flex: none;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--fill-brand-weak);
+  color: var(--text-brand);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 펼친 접은 줄 아래의 낱낱의 줄 — 옅은 상자 하나로 묶는다. 칸을 이은 상자라 모서리는 첫 줄과 끝 줄의 양 끝 칸이 갖고, 표의
+ * 가장자리와의 틈은 투명한 테두리다(칸에는 margin 이 없고, border-collapse: collapse 에서는 모서리가 둥글지 않다). */
+.audit-log .admin-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.audit-log .admin-table tr.audit-log__row--group > td {
+  background: none;
+  border-bottom-color: transparent;
+}
+
+.audit-log .admin-table tr[data-member] > td {
+  border-bottom: 0;
+  background-color: var(--fill-surface-alt);
+}
+
+.audit-log .admin-table tr.audit-log__row[data-member]:hover > td {
+  background-color: color-mix(in srgb, var(--text-primary) 5%, var(--fill-surface-alt));
+}
+
+.audit-log .admin-table tr[data-member] > td:first-child {
+  border-left: 0.5rem solid transparent;
+  background-clip: padding-box;
+  padding-left: 0.25rem;
+}
+
+.audit-log .admin-table tr[data-member] > td:last-child {
+  border-right: 0.5rem solid transparent;
+  background-clip: padding-box;
+  padding-right: 0.25rem;
+}
+
+/* 옆 테두리(0.5rem) 안쪽이 0.5rem 으로 둥글다. */
+.audit-log .admin-table tr:not([data-member]) + tr[data-member] > td:first-child {
+  border-top-left-radius: 1rem 0.5rem;
+}
+
+.audit-log .admin-table tr:not([data-member]) + tr[data-member] > td:last-child {
+  border-top-right-radius: 1rem 0.5rem;
+}
+
+.audit-log .admin-table tr[data-member]:not(:has(+ tr[data-member])) > td {
+  border-bottom: 0.5rem solid transparent;
+  background-clip: padding-box;
+}
+
+.audit-log .admin-table tr[data-member]:not(:has(+ tr[data-member])) > td:first-child {
+  border-bottom-left-radius: 1rem;
+}
+
+.audit-log .admin-table tr[data-member]:not(:has(+ tr[data-member])) > td:last-child {
+  border-bottom-right-radius: 1rem;
+}
+
+.audit-log .admin-table tr[data-member] + tr:not([data-member]) > td {
+  border-top: 1px solid var(--admin-table-line);
+}
+
+/* 폰 폭에서는 Action·Target·Allowed·Reason 칸을 접어 Action·판정·사유 한 줄을 시각 아래 작은 줄로 보인다 — 칸이 다 서면
+ * 표가 화면 폭을 넘어, 허용·차단과 사유가 옆으로 밀어야 보이는 오른쪽 끝에 서고 펼친 상세도 그 표 폭으로 펼쳐진다.
+ * 넓은 폭에서는 칸이 따로 서므로 이 줄은 숨긴다. */
+.audit-log__row-meta {
+  display: none;
+  margin-top: 4px;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 767px) {
+  .audit-log {
+    padding: 0.25rem 0.5rem;
+  }
+  .audit-log .admin-table .audit-log__col-wide {
+    display: none;
+  }
+  .audit-log .admin-table td.audit-log__time {
+    width: auto;
+  }
+  .audit-log__row-meta {
+    display: grid;
+    gap: 2px;
+  }
+}

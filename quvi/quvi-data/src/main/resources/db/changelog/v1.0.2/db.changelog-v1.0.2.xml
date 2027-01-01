@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v1.0.2/001-cleanup-duplicate-system-default-pipelines.xml"/>
+    <include file="db/changelog/v1.0.2/003-add-system-default-to-prompt-tool-format.xml"/>
+    <include file="db/changelog/v1.0.2/004-drop-domain-name-from-prompt-and-format.xml"/>
+    <include file="db/changelog/v1.0.2/005-version-nullable-remove-system-default.xml"/>
+    <include file="db/changelog/v1.0.2/006-pipeline-version-nullable-remove-system-default.xml"/>
+
+</databaseChangeLog>

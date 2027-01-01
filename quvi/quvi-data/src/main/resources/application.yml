@@ -1,0 +1,648 @@
+# quvi-api
+spring:
+  # 외장 WAS(JEUS) 부팅 호환용. 내장 톰캣(dev/prod) 에선 no-op
+  main:
+    allow-bean-definition-overriding: true
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  application:
+    name: quvi-api
+  task:
+    scheduling:
+      # @Scheduled 기본 풀은 1 스레드라, 어느 한 잡이 늦어지면 나머지가 전부 그 뒤에 줄선다. 모든 @Scheduled 가 이 풀을
+      # 쓰므로 키운다. 고객 DB 를 오래 쓰는 tick(Drift Watch·Anomaly Watch·Document Index·MCP Event·
+      # Column Profile·Code Mapping 자동 수집)은 자기 스레드로 넘겨(OwnThreadTick)
+      # instance heartbeat 같은 짧은 tick 이 그 뒤에 서지 않게 한다
+      pool-size: 4
+  # Eval Case 파일 반입(POST /api/eval/sql/eval-cases/import) 한도. 미설정 시 Spring 기본 1MB/file 에 막힌다.
+  # web_quvi 가 화면 업로드를 같은 이름의 env 로 먼저 자르므로 두 곳이 같은 값을 읽어야 한다(web_quvi 가 통과시킨
+  # 파일을 여기서 다시 막으면 화면에는 사유 없는 실패만 남는다).
+  servlet:
+    multipart:
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:12MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:15MB}
+  jackson:
+    time-zone: Asia/Seoul
+    date-format: yyyy-MM-dd HH:mm:ss
+    # Oracle NUMBER 는 뒤에 0 이 붙은 값을 scale<0 BigDecimal 로 돌려주고, 기본 직렬화(toString)는 그것을
+    # 1.141767005E+10 으로 낸다. wire 의 결과를 읽는 사람·LLM·파트너에게 자릿수 그대로 낸다.
+    generator:
+      write-bigdecimal-as-plain: true
+  liquibase:
+    enabled: ${LIQUIBASE_ENABLED:true}
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    # FK 생성 토글. 빈 기본 = match-all = FK on(defense-in-depth tripwire).
+    # DB FK 를 끄는 배포는 LIQUIBASE_CONTEXTS=no-fk 로 with-fk changeset 만 skip.
+    # 참조무결성/cascade 는 app 이 단일 소유하므로 FK 유무와 무관하게 동작.
+    contexts: ${LIQUIBASE_CONTEXTS:}
+    default-schema: ${HIKARI_SCHEMA:public}
+    database-change-log-table: quvi_databasechangelog
+    database-change-log-lock-table: quvi_databasechangeloglock
+  datasource:
+    # 외장 WAS(WAR)가 커넥션 풀을 JNDI 로 주는 배포는 그 배포의 설정에 spring.datasource.jndi-name 을 둔다
+    # (env SPRING_DATASOURCE_JNDI_NAME · -D 시스템 프로퍼티 · WAS 의 context 파라미터). 그러면 아래 url·계정·hikari 는
+    # 쓰이지 않는다. 여기에 jndi-name: ${...:} 처럼 빈 기본값으로 두지 말 것 — 빈 값도 JNDI 모드를 켜서 jar·image 가 깨진다.
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.postgresql.Driver}
+    hikari:
+      schema: ${HIKARI_SCHEMA:public}
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:20}
+      minimum-idle: 2
+      # 안전망: connection 을 60초 이상 들고 있으면 stack trace 로 호출 위치 노출.
+      leak-detection-threshold: 60000
+      data-source-properties:
+        # pgjdbc 는 같은 SQL 을 5회 이상 실행하면 server-side named prepared statement 로
+        # 전환하면서 generic plan 을 캐싱한다. 가변 크기 IN-clause 가 흔한 우리 쿼리 패턴
+        # 에서 그 cached plan 이 다른 파라미터 분포에 대해 pathological (full scan 등) 으로
+        # 떨어져 단일 쿼리가 분단위로 stuck 하는 사고가 재현됐다. simple protocol 로 고정.
+        prepareThreshold: 0
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: ${HIBERNATE_DIALECT:org.hibernate.dialect.PostgreSQLDialect}
+        format_sql: true
+        default_schema: ${HIKARI_SCHEMA:public}
+        use_sql_comments: true
+        jdbc:
+          time_zone: Asia/Seoul
+          batch_size: 50
+          lob:
+            non_contextual_creation: true
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+  bigquery:
+    service-account:
+      region: asia-northeast3
+      
+server:
+  port: ${QUVI_PORT:8199}
+  servlet:
+    context-path: /v3
+    session:
+      timeout: 7200  # 2시간
+      cookie:
+        name: QUVI_SESSION
+        http-only: true
+        same-site: lax
+
+quvi:
+  seed:
+    # 표준 prompt(seed) 의 언어 판 — ko(기본) | en. 바꾸면 다음 기동이 표준 prompt 행을 그 판으로 맞춘다.
+    # tool 설명·스키마는 이 값과 무관하게 영어 한 벌이다(제품 소유, 고객이 고치지 않는다).
+    prompt-language: ${QUVI_SEED_PROMPT_LANGUAGE:ko}
+  # 배포의 화면 언어(en·ko) — 언어를 고르지 않은 사람, 로그인 전 화면, 사람 없는 호출(MCP·API)이 따른다. 각자 고른 언어는
+  # 사용자 행에 산다. 위 prompt-language 와는 따로 간다 — 화면은 한국어, prompt 는 영어인 배포가 있다.
+  # 옛 이름 QUVI_DEFAULT_UI_LANGUAGE(web_quvi 가 읽던 값)도 새 이름이 없을 때 읽는다.
+  ui-language: ${QUVI_UI_LANGUAGE:${QUVI_DEFAULT_UI_LANGUAGE:ko}}
+  sequence-sync:
+    enabled: ${QUVI_SEQUENCE_SYNC_ENABLED:true}
+  # 읽는 도구(파일·문서·보고서·catalog·로그)가 한 번에 돌려줄 양의 바탕이 되는 창(토큰) — 배포가 정하는 하나의 값이다.
+  # 작게 잡아야 안전하다 — 실제 창이 더 크면 나눠 읽는 왕복이 늘 뿐이지만, 더 작으면 읽은 것이 대화에 들지 않는다.
+  # 출시되는 모델들의 창을 따라 주기적으로 올리는 값이다 (2024: 8192, 2026-10: 경량 로컬 모델도 64K).
+  # 옛 이름 QUVI_LLM_FALLBACK_CONTEXT_WINDOW_TOKENS 도 새 이름이 없을 때 읽는다.
+  read:
+    window-tokens: ${QUVI_READ_WINDOW_TOKENS:${QUVI_LLM_FALLBACK_CONTEXT_WINDOW_TOKENS:65536}}
+  # 보고서 설정. 옛 key quvi.custom-report.* 는 아래 값의 fallback 으로 계속 읽는다 — 배포가 그 경로로 값을 넣었을 수 있다.
+  report:
+    # 보고서 dataset 하나가 힙에 드는 행 수. 넘는 결과는 저장소로 흘리고 앞부분만 든다 — 결과를 자르는
+    # 값이 아니다(화면은 저장소에서 전부 읽는다).
+    inline-row-limit: ${QUVI_REPORT_INLINE_ROW_LIMIT:${quvi.custom-report.inline-row-limit:10000}}
+    # 그 앞부분을 넘는 행이 사는 칸 중 거둘 것(이전 스냅샷·버린 실행·저장되지 못한 실행)을 정리가 조각으로 비운다.
+    # 실행 중 연 칸이 이 시간을 넘도록 저장되지 않으면 버려진 것으로 본다 — NL2SQL 고아 결과 정리와 같은 값.
+    # 저장 전 draft 도 마지막 쓰기로부터 이 시간이 지나면 같은 식으로 거둔다.
+    rows-grace-hours: ${QUVI_REPORT_ROWS_GRACE_HOURS:${quvi.custom-report.rows-grace-hours:24}}
+    # 보고서 자동 갱신의 부하 상한. 기능 토글은 여기 없다 — 실제로 도는 보고서는 소유자가 켠 것뿐이고
+    # 아무도 안 켰으면 tick 은 조회 두 번으로 끝난다. 개별 보고서를 멈추는 것은 /report 소관이다.
+    auto-refresh:
+      # due 판정 주기. 실제 확인 간격은 보고서 정책이 정하고 이 값은 그 판정을 얼마나 촘촘히
+      # 보느냐일 뿐이라, 여기를 줄여도 소스로 나가는 쿼리는 안 늘어난다.
+      tick-interval-ms: ${QUVI_REPORT_AUTO_REFRESH_TICK_MS:${quvi.custom-report.auto-refresh.tick-interval-ms:60000}}
+      # 확인 주기의 바닥. tick 주기에서 온 값이다 — due 판정이 1분에 한 번이라 그보다 짧은 하한은
+      # 실현되지 않는다. 더 크게 잡는 것은 "이 배포는 그보다 자주 묻지 않는다" 는 별개의 결정이다.
+      min-poll-interval-sec: ${QUVI_REPORT_AUTO_REFRESH_MIN_POLL_SEC:${quvi.custom-report.auto-refresh.min-poll-interval-sec:60}}
+      # 한 소스(실행 좌표)에 동시에 나가는 refresh 수.
+      max-concurrent: ${QUVI_REPORT_AUTO_REFRESH_MAX_CONCURRENT:${quvi.custom-report.auto-refresh.max-concurrent:1}}
+      # 워터마크 쿼리 1회 허용 시간. 넘으면 그 보고서를 멈춘다(감시 컬럼 인덱스 부재의 전형적 증상).
+      probe-budget-ms: ${QUVI_REPORT_AUTO_REFRESH_PROBE_BUDGET_MS:${quvi.custom-report.auto-refresh.probe-budget-ms:3000}}
+      # 자동 갱신을 허용할 시간대 (HH:MM-HH:MM). 비면 24시간.
+      allowed-window: ${QUVI_REPORT_AUTO_REFRESH_WINDOW:${quvi.custom-report.auto-refresh.allowed-window:}}
+      # 갱신 실행 스레드 수. 소스별 max-concurrent 의 상위 상한이라 이 값보다 많이 못 돈다.
+      pool-size: ${QUVI_REPORT_AUTO_REFRESH_POOL_SIZE:${quvi.custom-report.auto-refresh.pool-size:2}}
+    # 보고서 하나가 들고 있는 Report Version 수 — 넘치면 오래된 것부터 지운다. 기본값은 같은 일을 하는 BI 제품의
+    # 기본값(Grafana 대시보드 20, Tableau 리비전 25)의 아래쪽. 1 이상만 받는다.
+    versions-to-keep: ${QUVI_REPORT_VERSIONS_TO_KEEP:${quvi.custom-report.versions-to-keep:20}}
+  # 첨부 한도·마스터 토글·문서 추출 바닥과, session 파일 작업 공간의 기본 거처 기준(dir).
+  attachment-staging:
+    # 첨부 파일 한 개의 서버 측 권위 byte 한도 — 순수 저장/heap/DoS 기준이며 토큰/컨텍스트와 분리. 0 이하면 무제한.
+    # web_quvi 의 같은 키와 **같은 env 한 벌**이다. 옛 env QUVI_NOTE_MAX_UPLOAD_BYTES 는 더 읽지 않는다 — 두었다면 이름을 옮긴다.
+    # 10MB 는 정밀 역산값이 아니라 보수적 DoS 백스톱이다. 산정 근거: /deploy-tuning skill §4.
+    max-bytes: ${QUVI_ATTACHMENT_MAX_BYTES:10485760}   # 10MB
+    # pdf/docx 추출 결과가 이 길이(앞뒤 공백 제거 후) 미만이면 "사실상 빈 추출" 로 보고 사용자에게 신호한다 — 스캔 PDF 를
+    # 빈 본문으로 조용히 다루지 않기 위한 바닥.
+    document-extract-min-chars: ${DOCUMENT_EXTRACT_MIN_CHARS:16}
+    # 첨부 기능 마스터 토글 — web_quvi 의 quvi.attachment-inbox.enabled 와 **같은 env 한 벌**.
+    # 한쪽만 켜면 홉이 중간에 끊긴다. 계약: docker-compose.yml 상단 [첨부].
+    enabled: ${QUVI_ATTACHMENT_ENABLED:true}
+    # L2 — dir 는 앱 기본값이 없다. quvibot.workspace.dir 가 비었을 때만 읽혀, 이 디렉토리의 형제를 작업 공간 거처로 쓴다.
+    # 경로 선언은 packaging 책임: 컨테이너는 Dockerfile ENV(/app/attachment-staging), 호스트는 .env.
+    # 컨테이너 절대경로를 앱 기본값으로 박으면 그 packaging 밖(호스트/CI)에서 기동이 죽는다.
+    dir: ${QUVI_ATTACHMENT_STAGING_DIR:}
+  quvibot:
+    # session 파일 작업 공간 — 올린 파일과 agent 가 만든 파일. dir 가 비면 attachment-staging.dir 의 형제
+    # quvibot-workspace. 컨테이너는 Dockerfile ENV 가 선언.
+    workspace:
+      # L2 — 이것도 attachment-staging.dir 도 비면 작업 공간이 꺼진다.
+      dir: ${QUVI_QUVIBOT_WORKSPACE_DIR:}
+      # 마지막 활동(올리기·읽기·쓰기) 뒤 이만큼 지나면 파일만 지운다 — 대화 본문은 남는다.
+      retention-days: ${QUVI_QUVIBOT_WORKSPACE_RETENTION_DAYS:7}
+      cleanup-interval-ms: ${QUVI_QUVIBOT_WORKSPACE_CLEANUP_INTERVAL_MS:3600000}
+  sl:
+    drift-watch:
+      # Semantic Layer Drift Watch — 켠 Universe 의 DB Source 를 다시 읽는 주기(배포 하나). tick 은 주기가 찬 Universe 를
+      # 찾는 간격이다 — 주기는 Universe 마다 마지막 바퀴로부터 재므로 instance 수와 무관하다.
+      interval-ms: ${QUVI_SL_DRIFT_WATCH_INTERVAL_MS:86400000}
+      tick-ms: ${QUVI_SL_DRIFT_WATCH_TICK_MS:3600000}
+      initial-delay-ms: ${QUVI_SL_DRIFT_WATCH_INITIAL_DELAY_MS:900000}
+      lease-seconds: ${QUVI_SL_DRIFT_WATCH_LEASE_SECONDS:3600}
+  column-profile:
+    auto-collect:
+      # Column Profile 수집 pass 가 회차가 온 profile 을 찾고 요구가 끝난 profile 을 지우는 간격. 회차 자체는 규칙의
+      # schedule(cron)이 정한다 — 이 값은 그 cron 을 몇 초 늦게까지 알아채는가일 뿐이라 배포가 바꿀 까닭이 없다.
+      tick-interval-ms: 60000
+      initial-delay-ms: 60000
+  sql-agent:
+    # L2 — SQL agent 루프 한 번이 도는 시간의 천장(ms). SQL_AGENT node 의 루프 시간(maxLoopSeconds, 기본 5분)이 이보다 크면
+    # 여기까지만 쓴다. Eval 가 한 턴을 기다리는 시간도 이 값을 넘지 않는다 — 채점 자리는 모든 run 이 나눠 쓴다.
+    # 채팅의 HTTP 응답 대기(app.mvc.async-timeout-ms)보다 길게 두면 그 채널에서는 답이 오기 전에 연결이 끊긴다.
+    loop-time-ceiling-ms: ${QUVI_SQL_AGENT_LOOP_TIME_CEILING_MS:1200000}
+  agent-sql:
+    # 운영자용 agent·MCP 세션의 ExecuteSql 이 보관(load)한 결과가 사는 시간 — 마지막으로 쓴 뒤 이만큼 지나면 닫는다.
+    # 보관을 든 세션도 federation 동시 Query Scope 하나를 쓴다(federation.max-concurrent-scopes). 산정: /deploy-tuning §2.
+    scope-idle-minutes: ${QUVI_AGENT_SQL_SCOPE_IDLE_MINUTES:30}
+  document:
+    index:
+      # 정합(열거 → name·description 쓰기) 주기와 한 바퀴의 한도.
+      interval-ms: ${QUVI_DOCUMENT_INDEX_INTERVAL_MS:3600000}
+      initial-delay-ms: ${QUVI_DOCUMENT_INDEX_INITIAL_DELAY_MS:600000}
+      lease-seconds: ${QUVI_DOCUMENT_INDEX_LEASE_SECONDS:1800}
+      max-fetch-per-run: ${QUVI_DOCUMENT_INDEX_MAX_FETCH_PER_RUN:500}
+      recheck-hours: ${QUVI_DOCUMENT_INDEX_RECHECK_HOURS:24}
+      # 색인 실패의 재시도 — 일시 실패는 1시간에서 두 배씩 이 상한까지, 읽지 못한 답은 이 횟수 뒤 본문이 바뀔 때만.
+      retry-max-hours: ${QUVI_DOCUMENT_INDEX_RETRY_MAX_HOURS:24}
+      unreadable-max-attempts: ${QUVI_DOCUMENT_INDEX_UNREADABLE_MAX_ATTEMPTS:3}
+    # L2 — 문서 함수 문장을 도는 in-memory DuckDB 의 메모리 상한. 절대값이다(percent 표기는 cgroup 을 못 읽는다).
+    sql:
+      memory-limit: ${QUVI_DOCUMENT_SQL_MEMORY_LIMIT:256MB}
+    # DOCUMENT_READ 한 번의 응답 예산 = SQL_AGENT 모델 창 × 비율. 넘으면 결과 대신 줄여 읽는 길을 담은 오류를 돌려준다.
+    read:
+      window-fraction: ${QUVI_DOCUMENT_READ_WINDOW_FRACTION:0.25}
+    query:
+      max-docs: ${QUVI_DOCUMENT_QUERY_MAX_DOCS:5000}
+    retire:
+      # 끝까지 센 열거에서 연속 몇 번 보이지 않아야 문서를 은퇴시키는가.
+      gone-threshold: ${QUVI_DOCUMENT_RETIRE_GONE_THRESHOLD:3}
+  # L1 — 외부에서 닿는 이 서버의 주소(OAuth redirect·결과·알림 링크).
+  public-base-url: ${QUVI_PUBLIC_BASE_URL:http://localhost:8199}  # 계약: docker-compose.yml 상단 [MCP]
+  # ── MCP 정방향 서버 ────────────────────────────────────────
+  # 계약: docker-compose.yml 상단 [MCP] · 배정 근거: docs/spec/config_binding.md
+  mcp-server:
+    # L2 — 이 배포가 /mcp JSON-RPC 를 여는가. 끄면 McpServer 이하 bean 이 아예 등록되지 않는다
+    # (@ConditionalOnProperty). 켠 배포는 web_quvi 투명 프록시로 https://<배포도메인>/mcp 가 열린다. 켠 배포에는 Eval 도구와
+    # skill 이 늘 서고, 데이터 연결이 주소의 ?branch=<Branch 이름> 으로 그 Branch 를 읽는다.
+    enabled: ${QUVI_MCP_SERVER_ENABLED:false}
+    # L2 — 서버→클라이언트 수신 스트림(GET SSE) 채널. 위 enabled 와 층이 다르다 — 서버를 켠 채로
+    # 이 채널만 끌 수 있고, 꺼진 배포의 GET 은 405 다(스펙이 규정한 "이 엔드포인트는 SSE 를
+    # 제공하지 않는다"). 기본이 꺼짐인 것은 지금 이 채널로 나가는 것이 keepalive 뿐이기 때문이다 —
+    # 보낼 notifications/* 가 생기는 배포에서 켠다.
+    stream-enabled: ${QUVI_MCP_SERVER_STREAM_ENABLED:false}
+    # L2 — Semantic Layer 의 표·컬럼·expression·join 에 주소(quvi-data://…)를 주는가. 켜면 ListTables·GetTableSchema 의 답이 구성요소마다
+    # uri 를 싣고 resources/read 가 그 주소를 읽는 사람의 권한과 Branch 로 읽는다. 끄면(기본) 도구 목록·응답·동작이 이 설정이 없던 때와 같다.
+    component-addresses-enabled: ${QUVI_MCP_SERVER_COMPONENT_ADDRESSES_ENABLED:false}
+    # L2 — 이 시간 넘게 그 세션에 요청이 없으면 버려진 스트림으로 보고 닫는다. 프록시와 Cloud Run 을
+    # 건너는 쓰기는 상대가 사라져도 한참 성공해서 쓰기 실패만으로는 회수가 안 된다. 프록시가 유휴
+    # 커넥션을 더 오래 붙잡는 배포에서 올린다.
+    stream-idle-ms: ${QUVI_MCP_SERVER_STREAM_IDLE_MS:600000}
+    # L2 — 데이터 표면의 답이 결과를 "크다"(largeResult) 고 표시하는 기준 행 수. 전체 행 수가 이 수 이상인 결과는 저장소로
+    # 흘려 표본만 inline 이고, 전 행을 읽거나(GetResultPage) Data Endpoint 로 매번 다시 돌리는 일은 몇 분이 걸린다 — 밖의
+    # agent 가 그 크기를 알고 고르게 한다. 자르거나 거절하지 않는다. 0 이면 표시하지 않는다.
+    # 기본 25만 행은 미리보기 실측(실행과 행 저장이 5컬럼 표 약 24초, 101컬럼 표 약 2분)으로 한 번 기다려도 되는 선이다.
+    large-result-rows: ${QUVI_MCP_SERVER_LARGE_RESULT_ROWS:250000}
+  # ── 앞단 proxy 를 두 번째 resource 로 받는 OAuth 설정 ──────────────────────
+  # 계약: docker-compose.yml 상단 [MCP] · docs/spec/mcp_server_forward.md §8b
+  oauth:
+    front-resource:
+      # L2 — QUVI 의 MCP 표면 앞에서 여러 MCP 서버를 하나로 보이게 하는 별도 서버(proxy). 네 값이 다 있을 때만 켜지고, 비우면
+      # 꺼져 있다 — 일부만 있으면 경고와 함께 꺼진다. url 은 그 proxy 의 주소로 token 의 audience 가 된다. QUVI 자신의
+      # 주소와 같으면 켜지 않는다. 그 audience 의 token 은 QUVI 의 어떤 MCP 표면에서도 통하지 않는다.
+      url: ${QUVI_OAUTH_FRONT_RESOURCE_URL:}
+      # L2 — 동의 화면에 "이 권한은 <name> 에 내줍니다" 로 보일 이름.
+      name: ${QUVI_OAUTH_FRONT_RESOURCE_NAME:}
+      # L2 — 그 proxy 가 이 authorization server 에 보이는 client id. redirect_uri 는 <url>/connect/identify 하나다.
+      client-id: ${QUVI_OAUTH_FRONT_RESOURCE_CLIENT_ID:}
+      # L2 — 그 client 의 비밀의 SHA-256(16진수 64자). 원문이 아니다 — 무작위로 만든 비밀을 한 번 해시해 둔다.
+      client-secret-hash: ${QUVI_OAUTH_FRONT_RESOURCE_CLIENT_SECRET_HASH:}
+    trusted-issuer:
+      # L2 — 고객이 신뢰하는 외부 발급자(IdP·인가 서버, 예: Keycloak realm)의 주소. 비우면 꺼져 있고 지금과 같다. 켜면 이 발급자의
+      # access token(JWT)을 MCP 표면에서 받는다 — QUVI 는 resource server 다. audience 는 표면마다 그
+      # 표면의 주소(<QUVI_PUBLIC_BASE_URL>/mcp/data)여야 한다.
+      url: ${QUVI_OAUTH_TRUSTED_ISSUER_URL:}
+      # L2 — 그 발급자의 JWKS 주소. 비우면 <url>/.well-known/openid-configuration 의 jwks_uri 를 읽는다(그 metadata 의 issuer 가
+      # url 과 같을 때만). 조회는 egress transport(사내 CA·proxy 설정)를 지난다.
+      jwks-url: ${QUVI_OAUTH_TRUSTED_ISSUER_JWKS_URL:}
+      # L2 — 사람을 정하는 token claim. email 이면 email_verified=true 를 요구한다. Keycloak 의 sub 는 UUID 다.
+      user-claim: ${QUVI_OAUTH_TRUSTED_ISSUER_USER_CLAIM:email}
+      # L2 — 받을 서명 알고리즘(쉼표). RS256·ES256(P-256)·EdDSA(Ed25519) 중에서 고른다. 키의 종류가 알고리즘을 정하고, 목록에
+      # 없는 알고리즘의 키는 JWKS 에 있어도 쓰지 않는다. 모르는 이름이 있으면 경고하고 외부 발급자를 켜지 않는다. 발급자가 서명
+      # 알고리즘을 바꿀 때는 새 알고리즘을 더해 두고, 옛 키가 JWKS 에서 빠진 뒤 옛 것을 지운다.
+      algorithms: ${QUVI_OAUTH_TRUSTED_ISSUER_ALGORITHMS:RS256}
+    cimd:
+      # L2 — client 가 자기 HTTPS 주소를 client_id 로 쓰는 등록(Client ID Metadata Documents)을 받을 호스트들(쉼표). 정확한 호스트
+      # 또는 *.example.com 꼴이다. 비우면 꺼져 있고 client 등록은 DCR 뿐이다 — 아무 주소나 읽으면 인가 서버가 사용자가 정한 URL 을
+      # 가져가는 SSRF 가 되므로 여는 호스트를 직접 적는다. 조회는 egress transport(사내 CA·proxy 설정)를 지나고 리다이렉트는 따라가지
+      # 않는다.
+      trusted-hosts: ${QUVI_OAUTH_CIMD_TRUSTED_HOSTS:}
+  mcp:
+    # L2 — MCP Server 의 등록·수정·삭제를 다른 사람의 승인 뒤에 반영한다. 끄면 요청이 그 자리에서 요청자 이름으로
+    # 승인된다 — MCP Server Version 은 어느 쪽이든 같은 모양으로 쌓인다.
+    approval-required: ${QUVI_MCP_APPROVAL_REQUIRED:false}
+  # L1 — 이 JVM 의 안정적 식별자. 미설정이면 HOSTNAME, 그것도 없으면 부팅마다 새 UUID 로
+  # 폴백한다(InstanceIdProvider). UUID 폴백은 재시작 후 자기 이전 행을 못 알아보므로 다중
+  # 인스턴스 배포에서 명시할 것 — 실제 해석값은 기동 로그에 남는다. 정하면 기동 때 이 값이 owner 인 이전 process 의
+  # active 질의·RUNNING Eval Run 을 바로 끝낸다(인스턴스마다 유일하고 재기동·컨테이너 재생성에도 같은 값이어야 한다). 안 정하면 시간 기준 점검만 돈다.
+  instance-id: ${QUVI_INSTANCE_ID:}
+  # L1 — 배포가 인스턴스를 바꿔 끼울 때 남은 일을 묻는 문(GET /internal/instance)의 비밀값 — Bearer 로 보낸다. 비면 문이 없는 것처럼
+  # 404 다. 다른 서비스에 주는 비밀값과 나눠 쓰지 않는다.
+  instance-key: ${QUVI_INSTANCE_KEY:}
+  security:
+    # 계약: docker-compose.yml 상단 [at-rest] 절과 함께 본다.
+    at-rest-key: ${QUVI_AT_REST_KEY:}
+    # 키를 바꾸는 동안만: 옛 키(base64 32바이트, 여러 개면 쉼표). 그 키로 봉인된 값을 읽기만 하고, 다시 저장되는 값은 위 키로 옮겨 간다.
+    at-rest-previous-keys: ${QUVI_AT_REST_PREVIOUS_KEYS:}
+    # age 로 봉인돼 사람을 거치지 않고 온 비밀번호를 여는 개인키(AGE-SECRET-KEY-1…). 비우면 봉인 값을 받지 않는다. 계약: docker-compose.yml 상단 [seal] 절.
+    seal-key: ${QUVI_SEAL_KEY:}
+    # 키를 바꾸는 동안만: 옛 개인키(여러 개면 쉼표). 읽기만 한다.
+    seal-previous-keys: ${QUVI_SEAL_PREVIOUS_KEYS:}
+    allow-insecure-fallback-key: ${QUVI_ALLOW_INSECURE_FALLBACK_KEY:false}
+    api-key:
+      # L2 — Ed25519 로 서명된 옛 API Key(V2)를 받을지. 이 배포의 key 를 모두 ML-DSA-65(V3)로 다시 받은 뒤 false 로 둔다.
+      # false 인데 V3 를 검증할 수 없으면(JDK 17.0.21 미만, 공개키 없는 빌드) 기동을 거부한다.
+      accept-ed25519: ${QUVI_API_KEY_ACCEPT_ED25519:true}
+  # Daquv 가 서명한 이 배포의 License(QVL1.…). 앱은 늘 기동하지만, 없거나 서명이 틀리거나 기한(그날 끝, Asia/Seoul)이 지나면
+  # 상태 경로 말고는 모든 API·MCP 호출을 거절하고 일정 실행을 멈춘다 — DB 는 그대로 둔다. quring-agent 도 같은 env 를 읽는다.
+  license:
+    value: ${QUVI_LICENSE:}
+  # 배정이 빈 사용자가 서는 범위. 비우면 그런 사용자는 좌표 없이 남는다(옛 동작).
+  default-universe-id: ${QUVI_DEFAULT_UNIVERSE_ID:}
+  # L1 — 공급자가 서명한 API key 를 기동 시 등록한다 — 그 key 가 DB 에 없을 때만(BootstrapApiKeyInitializer).
+  # 비우면 아무것도 하지 않는다(DBA INSERT 로 넣는 배포). value 는 비밀값이라 기동 로그에는 설정 여부만 남는다.
+  bootstrap-api-key:
+    value: ${QUVI_BOOTSTRAP_API_KEY:}
+    name: ${QUVI_BOOTSTRAP_API_KEY_NAME:bootstrap}
+  auth:
+    # L2 — 사람이 비밀번호로 들어오는 문(web 로그인·MCP initialize 의 비밀번호 층·Signup Code 가입·본인 변경·운영자 초기화)을
+    # 여는가. false 면 그 문을 모두 비밀번호를 보기 전에 거절하고, 사람은 IdP 로그인(OIDC·앞단 인증)으로 들어온다. 계정은
+    # 그대로 두므로 true 로 되돌리면 비밀번호도 그대로 돌아온다. web_quvi 와 **같은 env 한 벌**이다 — web_quvi 는 이것이
+    # false 인데 OIDC 가 갖춰지지 않았으면 기동하지 않는다.
+    password-login-enabled: ${QUVI_PASSWORD_LOGIN_ENABLED:true}
+    # 한 로그인 id 에 실패가 window 안에 max-failures 번 쌓이면 pause 동안 그 id 의 시도를 비밀번호 확인 전에 거절한다.
+    # max-failures 0 이하면 끈다. 상태는 인스턴스 메모리다 — 다중 인스턴스는 인스턴스마다 한도가 선다.
+    login-pause:
+      max-failures: ${QUVI_AUTH_LOGIN_PAUSE_MAX_FAILURES:5}
+      window-minutes: ${QUVI_AUTH_LOGIN_PAUSE_WINDOW_MINUTES:15}
+      pause-minutes: ${QUVI_AUTH_LOGIN_PAUSE_PAUSE_MINUTES:5}
+    # 2차 인증(TOTP). 켜는 것은 사람이 스스로 하고, required-roles 에 든 역할을 가진 사람은 등록 없이 로그인하지 못한다.
+    # 비밀번호만 받는 문(MCP initialize)은 2차 인증이 걸린 계정을 들이지 않는다.
+    second-factor:
+      # 쉼표로 구분한 역할 이름(예: SYSTEM_ADMIN,ACCESS_ADMIN). 비어 있으면 필수인 역할이 없다. 모르는 이름이면 기동이 멈춘다.
+      required-roles: ${QUVI_AUTH_SECOND_FACTOR_REQUIRED_ROLES:}
+      # 기기를 잃은 마지막 관리자를 위한 길 — 이 목록의 사람은 기동할 때마다 2차 인증 등록이 풀린다. 푼 뒤에는 비운다.
+      reset-user-ids: ${QUVI_AUTH_SECOND_FACTOR_RESET_USER_IDS:}
+      issuer: ${QUVI_AUTH_SECOND_FACTOR_ISSUER:quvi}
+      ticket-minutes: ${QUVI_AUTH_SECOND_FACTOR_TICKET_MINUTES:5}
+  signup-code:
+    # 발행 폼이 만료를 비웠을 때 쓰는 기본 유효기간(일). 운영자가 발행마다 덮어쓸 수 있고,
+    # 이 값은 그때 미리 채워지는 값이다. 만료 자체를 끄는 값은 없다 — 잊힌 코드가 영원히
+    # 유효한 것이 이 비밀의 유일한 실패 양식이다.
+    default-validity-days: ${QUVI_SIGNUP_CODE_DEFAULT_VALIDITY_DAYS:14}
+  workflow-data:                      # 계약: docker-compose.yml 상단 [리텐션]
+    expire-time-hours: ${QUVI_WORKFLOW_DATA_EXPIRE_TIME_HOURS:168}
+    zombie-expire-time-hours: ${QUVI_WORKFLOW_DATA_ZOMBIE_EXPIRE_TIME_HOURS:720}
+    cleanup-interval-ms: ${QUVI_WORKFLOW_DATA_CLEANUP_INTERVAL_MS:600000}
+  audit-log:
+    # L2 — Audit Log 줄을 이 일수가 지나면 지운다. 0(기본)이면 지우지 않는다 — 줄은 영구히 남는다.
+    retention-days: ${QUVI_AUDIT_LOG_RETENTION_DAYS:0}
+  conversation-retention:
+    # L2 — 대화(session·turn·말)와 질의 trace 를 이 일수가 지나면 지운다. 0(기본)이면 지우지 않는다 — 영구히 남는다.
+    days: ${QUVI_CONVERSATION_RETENTION_DAYS:0}
+  chat:
+    enabled: ${QUVI_CHAT_ENABLED:true}   # 브라우저 채널 모듈 토글 — false 면 entity/bean 미등록. 기본 켜짐(브라우저 채널이 기본 배포 형태라, 끄고 두면 기존 배포가 환경변수 하나로 대화 기록을 잃는다)
+  issue:
+    # L2 — Universe 하나에 답을 기다리는 질문이 이만큼 있으면 agent 의 EditIssues 가 질문을 더 열지 않는다. 1–100(밖의 값은 가까운 끝).
+    # 사람이 답하는 속도가 상한이다 — 아무도 열어 보지 않는 큐를 쌓지 않으려는 값이다.
+    open-question-cap: ${QUVI_ISSUE_OPEN_QUESTION_CAP:10}
+  pipeline:
+    # L2 — 배포 전체에서 한꺼번에 도는 실행 수(1–64). 넘는 실행은 WAITING 으로 차례를 기다린다.
+    concurrent-runs: ${QUVI_PIPELINE_CONCURRENT_RUNS:2}
+    # L2 — 실행 하나가 한꺼번에 하는 받기 수 — Stream 과 조각 모두(1–32).
+    run-fetch-parallelism: ${QUVI_PIPELINE_RUN_FETCH_PARALLELISM:4}
+    # L2 — Stream 하나가 받을 수 있는 레코드 수(1–100000000). 닿으면 일부를 싣지 않고 그 Stream 이 실패한다.
+    stream-max-rows: ${QUVI_PIPELINE_STREAM_MAX_ROWS:5000000}
+    # L2 — 값 조각이 다른 Stream 의 칸에서 읽는 값 수(1–100000). 값마다 원천을 한 번 부른다. 넘으면 그 Stream 이 받지 않고 실패한다.
+    stream-max-values: ${QUVI_PIPELINE_STREAM_MAX_VALUES:1000}
+    # L2 — Stream 하나가 남기는 이전 세대 수(0–9). 0 이면 되돌리기가 없다.
+    generations: ${QUVI_PIPELINE_GENERATIONS:1}
+    # L2 — 실행 하나의 Stream 하나가 읽을 수 있게 남기는 격리 레코드 수. 넘는 것은 세기만 한다(그 수는 언제나 정확하다).
+    quarantine-keep-per-stream: ${QUVI_PIPELINE_QUARANTINE_KEEP_PER_STREAM:1000}
+    # L2 — 원본(과 격리 레코드)을 남기는 최근 실행 수. 원본이 지워진 실행은 replay 하지 못한다.
+    raw-keep-runs: ${QUVI_PIPELINE_RAW_KEEP_RUNS:7}
+    # L2 — Pipeline 마다 남기는 최근 실행 기록 수. 넘는 실행은 기록과 원본을 함께 지운다.
+    run-history: ${QUVI_PIPELINE_RUN_HISTORY:200}
+    # L2 — HTTP 원천 호출 하나의 제한 시간(ms). 넘기면 일시 실패로 보고 다시 부른다.
+    http-timeout-ms: ${QUVI_PIPELINE_HTTP_TIMEOUT_MS:60000}
+    # L2 — DB Source 원천 한 번의 결과 행 상한. 넘으면 일부만 싣지 않고 실행이 실패한다.
+    db-source-max-rows: ${QUVI_PIPELINE_DB_SOURCE_MAX_ROWS:5000000}
+    # L2 — Pipeline 에 올리는 파일 하나의 크기(바이트) 상한 — 올린 바이트와 압축을 풀어 읽은 글 모두에 건다. 올리는 길은 이 값 말고
+    # multipart 한도(MULTIPART_MAX_FILE_SIZE)도 지나므로 큰 파일은 둘을 함께 올린다. 파일은 글로 text_store 에 산다.
+    file-max-bytes: ${QUVI_PIPELINE_FILE_MAX_BYTES:104857600}
+    # L2 — 압축을 풀어 낸 HTTP 응답 하나의 크기(바이트) 상한. 넘으면 실행이 실패한다(압축 폭탄이 힙을 채우지 못하게 한다).
+    decoded-max-bytes: ${QUVI_PIPELINE_DECODED_MAX_BYTES:268435456}
+    # L2 — 실행이 이 시간(ms) 안에 끝나지 않으면 끝을 받지 못한 것(UNKNOWN)으로 닫고 실행 중 표시를 푼다.
+    # ⛔ 가장 긴 실행보다 짧게 두면 살아 도는 실행 위에 다음 실행이 겹쳐 같은 대상에 싣는다.
+    running-stale-after-ms: ${QUVI_PIPELINE_RUNNING_STALE_AFTER_MS:21600000}
+  mcp-event:
+    # L2 — MCP Event: 데이터 표면이 Events 확장(events/*)을 내고, 확인 tick 이 구독마다 조건 SQL 을 구독한 사람의 신원으로 돌린다.
+    # 끄면 조건 정의만 저장되고 확장·확인·화면이 없다.
+    enabled: ${QUVI_MCP_EVENT_ENABLED:false}
+    tick-interval-ms: ${QUVI_MCP_EVENT_TICK_INTERVAL_MS:60000}
+    # L2 — events/subscribe 가 client 가 준 https 주소로 webhook 을 보내는가. 끄면 events/list 에 webhook delivery 가 없고
+    # events/subscribe 는 Unsupported 다. 밖으로 나가는 POST 를 승인된 Webhook 으로만 낼지가 정해지지 않아 기본은 끈다.
+    client-webhook-enabled: ${QUVI_MCP_EVENT_CLIENT_WEBHOOK_ENABLED:false}
+    # L2 — event 조건의 만들기·고치기·지우기 요청을 다른 사람의 승인 뒤에 반영한다. 끄면 요청이 그 자리에서 요청자 이름으로
+    # 승인된다 — 운영자가 한 명뿐인 배포는 끄지 않으면 조건을 걸 수 없다.
+    approval-required: ${QUVI_MCP_EVENT_APPROVAL_REQUIRED:true}
+  approval:
+    # L2 — 아무도 결정하지 않은 Approval Request 가 기다리는 최장 일수. 넘으면 만료로 읽혀 승인되지 않는다.
+    pending-days: ${QUVI_APPROVAL_PENDING_DAYS:14}
+    external:
+      # L2 — 바깥 승인 시스템. url 이 있어야 Universe 의 Approval Rule 이 바깥 승인을 고를 수 있다. 비우면 바깥 승인 방식이 없다 —
+      # 보내지도, 되부름(POST /approval-callback/{신청})을 받지도, 묻지도 않는다. 주소는 이 배포의 것이고 Universe 의 설정이 아니다.
+      # 고객 망 안의 주소여도 닿는다(egress 의 고객 경계 전송). 주소에 key 가 실릴 수 있어 기동 로그에는 설정 여부만 남는다.
+      url: ${QUVI_APPROVAL_EXTERNAL_URL:}
+      # L2 — 신청을 보낼 때 본문에 서명하고(Standard Webhooks) 되부름의 서명을 확인하는 비밀 — whsec_ + base64(24~64 바이트). 값은
+      # 로그·Audit Log 어디에도 남지 않는다(기동 로그에는 설정 여부만). url 이 있는데 이 값이 틀리면 보내지도 받지도 못한다.
+      secret: ${QUVI_APPROVAL_EXTERNAL_SECRET:}
+      # L2 — 되부름 대신 quvi-data 가 결정을 묻는 주소. {ref} 자리에 그 신청의 참조가 들어간다. 비우면 묻지 않고 되부름만 받는다.
+      status-url: ${QUVI_APPROVAL_EXTERNAL_STATUS_URL:}
+      # L2 — 바깥 시스템이 되부를 때 쓸 이 서비스의 바깥 주소(예: https://quvi.example.com). 비우면 보내는 본문에 되부름 주소를 싣지 않는다.
+      callback-base-url: ${QUVI_APPROVAL_EXTERNAL_CALLBACK_BASE_URL:}
+      # L2 — 보내기·묻기 한 번이 응답을 다 받기까지 기다리는 상한. 바깥 시스템이 느린 사내 gateway 뒤에 있으면 올린다.
+      timeout-ms: ${QUVI_APPROVAL_EXTERNAL_TIMEOUT_MS:10000}
+      # L2 — 보내지 못한 신청을 다시 보내고 상태 주소로 결정을 묻는 간격. 다시 보내는 간격의 바탕이기도 하다.
+      poll-interval-ms: ${QUVI_APPROVAL_EXTERNAL_POLL_INTERVAL_MS:60000}
+      # L2 — 그 일을 한 인스턴스만 하도록 쥐는 lease 의 길이. 신청 하나를 묻는 시간보다 길게 두고, 신청마다 늘어난다.
+      pending-poll-lease-seconds: ${QUVI_APPROVAL_EXTERNAL_PENDING_POLL_LEASE_SECONDS:300}
+  webhook:
+    # L2 — Webhook 으로 보낸 POST 가 받는 쪽의 응답을 기다리는 상한. 받는 쪽이 느린 사내 gateway 면 올린다. 연결 상한은 app.egress 의 것.
+    read-timeout-ms: ${QUVI_WEBHOOK_READ_TIMEOUT_MS:10000}
+  notification:
+    # L2 — 옛 배포 값. 받는 곳은 이제 Universe 마다 이름 붙여 알림 설정 화면에서 정한다. 이 값이 있으면, 알림 설정을 저장한 적
+    # 없는 Universe 에는 이 주소들(쉼표로 가른다)로 가는 받는 곳 `default` 가 있는 것으로 보고, 그 Universe 의 첫 저장이 그것을
+    # 실은 채 저장한다 — 운영자가 지우기 전에는 사라지지 않는다. 새 배포는 비워 둔다.
+    allowed-recipients: ${QUVI_NOTIFICATION_ALLOWED_RECIPIENTS:}
+    # L2 — 아래 셋은 알림 설정에서 그 값을 저장하지 않은 Universe 의 기본값이다.
+    # 알림 한 건에 싣는 근거 표의 행 상한. 넘으면 그 행까지 싣고 끊겼다고 적는다.
+    max-rows: ${QUVI_NOTIFICATION_MAX_ROWS:50}
+    # 같은 받는 곳에 같은 SQL·같은 행을 이 시간(분) 안에 다시 보내려 하면 보류하고 센다. 0 이면 막지 않는다.
+    cooldown-minutes: ${QUVI_NOTIFICATION_COOLDOWN_MINUTES:1440}
+    # 받는 곳 하나가 하루(KST)에 받는 알림 수. 넘으면 보류하고 센다. 0 이면 상한이 없다.
+    daily-limit: ${QUVI_NOTIFICATION_DAILY_LIMIT:0}
+    mail:
+      # L2 — 알림 메일 통로(SMTP 릴레이 하나). 켜 놓고 host·from 을 빠뜨리면 보내는 순간 거절된다. 알림 설정 화면에서 저장한 값이 있으면 그것이 이 값보다 우선한다.
+      enabled: ${QUVI_NOTIFICATION_MAIL_ENABLED:false}
+      host: ${QUVI_NOTIFICATION_MAIL_HOST:}
+      port: ${QUVI_NOTIFICATION_MAIL_PORT:25}
+      username: ${QUVI_NOTIFICATION_MAIL_USERNAME:}
+      password: ${QUVI_NOTIFICATION_MAIL_PASSWORD:}   # ⛔ 값 자체가 비밀
+      starttls: ${QUVI_NOTIFICATION_MAIL_STARTTLS:false}
+      from: ${QUVI_NOTIFICATION_MAIL_FROM:}
+      # L2 — 메일의 [응답하기] 버튼 색(#RRGGBB). chat 화면과 같은 배포 색을 따른다 — 모양이 틀리면 이 기본값으로 그린다.
+      accent-color: ${APP_THEME_PRIMARY_COLOR:#1785ff}
+      # L2 — 메일의 내려받기 링크 안내("○○ 에 로그인하면 받습니다")에 쓰는 서비스 이름. 비우면 QUVI.
+      brand-name: ${APP_BRAND_NAME:QUVI}
+  query-guard:
+    # Query Guard 모듈 마스터 토글 — false 면 entity/bean/스케줄러 전부 비활성.
+    enabled: ${QUVI_QUERY_GUARD_ENABLED:false}
+    start-time: "02:00"               # KST. 창 시작. 그날 시작한 사이클이 없으면 창 안 어느 시각에든 새 사이클 시작
+    end-time:   "06:00"               # KST. 이 시각 도달 시 진행 중 작업 단위 마치고 PAUSED. 다음 날 이어서.
+    stale-running-timeout-ms: 0       # startedAt 이 이만큼 지난 RUNNING 을 좀비로 보고 마감(cycle=PAUSED 재개 대상, step=FAILED). 0=야간 창(end-start)+grace 에서 파생 — ⛔ 창보다 짧게 두면 매일 밤 진행 중인 cycle 이 마감돼 다음 밤이 같은 단계를 재실행한다(그래서 짧은 명시값은 파생값으로 올려 적용).
+    stale-running-grace-ms: 7200000   # 위 파생 임계에 더하는 여유 (2시간). 창 마감이 진행 중인 SQL 1건을 기다리는 구간용.
+    stale-sweep-interval-ms: 300000   # 위 stale RUNNING sweep 주기 (5분). 야간 창 밖에서도 돈다 — 단 enabled=true 일 때만.
+    # federation 추출 slice 의 게이트 단계. observe=판정·실측만 남김 / block=차단까지. 판정하지 않는 단계는 없다(옛 off 는 observe 로 읽힌다).
+    # observe 가 기본인 이유: 배포마다 판정·실측을 먼저 재고, block 으로 올릴지는 그 배포의 측정을 보고 정한다.
+    federation-gate-mode: observe
+    # per-conn 설정(execute.timeout-ms 등)은
+    # 여기 두지 않는다 — DB connection 단위 오버라이드가 권위이고, 미설정 시 QueryGuardSettingsResolver 의
+    # @Value 인라인 기본값으로 fallback. yml 노출은 "글로벌 권위 설정"이라는 오해만 유발하므로 의도적으로 생략.
+    execute:
+      read-timeout-ms: 60000          # fetch/socket read timeout. setQueryTimeout 밖인 ResultSet fetch hang 차단 (Oracle: oracle.jdbc.ReadTimeout / PG·MySQL·MSSQL: socketTimeout). execute timeout 보다 여유.
+      hard-cap-buffer-ms: 5000        # watchdog 강제 중단 = timeout-ms + 이 버퍼. setQueryTimeout/socket read timeout 이 서버측 CPU 루프를 못 끊을 때 별도 스레드에서 stmt.cancel() + Connection.abort() 로 물리 강제 종료.
+      pool:                           # execute 전용 격리 Hikari 풀 (고객 NL2SQL 공유 풀과 분리 — socket read timeout 격리 주입)
+        max-size: 2
+        min-idle: 0
+        connection-timeout-ms: 10000
+        idle-timeout-ms: 30000
+        max-lifetime-ms: 600000
+    # safe SQL pool 유사도 blocking 의 게이트 작동점. per-conn 오버라이드가 아직 없는
+    # 글로벌 전용 값이라 여기 노출한다(위 execute 주석의 "per-conn 은 생략" 규칙과 상충하지 않음).
+    similarity:
+      # 판정 모델은 wlknn 하나다(model_version wlknn-binary-v2) — 빠름·느림 실측 이력의 최근접 계급으로
+      # 판정측이 권고 verdict 를 내고 게이트가 그것을 따른다. 점수만 내던 백엔드와 그것을 고르던
+      # quvi.yaja.similarity.path 는 은퇴했다.
+      block-threshold: 0.5            # 차단에는 쓰이지 않는다 — 판정 행의 applied_threshold 로 기록되고 화면이 점수를 견주는 선.
+      min-safe-pool-size: 20          # 차단 시작 최소 건수 — REVIEW 가 접힌 BLOCK 에만 적용(증거 있는 BLOCK 은 그대로 차단)
+    pool:
+      safety-ttl-days: 30             # 검증 유효기간 — 이보다 오래 재검증 안 된 safe 는 "재검증 필요" 표시.
+      nightly-batch-size: 100         # 야간 pool stage 가 한 연결당 처리할 표본 상한(유한-창 예산).
+      event-retention-days: 30        # 판정(verdict)·실행 관측(execution) 보존 일수
+      resync-retry-interval-ms: 60000  # 커밋 후 safe pool 재동기가 실패한 연결의 재시도 주기 (1분). 실패 중엔 판정측 pool 이 stale 이라 개요에도 경고가 뜬다.
+  log-sources:                        # getLog 가 조회할 로그 소스 registry (멀티호스트: 공유 FS 미사용)
+    # L2 — 소스별 in-memory 보관 이벤트 수. 아래 글자 수 상한과 먼저 닿는 쪽이 이긴다.
+    ring-capacity: ${QUVI_LOG_RING_CAPACITY:5000}
+    # L2 — 소스별 보관 글자 수. 큰 이벤트(긴 SQL·깊은 스택)가 몰려도 힙을 이만큼으로 묶는다 — 힙이 빠듯한 배포는 내린다.
+    ring-max-chars: ${QUVI_LOG_RING_MAX_CHARS:2000000}
+    sources:
+      - name: quvi                    # 자기 로그 — in-process ring (logback RingBufferLogAppender)
+        transport: SELF
+        description: "quvi NL2SQL API server 로그 (in-process ring)"
+      - name: web_quvi                # web_quvi 가 push (quvi→web_quvi 는 방화벽 차단)
+        transport: PUSH
+        description: "web_quvi 통합 web 앱 로그 (web_quvi 가 push)"
+
+# L1 — 시스템 사용 만료일(yyyyMMdd). 로그인·MCP initialize 마다 검사하고 지나면 막는다(SystemExpiry).
+# 빈 값 = 만료 검사 자체를 건너뜀. 키 이름이 어긋나도 같은 결과가 되므로, 실제 적용 여부는
+# 기동 로그(ConfigSurfaceLogger)에서 확인할 것. docs/spec/config_binding.md
+system:
+  expire:
+    date: ${QUVI_SYSTEM_EXPIRE_DATE:}
+
+logging:
+  level:
+    com.daquv: ${LOG_LEVEL_SPRING:INFO}
+    org.springframework.web: ${LOG_LEVEL_SPRING:INFO}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+app:
+  websocket:
+    # 한 응답이 싣는 결과 크기의 기준(바이트) — 결과 한 건을 나눠 싣는 한도(Nl2sqlResultRefBuilder)가 이 값에서 나온다.
+    text-buffer-size: 1048576              # 1MB
+  quvibot:
+    # web_quvi 가 로그를 보내는 /internal/logs/** 가 받는 API key — web_quvi 의 quvi.api.key 와 같은 값(QUVI_API_KEY). web_quvi 와 함께 쓰는
+    # 배포만 채운다. 비면 web_quvi 가 없는 배포로 보고 그 문이 닫힌다(기동은 한다).
+    hop-api-key: ${QUVI_API_KEY:}
+  mvc:
+    async-timeout-ms: 1200000              # 20분
+  egress:
+    # 단일 egress transport — java.net.http 기반 EgressHttpClient (quvi-side outbound).
+    connect-timeout-ms: 10000              # 10초 (read timeout 은 호출별로 전달)
+    # L2 — outbound TLS 검증 skip (SQL Proxy·MCP 공통). 신뢰된 내부망(air-gap) 전용이라 기본은 검증이다.
+    #    env 를 줄 수 없는 WAR 배포는 이 키를 yml·-D 로 직접 준다. 읽는 곳은 이 키 하나다 — 코드는 env 를 직접 읽지 않는다.
+    #    계약: docker-compose.yml 상단 [egress TLS] 절 · docs/spec/egress_transport.md ET-C1
+    insecure-tls: ${EGRESS_INSECURE_TLS:false}
+    # L2 — 이중화 후보(SQL Proxy·직결 DB Source 의 host 칸·MCP server endpoint·trusted-issuer jwks-url 에 쉼표·공백으로 적은
+    #    여러 서버) 중 살아 있는 쪽만 고르는 점검. 후보가 하나뿐인 주소는 점검하지 않는다. 직결 DB 는 이 값과 무관하게 연결만 본다.
+    #    probe-mode: http(기본) = 후보의 origin + probe-path 에 GET 해 5xx 가 아닌 답이 오면 정상 — health 경로가 없는 서버(MCP·
+    #    고객 gateway)는 404·401 로 답해도 산 것이다. strict = 200 만 정상(health 경로를 가진 서버). tcp = 연결만 본다.
+    failover:
+      probe-interval-ms: ${EGRESS_FAILOVER_PROBE_INTERVAL_MS:10000}
+      probe-timeout-ms: ${EGRESS_FAILOVER_PROBE_TIMEOUT_MS:2000}
+      probe-path: ${EGRESS_FAILOVER_PROBE_PATH:/health}
+      probe-mode: ${EGRESS_FAILOVER_PROBE_MODE:http}
+  db-pool:
+    maximum-pool-size: 10
+    minimum-idle: 2
+    # 풀에서 커넥션을 받기까지의 대기 상한. 만석은 여기서 fail-fast 로 드러나야 한다 — 길게 잡으면
+    # 그 대기가 호출 스택을 타고 올라가 web_quvi 쪽 커넥션까지 함께 묶는다(대기가 전파된다).
+    connection-timeout-ms: 15000           # 15초
+    idle-timeout-ms: 600000
+    max-lifetime-ms: 1800000
+    # L2 — 커넥션을 이만큼 넘게 쥐면 스택과 함께 경고. 아래 실행 상한보다 항상 커야 한다 —
+    # streaming spill 은 커넥션을 쥔 채 소비 루프(batch 마다 durable store 적재)까지 돌아 보유
+    # 시간이 곧 실행 시간이라, 상한까지 정상으로 도는 질의가 이 임계를 넘으면 정상 동작이 ERROR
+    # 로 쌓인다.
+    leak-detection-threshold-ms: ${QUVI_DB_POOL_LEAK_DETECTION_THRESHOLD_MS:660000}
+    # L2 — SQL 한 건의 실행 시간 상한. 이 값 하나가 세 겹(드라이버 setQueryTimeout · watchdog
+    # cancel · 드라이버 socket read)의 공통 기준점이고 나머지 둘은 코드에서 파생된다(SqlExecutor /
+    # JdbcTemplateResolver). 겹마다 따로 두면 순서가 뒤집혀 어느 겹이 도는지 알 수 없어진다.
+    # 고객사에 정상적으로 수십 분 도는 배치성 질의가 있으면 올린다. 0 이하면 상한 없음(권장하지 않음).
+    query-timeout-seconds: ${QUVI_DB_QUERY_TIMEOUT_SECONDS:600}
+    # L2 — 연결 테스트(진단) 전용 fail-fast. 고객사 DB 가 느린 망 뒤에 있으면 올린다.
+    # 캐시 풀의 connection-timeout 과 별개 — 인터랙티브 "Test connection" 용.
+    test-connection-timeout-ms: ${QUVI_DB_POOL_TEST_CONNECTION_TIMEOUT_MS:5000}
+    # 이중화 배포에서 다른 instance 가 바꾸거나 비활성화한 DB Source 의 풀을, 질의가 오지 않아도 닫는 대조 주기.
+    # 비활성 DB Source 의 유휴 접속이 고객 DB 에 남는 최대 시간이 이 값이다.
+    stale-sweep-interval-ms: ${QUVI_DB_POOL_STALE_SWEEP_INTERVAL_MS:60000}
+    # L2 — 직결 MSSQL 의 서버 인증서 검증 skip. 기본은 암호화 + JVM cacerts 로 검증이라, self-signed·사내 CA 인증서를 쓰는
+    #    DB 는 PKIX 로 붙지 않는다. 권장은 그 CA 를 cacerts 에 import(검증 유지), 그럴 수 없는 신뢰된 내부망만 true.
+    #    true 여도 암호화는 유지된다. 다른 방언은 이 값과 무관하게 드라이버 기본값이다.
+    trust-server-certificate: ${QUVI_DB_TRUST_SERVER_CERTIFICATE:false}
+    # DB Source 의 자격증명 칸(BigQuery 서비스 계정 key·Snowflake 키 파일)이 읽을 수 있는 유일한 폴더. 칸에는 이 폴더 기준 파일
+    #    이름을 적는다. ⚠️ /app/keys 자체로 넓히지 말 것 — 제품 자신의 key 가 거기 있어
+    #    System Admin 이 그 신원으로 질의를 돌릴 수 있게 된다.
+    key-dir: ${QUVI_DB_SOURCE_KEY_DIR:/app/keys/db-source}
+    # BigQuery DB Source 가 키 파일 없이 이 서버의 Application Default Credentials(환경변수·메타데이터 서버)로 붙는 것을
+    #    허용한다. 그 신원이 닿는 모든 프로젝트를 System Admin 이 질의할 수 있게 되므로 그 신원이 이 용도 전용인 배포만 true.
+    bigquery-application-default-credentials: ${QUVI_BIGQUERY_ADC_ENABLED:false}
+  slow-log:
+    # 상시 슬로우 신호(threshold 기반 로그). 임계를 넘긴 것만 WARN 한 줄로 남는다 —
+    # 요청 총 시간·요청당 DB 누적 / 개별 느린 쿼리 / 커넥션 획득 지연. docs/spec/observability.md
+    # 원인 추적 중에는 임계를 0 으로 내려 전량을 받고, 끝나면 기본값으로 되돌린다.
+    enabled: ${QUVI_SLOW_LOG_ENABLED:true}
+    # L2 — 요청 한 건의 총 시간 상한. 고객사 화면이 원래 느리면(무거운 리포트) 올린다.
+    request-threshold-ms: ${QUVI_SLOW_LOG_REQUEST_THRESHOLD_MS:3000}
+    # L2 — 앱 DB 쿼리 한 건. 고객 DB 질의는 여기 안 잡힌다(앱 DB 전용).
+    query-threshold-ms: ${QUVI_SLOW_LOG_QUERY_THRESHOLD_MS:1000}
+    # L2 — 커넥션을 풀에서 받기까지의 대기. 위 leak-detection-threshold-ms(60s)가 "오래 쥐고
+    # 있는" 쪽을 잡는다면 이건 "받기까지 오래 걸리는" 쪽이다 — 풀 고갈/DB 서버 슬로우의 1차 신호.
+    acquire-threshold-ms: ${QUVI_SLOW_LOG_ACQUIRE_THRESHOLD_MS:100}
+    # L2 — 고객 DB 메타데이터 조회(테이블·컬럼 목록 introspection) 한 건. 위 query 임계는 앱 DB 전용이라
+    # 이 호출을 못 본다. 권한에 따라 스키마 전체 조회가 수 분 걸리는 고객사 계정이 있다(SL import).
+    introspection-threshold-ms: ${QUVI_SLOW_LOG_INTROSPECTION_THRESHOLD_MS:1000}
+  workflow:
+    agent-state-expiry-ms: 600000          # 10분
+    cleanup-interval-ms: 300000            # 5분
+  proxy:
+    response-timeout-ms: 300000              # 5분
+  # L2 — 고객사 MCP 서버 응답이 느린 배포에서 올린다.
+  mcp:
+    response-timeout-ms: ${QUVI_MCP_RESPONSE_TIMEOUT_MS:30000}
+    # 한 응답(수신 스트림은 이벤트 하나)의 본문 상한 — 넘으면 자르지 않고 실패로 돌린다.
+    max-response-bytes: ${QUVI_MCP_MAX_RESPONSE_BYTES:10485760}
+  nl2sql:
+    # 한 응답에 싣는 행 수 — 이보다 큰 결과는 응답에서 빠지고 클라이언트가 페이지 단위 fetch.
+    # streaming spill 의 inline↔spill 분기, 결과 페이지 limit 상한·기본값(resultRef.pageSize)이 모두
+    # 이 값을 따른다. 올릴 땐 이 줄만 고친다.
+    result-inline-threshold-rows: 1000
+    # 대량 결과 streaming spill. 끄면 종전 in-heap 동작으로 복귀.
+    streaming-spill-enabled: ${NL2SQL_STREAMING_SPILL_ENABLED:true}
+  eval:
+    # run 이 돌기 시작할 때 Branch 를 읽기 전용 version 으로 복사해 두는가 — 두 run 사이 설정 변경을 diff 로 보는 재료다.
+    # false 면 새 run 은 복사본을 남기지 않는다(kill switch). 이미 남은 복사본과 diff 조회는 그대로다.
+    run-settings-snapshot:
+      enabled: ${QUVI_EVAL_RUN_SETTINGS_SNAPSHOT_ENABLED:true}
+    # 더보기(getResultDetail) FULL 응답의 gold/pred 배열 행수 상한 — 초과 시 앞 N행만 싣는다
+    # (전체 개수는 ResultPreview.totalRows 로 판별). 목록/history 는 PREVIEW(5/5)라 무관.
+    # 결과가 큰 케이스에서 응답 하나가 결과 크기만큼 커지는 것(프록시 WebClient buffer 초과)을 막는다.
+    # 채점은 이 상한과 무관하게 전 행을 대조한다(아래 compare).
+    # 이 행을 그리는 소비자는 Eval 결과표 하나뿐이고, 그 표도 같은 수를 자체 상한으로 갖는다
+    # (표는 스크롤 박스라 그 위로는 읽히지 않고 재렌더 비용만 낸다). 두 상한은 서로 다른 계층의
+    # 장치지만 기본값은 같은 수로 맞춘다 — 여기만 올리면 그리지도 않을 행을 전송·파싱하고,
+    # 표시 상한만 올리면 실려오지 않은 행을 그리려 한다. 올릴 땐 둘을 같이 올린다.
+    detail-max-rows: 200
+    compare:
+      # 채점 비교가 gold·pred 행을 디스크로 내리는 경로. 앱 기본값이 없다 — 미설정이면 종전처럼 행을 힙에 둔다
+      # (결과가 크면 그만큼 힙을 쓴다). 컨테이너는 Dockerfile ENV(/app/eval-spill), 호스트는 .env 가 선언한다.
+      # 디스크-backed 전용 디렉토리로 — /tmp 등 tmpfs 면 spill 이 RAM 으로 간다. 산정: /deploy-tuning skill §11.
+      spill-dir: ${QUVI_EVAL_SPILL_DIR:}
+      # 채점 하나가 힙에 두는 값 칸 수(행 × 열) — 넘으면 그 뒤는 디스크로 간다. 동시 채점마다 따로 쥔다.
+      in-heap-cells: ${QUVI_EVAL_IN_HEAP_CELLS:250000}
+      # 채점 하나가 쓰는 spill 디스크 상한 — 넘으면 그 케이스를 오류로 끝낸다. peak 디스크 = 동시 채점 × 이 값.
+      max-spill-size: ${QUVI_EVAL_MAX_SPILL_SIZE:5GB}
+  federation:
+    duckdb:
+      # out-of-core(disk spill) — RAM 한도 초과 조인 데이터를 디스크로 spill. 각 값 빈 값이면 해당 PRAGMA
+      # 를 건너뛴다(드라이버 기본). 산정·운영 가이드: /deploy-tuning skill §2.
+      memory-limit: ${FEDERATION_DUCKDB_MEMORY_LIMIT:1500MB}
+      # spill 경로 — disk spill 을 디스크-backed 경로로 명시 활성·통제한다(이 값이 Layer B 의 ON 스위치).
+      # 빈 값이면 앱이 spill 을 끈다 — memory-limit 을 넘는 Query Scope 는 Out of Memory 로 끝난다(드라이버
+      # 기본인 작업 디렉토리 .tmp 로는 가지 않는다). /tmp 등 tmpfs 면 spill 이 RAM 으로 가 무의미.
+      # read-only rootfs 면 쓰기가능 볼륨으로 override.
+      temp-directory: ${FEDERATION_DUCKDB_TEMP_DIR:}
+      # spill 디스크 고갈 가드레일(per-instance). peak 디스크 = N × 이 값.
+      max-temp-directory-size: ${FEDERATION_DUCKDB_MAX_TEMP_SIZE:5GB}
+      threads: ${FEDERATION_DUCKDB_THREADS:0}
+    # 동시 Query Scope 상한 — memory_limit 이 인스턴스당이라 실제 peak 은 (동시 scope) × per-instance 다.
+    # 0 = 무제한(기본). 기본이 0 인 것은 안전해서가 아니라 현 slice.max-rows 에서 그 곱이 도달
+    # 불가이기 때문이고, slice 한도를 올리는 배포는 이 값을 함께 세운다(= DuckDB 총 budget /
+    # memory-limit). 상한 도달 시 대기 없이 거절한다 — scope 는 tool call 여러 번에 걸쳐 살아 있어
+    # 기다리는 쪽이 거의 확실히 타임아웃한다. 산정: /deploy-tuning skill §2.
+    max-concurrent-scopes: ${FEDERATION_MAX_CONCURRENT_SCOPES:0}
+    # 조립 문장 한 건의 실행 시간 상한(초). 넘으면 문장을 취소하고 agent 에게 다시 쓰라고 돌려준다 —
+    # memory-limit·max-temp-directory-size 안에서 오래 도는 조인이 스레드와 위 scope 를 무는 것을 끊는다.
+    # 기본은 고객 DB 의 SQL 실행 상한(db-pool.query-timeout-seconds)과 같다. 0 이하면 상한 없음.
+    query-timeout-seconds: ${FEDERATION_QUERY_TIMEOUT_SECONDS:600}
+    slice:
+      # slice bounded-refuse 한도. ⚠️ DuckDB spill 이 켜졌어도 이 값을 함부로 올리지 말 것 —
+      # memory/max-temp 가 per-instance 라 동시도 N 을 곱하면 N×per-instance 로 컨테이너 OOM 한다.
+      # slice 적재도 조립 결과도 이제 streaming 이라(JDBC main·BigQuery·EK 전부) 힙은 상한 안에 있다.
+      # 남은 선결 조건은 동시도 C 바운드 하나다(위 max-concurrent-scopes). 상세: /deploy-tuning skill §2.
+      max-rows: ${FEDERATION_SLICE_MAX_ROWS:100000}

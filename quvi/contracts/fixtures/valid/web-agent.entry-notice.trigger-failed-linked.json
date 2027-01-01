@@ -1,0 +1,11 @@
+{
+  "type": "notice",
+  "id": "system-1a2b3c4d",
+  "level": "warn",
+  "code": "trigger.failed",
+  "text": "\"Morning summary\" failed: the turn ended failed",
+  "source": "Morning summary",
+  "detail": "the turn ended failed",
+  "at": 1785000100000,
+  "sessionId": "01J-morning"
+}

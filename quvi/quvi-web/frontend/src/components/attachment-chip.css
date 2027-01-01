@@ -1,0 +1,251 @@
+/* 첨부 칩 — 이미지는 56px 정사각 썸네일, 그 밖의 파일은 가로 pill(확장자 배지 + 파일명 + 크기). */
+
+.attachment-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* 보낸 말 아래의 첨부 기록 — 말풍선을 따라 오른쪽에 붙는다. */
+.attachment-chip-list--sent {
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+
+.attachment-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-line);
+  background-color: var(--fill-surface);
+  font-size: var(--type-label);
+  line-height: 1.2;
+  color: var(--text-primary);
+  transition: opacity 150ms ease;
+}
+
+.attachment-chip--image {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.attachment-chip--image .attachment-chip__thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.attachment-chip--image .attachment-chip__meta {
+  display: none;
+}
+
+/* 보낸 그림 — 받기 전에도 같은 자리를 차지해 대화가 밀리지 않는다. */
+.attachment-chip--large {
+  width: 9rem;
+  height: 9rem;
+  background-color: var(--fill-surface-alt);
+}
+
+.attachment-chip__open {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+
+.attachment-chip__open:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: -2px;
+}
+
+.attachment-chip--document {
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.4rem;
+  max-width: 240px;
+}
+
+.attachment-chip__icon {
+  flex-shrink: 0;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-brand-weak);
+  color: var(--text-brand);
+  font-size: var(--type-micro);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-chip__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.attachment-chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+.attachment-chip__sub {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 제거 버튼 — 이미지는 우상단 오버레이, 문서는 inline */
+.attachment-chip__remove {
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-chip--image .attachment-chip__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background-color: color-mix(in srgb, var(--fill-inverse) 60%, transparent);
+  color: var(--text-inverse);
+}
+
+.attachment-chip--image .attachment-chip__remove:hover {
+  background-color: color-mix(in srgb, var(--fill-inverse) 80%, transparent);
+}
+
+.attachment-chip--image .attachment-chip__remove .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.attachment-chip--document .attachment-chip__remove {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  background-color: transparent;
+  color: var(--text-secondary);
+}
+
+.attachment-chip--document .attachment-chip__remove .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.attachment-chip--document .attachment-chip__remove:hover {
+  background-color: var(--fill-surface-alt);
+  color: var(--text-primary);
+}
+
+/* 올리는 중 — 옅게, 이미지는 썸네일 위에 dim 을 한 겹 더 */
+.attachment-chip--uploading {
+  opacity: 0.55;
+}
+
+.attachment-chip--image.attachment-chip--uploading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  pointer-events: none;
+}
+
+/* 파일을 끄는 동안 놓을 수 있는 자리를 덮는 표시 — 자리와 크기는 쓰는 쪽이 준다. 포인터는 지나가므로 끌기의 이벤트는 밑의 화면이 받는다.
+   넓게 편 확인 카드(60)보다 위, 공지 띠와 알림보다 아래다. */
+.attachment-drop {
+  position: fixed;
+  z-index: 61;
+  padding: 6px;
+  pointer-events: none;
+}
+
+.attachment-drop > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border: 2px dashed var(--border-brand);
+  border-radius: var(--radius-card);
+}
+
+.attachment-drop b {
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-surface);
+  color: var(--text-brand);
+  font-weight: 600;
+  box-shadow: var(--shadow-raised);
+}
+
+/* 어두운 테마의 옅은 브랜드색은 비치는 색이라 바탕색 위에 얹는다 — 그대로 깔면 밑의 글과 안내가 겹쳐 읽히지 않는다. */
+.attachment-drop > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(var(--fill-brand-weak), var(--fill-brand-weak)), var(--fill-surface);
+  opacity: 0.88;
+}
+
+/* 누르는 칩 — 같은 pill 이 button 으로 선다(접힌 붙여넣기: 누르면 그 자리에 펼친다). */
+.attachment-chip--button {
+  font: inherit;
+  font-size: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.attachment-chip--button:hover {
+  border-color: var(--border-brand);
+}
+
+/* 누르기와 × 가 함께 있는 칩 — 단추 안에 단추를 둘 수 없어 나란히 선다. */
+.attachment-chip--opens:hover {
+  border-color: var(--border-brand);
+}
+
+.attachment-chip__press {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 내려받기 칩 — 같은 pill 이 링크로 선다. 지우기 버튼이 없고 누르면 내려받는다. */
+.attachment-chip--link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.attachment-chip--link:hover {
+  border-color: var(--border-brand);
+}

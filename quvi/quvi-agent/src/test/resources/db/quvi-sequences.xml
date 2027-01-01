@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi-data 의 sequence 를 쓰는 id 칸의 기본값, 그리고 sequence 를 쓰지 않는 MySQL·MariaDB 에서 Hibernate 가 그 자리에 쓰는 표(next_val 한 줄).
+        칸의 기본값을 createTable 에 두면 MySQL 에서 표를 만들지 못한다. 앞의 fixture 가 만든 표·sequence 뒤에 온다.
+    -->
+    <changeSet id="fixture-quvi-id-defaults" author="claude" dbms="!mysql,!mariadb">
+        <addDefaultValue tableName="quvi_agent_custom_context" columnName="id" columnDataType="BIGINT" defaultValueSequenceNext="seq_quvi_agent_context"/>
+        <addDefaultValue tableName="quvi_user_role" columnName="user_role_id" columnDataType="BIGINT" defaultValueSequenceNext="seq_quvi_user_role"/>
+        <addDefaultValue tableName="quvi_role_idp_mapping" columnName="role_idp_mapping_id" columnDataType="BIGINT" defaultValueSequenceNext="seq_quvi_role_idp_mapping"/>
+        <addDefaultValue tableName="quvi_signup_code" columnName="signup_code_id" columnDataType="BIGINT" defaultValueSequenceNext="seq_quvi_signup_code"/>
+        <addDefaultValue tableName="quvi_chat_user_setting" columnName="setting_id" columnDataType="BIGINT" defaultValueSequenceNext="seq_quvi_chat_user_setting"/>
+    </changeSet>
+    <changeSet id="fixture-quvi-sequence-tables" author="claude" dbms="mysql,mariadb">
+        <!-- MariaDB 11 에서는 앞의 fixture 의 createSequence 가 진짜 sequence 를 만들었다(Liquibase 가 10.x 는 sequence 가 없다고 읽는다). -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'seq_quvi_agent_context'</sqlCheck>
+        </preConditions>
+        <createTable tableName="seq_quvi_agent_context">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_agent_context"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_user_role">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_user_role"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_role_idp_mapping">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_role_idp_mapping"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_custom_role">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_custom_role"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_custom_role_member">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_custom_role_member"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_signup_code">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_signup_code"><column name="next_val" valueNumeric="1"/></insert>
+        <createTable tableName="seq_quvi_sql_bookmark">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_sql_bookmark"><column name="next_val" valueNumeric="1000"/></insert>
+        <createTable tableName="seq_quvi_chat_user_setting">
+            <column name="next_val" type="BIGINT"/>
+        </createTable>
+        <insert tableName="seq_quvi_chat_user_setting"><column name="next_val" valueNumeric="1"/></insert>
+    </changeSet>
+</databaseChangeLog>

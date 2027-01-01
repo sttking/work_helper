@@ -1,0 +1,8 @@
+# Know Your Context Bank: Repairing Inconsistency and Measuring Generalization in Context-Aware Text-to-SQL
+
+**Source** arXiv preprint · 2026-11-19 · [original](https://arxiv.org/abs/2611.26775) · Hailong Li, Mohammadreza Pourreza, Tal Neiman, Reza Sherkat, Per Jacobsson, Yannis Papakonstantinou (Google)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Context banks — curated collections of example queries, metric definitions and domain knowledge — are checked entry by entry for correctness but rarely for consistency with one another, so two entries can each pass review yet resolve the same decision (how an entity is counted, which table defines it) in opposite ways. The paper names this context bank rot and asks a second question: does a system using a bank generalize from it or only reproduce it? Both are answered by comparing queries decision by decision with a fast scorer distilled from human-calibrated LLM judges. Turned inward, the comparison diagnoses and repairs a bank: fine-tuning on a cleaned BIRD-train bank beats a same-size random subset at every epoch (+2.6 points on average), 92.4% of removals were confirmed as SQL errors by an independent expert audit (against 45.6% of audited entries overall), and in-context examples following one convention beat those following the opposite one by 13.3 points. Turned outward, it generates test questions at a controlled distance from a bank (CAT, Context-Aware Testing): on CAT-BIRD the benefit of a bank, for retrieval and fine-tuning alike, falls with distance and is largely gone once about three quarters of a question's logic is new; on CAT-Spider retrieval benefit likewise shrinks.

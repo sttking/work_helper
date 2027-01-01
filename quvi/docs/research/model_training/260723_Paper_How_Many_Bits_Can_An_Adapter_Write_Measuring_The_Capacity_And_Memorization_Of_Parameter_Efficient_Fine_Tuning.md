@@ -1,0 +1,11 @@
+# How Many Bits Can an Adapter Write? Measuring the Capacity and Memorization of Parameter-Efficient Fine-Tuning
+
+**Source** arXiv preprint · 2026-07-23 · [original](https://arxiv.org/abs/2607.21351) · Kaizhen Tan, Heqing Du, Yang Feng (affiliations not stated on the arXiv page)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+The paper puts a number on a piece of folklore: **a LoRA adapter is treated as a skill, but it is also a record of the data behind it — how much of that data, in bits?** **It bridges two lines that had not met: the PEFT capacity thread, where 「Rethinking the Rank Threshold in LoRA Fine-Tuning (260505)」 sizes an adapter by rank-sufficiency (an *expressivity* claim about [LoRA (210617)](210617_LoRA_Low_Rank_Adaptation_Of_Large_Language_Models.md)), and the fine-tuning audit thread, where 「Behavioral Canaries (260424)」 detects leakage by probing the trained model after the fact — replacing both proxies with one measured quantity.** It extends **compression-based memorization analysis to the frozen-base setting**, measuring directly how much information a low-rank adapter writes into a model whose weights it never changes. Two results follow. First, **capacity**: adapters store **a couple of bits per trainable parameter** — well short of a full model's budget — but that figure turns **less on parameter count than on placement**. Moving the same parameter budget **from attention into the MLP nearly doubles** what it holds, and **stripping the frozen base of its structure makes the capacity all but disappear**, so the adapter's capacity is a property of the *base it is attached to*, not of the adapter alone. Second, **leakage**: applied to realistic fine-tunes of **Qwen2.5** (specifically Qwen2.5-**0.5B**-Instruct), privacy leakage rises with **the bits an adapter writes** rather than with the parameters it nominally has, and the instrument draws a clean line between training objectives — **the secrets supervised fine-tuning copies down verbatim, an adapter trained on verifiable rewards never records**.
+
+## Progression
+- **prev** [LoRA: Low-Rank Adaptation of Large Language Models](210617_LoRA_Low_Rank_Adaptation_Of_Large_Language_Models.md) · 210617 — reframes the LoRA adapter from skill delta to data record with a measured bit budget

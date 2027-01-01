@@ -1,0 +1,13 @@
+# Dissecting Agentic RAG: A Component Ablation for Multi-Hop QA with a Local 7B Model
+
+**Source** arXiv preprint · 2026-06-19 · [original](https://arxiv.org/abs/2606.21553) · Sheroz Shaikh (Independent Researcher)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Agentic RAG is known to lift multi-hop QA performance by stacking several components — query decomposition, adaptive retrieval routing, multiple retrieval iterations, reranking — but *which component actually contributes* has been assumed without controlled measurement. This paper ablates a full agentic RAG pipeline over 8 conditions on a single Qwen2.5-7B-Instruct **local model**, quantifying each component's marginal contribution on the HotpotQA distractor dev set of 5,000 questions. The full pipeline clearly improves over the baseline (single-pass dense retrieval), EM 43.1→53.2 and F1 54.0→61.6, but the key finding is **counterintuitive**: fixed hybrid retrieval fused by reciprocal rank fusion consistently beats rule-based adaptive routing (+1.8 EM, +1.9 F1). Adaptive routing actually lost ground because named entities appear in almost all multi-hop sub-questions, triggering it to over-select BM25. In addition, retrieval iteration recovered 95% of the 5-iteration gain in just 2 iterations, and query decomposition and cross-encoder reranking yielded statistically significant but small improvements.
+
+## Progression
+- **rival** [RAG is dead, long live agentic retrieval](250529_Blog_llamaindex_rag_is_dead_agentic_retrieval.md) · 250529 — adaptive retrieval advocacy vs controlled reversal: fixed hybrid > adaptive routing on 7B
+- **rival** [FinSAgent: Corpus-Aligned Multi-Agent RAG Framework for Evidence-Grounded SEC Filing Question Answering](260720_Paper_FinSAgent_Corpus_Aligned_Multi_Agent_RAG_Evidence_Grounded_SEC_Filing_QA.md) · 260720 — bottleneck is component composition vs query-to-corpus alignment
+- **peer** [Doctor-RAG: Failure-Aware Repair for Agentic Retrieval-Augmented Generation](260401_Doctor_RAG_Failure_Aware_Repair_Agentic_RAG.md) · 260401 · [DOTRAG: Retrieval-Time Reasoning Along Paths](260520_Paper_DOTRAG_Retrieval_Time_Reasoning_Along_Paths.md) · 260520 · 「To Isolate or to Score? Model-Adaptive Assessment for Cost-Efficient Multi-Agent RAG」 · 260623 · [Evidence Interfaces Shape How Retrieval-Augmented Readers Use Support](260719_Paper_Evidence_Interfaces_Shape_How_Retrieval_Augmented_Readers_Use_Support.md) · 260719
+- **see also** [Bayesian Uncertainty Propagation for Agentic RAG Pipelines: A Proof-of-Concept Study on Multi-Hop Question Answering](260701_Paper_Bayesian_Uncertainty_Propagation_Agentic_RAG_Pipelines_Multi_Hop_QA.md) · 260701

@@ -1,0 +1,35 @@
+/* 캐릭터 — 크기는 화면이 정한다. 색은 테마가 바뀌어도 흰 강아지 그대로다: 흰 바탕색, 브랜드의 짙은 색, 브랜드의 옅은 선. */
+.mascot {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mascot-pet {
+  stroke: color-mix(in srgb, var(--fill-brand) 34%, var(--fill-page));
+  stroke-width: 2.4;
+}
+
+.mascot-light {
+  stop-color: var(--fill-page);
+}
+
+.mascot-shade {
+  stop-color: color-mix(in srgb, var(--fill-page) 88%, var(--fill-brand));
+}
+
+.mascot-depth {
+  flood-color: var(--fill-brand-deep);
+  flood-opacity: 0.16;
+}
+
+.mascot-eye {
+  fill: none;
+  stroke: var(--fill-brand-deep);
+  stroke-linecap: round;
+}
+
+.mascot-nose {
+  fill: var(--fill-brand-deep);
+  stroke: none;
+}

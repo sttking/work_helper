@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP Server 인증 방식 확장:
+        - OAUTH (기본값): quring 발급 토큰 또는 외부 OAuth(CIMD/DCR 또는 사전 등록 client_id/client_secret/scope)
+        - SHARED_HEADER: 공용 API Key / 고정 헤더 (AtRestCipher 봉인)
+        - PERSONAL_KEY: 개인별 API Key (quring_mcp_server_credential 에 사용자별 AtRestCipher 봉인)
+        - SERVICE_TOKEN: 무인(비사람) OAuth 2.0 client_credentials 서비스 토큰
+        - NONE: 무인증 내부망 HTTP MCP
+    -->
+    <changeSet id="v1.0.1-extend-quring-mcp-server-auth" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_mcp_server" columnName="auth_mode"/></not>
+        </preConditions>
+        <addColumn tableName="quring_mcp_server">
+            <column name="auth_mode" type="VARCHAR(32)" defaultValue="OAUTH">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auth_header_name" type="VARCHAR(128)"/>
+            <column name="auth_header_prefix" type="VARCHAR(64)"/>
+            <column name="auth_secret_enc" type="VARCHAR(4000)"/>
+            <column name="oauth_client_id" type="VARCHAR(512)"/>
+            <column name="oauth_token_url" type="VARCHAR(1000)"/>
+            <column name="oauth_scope" type="VARCHAR(512)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-create-quring-mcp-server-credential" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_mcp_server_credential"/></not>
+        </preConditions>
+        <createTable tableName="quring_mcp_server_credential">
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="secret_enc" type="VARCHAR(4000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_mcp_server_credential"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.0.1-pk-quring-mcp-server-credential" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_mcp_server_credential"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_mcp_server_credential" columnNames="server_nm, user_id"
+                       constraintName="pk_quring_mcp_server_credential"/>
+    </changeSet>
+
+    <changeSet id="v1.0.1-idx-quring-mcp-server-credential-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quring_mcp_server_credential" indexName="idx_quring_mcp_server_credential_user_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_mcp_server_credential" indexName="idx_quring_mcp_server_credential_user_id">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

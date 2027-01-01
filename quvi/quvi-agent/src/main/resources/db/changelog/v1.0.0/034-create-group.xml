@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Group 한 줄. source_cd 는 QURING(quring 안에서 만든 것)·IDP(IdP 가 준 것)이고 값의 집합은 앱이 쥔다. idp_key 는 IdP 가
+        그 Group 을 부르는 값(SCIM 의 externalId, 없으면 displayName, 또는 클레임의 원소) — IDP 만 갖는다. made_for_universe_id 는 첫
+        기동이 그 Universe 를 위해 만든 Group 의 표시다: 이름이 바뀌거나 지워져도 남아 같은 Universe 에 다시 만들지 않게 한다. 그래서
+        지우기는 deleted_at 을 채우는 것이고 줄은 남는다. join_condition 은 Assignment Condition 과 같은 문법의 가입 조건이다.
+        scim_key_cd 는 SCIM 이 그 IdP group 을 무엇으로 불렀는가 — EXTERNAL_ID(externalId 를 보냈다)·DISPLAY_NAME(없이 보냈다)이고,
+        비어 있으면 SCIM 이 민 적 없는 Group(클레임이 만든 것)이다. 클레임이 먼저 만든 Group 을 SCIM 이 가져간 뒤의 같은 값 만들기를
+        거절하고, externalId 가 displayName 과 같아도 이름을 바꿀 때 IdP 의 값을 지키는 데 쓴다.
+    -->
+    <changeSet id="v1.0.0-create-quring-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_group"/></not>
+        </preConditions>
+        <createTable tableName="quring_group">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_nm" type="${quring.human.varchar}(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="idp_key" type="${quring.human.varchar}(255)"/>
+            <column name="made_for_universe_id" type="BIGINT"/>
+            <column name="join_condition" type="${quring.human.varchar}(4000)"/>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deleted_at" type="TIMESTAMP"/>
+            <column name="scim_key_cd" type="VARCHAR(20)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_group"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_group"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_group" columnNames="group_id" constraintName="pk_quring_group"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-group-made-for-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_group_made_for_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_group_made_for_universe_id" tableName="quring_group">
+            <column name="made_for_universe_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-group-idp-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_group_idp_key"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_group_idp_key" tableName="quring_group">
+            <column name="idp_key"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        Group 의 구성원 줄. source_cd 는 DIRECT(quring 안에서 넣은 것)·SCIM·CLAIM(IdP 로그인의 클레임)이다. 가입 조건으로 서는 구성원은
+        줄이 없다 — 읽을 때마다 판정한다.
+    -->
+    <changeSet id="v1.0.0-create-quring-group-member" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_group_member"/></not>
+        </preConditions>
+        <createTable tableName="quring_group_member">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_group_member"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-group-member" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_group_member"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_group_member" columnNames="group_id,user_id,source_cd"
+                       constraintName="pk_quring_group_member"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-group-member-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_group_member_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_group_member_user_id" tableName="quring_group_member">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- Group 이 닿는 Universe 한 줄. Universe 의 실재는 데이터 쪽이 쥐므로 여기서 견주지 않는다. -->
+    <changeSet id="v1.0.0-create-quring-group-universe" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_group_universe"/></not>
+        </preConditions>
+        <createTable tableName="quring_group_universe">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_group_universe"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-group-universe" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_group_universe"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_group_universe" columnNames="group_id,universe_id"
+                       constraintName="pk_quring_group_universe"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-group-universe-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_group_universe_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_group_universe_universe_id" tableName="quring_group_universe">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        Group 이 좁히는 것 한 줄. kind_cd 는 TOOL_OFF(끈 도구)·MODEL_ALLOWED(쓸 수 있는 모델)·TOOL_ASK(부를 때마다 묻는 도구)이고,
+        restriction_value 는 도구 이름이나 등록한 모델의 id 다.
+    -->
+    <changeSet id="v1.0.0-create-quring-group-restriction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_group_restriction"/></not>
+        </preConditions>
+        <createTable tableName="quring_group_restriction">
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="restriction_value" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_group_restriction"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-group-restriction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_group_restriction"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_group_restriction" columnNames="group_id,kind_cd,restriction_value"
+                       constraintName="pk_quring_group_restriction"/>
+    </changeSet>
+</databaseChangeLog>

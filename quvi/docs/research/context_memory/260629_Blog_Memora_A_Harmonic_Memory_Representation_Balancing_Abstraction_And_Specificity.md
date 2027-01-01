@@ -1,0 +1,16 @@
+# Memora: A Harmonic Memory Representation Balancing Abstraction and Specificity
+
+**Source** Microsoft Research · 2026-06-29 · [original](https://www.microsoft.com/en-us/research/blog/memora-a-harmonic-memory-representation-balancing-abstraction-and-specificity/) · Xuchao Zhang, Molly Xia, Mayukh Das, Anson Bastos, Rujia Wang, Chetan Bansal, Saravan Rajmohan (Microsoft Research)
+**Difficulty** L3 · **Verdict** CORE
+- **Underlying paper**: published at **ICML 2026**; code released at `github.com/microsoft/Memora`. Additional contributors acknowledged: Shantanu Dixit, Paramaguru Harimurugan, Victor Rühle, Robert Sim.
+
+## Summary
+- Memora decouples storage from retrieval in agent memory: only a 6-8 word "primary abstraction" is embedded, while the rich detail is preserved in a separate memory value.
+- That avoids both the fragmentation of fact-extraction memory and the nuance loss of summarization, with cue anchors extracted from the value giving several access paths to one entry without a schema.
+- Retrieval is policy-guided and iterative — refining the query and expanding to related-but-not-similar memories via cue anchors rather than one semantic ranking.
+
+## Progression
+This post attaches to the context_memory memory-representation cluster (the LongMemEval+LoCoMo benchmark family). The nearest predecessors are three branches — [「Memanto: Typed Semantic Memory with Information-Theoretic Retrieval for Long-Horizon Agents」](260423_Memanto_Typed_Semantic_Memory_Information_Theoretic_Retrieval_Long_Horizon_Agents.md) covered typed semantic memory, [「Schema-Grounded Memory: Reliable AI Memory via Iterative Schema-Aware Extraction」](260430_Schema_Grounded_Memory_Reliable_AI_Memory_via_Iterative_Schema_Aware_Extraction.md) covered schema-aware extraction, and [「EvoEmbedding: Evolvable Representations for Long-Context Retrieval and Agentic Memory」](260619_Paper_EvoEmbedding_Evolvable_Representations_For_Long_Context_Retrieval_And_Agentic_Memory.md) covered evolving embedding representations. Memora's claim-level delta is the design axis of **separating the embedding-key (abstraction) from the stored value** and routing via cue-anchor without an ontology, explicitly targeting *both* Mem0's fragmentation and Zep/GraphRAG's rigid ontology — it is a dense cluster on the same two benchmarks, but a distinct rather than incremental design axis, so it is worth noting.
+
+- **rival** [Zep: A Temporal Knowledge Graph Architecture for Agent Memory](250120_Paper_Zep_Temporal_Knowledge_Graph_Architecture_Agent_Memory.md) · 250120 — Memora's no-ontology harmonic representation explicitly targets Zep/GraphRAG's rigid entity-relation schema as brittleness
+- **peer** [Memanto: Typed Semantic Memory with Information-Theoretic Retrieval for Long-Horizon Agents](260423_Memanto_Typed_Semantic_Memory_Information_Theoretic_Retrieval_Long_Horizon_Agents.md) · 260423 · [From Unstructured Recall to Schema-Grounded Memory: Reliable AI Memory via Iterative, Schema-Aware Extraction](260430_Schema_Grounded_Memory_Reliable_AI_Memory_via_Iterative_Schema_Aware_Extraction.md) · 260430 · [EvoEmbedding: Evolvable Representations for Long-Context Retrieval and Agentic Memory](260619_Paper_EvoEmbedding_Evolvable_Representations_For_Long_Context_Retrieval_And_Agentic_Memory.md) · 260619

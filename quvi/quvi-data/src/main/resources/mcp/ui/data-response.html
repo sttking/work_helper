@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data response</title>
+<!-- MakeDataResponse 결과 card (MCP Apps, SEP-1865). 바깥 자원을 부르지 않는다 — host CSP 와 에어갭 배포. -->
+<style>
+  :root { color-scheme: light dark; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --value-bg: #ddf4ff; --value-fg: #0a3069; }
+  :root[data-theme="dark"] { --fg: #e6edf3; --muted: #8d96a0; --line: #30363d; --value-bg: #12263f; --value-fg: #a5d6ff; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--fg); }
+  .card { padding: 14px 16px; }
+  .text { white-space: pre-wrap; word-break: break-word; }
+  .value { background: var(--value-bg); color: var(--value-fg); border-radius: 4px; padding: 0 3px; font-variant-numeric: tabular-nums; cursor: help; }
+  .foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .foot ul { margin: 4px 0 0; padding-left: 18px; }
+  .foot code { font-size: 11px; word-break: break-all; }
+  details summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="card" id="card" hidden>
+  <div class="text" id="text"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+(function () {
+  var nextId = 1;
+  var pending = {};
+  var korean = /^ko/i.test(navigator.language || "");
+  var L = {
+    filled: function () { return korean ? "숫자는 서버가 아래 결과의 전 행에서 직접 채웠습니다." : "The server filled every number from all rows of these results."; },
+    rows: function (n) { return korean ? n + "행" : n + (n === 1 ? " row" : " rows"); },
+    askData: function (t) { return korean ? "AskData 결과 " + t.workflowId + " #" + t.index : "AskData result " + t.workflowId + " #" + t.index; },
+    sql: function () { return "SQL"; }
+  };
+
+  function send(message) { window.parent.postMessage(message, "*"); }
+  function request(method, params) {
+    var id = nextId++;
+    send({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+    return new Promise(function (resolve) { pending[id] = resolve; });
+  }
+  function notify(method, params) { send({ jsonrpc: "2.0", method: method, params: params || {} }); }
+
+  function applyContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme) document.documentElement.setAttribute("data-theme", ctx.theme);
+    if (ctx.locale) korean = /^ko/i.test(ctx.locale);
+  }
+
+  function reportSize() {
+    var el = document.documentElement;
+    notify("ui/notifications/size-changed", { width: el.scrollWidth, height: el.scrollHeight });
+  }
+
+  function render(result) {
+    var data = result && result.structuredContent;
+    if (!data || typeof data.text !== "string") return;
+    var text = document.getElementById("text");
+    text.textContent = "";
+    var parts = Array.isArray(data.parts) && data.parts.length ? data.parts : [{ text: data.text }];
+    parts.forEach(function (p) {
+      if (p.expression) {
+        var span = document.createElement("span");
+        span.className = "value";
+        span.textContent = p.text;
+        span.title = p.expression;
+        text.appendChild(span);
+      } else {
+        text.appendChild(document.createTextNode(p.text));
+      }
+    });
+    var foot = document.getElementById("foot");
+    foot.textContent = "";
+    var note = document.createElement("div");
+    note.textContent = L.filled();
+    foot.appendChild(note);
+    var list = document.createElement("ul");
+    (data.tables || []).forEach(function (t) {
+      var li = document.createElement("li");
+      var head = t.name + " — " + (t.sql ? L.sql() : L.askData(t)) + " · " + L.rows(t.rowCount);
+      if (t.sql) {
+        var details = document.createElement("details");
+        var summary = document.createElement("summary");
+        summary.textContent = head;
+        var code = document.createElement("code");
+        code.textContent = t.sql;
+        details.appendChild(summary);
+        details.appendChild(code);
+        li.appendChild(details);
+      } else {
+        li.textContent = head;
+      }
+      list.appendChild(li);
+    });
+    foot.appendChild(list);
+    document.getElementById("card").hidden = false;
+    reportSize();
+  }
+
+  window.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+    if (msg.id !== undefined && pending[msg.id] && (msg.result !== undefined || msg.error !== undefined)) {
+      var resolve = pending[msg.id];
+      delete pending[msg.id];
+      resolve(msg.result || {});
+      return;
+    }
+    if (msg.method === "ui/notifications/tool-result") render(msg.params);
+    else if (msg.method === "ui/notifications/host-context-changed") applyContext(msg.params);
+  });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(reportSize).observe(document.body);
+  }
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    capabilities: {},
+    clientInfo: { name: "quvi-data-response", version: "1" },
+    appCapabilities: { availableDisplayModes: ["inline"] }
+  }).then(function (result) {
+    applyContext(result.hostContext);
+    notify("ui/notifications/initialized");
+  });
+})();
+</script>
+</body>
+</html>

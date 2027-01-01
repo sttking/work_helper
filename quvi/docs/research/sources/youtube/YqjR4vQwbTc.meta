@@ -1,0 +1,7 @@
+{
+  "title": "The best AI agents need less code than you think",
+  "channel": "LangChain",
+  "upload_date": "2026-07-02T07:00:15-07:00",
+  "description": "Ben Tannyhill is a product manager at LangChain, where he's building LangSmith Engine—an agent that finds and fixes your agent's failures. Engine continuously analyzes your production traces, clusters them into actionable issues, and opens pull requests to fix them. Engine's architecture is a lot like an org chart: a main model delegating to a team of cheaper, faster sub-agents. It launched in public beta at Interrupt 2026, and in this conversation, Ben unpacks why it uses a sandbox as a tool, how the team turned it into a self-improving agent that learns from its own traces, and the hard problem of testing a fix before it ships.\\n\\nWe also discuss:\\n• Why Engine is \\",
+  "url": "https://www.youtube.com/watch?v=YqjR4vQwbTc"
+}

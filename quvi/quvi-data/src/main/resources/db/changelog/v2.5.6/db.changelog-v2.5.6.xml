@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- yaja on/off 를 연결 단위 하나로 일원화 — 유저 단위 게이트 플래그 은퇴 -->
+    <include file="db/changelog/v2.5.6/001-drop-yaja-gate-filtering-setting.xml"/>
+
+</databaseChangeLog>

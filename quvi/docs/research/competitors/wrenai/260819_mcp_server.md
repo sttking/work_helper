@@ -1,0 +1,59 @@
+# MCP server — tools, transport, and the generation seam
+
+## Overview
+- **Vendor**: Wren AI
+- **Product**: Wren AI OSS
+- **Subsystem**: mcp
+- **Doc URL**: https://docs.getwren.ai/oss/guides/mcp
+- **Captured at**: 2026-08-19
+- **Topics**: MCP server, run_sql, dry_run, dry_plan, query_cube, get_mdl, recall_queries, store_query, --allow-write, stdio vs http transport, server-side credentials, no bearer auth
+
+## Summary
+Wren ships an MCP server exposing **17 tools in three families**. Query: `run_sql`, `dry_run`, `dry_plan`, `query_cube`. Schema: `get_mdl`, `list_models`, `describe_model`, `get_data_source`, `list_cubes`, `describe_cube`, `list_functions`. Knowledge: `get_instructions`, `recall_queries`, `get_context`, `describe_schema`, `list_stored_queries`, `list_knowledge`, and `store_query` — the last **gated behind `--allow-write`**.
+
+**The seam is explicit: Wren supplies context, the client agent generates the SQL, Wren executes it.** Credentials are "resolved from the profile once at startup and stay server-side — only SQL text, query results, and metadata cross the MCP boundary."
+
+Transport is `stdio` by default (spawned as a child process) or `--transport http`, and the documentation states the limit plainly: **"HTTP binds to 127.0.0.1 by default and ships no bearer-token auth in this version — keep it local."** A built project (`target/mdl.json`) and an active connection profile are required before startup.
+
+> ⚠️ **Scope correction (2026-08-20).** This page is `docs.getwren.ai/**oss**/`, and **Wren AI is open core** — see [Open core boundary](260820_open_core_boundary.md). The seam recorded here ("Wren supplies context, the client agent generates the SQL") is a **property of the free tier**, and the repo makes it structural rather than stylistic: `core/wren/pyproject.toml` declares no LLM dependency at all, and `wren ask` is a 42-line prompt wrapper. But **Agentic Mode is sold**, listed among the commercial "Scenario AI harnesses." So Competitive read (1) below — Wren "becomes infrastructure," and a client-written-SQL product "cannot make a portable accuracy claim" — describes **Wren OSS, not Wren**. It is not refuted; it is re-scoped, and what Agentic Mode does is unexamined. Point (4) needs the same care in the opposite direction: air-gapped deployment and RLS/CLS are **commercial features**, so "no bearer auth, keep it local" is the free tier's limit and must not be carried into a customer conversation as Wren's. **Both points resolved same-day in [Commercial tier](260820_commercial_agentic_mode.md).** (1) **survives with its reasoning replaced**: Wren does own an agent loop at the paid tier, but the model is a user-picked `GPT-5.x` with an effort dial and Enterprise Plus routes stages to your own providers — so accuracy is still the customer's model's property, and no benchmark appears at either tier. (4) is **corrected in Wren's favour**: Enterprise Plus sells on-prem and air-gapped deployment, SSO/SCIM, RLS/CLS and audit logs. Deployability is not the axis; what remains to compare is *where* policy is enforced — Wren enforces it inside Wren Engine, and the other side of that question is held at `docs/spec/proxy.md`.
+
+> 🔁 **The repo moved past this page (found by `competitor-sync` on 2026-11-10, commit `c4d6ac35`, `#2848`).** The page was re-fetched the same day and still lists the 17 tools and the no-bearer-auth sentence; everything below is from the repo, not the docs site. `wren serve mcp` gains a **governed mode** (`--service-config`, stdio only, writes and `--no-connect` refused), and a new **`wren serve agent`** serves a **project-bound agent over MCP**: a *"private worker"* authors read-only SQL with a model the operator names in `service.yml` (`private_model`; the example uses a hosted Nemotron endpoint), run by an external Warble/pi Node runtime that is **not in the repo** and is installed from npm (`@warble/cli@0.21.1` and `@warble/pi@0.21.1`; as of 2026-11-11 the example README no longer calls it unreleased, and `wren` 0.18.0 of 2026-11-10 ships `serve agent` and the governed `serve mcp` in its CLI reference). The agent's MCP tools are `capabilities`, `open_session`, `ask_data`, `continue_task`, `get_evidence`, `read_metadata`, `close_session`; governed direct mode substitutes `run_sql` for delegation, through the same gate. Both paths share one Cedar policy (tool, query and per-kind answer authorization), a fixed deployment `caller` rather than an end-user identity, an audit log, project-declared `denied_columns`, and **declared default rules** in `knowledge/rules/` front-matter that refuse a statement before execution. Every answer carries an `evidence` object the host builds from the statement that ran — *"The private model writes none of it."* `serve agent --transport http` binds loopback and requires a bearer token from `WREN_AGENT_LOCAL_TOKEN`; ungoverned `serve mcp` over HTTP still ships none. The legacy 17-tool server is unchanged.
+
+> 🔁 **`serve mcp` now refuses file and network readers, and gains `--strict` (found by `competitor-sync` on 2026-12-18, commit `f54397fd`, `#2938`).** The page was re-fetched the same day and carries none of it: it has no section on what a query may read, and still lists the same tools and the no-bearer-auth sentence. The repo's docs source adds one, *"What a query may read,"* with the reason stated: *"The SQL an MCP client sends is written by an agent, and an agent can be steered by text in the data it reads."* The host sets `deny_data_readers` in code (it is not a `config.json` key). **Always, with or without `--strict`:** writes and DDL are refused, and so are data and file readers (`read_csv`, `read_text`, `pg_read_file`, `dblink`, DuckDB's `query` and `query_table`, PostgreSQL's `query_to_xml` family, which run a SQL string or dump a table named by a string) and table names that are a file path or URL. **By default** a query may still name a table in the connected database that the MDL does not define; `--strict` (or `"strict_mode": true` in `~/.wren/config.json`, which also applies to `wren query`) limits every table to an MDL model or view. Governed mode refuses `--strict`. The same text says *"Function names are matched against a list, so treat this as one layer: connect with a database account that can read only what the agent should see."* The tool list did not change.
+
+> 🔁 **One `serve mcp` process may now serve several projects over stdio (found by `competitor-sync` on 2027-01-01, commit `2a8473f0`, `#2969`).** The live page was fetched the same day and carries none of it. Repeating `--project NAME=PATH` starts a multi-project server: a new `list_projects` tool names them, and every other tool requires an explicit `project` on each call, with no default. The mode exposes only the query and schema tools, `get_instructions` and `list_projects`; the other knowledge tools, writes, resources and prompts are unavailable, and HTTP, governed mode, `--profile`, `--allow-write` and `--no-connect` are refused with it. The repo's docs state its limit: *"Project names route calls and grant no additional isolation."* A single-project server still lists the same 17 tools.
+
+## Snapshot context
+The productized form of the "Wren AI is the MCP Server, the AI client is the MCP Client" division asserted in the vendor's [data fabric/mesh blog post (260109)](../../ontology/260109_Blog_future_data_fabric_mesh_woven_ai_agents_wren_ai.md) — this document is the primary source confirming that seam, which the blog described only as dialogue. Compare [Cube's MCP server](../cube/260814_mcp_server.md) and [dbt's](../dbt/260814_mcp_server_tools.md).
+
+## Key Insights
+
+### Tool families
+| Family | Tools | Role |
+|---|---|---|
+| Query | `run_sql`, `dry_run`, `dry_plan`, `query_cube` | execute or validate SQL the client wrote |
+| Schema | `get_mdl`, `list_models`, `describe_model`, `get_data_source`, `list_cubes`, `describe_cube`, `list_functions` | expose the catalog |
+| Knowledge | `get_instructions`, `recall_queries`, `get_context`, `describe_schema`, `list_stored_queries`, `list_knowledge`, `store_query` | expose accumulated context; write is opt-in |
+
+### Three execution modes, again
+`dry_plan` / `dry_run` / `run_sql` is the same three-way split recorded in [Architecture](260814_architecture.md) — plan-expand, validate, execute — now surfaced as separate MCP tools rather than as internal stages.
+
+### The stated security posture
+Credentials never cross the boundary; only SQL text, results and metadata do. No bearer-token auth in this version, with the mitigation being loopback binding and an instruction to keep it local.
+
+## Practical Takeaways
+- Exposing `dry_plan` as a *tool* lets a foreign agent validate before executing — a cheap way to give an external client the compile-gate benefit without owning generation.
+- Gating the single write tool behind an explicit flag is a clean default; the write path is opt-in rather than opt-out.
+- "No bearer auth, keep it local" is a candid documented limit, and the kind of statement worth capturing dated.
+
+## Competitive read
+
+**A wide tool surface and an explicit generation seam — and the seam is the strategically interesting half.**
+
+(1) **⭐ The generation seam is a positioning choice, not an implementation detail.** Wren's MCP server does not generate SQL; the calling agent does, and Wren validates and executes. *(2026-11-10: true of `serve mcp`, governed or not. The repo's unreleased `serve agent` puts a SQL-writing worker on Wren's side of the boundary and hands the caller `ask_data` and host-built evidence instead — see the note above. The seam is now a deployment choice inside one codebase, and which side a buyer meets depends on which server is run.)* The consequence Wren accepts: it becomes **infrastructure that any agent can sit on** (larger surface, easy adoption, and the client vendor captures the intelligence), and a product whose SQL is written by whatever model the client happens to run cannot make a portable accuracy claim — consistent with [Correctness](260819_correctness.md) having no benchmark in it. The question this decides: which side of the MCP boundary the SQL-writing agent lives on, and therefore whom an accuracy claim belongs to and whether a client can re-host it. → `docs/spec/mcp_server_forward.md`, `docs/spec/nl2sql_runtime.md`.
+
+(2) **The rest of the surface — catalog exposure, three-way execution modes, recall of stored queries, an opt-in write tool — is 17 tools wide.** The width follows directly from (1): a server serving a *foreign* agent must expose primitives. The question: how narrow a tool set can be when the server owns its own agent and topology can live in code rather than in the tool list. → `docs/spec/nl2sql_runtime.md`, `docs/spec/agent.md`.
+
+(3) **A second independent arrival at the write gate.** `store_query` behind `--allow-write` joins [Cube's](../cube/260814_mcp_server.md) branch-confined edits behind a mandatory entry-point tool — two vendors, same instinct: agent reads are free, agent writes are gated. The question: what an agent write is confined to when it is permitted at all. → `docs/spec/mcp_server_forward.md`.
+
+(4) **The auth gap is a real, dated limit.** "No bearer-token auth in this version — keep it local" is a candid limit, re-scoped to the free tier by the note above. The question this bears on: where permission values and judgment live — inside the vendor's engine, or in the customer's own gateway — which in a bank is not a footnote but the difference between a component that can be deployed and one that cannot. Recheck on refresh: "in this version" is an explicit expiry marker. *(Rechecked 2026-11-10: the page still says it of `serve mcp`; only the new `serve agent` HTTP transport takes a bearer token, a local one from an environment variable.)* → `docs/spec/proxy.md`.

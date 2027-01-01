@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_sql_bookmark 가 "보고서 dataset 바인딩"만 담던 것을 사용자가 DB 화면에서 직접 저장한
+        SQL 까지 담도록 넓힌다 (2026-06-30 "bookmark 는 report 전용" 결정을 좁히는 변경).
+
+        source 가 필요한 이유는 GC 가 아니라 목록이다 — 보고서 GC 는 report 가 참조하는 id 만 모아
+        지우므로(참조 기반) 사용자 저장 행은 애초에 대상이 아니다. 다만 같은 user_id 로 보고서가
+        만든 행이 이미 쌓여 있어, 구분자 없이 목록을 내면 사용자가 저장한 적 없는 dataset 이
+        전부 쏟아진다.
+
+        nullable + 백필 없음: 기존 행은 전부 보고서 생성물이라 null = REPORT 로 읽는다. 신규 저장만
+        값을 쓴다 ("기존 배포에 반영" 목적의 data changeset 금지 — CLAUDE.md).
+    -->
+
+    <changeSet id="v2.6.5-add-sql-bookmark-title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="title"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="title" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.5-add-sql-bookmark-source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="source"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="source" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

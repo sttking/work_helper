@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 보고서 자동 갱신의 정책과 실행 상태 — text_store(CUSTOM_REPORT, "refreshPolicy") 한 칸의 JSON 에서 보고서마다의 행으로.
+     background 확인이 매 tick 정책 있는 보고서를 훑고 스스로 쓴 실행 상태(마지막 확인·실패 횟수·멈춘 사유)를 같이 들고 있어,
+     주인 키(보고서) 밖에서 읽히는 값이라 자기 table 이다(DL-I20 2행). 행이 없으면 꺼진 것이다. 감시 대상 목록은 짧은 목록이라
+     JSON 텍스트로 한 칸(probes)에 담는다. FK 없이 보고서를 지우는 쪽이 이 행도 함께 지운다. 옛 칸은 기동 보정이 옮기고
+     지운다(ReportAutoRefreshTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.35-create-quvi-report-auto-refresh" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_report_auto_refresh"/></not>
+        </preConditions>
+        <createTable tableName="quvi_report_auto_refresh">
+            <column name="report_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="interval_sec" type="INT"/>
+            <column name="cron" type="VARCHAR(255)"/>
+            <column name="probes" type="VARCHAR(4000)"/>
+            <column name="last_probe_value" type="VARCHAR(4000)"/>
+            <column name="last_checked_at" type="TIMESTAMP"/>
+            <column name="last_refreshed_at" type="TIMESTAMP"/>
+            <column name="consecutive_failures" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="last_error_reason" type="VARCHAR(1000)"/>
+            <column name="suspended_reason" type="VARCHAR(1000)"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_auto_refresh" columnNames="report_id"
+                       constraintName="pk_quvi_report_auto_refresh"/>
+        <rollback>
+            <dropTable tableName="quvi_report_auto_refresh"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.35-idx-quvi-report-auto-refresh-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_report_auto_refresh_enabled_report_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_report_auto_refresh_enabled_report_id" tableName="quvi_report_auto_refresh">
+            <column name="enabled"/>
+            <column name="report_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,12 @@
+/* 화면 뿌리 — web_quvi 에서는 셸의 `.app-content` 거터가 하던 일이다. 레일은 css/global-sidebar.css. */
+
+/* web_quvi `.app-content` 의 거터(위 0.75rem · 옆 1.5rem · 아래 1rem, 767px 아래는 0.25rem · 0.5rem). 탐색기의 자리는 app.css 가 정한다. */
+.app-screen {
+    padding: 0.75rem 1.5rem 1rem;
+}
+
+@media (max-width: 767px) {
+    .app-screen {
+        padding: 0.25rem 0.5rem;
+    }
+}

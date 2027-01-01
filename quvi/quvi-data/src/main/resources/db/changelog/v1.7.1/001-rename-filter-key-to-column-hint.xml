@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- quvi_code_mapping.filter_key → column_hint
+         Java/JS/UI 식별자는 columnHint로 통일됨. DB 컬럼만 legacy filter_key로 남아 있던 것을 정합화.
+         renameColumn은 PG/Oracle 모두 ALTER TABLE RENAME COLUMN으로 변환되며,
+         column을 참조하는 unique constraint(uq_code_mapping_version)는 자동으로 따라간다. -->
+    <changeSet id="v1.7.1-code-mapping-rename-filter-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="filter_key"/>
+        </preConditions>
+        <renameColumn tableName="quvi_code_mapping"
+                      oldColumnName="filter_key"
+                      newColumnName="column_hint"
+                      columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+</databaseChangeLog>

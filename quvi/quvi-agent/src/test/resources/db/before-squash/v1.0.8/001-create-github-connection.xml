@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.8/001-create-github-connection.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람마다 하나인 GitHub 연결 — "Connect GitHub" 로 그 사람이 승인한 OAuth App 의 사용자 토큰. 두 토큰은 at-rest 로 봉인한 봉투이고
+        평문은 어디에도 두지 않는다. access 는 8시간, refresh 는 6개월이며 refresh 는 쓸 때마다 새 것으로 바뀐다(옛것은 GitHub 이
+        버린다) — 그래서 둘을 한 줄에 두고, 읽은 revision 과 맞을 때만 갈아 끼워 두 인스턴스가 같은 refresh 를 쓰고 한쪽이 덮는 일을 막는다. 만료가 없는 토큰은 *_expires_at 이 비어 있다.
+        사람을 지우면 앱이 이 줄을 함께 지운다 — FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.8-create-quring-github-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_github_connection"/></not>
+        </preConditions>
+        <createTable tableName="quring_github_connection">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="github_login" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="access_sealed" type="VARCHAR(2048)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="access_expires_at" type="TIMESTAMP"/>
+            <column name="refresh_sealed" type="VARCHAR(2048)"/>
+            <column name="refresh_expires_at" type="TIMESTAMP"/>
+            <column name="revision" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="connected_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_github_connection"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.8-pk-quring-github-connection" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_github_connection"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_github_connection" columnNames="user_id"
+                       constraintName="pk_quring_github_connection"/>
+    </changeSet>
+
+    <!--
+        끝나지 않은 연결 하나 — 사람이 "Connect GitHub" 를 눌러 GitHub 로 간 왕복. state 가 GitHub 이 돌려주는 값이고, 그것을 지운 쪽만
+        이어 간다(지운 줄 수로 "한 번만" 을 가른다 — 같은 state 가 두 인스턴스에 동시에 와도 한쪽만 이긴다). 만료는 10분이다.
+    -->
+    <changeSet id="v1.0.8-create-quring-github-connect-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_github_connect_state"/></not>
+        </preConditions>
+        <createTable tableName="quring_github_connect_state">
+            <column name="state" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_github_connect_state"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.8-pk-quring-github-connect-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_github_connect_state"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_github_connect_state" columnNames="state"
+                       constraintName="pk_quring_github_connect_state"/>
+    </changeSet>
+    <!-- 만료한 줄을 걷는 쿼리가 훑는다. -->
+    <changeSet id="v1.0.8-idx-quring-github-connect-state-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_github_connect_state_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_github_connect_state_expires_at" tableName="quring_github_connect_state">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

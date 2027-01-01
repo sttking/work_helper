@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "defaultChat": "on"
+  },
+  "applied": {
+    "language": "ko",
+    "theme": "dark",
+    "timeDisplay": "absolute",
+    "clock": "24h",
+    "defaultChat": "on"
+  }
+}

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        참·거짓은 정수(1·0)에 둔다 — BOOLEAN 은 DBMS 마다 다른 형이 되고, MySQL 에서는 그 형(TINYINT)이 앱의 스키마 검증에 걸려 앱이 뜨지
+        않는다. 새 칸을 만들어 값을 옮기고 옛 칸을 지운다: 형을 바꾸는 문장과 칸 이름을 바꾸는 문장은 DBMS 마다 다르게 돈다.
+        한 단계가 한 changeset 이다 — DDL 이 곧바로 확정되는 DBMS 에서 도중에 멈춰도 남은 단계부터 이어진다.
+    -->
+    <changeSet id="v1.1.3-add-quring-box-switch-switched-on" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_box_switch" columnName="switched_on"/></not>
+        </preConditions>
+        <addColumn tableName="quring_box_switch">
+            <column name="switched_on" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.3-copy-quring-box-switch-switched-on" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_box_switch" columnName="enabled"/>
+        </preConditions>
+        <update tableName="quring_box_switch">
+            <column name="switched_on" valueNumeric="1"/>
+            <where>:name = :value</where>
+            <whereParams>
+                <param name="enabled" valueBoolean="true"/>
+            </whereParams>
+        </update>
+    </changeSet>
+    <changeSet id="v1.1.3-drop-quring-box-switch-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_box_switch" columnName="enabled"/>
+        </preConditions>
+        <dropColumn tableName="quring_box_switch" columnName="enabled"/>
+    </changeSet>
+    <changeSet id="v1.1.3-add-quring-person-box-switch-switched-on" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_person_box_switch" columnName="switched_on"/></not>
+        </preConditions>
+        <addColumn tableName="quring_person_box_switch">
+            <column name="switched_on" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.3-copy-quring-person-box-switch-switched-on" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_person_box_switch" columnName="enabled"/>
+        </preConditions>
+        <update tableName="quring_person_box_switch">
+            <column name="switched_on" valueNumeric="1"/>
+            <where>:name = :value</where>
+            <whereParams>
+                <param name="enabled" valueBoolean="true"/>
+            </whereParams>
+        </update>
+    </changeSet>
+    <changeSet id="v1.1.3-drop-quring-person-box-switch-enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_person_box_switch" columnName="enabled"/>
+        </preConditions>
+        <dropColumn tableName="quring_person_box_switch" columnName="enabled"/>
+    </changeSet>
+    <changeSet id="v1.1.3-add-quring-pc-call-unasked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="unasked"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="unasked" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.3-copy-quring-pc-call-unasked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_pc_call" columnName="run_unasked"/>
+        </preConditions>
+        <update tableName="quring_pc_call">
+            <column name="unasked" valueNumeric="1"/>
+            <where>:name = :value</where>
+            <whereParams>
+                <param name="run_unasked" valueBoolean="true"/>
+            </whereParams>
+        </update>
+    </changeSet>
+    <changeSet id="v1.1.3-drop-quring-pc-call-run-unasked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_pc_call" columnName="run_unasked"/>
+        </preConditions>
+        <dropColumn tableName="quring_pc_call" columnName="run_unasked"/>
+    </changeSet>
+    <changeSet id="v1.1.3-add-quring-pc-call-ship-verified" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="ship_verified"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="ship_verified" type="INT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.3-copy-quring-pc-call-ship-verified" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_pc_call" columnName="ship_remote_verified"/>
+        </preConditions>
+        <update tableName="quring_pc_call">
+            <column name="ship_verified" valueNumeric="1"/>
+            <where>:name = :value</where>
+            <whereParams>
+                <param name="ship_remote_verified" valueBoolean="true"/>
+            </whereParams>
+        </update>
+        <update tableName="quring_pc_call">
+            <column name="ship_verified" valueNumeric="0"/>
+            <where>:name = :value</where>
+            <whereParams>
+                <param name="ship_remote_verified" valueBoolean="false"/>
+            </whereParams>
+        </update>
+    </changeSet>
+    <changeSet id="v1.1.3-drop-quring-pc-call-ship-remote-verified" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_pc_call" columnName="ship_remote_verified"/>
+        </preConditions>
+        <dropColumn tableName="quring_pc_call" columnName="ship_remote_verified"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/014-create-lease.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        이름 붙은 배타 영역(quvi_lease 와 같은 열) — 한 보유자만 갖고 만료가 있고 보유자가 갱신한다. 한 번만 돌아야 하는 일(만료한
+        Workflow 토큰·확인·인스턴스 정리, 끊긴 Workflow 스윕)이 쓴다. 보유자는 (owner_instance_id, owner_boot_id) 쌍이고 놓으면 행을
+        지운다. leased_until 은 DB 의 시각으로 적고 판정한다.
+    -->
+    <changeSet id="v1.0.0-create-quring-lease" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_lease"/></not>
+        </preConditions>
+        <createTable tableName="quring_lease">
+            <column name="lease_key" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_instance_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_boot_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="leased_until" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_lease"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-lease" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_lease"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_lease" columnNames="lease_key"
+                       constraintName="pk_quring_lease"/>
+    </changeSet>
+    <!-- 만료한 행의 정리가 leased_until 로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-lease-leased-until" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_lease_leased_until"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_lease_leased_until" tableName="quring_lease">
+            <column name="leased_until"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

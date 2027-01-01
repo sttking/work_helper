@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v3.2.6/001-workflow-and-nl2sql-result-owned-columns.xml"/>
+    <include file="db/changelog/v3.2.6/002-session-and-trigger-owned-values.xml"/>
+    <include file="db/changelog/v3.2.6/003-test-case-and-run-owned-columns.xml"/>
+    <include file="db/changelog/v3.2.6/004-report-registries.xml"/>
+    <include file="db/changelog/v3.2.6/005-custom-context-screen-text-suggestion-version-setting.xml"/>
+    <include file="db/changelog/v3.2.6/006-own-tables-and-deployment-settings.xml"/>
+    <include file="db/changelog/v3.2.6/007-mcp-short-values.xml"/>
+    <include file="db/changelog/v3.2.6/008-workflow-generation-probe-run-record-columns.xml"/>
+    <include file="db/changelog/v3.2.6/009-test-run-started-on-matched-gold.xml"/>
+    <include file="db/changelog/v3.2.6/010-conversation-trigger-run-and-fire.xml"/>
+    <include file="db/changelog/v3.2.6/011-transcript-segments-seed-stamp-access-notices.xml"/>
+    <include file="db/changelog/v3.2.6/012-setting-short-values.xml"/>
+    <include file="db/changelog/v3.2.6/013-prospector-overlay-utterance-draw-settings-gold-use.xml"/>
+</databaseChangeLog>

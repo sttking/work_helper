@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- PC call 을 받아 파일과 실행을 쥔 프로세스 — 두 인스턴스가 함께 도는 동안 그 호출의 요청이 그리로 간다. -->
+    <include file="db/changelog/v1.1.14/001-pc-call-owner.xml"/>
+</databaseChangeLog>

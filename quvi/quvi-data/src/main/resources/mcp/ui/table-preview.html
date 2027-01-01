@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table preview</title>
+<!-- TablePreview 결과 화면 (MCP Apps, SEP-1865). 표 한 장의 행을 보는 사람의 권한으로 보이고, 정렬·이어 읽기는 같은 도구를 다시 부른다. 바깥 자원을 부르지 않는다 — host CSP 와 에어갭 배포. -->
+<style>
+  :root { color-scheme: light dark; --fg: #333333; --muted: #666666; --line: #e5e7eb; --ground: #ffffff; --head: #f3f4f6; --hover: #f3f4f6;
+    --brand: #1785ff; --amber-fg: #d97706; --err: #c0392b; }
+  :root[data-theme="dark"] { --fg: #d4d4d4; --muted: #a0a0a0; --line: #3e3e42; --ground: #1e1e1e; --head: #2d2d30; --hover: #2d2d30; --err: #ff8a80; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--fg); }
+  .bar { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.75rem; border-bottom: 1px solid var(--line); min-width: 0; }
+  .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .count { color: var(--muted); white-space: nowrap; }
+  .pill { display: inline-block; padding: 0 0.5rem; border-radius: 999px; background: var(--hover); color: var(--muted); font-size: 0.75rem; line-height: 1.4rem; white-space: nowrap; }
+  .note { margin: 0.375rem 0.75rem; color: var(--amber-fg); }
+  .error { margin: 0.5rem 0.75rem; color: var(--err); white-space: pre-wrap; word-break: break-word; }
+  .empty { margin: 0.75rem; color: var(--muted); }
+  .grid { max-height: min(60vh, 26rem); overflow: auto; }
+  table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+  th, td { padding: 0.25rem 0.625rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; max-width: 24rem; overflow: hidden; text-overflow: ellipsis; background: var(--ground); }
+  th { position: sticky; top: 0; z-index: 1; background: var(--head); font-weight: 500; cursor: pointer; user-select: none; }
+  th:hover { color: var(--brand); }
+  th .arrow { margin-left: 0.25rem; color: var(--brand); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.null { color: var(--muted); font-style: italic; }
+  .more { display: block; margin: 0.5rem auto; padding: 0.25rem 0.875rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); cursor: pointer; font: inherit; }
+  .more:hover { background: var(--hover); }
+  .more[disabled] { opacity: 0.6; cursor: default; }
+</style>
+</head>
+<body>
+<div id="box" hidden></div>
+<script>
+(function () {
+  var TOOL = "TablePreview";
+  var PAGE_ROWS = 300;
+  var nextId = 1;
+  var pending = {};
+  var korean = /^ko/i.test(navigator.language || "");
+  var STRINGS = {
+    rows: ["{0}행 표시", "{0} rows shown"], more: ["이어서 더 있음", "more rows follow"], loadMore: ["더 보기", "Load more"],
+    loading: ["불러오는 중…", "Loading…"], failed: ["표를 불러오지 못했습니다.", "Could not load the table."], empty: ["보일 행이 없습니다.", "No rows to show."],
+    access: ["조회 권한 적용", "Access applied"], sortBy: ["{0} 로 정렬", "Sort by {0}"], nullText: ["NULL", "NULL"]
+  };
+  function L(key, arg) {
+    var text = STRINGS[key][korean ? 0 : 1];
+    return arg === undefined ? text : text.replace("{0}", arg);
+  }
+
+  var args = null;       // 호출의 인자(table·limit·sort·filters) — 정렬을 바꿔도 table·filters 는 그대로다
+  var sort = null;       // { column, direction }
+  var table = null;      // 마지막으로 받은 쪽의 머리 — 열·notice
+  var rows = [];
+  var truncated = false;
+  var state = "idle";    // idle | loading | failed
+  var failure = "";
+  var generation = 0;    // 정렬을 바꾸거나 다시 열면 늦게 온 쪽을 버린다
+
+  function send(message) { window.parent.postMessage(message, "*"); }
+  function request(method, params) {
+    var id = nextId++;
+    send({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
+    return new Promise(function (resolve, reject) { pending[id] = { resolve: resolve, reject: reject }; });
+  }
+  function notify(method, params) { send({ jsonrpc: "2.0", method: method, params: params || {} }); }
+
+  function applyContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme) document.documentElement.setAttribute("data-theme", ctx.theme);
+    var lang = ctx.lang || ctx.locale;
+    if (lang) { korean = /^ko/i.test(lang); draw(); }
+  }
+
+  function reportSize() {
+    var el = document.documentElement;
+    notify("ui/notifications/size-changed", { width: el.scrollWidth, height: el.scrollHeight });
+  }
+
+  function callArguments(offset) {
+    var out = { table: args.table, limit: args.limit || PAGE_ROWS };
+    if (offset) out.offset = offset;
+    if (sort) out.sort = { column: sort.column, direction: sort.direction };
+    if (args.filters) out.filters = args.filters;
+    return out;
+  }
+
+  // 한 쪽을 읽는다 — 첫 쪽(append 거짓)은 행을 새로 깔고, 이어 읽기는 받은 행 뒤에 붙인다.
+  function load(append) {
+    // 이어 읽기는 앞의 읽기가 끝나야 하지만, 정렬을 바꾼 첫 쪽은 도는 읽기를 밀어낸다(늦게 온 쪽은 아래에서 버린다).
+    if (!args || (append && state === "loading")) return;
+    var mine = ++generation;
+    state = "loading";
+    if (!append) { rows = []; truncated = false; }
+    draw();
+    request("tools/call", { name: TOOL, arguments: callArguments(append ? rows.length : 0) }).then(function (result) {
+      if (mine !== generation) return;
+      var data = result && result.structuredContent;
+      if (!data || result.isError || !Array.isArray(data.columns)) {
+        var text = result && result.content && result.content[0] && result.content[0].text;
+        throw new Error(result && result.isError && text ? text : "");
+      }
+      table = data;
+      rows = rows.concat(Array.isArray(data.rows) ? data.rows : []);
+      truncated = !!data.truncated;
+      state = "idle";
+      draw();
+    }, function (error) {
+      if (mine !== generation) return;
+      fail(error && error.message);
+    }).catch(function (error) {
+      if (mine !== generation) return;
+      fail(error && error.message);
+    });
+  }
+  function fail(message) {
+    state = "failed";
+    failure = message || "";
+    draw();
+  }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function nextSort(column) {
+    if (!sort || sort.column !== column) return { column: column, direction: "asc" };
+    return sort.direction === "asc" ? { column: column, direction: "desc" } : null;
+  }
+
+  function draw() {
+    var box = document.getElementById("box");
+    box.textContent = "";
+    if (!table && state !== "failed") {
+      box.appendChild(el("p", "empty", L("loading")));
+      box.hidden = false;
+      reportSize();
+      return;
+    }
+    if (state === "failed" && !table) {
+      box.appendChild(el("p", "error", failure || L("failed")));
+      box.hidden = false;
+      reportSize();
+      return;
+    }
+    var bar = el("div", "bar");
+    bar.appendChild(el("span", "name", table.tableName || (args && args.table) || ""));
+    bar.appendChild(el("span", "count", L("rows", rows.length) + (truncated ? " · " + L("more") : "")));
+    if (table.accessApplied) bar.appendChild(el("span", "pill", L("access")));
+    box.appendChild(bar);
+    (Array.isArray(table.accessNotices) ? table.accessNotices : []).forEach(function (notice) { box.appendChild(el("p", "note", notice)); });
+    if (state === "failed") box.appendChild(el("p", "error", failure || L("failed")));
+
+    var columns = table.columns;
+    if (!rows.length && state !== "loading") {
+      box.appendChild(el("p", "empty", L("empty")));
+    } else {
+      var grid = el("div", "grid");
+      var tableEl = el("table");
+      var head = el("tr");
+      columns.forEach(function (column) {
+        var th = el("th", column.numeric ? "num" : "", column.name);
+        var title = [column.dataType, column.comment].filter(Boolean).join(" — ");
+        th.title = title ? L("sortBy", column.name) + " (" + title + ")" : L("sortBy", column.name);
+        if (sort && sort.column === column.name) th.appendChild(el("span", "arrow", sort.direction === "asc" ? "▲" : "▼"));
+        th.addEventListener("click", function () { sort = nextSort(column.name); load(false); });
+        head.appendChild(th);
+      });
+      var thead = el("thead");
+      thead.appendChild(head);
+      tableEl.appendChild(thead);
+      var body = el("tbody");
+      rows.forEach(function (row) {
+        var tr = el("tr");
+        columns.forEach(function (column, i) {
+          var value = row[i];
+          var isNull = value === null || value === undefined;
+          var td = el("td", (column.numeric ? "num" : "") + (isNull ? " null" : ""), isNull ? L("nullText") : String(value));
+          if (!isNull) td.title = String(value);
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      tableEl.appendChild(body);
+      grid.appendChild(tableEl);
+      grid.addEventListener("scroll", function () {
+        if (truncated && state === "idle" && grid.scrollHeight - grid.scrollTop - grid.clientHeight < 400) load(true);
+      });
+      box.appendChild(grid);
+    }
+    if (truncated) {
+      var more = el("button", "more", state === "loading" ? L("loading") : L("loadMore"));
+      more.type = "button";
+      more.disabled = state === "loading";
+      more.addEventListener("click", function () { load(true); });
+      box.appendChild(more);
+    }
+    box.hidden = false;
+    reportSize();
+  }
+
+  window.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+    if (msg.id !== undefined && pending[msg.id] && (msg.result !== undefined || msg.error !== undefined)) {
+      var waiting = pending[msg.id];
+      delete pending[msg.id];
+      if (msg.error) waiting.reject(new Error(msg.error.message || "")); else waiting.resolve(msg.result || {});
+      return;
+    }
+    if (msg.method === "ui/notifications/tool-input") {
+      var given = msg.params && msg.params.arguments;
+      if (given && typeof given.table === "string") {
+        args = given;
+        sort = given.sort && given.sort.column ? { column: given.sort.column, direction: given.sort.direction === "desc" ? "desc" : "asc" } : null;
+        table = null;
+        state = "idle";
+        load(false);
+      }
+    } else if (msg.method === "ui/notifications/host-context-changed") {
+      applyContext(msg.params);
+    }
+  });
+
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(reportSize).observe(document.body);
+  }
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    capabilities: {},
+    clientInfo: { name: "quvi-data-table-preview", version: "1" },
+    appCapabilities: { availableDisplayModes: ["inline"] }
+  }).then(function (result) {
+    applyContext(result.hostContext);
+    notify("ui/notifications/initialized");
+  });
+})();
+</script>
+</body>
+</html>

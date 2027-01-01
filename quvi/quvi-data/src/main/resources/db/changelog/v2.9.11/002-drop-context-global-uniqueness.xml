@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        전역 유일성을 걷는다. 003 의 백필이 같은 이름을 버전 수만큼 복제하므로 이 제약이 살아 있으면
+        백필의 첫 INSERT 에서 막힌다 — 걷기가 백필보다 먼저여야 한다.
+
+        같은 이름이 잠시 무제약으로 열리는 구간(002~004)이 생기지만, 그 사이에 도는 것은 백필뿐이고
+        백필은 원본 한 행을 복제할 뿐 새 이름을 만들지 않는다.
+
+        rollback 이 비어 있는 이유: 003 이 같은 이름을 버전 수만큼 복제하므로 옛 전역 제약은
+        되걸 수 있는 상태가 아니다. 되돌리려면 복제분을 먼저 걷어야 하고 그건 사람의 판단이다.
+    -->
+
+    <changeSet id="v2.9.11-drop-uq-quvi_prompt_main-global" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_prompt_main"
+                                    constraintName="uk_quvi_prompt_main_name_desc"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_prompt_main"
+                              constraintName="uk_quvi_prompt_main_name_desc"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-uq-quvi_tool_main-global" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_tool_main"
+                                    constraintName="uk_quvi_tool_main_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_tool_main"
+                              constraintName="uk_quvi_tool_main_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-uq-quvi_response_format_main-global" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_response_format_main"
+                                    constraintName="uk_quvi_response_format_main_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_response_format_main"
+                              constraintName="uk_quvi_response_format_main_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.11-drop-uq-quvi_agent_custom_context-global" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_agent_custom_context"
+                                    constraintName="uq_quvi_agent_custom_context_owner_type_owner_key_title"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_agent_custom_context"
+                              constraintName="uq_quvi_agent_custom_context_owner_type_owner_key_title"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

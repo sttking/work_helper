@@ -1,0 +1,17 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"run the long report"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"run the long report","joined":false}}}
+{"claude":{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg_1"}},"parent_tool_use_id":null}}
+{"claude":{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Working"}},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"agentMessage","id":"msg_1","text":""}}}
+{"out":{"type":"item.delta","turnId":"t1","itemId":"msg_1","text":"Working"}}
+{"in":{"op":"interrupt","id":"r3"}}
+{"out":{"type":"interrupted","id":"r3","wasRunning":true}}
+{"expect":{"interrupted":true}}
+{"claude":{"type":"result","subtype":"error_during_execution","is_error":true,"result":"","usage":{}}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"interrupted"}}
+{"in":{"op":"interrupt","id":"r4"}}
+{"out":{"type":"interrupted","id":"r4","wasRunning":false}}

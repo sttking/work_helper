@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        릴레이의 Workflow 토큰 — 해시와 그 해시가 가리키는 사람·Session·Workflow·만료뿐이다. 평문 토큰과 사람의 data-mcp 토큰은
+        어떤 칸에도 없다. 모든 인스턴스가 같은 표를 보므로 토큰을 낸 인스턴스와 요청이 닿는 인스턴스가 달라도 토큰을 안다.
+        token_hash 는 토큰의 SHA-256, 소문자 hex 64자다.
+    -->
+    <changeSet id="v1.0.0-create-quring-workflow-token" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_workflow_token"/></not>
+        </preConditions>
+        <createTable tableName="quring_workflow_token">
+            <column name="token_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_workflow_token"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-workflow-token" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_workflow_token"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_workflow_token" columnNames="token_hash"
+                       constraintName="pk_quring_workflow_token"/>
+    </changeSet>
+    <!-- Workflow 가 끝나면 그 Workflow 의 토큰을 workflow_id 로 지운다. -->
+    <changeSet id="v1.0.0-idx-quring-workflow-token-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_workflow_token_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_workflow_token_workflow_id" tableName="quring_workflow_token">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- 만료한 토큰의 정리가 expires_at 으로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-workflow-token-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_workflow_token_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_workflow_token_expires_at" tableName="quring_workflow_token">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

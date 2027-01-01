@@ -1,0 +1,10 @@
+{
+  "seq": 2,
+  "type": "message.started",
+  "workflowId": "t1",
+  "message": {
+    "type": "userMessage",
+    "id": "i1",
+    "text": "hi"
+  }
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        blob 회수 원장도 개명한다. 이 표는 note 축의 부속이 아니라 <b>저장소 전체</b>의 원장이라
+        note_ 접두를 받지 않는다 — 어떤 blob 이 어느 범위 것이었는지를 기록할 뿐, 그 blob 이 노트의
+        것인지 첨부의 것인지를 가리지 않는다.
+
+        ⚠️ 이 표는 본문 이관이 끝나면 통째로 걷힌다. 그때까지는 살아 있어야 하고, 살아 있는 동안은
+        이름이 남는다.
+    -->
+
+    <changeSet id="v2.12.0-rename-table-blob-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_blob_event"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_blob_event" newTableName="quvi_blob_event"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-blob-event-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_blob_event"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_blob_event RENAME TO seq_quvi_blob_event</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-blob-event-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_blob_event"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_blob_event TO seq_quvi_blob_event</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-blob-event-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_blob_event"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_blob_event" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_ek_blob_event"/>
+        <createSequence sequenceName="seq_quvi_blob_event" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_blob_event" columnName="id" defaultValueSequenceNext="seq_quvi_blob_event"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-repoint-default-blob-event" author="claude" dbms="h2">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_blob_event"/>
+        </preConditions>
+        <addDefaultValue tableName="quvi_blob_event" columnName="id" columnDataType="BIGINT"
+                         defaultValueSequenceNext="seq_quvi_blob_event"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-pk-blob-event" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_ek_blob_event" tableName="quvi_blob_event"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_blob_event RENAME CONSTRAINT pk_quvi_ek_blob_event TO pk_quvi_blob_event</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-blob-event-action-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_ek_blob_event_action_hash"/>
+        </preConditions>
+        <dropIndex tableName="quvi_blob_event" indexName="idx_ek_blob_event_action_hash"/>
+        <createIndex tableName="quvi_blob_event" indexName="idx_quvi_blob_event_action_hash">
+            <column name="action"/>
+            <column name="hash"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_blob_event" indexName="idx_quvi_blob_event_action_hash"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-idx-blob-event-universe-id-created-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_ek_blob_event_universe_id_created_at"/>
+        </preConditions>
+        <dropIndex tableName="quvi_blob_event" indexName="idx_quvi_ek_blob_event_universe_id_created_at"/>
+        <createIndex tableName="quvi_blob_event" indexName="idx_quvi_blob_event_universe_id_created_at">
+            <column name="universe_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_blob_event" indexName="idx_quvi_blob_event_universe_id_created_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

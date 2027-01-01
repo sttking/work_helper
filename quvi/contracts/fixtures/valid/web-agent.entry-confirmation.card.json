@@ -1,0 +1,28 @@
+{
+  "type": "confirmation",
+  "id": "i6",
+  "no": "2",
+  "tool": "EditSettings",
+  "summary": [
+    "Change Settings, LLM tab, providers: Cloud"
+  ],
+  "expiresAt": 1790000600000,
+  "state": "waiting",
+  "origin": "declared",
+  "changes": [
+    {
+      "target": "url",
+      "from": "https://old.example",
+      "to": "https://new.example"
+    },
+    {
+      "target": "credentials",
+      "from": "stored",
+      "to": "replaced with what is typed on this card"
+    }
+  ],
+  "warning": "Conversations using it fall back to the default.",
+  "secretFields": [
+    "apiKey"
+  ]
+}

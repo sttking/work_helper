@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Decision Node 학습 — Training Example · Training Run · Decision Head 와 head 의 가중치. 넷 다 Universe 축이다. 판정 입력·평가
+     결과는 text_store 에(DECISION_EXAMPLE · DECISION_RUN), 가중치는 숫자 행으로 quvi_decision_head_param 에 둔다. 참조 무결성은
+     app 이 지킨다 — Universe 해체가 지운다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.0-create-seq-quvi-decision-example" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_decision_example"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_decision_example" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-quvi-decision-example" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_decision_example"/></not>
+        </preConditions>
+        <createTable tableName="quvi_decision_example">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="node_type" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="item_name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="source" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="answer" type="VARCHAR(30)"/>
+            <column name="reference_answer" type="VARCHAR(30)"/>
+            <column name="reference_backend" type="VARCHAR(20)"/>
+            <column name="memo" type="VARCHAR(1000)"/>
+            <column name="source_workflow_id" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_decision_example" columnNames="id" constraintName="pk_quvi_decision_example"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-idx-quvi-decision-example-universe-id-node-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_decision_example_universe_id_node_type"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_decision_example_universe_id_node_type" tableName="quvi_decision_example">
+            <column name="universe_id"/>
+            <column name="node_type"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-seq-quvi-decision-training-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_decision_training_run"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_decision_training_run" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-quvi-decision-training-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_decision_training_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_decision_training_run">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="node_type" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="status" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="example_count" type="INT"><constraints nullable="false"/></column>
+            <column name="held_out_count" type="INT"><constraints nullable="false"/></column>
+            <column name="held_out_share" type="DOUBLE"><constraints nullable="false"/></column>
+            <column name="prompt_hash" type="VARCHAR(64)"/>
+            <column name="model_name" type="VARCHAR(255)"/>
+            <column name="model_endpoint" type="VARCHAR(1000)"/>
+            <column name="error" type="VARCHAR(1000)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="heartbeat_at" type="TIMESTAMP"/>
+            <column name="finished_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_decision_training_run" columnNames="id" constraintName="pk_quvi_decision_training_run"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-idx-quvi-decision-training-run-universe-id-node-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_decision_training_run_universe_id_node_type"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_decision_training_run_universe_id_node_type" tableName="quvi_decision_training_run">
+            <column name="universe_id"/>
+            <column name="node_type"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-seq-quvi-decision-head" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_decision_head"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_decision_head" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-quvi-decision-head" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_decision_head"/></not>
+        </preConditions>
+        <createTable tableName="quvi_decision_head">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="node_type" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="training_run_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="prompt_hash" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="model_name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="model_endpoint" type="VARCHAR(1000)"/>
+            <column name="choice_labels" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="accuracy" type="DOUBLE"/>
+            <column name="enabled" type="BOOLEAN"><constraints nullable="false"/></column>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_decision_head" columnNames="id" constraintName="pk_quvi_decision_head"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-idx-quvi-decision-head-universe-id-node-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_decision_head_universe_id_node_type"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_decision_head_universe_id_node_type" tableName="quvi_decision_head">
+            <column name="universe_id"/>
+            <column name="node_type"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 한 head 는 K×dim 행렬 A 와 길이 dim 의 표준화 통계 둘, 길이 K 의 b — gpt-oss(dim 2880)·K=3 이면 약 14,400 행이다. 한 번에
+         쓰므로 sequence 를 50 씩 받는다(CodeValue 와 같다). -->
+    <changeSet id="v3.0.0-create-seq-quvi-decision-head-param" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_decision_head_param"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_decision_head_param" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-create-quvi-decision-head-param" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_decision_head_param"/></not>
+        </preConditions>
+        <createTable tableName="quvi_decision_head_param">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="training_run_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="part" type="VARCHAR(10)"><constraints nullable="false"/></column>
+            <column name="row_no" type="INT"><constraints nullable="false"/></column>
+            <column name="col_no" type="INT"><constraints nullable="false"/></column>
+            <column name="param_value" type="DOUBLE"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_decision_head_param" columnNames="id" constraintName="pk_quvi_decision_head_param"/>
+    </changeSet>
+
+    <changeSet id="v3.0.0-idx-quvi-decision-head-param-training-run-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_decision_head_param_training_run_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_decision_head_param_training_run_id" tableName="quvi_decision_head_param">
+            <column name="training_run_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Ask Order 한 줄. asker_cd 의 값은 앱이 정한다. work_* 는 근무 시간만 세는 단계가 있을 때의 요일(MON,TUE …)과 그날 0시부터의 분이고,
+        revision_no 는 바꿀 때마다 하나 오른다 — 읽은 번호가 그대로일 때만 바꾼다.
+    -->
+    <changeSet id="v1.2.0-create-quring-ask-order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_order"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_order">
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="order_desc" type="${quring.human.varchar}(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="asker_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="asker_group_id" type="BIGINT"/>
+            <column name="work_days" type="VARCHAR(40)"/>
+            <column name="work_from_min" type="INT"/>
+            <column name="work_to_min" type="INT"/>
+            <column name="work_zone" type="VARCHAR(64)"/>
+            <column name="revision_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_order"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.0-pk-quring-ask-order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_order"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_order" columnNames="order_id" constraintName="pk_quring_ask_order"/>
+    </changeSet>
+    <changeSet id="v1.2.0-uq-quring-ask-order-order-nm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quring_ask_order_order_nm"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_ask_order" columnNames="order_nm"
+                             constraintName="uq_quring_ask_order_order_nm"/>
+    </changeSet>
+
+    <!--
+        단계 하나 — group_id 가 비면 사람은 quring_ask_order_person 에 있다. 기다리는 시간과 세는 방법에는 기본값이 없다: 만드는 사람이 정한다.
+    -->
+    <changeSet id="v1.2.0-create-quring-ask-order-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_order_step"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_order_step">
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_id" type="BIGINT"/>
+            <column name="wait_min" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="counts_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_order_step"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.0-pk-quring-ask-order-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_order_step"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_order_step" columnNames="order_id, step_no" constraintName="pk_quring_ask_order_step"/>
+    </changeSet>
+
+    <!--
+        단계에 이름을 올린 사람.
+    -->
+    <changeSet id="v1.2.0-create-quring-ask-order-person" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_order_person"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_order_person">
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="step_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="person_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_order_person"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.0-pk-quring-ask-order-person" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_order_person"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_order_person" columnNames="order_id, step_no, person_no" constraintName="pk_quring_ask_order_person"/>
+    </changeSet>
+</databaseChangeLog>

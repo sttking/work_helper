@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v1.8.0/002 가 박아둔 defaultValue="NL2SQL" 제거.
+
+        Hibernate 가 Workflow.builder() 로 만든 row 를 INSERT 할 때 모든 컬럼을 explicit 송신
+        (null 포함) — DB DEFAULT 적용될 자리가 없어 무력화돼 있었음. v1.8.2 부터는 진입 site
+        에서 workflowType 을 명시적으로 전달하도록 wire-up 하므로 default 가 redundant.
+        남겨 두면 신규 row 가 NULL 로 들어와도 DEFAULT 가 가려 wire-up 누락을 발견하기 어려움 —
+        명시적으로 drop 해서 누락은 NULL 로 드러나도록 한다.
+    -->
+
+    <changeSet id="v1.8.2-drop-default-on-workflow-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <columnExists tableName="quvi_workflow" columnName="workflow_type"/>
+            </and>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_workflow" columnName="workflow_type"/>
+        <rollback>
+            <addDefaultValue tableName="quvi_workflow" columnName="workflow_type" defaultValue="NL2SQL"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

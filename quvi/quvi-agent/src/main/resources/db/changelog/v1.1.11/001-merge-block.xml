@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- merge_blocked_at 은 대화의 머지 차단을 켠 때(비면 끔)다. 트리거의 merge_blocked 는 비어 있으면 끔이다. -->
+    <changeSet id="v1.1.11-add-quring-session-merge-blocked-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="merge_blocked_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="merge_blocked_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.11-add-quring-trigger-merge-blocked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="merge_blocked"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="merge_blocked" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

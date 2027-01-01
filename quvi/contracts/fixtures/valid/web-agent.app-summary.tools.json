@@ -1,0 +1,1 @@
+{ "id": "notes", "name": "Notes", "icon": "pen", "rail": "main", "bundleHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "tools": { "quvi-data": ["ListTables"], "quvi": ["EditContext"] } }

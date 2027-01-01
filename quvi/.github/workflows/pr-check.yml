@@ -1,0 +1,507 @@
+name: PR Check (build only)
+
+# PR 마다 deploy.yml 과 같은 Dockerfile 을 `build` 스테이지까지만 빌드한다 — 컴파일 + surefire
+# 유닛 테스트가 그 앞 스테이지(compile·test)에 있어 배포 빌드와 판정 기준이 같다. 스테이지마다
+# 스텝을 따로 둬서 시간이 어디 쓰이는지 보인다. GHCR push 없음.
+#
+# ── 모듈 밖의 검사 하나 ─────────────────────────────────────
+# check-repo 는 모듈 빌드가 아니라 repo 체크아웃에서 돈다. spec·용어·env 문서의 검사는 여러 트리가
+# 동시에 있어야 대조되는데, 각 Dockerfile 은 자기 src 만 COPY 하므로 빌드 컨테이너 안에서는 영영
+# 못 본다. **그 job 의 if 조건은 반드시 `||` 다** — 한쪽만 바뀐 PR 에서 안 돌면 검사가 없는 것과 같다.
+#
+# ── 이 체크는 머지를 막지 못한다 ────────────────────────────
+# private repo 라 branch protection / rulesets / merge queue 가 안 켜진다(Free 플랜). 빨간불이어도
+# Merge 버튼은 눌린다. 게이트는 머지하는 쪽(사람·amaaq)이 체크 결과를 읽고 지킨다.
+#
+# ── 캐시 ────────────────────────────────────────────────────
+# deploy 가 쌓은 *-buildcache:latest 를 읽기만 한다(--cache-from). --cache-to 는 두지 않는다 —
+# PR 브랜치가 그 캐시를 덮어쓰면 deploy 빌드가 남의 브랜치 레이어 위에서 돈다.
+# Each line has its own cache tag (deploy.yml writes <name>-buildcache:<main -> latest | release/vX -> vX>); a PR reads
+# its base line's tag first, then latest. One shared tag made main and release/v3.0 overwrite each other, so most PRs
+# missed the dependency layer and re-downloaded it from Maven Central (429s, quvi #1905).
+#
+# ── --target build ──────────────────────────────────────────
+# 그 뒤 스테이지(duckdb 확장 다운로드·runtime)는 코드로 안 깨지고
+# 외부 이미지·네트워크에 기댄다. BuildKit 은 target 이 닿지 않는 스테이지의 base image 를 pull
+# 하지 않으므로 라인별 build-arg 없이 이 파일 하나가 모든 라인에서 동일하다.
+
+# ── Where a review's fix runs ───────────────────────────────
+# The code review opens fix pull requests by the dozen (branches `code-review/<issue>-<claim>`), and GitHub hands out free
+# runners without priority, so people's checks stood behind them. The repository variable NIGHTLY_RUNS_ON, a JSON list of
+# labels, names the runner slots kept for those (control-plane adr/aednjx), in this file and in the other workflows a pull
+# request starts. Unset, they share `self-hosted` as before. ⚠ Set it only while runners with that label are online: a job whose
+# label no runner has stays queued. `detect-changes` takes seconds and stays where the others' does.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'release/v*'
+    paths-ignore:
+      - '*.md'
+      - '.vscode/**'
+
+# 같은 PR 에 새 push 가 오면 이전 실행은 취소 — self-hosted 러너를 deploy 와 나눠 쓴다
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read   # paths-filter 가 PR 파일 목록을 API 로 읽는다
+  packages: read        # *-buildcache pull
+
+jobs:
+  # ── q-play 의 릴리스 PR 은 검사하지 않는다 ────────────────────
+  # `main` → `release/v*` 로 받은 커밋을 머지하는 PR(head = `q-play/release-accept/<tag>`)의 head 는 이미 `main` 에 있는 커밋이고,
+  # 그 커밋의 CI 는 deploy.yml 이 `main` push 때 돌렸다. q-play 는 그 체크가 이미 붙은 PR 을 곧바로 머지하므로(받은 지 14초,
+  # q-play#1795) 이 검사는 머지 뒤에야 시작해 아무도 읽지 않고, deploy.yml 과 나눠 쓰는 러너만 쓴다. 머지 결과는 `release/v*`
+  # push 의 deploy.yml 이 시험한다. 이 job 을 건너뛰면 뒤의 job 들이 needs 로 함께 건너뛴다.
+  # head 가 이 저장소의 브랜치이고 base 가 release 라인일 때만 — 다른 PR 이 이름만으로 검사를 피하지 못하게.
+  detect-changes:
+    if: ${{ !(startsWith(github.head_ref, 'q-play/release-accept/') && startsWith(github.base_ref, 'release/v') && github.event.pull_request.head.repo.full_name == github.repository) }}
+    # Seconds of work that every other job waits for: the repository variable LIGHT_RUNS_ON names slots no build takes
+    # (control-plane adr/c7x3nf). Unset, the shared runners. Only for a job that builds nothing.
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || '["self-hosted"]') }}
+    outputs:
+      quvi: ${{ steps.filter.outputs.quvi }}
+      quring_agent: ${{ steps.filter.outputs.quring_agent }}
+      quring_web: ${{ steps.filter.outputs.quring_web }}
+      docs: ${{ steps.filter.outputs.docs }}
+      compose: ${{ steps.filter.outputs.compose }}
+      script: ${{ steps.filter.outputs.script }}
+      css: ${{ steps.filter.outputs.css }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            quvi:
+              - 'quvi-data/**'
+            quring_agent:
+              - 'quvi-agent/**'
+              # the contract fixtures its tests read
+              - 'contracts/fixtures/**'
+              # the shared app kit its jar carries into the apps it makes from reports
+              - 'apps/_kit/**'
+              # the synthetic report it moves, whose bundle apps' tests run
+              - 'apps/_test/fixtures/**'
+              # the command rules' case corpus, which its copy of the base rules must judge as the desktop app's does
+              - 'quvi-desktop/contracts/fixtures/command-rules.cases.json'
+              # the check of the previous image on this schema
+              - 'script/schema_overlap_boot.sh'
+              # the check that its image starts, and what runs checks side by side
+              - 'script/agent_image_starts.sh'
+              - 'script/beside.sh'
+              # the job is defined here — a change to it must run it, or its steps are never exercised before merge
+              - '.github/workflows/pr-check.yml'
+            quring_web:
+              - 'quvi-web/**'
+              - 'apps/**'
+              # the contract fixtures its screen tests read
+              - 'contracts/fixtures/**'
+              # the instructions that must know the mark the screen puts on a voice request
+              - 'quvi-agent/src/main/resources/prompts/voice.prompt'
+              # the server's sentences the screen reads and draws as a card
+              - 'quvi-agent/src/main/resources/words/**'
+              # what runs its screen tests beside the compile
+              - 'script/beside.sh'
+              # the job is defined here — a change to it must run it, or its steps are never exercised before merge
+              - '.github/workflows/pr-check.yml'
+            docs:
+              - 'docs/**'
+            compose:
+              - 'docker-compose*.yml'
+              - '.env.example'
+            script:
+              - 'script/**'
+              - '.github/**'
+            css:
+              - '**/*.css'
+
+  check-quvi:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.quvi == 'true'
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the lock check diffs against HEAD^1, the base side of the merge commit
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      # compile -> test -> build are separate steps (one `--target` each) so the UI shows where the time goes;
+      # they share this runner's builder, so each step reuses the layers of the one before.
+      - name: Cache flags
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # The cache of the line this PR merges into: main -> latest, release/v3.0 -> v3.0 (deploy.yml's tags).
+          CACHE_TAG=latest; case "$BASE_REF" in release/v*) CACHE_TAG="${BASE_REF#release/}" ;; esac
+          echo "CACHE_FROM_ARGS=--cache-from type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:$CACHE_TAG --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-data-buildcache:latest" >> "$GITHUB_ENV"
+      - name: Compile quvi
+        run: docker buildx build --target compile -f quvi-data/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      - name: Unit tests quvi
+        id: unit-tests
+        run: |
+          OUT="$RUNNER_TEMP/test-report-quvi"
+          rm -rf "$OUT"
+          echo "TEST_REPORT_DIR=$OUT" >> "$GITHUB_ENV"
+          docker buildx build --target test-report --output "type=local,dest=$OUT" \
+            -f quvi-data/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+          python3 script/ci_test_summary.py "$OUT" --title "quvi unit tests"
+      - name: Upload test reports
+        if: failure() && steps.unit-tests.outcome == 'failure'
+        continue-on-error: true   # the storage quota may be used up: the failures are in the log above (ci_test_summary.py)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-quvi
+          path: ${{ env.TEST_REPORT_DIR }}/failed
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Package quvi (jar)
+        run: docker buildx build --target build -f quvi-data/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      # Last on purpose: it reverts quvi in the checkout. A warning, not a gate, until its warnings are trusted.
+      - name: Lock check quvi — new Rule tests fail with the fix reverted
+        continue-on-error: true
+        run: |
+          TESTS=$(python3 script/check_lock_revert.py plan quvi-data)
+          if [ -z "$TESTS" ]; then echo "no new Rule: tag in a PR that changes quvi-data/src/main — nothing to check"; exit 0; fi
+          python3 script/check_lock_revert.py revert quvi-data
+          OUT="$RUNNER_TEMP/lock-check-quvi"
+          rm -rf "$OUT"
+          docker buildx build --target lock-check-report --output "type=local,dest=$OUT" --build-arg LOCK_TESTS="$TESTS" \
+            -f quvi-data/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS . || true
+          python3 script/check_lock_revert.py judge "$OUT" "$TESTS"
+
+  check-quring-agent:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.quring_agent == 'true'
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the lock check diffs against HEAD^1, the base side of the merge commit
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      # compile -> test -> build are separate steps (one `--target` each) so the UI shows where the time goes;
+      # they share this runner's builder, so each step reuses the layers of the one before.
+      - name: Cache flags
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # The cache of the line this PR merges into: main -> latest, release/v3.0 -> v3.0 (deploy.yml's tags).
+          CACHE_TAG=latest; case "$BASE_REF" in release/v*) CACHE_TAG="${BASE_REF#release/}" ;; esac
+          echo "CACHE_FROM_ARGS=--cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:$CACHE_TAG --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:latest --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:$CACHE_TAG-js-test" >> "$GITHUB_ENV"
+      # Beside the compile (script/beside.sh); waited for below, in a step of its own name.
+      - name: Sidecar tests start
+        id: sidecar
+        run: script/beside.sh start sidecar-tests docker buildx build --target js-test -f quvi-agent/Dockerfile $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      - name: Compile quring-agent
+        run: docker buildx build --target compile -f quvi-agent/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      - name: Unit tests quring-agent
+        id: unit-tests
+        run: |
+          OUT="$RUNNER_TEMP/test-report-quring-agent"
+          rm -rf "$OUT"
+          echo "TEST_REPORT_DIR=$OUT" >> "$GITHUB_ENV"
+          docker buildx build --target test-report --output "type=local,dest=$OUT" \
+            -f quvi-agent/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+          python3 script/ci_test_summary.py "$OUT" --title "quring-agent unit tests"
+      - name: Upload test reports
+        if: failure() && steps.unit-tests.outcome == 'failure'
+        continue-on-error: true   # the storage quota may be used up: the failures are in the log above (ci_test_summary.py)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-quring-agent
+          path: ${{ env.TEST_REPORT_DIR }}/failed
+          retention-days: 3
+          if-no-files-found: ignore
+      # The sidecar's TypeScript build and vitest also run inside `--target build`; this step is where a red one shows up by name.
+      - name: Sidecar tests quring-agent
+        if: ${{ !cancelled() && steps.sidecar.outcome == 'success' }}
+        run: script/beside.sh wait sidecar-tests
+      - name: Package quring-agent (jar)
+        run: docker buildx build --target build -f quvi-agent/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      # Last on purpose: it reverts quring-agent in the checkout. A warning, not a gate, until its warnings are trusted.
+      - name: Lock check quring-agent — new Rule tests fail with the fix reverted
+        continue-on-error: true
+        run: |
+          TESTS=$(python3 script/check_lock_revert.py plan quvi-agent)
+          if [ -z "$TESTS" ]; then echo "no new Rule: tag in a PR that changes quvi-agent/src/main — nothing to check"; exit 0; fi
+          python3 script/check_lock_revert.py revert quvi-agent
+          OUT="$RUNNER_TEMP/lock-check-quring-agent"
+          rm -rf "$OUT"
+          docker buildx build --target lock-check-report --output "type=local,dest=$OUT" --build-arg LOCK_TESTS="$TESTS" \
+            -f quvi-agent/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS . || true
+          python3 script/check_lock_revert.py judge "$OUT" "$TESTS"
+
+  # The image itself, beside the tests on a runner of its own. Not in the tests' job: their eight JVMs take about 11 GB of a slot's 16, and two
+  # servers more ran it out of memory (measured 2026-12-28).
+  check-quring-agent-image:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.quring_agent == 'true'
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the enum check reads HEAD^1, the base side of the merge commit
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      - name: Cache flags
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # The cache of the line this PR merges into: main -> latest, release/v3.0 -> v3.0 (deploy.yml's tags).
+          CACHE_TAG=latest; case "$BASE_REF" in release/v*) CACHE_TAG="${BASE_REF#release/}" ;; esac
+          echo "CACHE_FROM_ARGS=--cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:$CACHE_TAG --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:latest --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-agent-buildcache:$CACHE_TAG-js-test" >> "$GITHUB_ENV"
+      # JAR_FROM=jar-alone: without compiling or running the tests, which the job above does.
+      - name: Image quring-agent
+        run: |
+          IMG="quring-agent-pr:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker buildx build --target runtime --build-arg JAR_FROM=jar-alone --load -t "$IMG" -f quvi-agent/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+          echo "IMG=$IMG" >> "$GITHUB_ENV"
+      - name: Stored enum values the previous version cannot read
+        env:
+          SCHEMA_OVERLAP_MODE: ${{ vars.QUVI_SCHEMA_OVERLAP_MODE || 'enforce' }}
+        run: python3 script/check_schema_overlap.py --enums HEAD^1
+      # The runtime stage is the only one `--target build` never reaches; this is the only place the image itself starts. It starts beside the
+      # check below, so a start may take 300 s and not 120: up to three servers share the slot's CPUs. It must still become ready.
+      - name: Image starts
+        id: starts
+        if: ${{ !cancelled() && env.IMG != '' }}
+        env:
+          AGENT_START_WAIT_SECONDS: 300
+        run: script/beside.sh start image-starts script/agent_image_starts.sh "$IMG"
+      # Two versions share one database while a deploy switches over and after a rollback: the image this line published last
+      # must still start on this PR's schema. Production may run an older one; the deployer runs the same script with the
+      # two images it switches between.
+      - name: The previous image still starts on this schema
+        if: ${{ !cancelled() && steps.starts.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          # Both are repository variables: another image to compare with, and enforce | warn | off.
+          PREVIOUS_IMAGE: ${{ vars.QUVI_AGENT_PREVIOUS_IMAGE }}
+          SCHEMA_OVERLAP_MODE: ${{ vars.QUVI_SCHEMA_OVERLAP_MODE || 'enforce' }}
+          SCHEMA_OVERLAP_WAIT_SECONDS: 300
+        run: |
+          TAG=latest; case "$BASE_REF" in release/v*) TAG="${BASE_REF#release/}" ;; esac
+          PREVIOUS="$PREVIOUS_IMAGE"
+          if [ -z "$PREVIOUS" ]; then
+            PREVIOUS="ghcr.io/daquv-core/quvi-agent:$TAG"   # the tag moves with every merge
+          fi
+          docker pull -q "$PREVIOUS" || { echo "::error::no published image to compare with"; exit 1; }
+          script/schema_overlap_boot.sh "$PREVIOUS" "$IMG"
+      - name: Image starts and answers /health/ready
+        if: ${{ !cancelled() && steps.starts.outcome == 'success' }}
+        run: script/beside.sh wait image-starts
+
+  check-quring-web:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.quring_web == 'true'
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the lock check diffs against HEAD^1, the base side of the merge commit
+      - name: Isolate docker config per job
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+      # compile -> test -> build are separate steps (one `--target` each) so the UI shows where the time goes;
+      # they share this runner's builder, so each step reuses the layers of the one before.
+      - name: Cache flags
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # The cache of the line this PR merges into: main -> latest, release/v3.0 -> v3.0 (deploy.yml's tags).
+          CACHE_TAG=latest; case "$BASE_REF" in release/v*) CACHE_TAG="${BASE_REF#release/}" ;; esac
+          echo "CACHE_FROM_ARGS=--cache-from type=registry,ref=ghcr.io/daquv-core/quvi-web-buildcache:$CACHE_TAG --cache-from type=registry,ref=ghcr.io/daquv-core/quvi-web-buildcache:latest" >> "$GITHUB_ENV"
+      # Beside the compile and the unit tests (script/beside.sh): the screen tests need neither. Waited for below, by name.
+      - name: Screen tests start
+        id: screen
+        run: script/beside.sh start screen-tests docker buildx build --target js-test -f quvi-web/Dockerfile $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      - name: Compile quring-web
+        run: docker buildx build --target compile -f quvi-web/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      - name: Unit tests quring-web
+        id: unit-tests
+        run: |
+          OUT="$RUNNER_TEMP/test-report-quring-web"
+          rm -rf "$OUT"
+          echo "TEST_REPORT_DIR=$OUT" >> "$GITHUB_ENV"
+          docker buildx build --target test-report --output "type=local,dest=$OUT" \
+            -f quvi-web/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+          python3 script/ci_test_summary.py "$OUT" --title "quring-web unit tests"
+      - name: Upload test reports
+        if: failure() && steps.unit-tests.outcome == 'failure'
+        continue-on-error: true   # the storage quota may be used up: the failures are in the log above (ci_test_summary.py)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-quring-web
+          path: ${{ env.TEST_REPORT_DIR }}/failed
+          retention-days: 3
+          if-no-files-found: ignore
+      # The screen tests (vitest) also run inside `--target build`; this step is where a red one shows up by name.
+      - name: Screen tests quring-web
+        if: ${{ !cancelled() && steps.screen.outcome == 'success' }}
+        run: script/beside.sh wait screen-tests
+      - name: Package quring-web (jar)
+        run: docker buildx build --target build -f quvi-web/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+      # The runtime stage is the only one `--target build` never reaches; this is the only place the image itself starts.
+      # No published port (runner slots share a host): the container's address is read from its networks and curled from the runner.
+      - name: Image starts and answers /health/live
+        run: |
+          IMG="quring-web-smoke:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker buildx build --target runtime --load -t "$IMG" -f quvi-web/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS .
+          CID=$(docker run -d "$IMG")
+          trap 'docker logs "$CID" | tail -50; docker rm -f "$CID" >/dev/null; docker image rm "$IMG" >/dev/null 2>&1 || true' EXIT
+          IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$CID")
+          for _ in $(seq 1 60); do
+            if curl -fsS --max-time 2 "http://$IP:8030/health/live"; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "::error::quring-web did not answer /health/live within 60s"; exit 1
+      # Last on purpose: it reverts quring-web in the checkout. A warning, not a gate, until its warnings are trusted.
+      - name: Lock check quring-web — new Rule tests fail with the fix reverted
+        continue-on-error: true
+        run: |
+          TESTS=$(python3 script/check_lock_revert.py plan quvi-web)
+          if [ -z "$TESTS" ]; then echo "no new Rule: tag in a PR that changes quvi-web/src/main — nothing to check"; exit 0; fi
+          python3 script/check_lock_revert.py revert quvi-web
+          OUT="$RUNNER_TEMP/lock-check-quring-web"
+          rm -rf "$OUT"
+          docker buildx build --target lock-check-report --output "type=local,dest=$OUT" --build-arg LOCK_TESTS="$TESTS" \
+            -f quvi-web/Dockerfile $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS . || true
+          python3 script/check_lock_revert.py judge "$OUT" "$TESTS"
+
+  # 한쪽만 바뀐 PR 에서도 반드시 돈다 — `||` 가 이 job 의 요점이다(위 헤더 주석).
+  # **docs 도 그 `||` 에 든다** — 아래 두 검사는 code 가 아니라 `docs/spec/` 의 글을 보므로,
+  # spec 만 고친 PR 에서 안 돌면 검사가 없는 것과 같다. 그래서 paths-ignore 에서 `docs/**` 를
+  # 뺐다(빌드 job 은 자기 filter 로 여전히 건너뛴다).
+  # quring-web 도 든다 — 그 화면 문자열 파일(`frontend/src/i18n`)이 아래 ui_glossary 검사의 대상이다.
+  # compose·script 도 든다 — check_env_entry.py 는 docker-compose.yml 을 보고 검사 스크립트 자체가
+  # script/ 와 .github/ 에 있어, 그것만 바꾼 PR 에서 안 돌면 깨진 검사가 다음 PR 까지 숨는다.
+  # css 도 든다 — check_css_syntax.py 는 위 filter 에 없는 폴더(quvi-desktop 등)의 CSS 도 본다.
+  # The steps live in repo-checks.yml, which a push to main runs too: one list, so main and a PR cannot differ.
+  check-repo:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.quvi == 'true' || needs.detect-changes.outputs.quring_web == 'true' || needs.detect-changes.outputs.docs == 'true' || needs.detect-changes.outputs.compose == 'true' || needs.detect-changes.outputs.script == 'true' || needs.detect-changes.outputs.css == 'true'
+    uses: ./.github/workflows/repo-checks.yml

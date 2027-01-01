@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        저장물에서 원본 turn 으로 돌아가는 칸 (ADR 0126).
+
+        저장 SQL 과 보고서 dataset 은 같은 표({@code quvi_sql_bookmark})에 살고 source 로만
+        갈리므로, 두 표면이 함께 쓰는 칸은 여기 하나면 된다. quvi_custom_report 에 두면
+        카디널리티가 틀린다 — 보고서 하나가 여러 turn 의 데이터셋을 모으기 때문이다.
+
+        <b>workflow_id 의 null 은 결측이 아니라 값이다</b> — 손으로 연 탭·표 미리보기·과정 탭에서
+        저장하면 가리킬 turn 이 애초에 없다. "모른다" 로 읽고 나중에 채우려 들면 안 된다.
+
+        세션은 여기 복제하지 않는다 — quvi_workflow.session_id 로 조인 한 번이면 나온다.
+
+        sql_edited 는 저장 시점에 그 turn 의 SQL 과 달랐나이다. 참이면 gold 후보 SQL 은
+        판정 행(기계가 낸 것)이 아니라 이 저장물에서 온다.
+
+        FK 는 두지 않는다 — quvi_sql_novelty·quvi_chat_voc 와 같은 자리이고 참조무결성은
+        app 이 단일 소유한다.
+    -->
+
+    <changeSet id="v2.11.0-add-workflow-id-to-sql-bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="workflow_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="workflow_id" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="workflow_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.0-add-sql-edited-to-sql-bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="sql_edited"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="sql_edited" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="sql_edited"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

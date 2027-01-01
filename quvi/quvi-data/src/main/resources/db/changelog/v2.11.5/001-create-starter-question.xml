@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        추천 질문 — 빈 채팅 화면이 첫 질문을 대신 써 준다.
+
+        범위(Universe) 축에 산다. 무엇을 물어볼 만한지는 그 범위가 감싼 데이터가 정하므로, 배포
+        전체에 한 벌을 두면 범위가 둘 이상인 배포에서 절반은 없는 테이블 얘기를 권하게 된다.
+
+        본문을 text_store 로 보내지 않는 이유: 한 줄짜리 질문이고, 화면이 목록으로 한 번에 읽는다.
+        chat_utterance_recommend(옛 chat_quvi 계보)의 형상을 따르되 그 표를 되살리지는 않는다 —
+        그쪽은 범위 축이 나중에 덧대진 web_quvi 소관의 기록이고, 스키마의 정본은 quvi 다.
+
+        active 는 지우기와 다른 연산이다. 계절·행사 문항을 잠시 내렸다 올리는 자리라, 내리는 데
+        본문을 잃을 필요가 없다.
+    -->
+
+    <changeSet id="v2.11.5-seq-quvi-starter-question" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_starter_question"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_starter_question" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.11.5-create-quvi-starter-question" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_starter_question"/></not>
+        </preConditions>
+        <createTable tableName="quvi_starter_question">
+            <column name="starter_question_id" type="BIGINT"
+                    defaultValueSequenceNext="seq_quvi_starter_question">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 이 문항이 서는 범위. -->
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 화면에 그대로 뜨고, 눌리면 그대로 전송되는 문장이다. -->
+            <column name="question" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 같은 값이면 id 순 — 순서를 손대지 않은 배포에서도 목록이 흔들리지 않는다. -->
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <!-- BOOLEAN 이 아닌 INT 다 — Oracle 에 BOOLEAN 이 없다(BooleanIntegerConverter). -->
+            <column name="active" type="INT" defaultValueNumeric="1">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_starter_question"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.5-pk-quvi-starter-question" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_starter_question"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_starter_question" columnNames="starter_question_id"
+                       constraintName="pk_quvi_starter_question"/>
+    </changeSet>
+
+    <!-- 읽기는 전부 범위 하나로 좁혀 들어온다(빈 화면 한 번, 편집 화면 한 번). -->
+    <changeSet id="v2.11.5-idx-quvi-starter-question-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_starter_question_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_starter_question_universe_id"
+                     tableName="quvi_starter_question">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.11.5-fk-quvi-starter-question-universe-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists
+                    foreignKeyName="fk_quvi_starter_question_universe_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 범위 해체 시 정리는 app(UniverseDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_starter_question"
+                                 baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe"
+                                 referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_starter_question_universe_id"/>
+    </changeSet>
+
+</databaseChangeLog>

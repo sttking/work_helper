@@ -1,0 +1,6 @@
+## Table Schema and Related Query Expression
+joins are JOIN clauses that attach as is after the FROM clause.
+{table_schema}
+
+# User Input
+{user_input}

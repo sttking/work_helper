@@ -1,0 +1,12 @@
+{
+  "seq": 10,
+  "type": "tool.progress",
+  "workflowId": "t1",
+  "nodeId": "tc1",
+  "elapsedMs": 3000,
+  "at": 1790000003000,
+  "steps": [
+    { "step": "sqlAgent", "tool": "GetTableSchema", "status": "completed", "durationMs": 800 },
+    { "step": "sqlAgent", "tool": "ExecuteSql", "status": "active", "durationMs": 2200 }
+  ]
+}

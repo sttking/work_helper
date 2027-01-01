@@ -1,0 +1,55 @@
+name: quvllm-plugin release
+
+# A tag quvllm-vX.Y.Z publishes the wheel built from that commit, and its SHA256SUMS, as the tag's Release assets.
+# The plugin's version is its own (it follows vLLM, not the product), so its tag must not start with `v`: release.yml
+# reacts to `v*` and its guard-tag-line checks the tag against quvi-data/pom.xml. A glob matches the whole tag name, so
+# `quvllm-v*` never matches a `v*` tag (it starts with `q`) and `v*` never matches `quvllm-v*`. release.yml is the
+# same file on every release line and is not edited for this.
+on:
+  push:
+    tags: ["quvllm-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  wheel:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: quvllm-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version
+        id: version
+        run: |
+          version=$(python3 -c 'import re; print(re.search(r"__version__ = \"([^\"]+)\"", open("src/quvllm/__init__.py").read()).group(1))')
+          if [ "quvllm-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match __version__ $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@v6
+      - name: Test
+        run: |
+          uv venv --python 3.10
+          uv pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q -e '.[dev]' numpy
+          .venv/bin/python -m pytest -q
+      - name: Build
+        run: |
+          rm -rf dist
+          uv build --wheel --out-dir dist
+          (cd dist && sha256sum *.whl > SHA256SUMS && cat SHA256SUMS)
+      # Not the repository's Latest: the product's releases are, and this one is a vLLM plugin wheel.
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: quvllm-plugin ${{ steps.version.outputs.version }}
+          body: |
+            **quvllm-plugin ${{ steps.version.outputs.version }}** — the vLLM plugin wheel (Decision Head, Linear Probe, Decoding Rule). This is not a quvi product release: its version follows vLLM, not quvi.
+
+            Install on the model server: `pip install --no-index --no-deps quvllm_plugin-${{ steps.version.outputs.version }}-py3-none-any.whl`, after checking it against `SHA256SUMS`. See `quvllm-plugin/docs/install.md`.
+          make_latest: "false"
+          files: |
+            quvllm-plugin/dist/*.whl
+            quvllm-plugin/dist/SHA256SUMS
+          fail_on_unmatched_files: true

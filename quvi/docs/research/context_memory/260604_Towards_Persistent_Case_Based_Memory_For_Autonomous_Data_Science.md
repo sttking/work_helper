@@ -1,0 +1,12 @@
+# Towards Persistent Case-Based Memory for Autonomous Data Science: A CBR-Augmented R&D-Agent with a Locally Deployable Small Language Model
+
+**Source** arXiv preprint · 2026-06-04 · [original](https://arxiv.org/abs/2606.05250) · Felix Stocker (Technische Hochschule Ingolstadt, Germany) — single author
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Autonomous data-science agents depend on frontier APIs and discard experience on every run — there is no persistent memory reused across tasks, and local deployment is hard due to cost and privacy.
+**Where [EvoDS (260602)](../agent_engineering/260602_EvoDS_Self_Evolving_Autonomous_Data_Science_Agent_Skill_Learning_Context_Management.md) learned reusable experience via RL-based autonomous skill acquisition, this paper implements persistent experience reuse without training by inserting a case-based reasoning (CBR) memory layer into Microsoft R&D-Agent, and replaces the backbone with a locally deployable SLM (Gemma 4 31B Dense).** It selects cases with a 5-gate quality filter and tracks past-case reuse with a heuristic reuse-detection that combines embedding similarity, code-fingerprint overlap, and injection provenance. Evaluated on two Kaggle competitions (NOMAD 2018, Spaceship Titanic) over 8 improvement loops × 4 seeds, CBR reached accuracy 0.8147 (non-CBR 0.8098, effect size d = −1.41, **p = 0.11 — not significant**) on Spaceship Titanic, with substantially lower variance. **The result is mixed, not a clean win: on NOMAD the non-CBR baseline was better** (RMSLE 0.0608 vs. 0.0632, d = −0.75, p = 0.20) and achieved a ~5× larger absolute SOTA gain (0.0044 vs. 0.0009) — the author reads this as CBR trading exploratory breadth for variance reduction. With 4 seeds per group **no comparison reaches p < 0.05**; the author frames the paper as "it can be built and works," not "it is competitive."
+
+## Progression
+- **rival** [EvoDS: Self-Evolving Autonomous Data Science Agent with Skill Learning and Context Management](../agent_engineering/260602_EvoDS_Self_Evolving_Autonomous_Data_Science_Agent_Skill_Learning_Context_Management.md) · 260602 — Experience reuse in autonomous data science; RL self-evolution vs CBR retrieve-and-reuse
+- **peer** [Polaris: A Godel Agent Framework for Small Language Models through Experience-Abstracted Policy Repair](../agent_engineering/260324_Polaris_Godel_Agent_Framework_Small_Language_Models.md) · 260324 · [Metis: Bridging Text and Code Memory for Self-Evolving Agents](260623_Paper_Metis_Bridging_Text_And_Code_Memory_For_Self_Evolving_Agents.md) · 260623

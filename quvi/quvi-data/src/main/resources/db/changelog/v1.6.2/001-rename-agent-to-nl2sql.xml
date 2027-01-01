@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      PipelineType.AGENT → PipelineType.NL2SQL 리네이밍.
+
+      Java enum PipelineType.AGENT 식별자가 NL2SQL 로 바뀌었고, Setting.agentPipeline 필드도
+      Setting.nl2sqlPipeline 으로 함께 리네임되었다. DB 에 박혀 있는 string identifier 와
+      column 이름도 같이 마이그레이션해야 enum 매핑과 entity 매핑이 정상 동작한다.
+
+      대상:
+        1) quvi_pipeline.pipeline_type 'AGENT' → 'NL2SQL'  (data UPDATE, idempotent)
+        2) quvi_setting.agent_pipeline_id  → quvi_setting.nl2sql_pipeline_id (column rename)
+        3) FK quvi_setting_agent_pipeline_id_fkey → quvi_setting_nl2sql_pipeline_id_fkey
+    -->
+
+    <!-- ===== 1) Pipeline.pipeline_type data UPDATE ===== -->
+
+    <changeSet id="v1.6.2-001-update-pipeline-type-agent-to-nl2sql" author="claude">
+        <update tableName="quvi_pipeline">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>pipeline_type = 'AGENT'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!-- ===== 2) Drop existing FK on agent_pipeline_id (if present) ===== -->
+
+    <changeSet id="v1.6.2-001-drop-fk-quvi_setting_agent_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_setting_agent_pipeline_id_fkey not present; skip drop">
+            <foreignKeyConstraintExists foreignKeyName="quvi_setting_agent_pipeline_id_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="quvi_setting"
+            constraintName="quvi_setting_agent_pipeline_id_fkey"/>
+    </changeSet>
+
+    <!-- ===== 3) Rename column agent_pipeline_id → nl2sql_pipeline_id ===== -->
+
+    <changeSet id="v1.6.2-001-rename-column-agent-pipeline-id" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="agent_pipeline_id column already renamed; skip">
+            <columnExists tableName="quvi_setting" columnName="agent_pipeline_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_setting"
+                      oldColumnName="agent_pipeline_id"
+                      newColumnName="nl2sql_pipeline_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- ===== 4) Re-add FK with new name on nl2sql_pipeline_id ===== -->
+
+    <changeSet context="with-fk" id="v1.6.2-001-add-fk-quvi_setting_nl2sql_pipeline_id" author="claude">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_setting_nl2sql_pipeline_id_fkey already present; skip">
+            <not><foreignKeyConstraintExists foreignKeyName="quvi_setting_nl2sql_pipeline_id_fkey"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_setting" baseColumnNames="nl2sql_pipeline_id"
+            referencedTableName="quvi_pipeline" referencedColumnNames="id"
+            constraintName="quvi_setting_nl2sql_pipeline_id_fkey"/>
+    </changeSet>
+
+</databaseChangeLog>

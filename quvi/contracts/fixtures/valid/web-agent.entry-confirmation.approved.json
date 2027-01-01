@@ -1,0 +1,13 @@
+{
+  "type": "confirmation",
+  "id": "i5",
+  "tool": "EditSemantic",
+  "summary": [
+    "rename a column"
+  ],
+  "rowCap": 100,
+  "expiresAt": 1790000600000,
+  "state": "approved",
+  "origin": "declared",
+  "decidedAt": 1790000009000
+}

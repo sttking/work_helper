@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_pipeline_node_tool 의 참조 키를 tool_id (versioned) → tool_name (version-agnostic) 으로 전환.
+
+      배경: Tool 은 version-scoped 라서 branch fork 마다 같은 tool_name 의 row 가 새 tool_id 로 복제된다.
+            기존 unique constraint (pipeline_node_id, tool_id) 는 같은 이름의 versioned tool 들을 중복 INSERT 허용
+            → 한 노드의 link 가 30개로 부풀어 Gemini API 가 Duplicate function declaration 으로 거절.
+
+      목표: (pipeline_node_id, tool_name) 기준 unique. tool_id 는 nullable 로 deprecate (다음 메이저에서 drop).
+
+    -->
+
+    <!--
+      CS-1: 같은 (pipeline_node_id, tool_name) 그룹에서 versioned tool 을 가리키는 row 삭제
+            (단, main(version_id IS NULL) tool 을 가리키는 row 가 같은 그룹에 별도로 존재할 때만).
+            main row 가 살아남고 versioned 누적 row 만 정리된다.
+    -->
+    <changeSet id="v1.5.2-pnt-cleanup-versioned" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_node_tool" constraintName="uq_pnt_node_tool_name"/></not>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_pipeline_node_tool
+            WHERE id IN (
+              SELECT t.id FROM quvi_pipeline_node_tool t
+              JOIN quvi_tool tool ON t.tool_id = tool.id
+              WHERE tool.version_id IS NOT NULL
+                AND EXISTS (
+                  SELECT 1 FROM quvi_pipeline_node_tool t2
+                  JOIN quvi_tool tool2 ON t2.tool_id = tool2.id
+                  WHERE t2.pipeline_node_id = t.pipeline_node_id
+                    AND t2.tool_name = t.tool_name
+                    AND tool2.version_id IS NULL
+                )
+            )
+        </sql>
+        <rollback>
+            <!-- 누적된 versioned row 삭제는 의미 없는 데이터 정리이므로 롤백 대상 아님 -->
+            <empty/>
+        </rollback>
+    </changeSet>
+
+    <!--
+      CS-2: CS-1 이후에도 같은 (pipeline_node_id, tool_name) 에 중복이 남아있는 비정상 데이터
+            (main row 없이 versioned 만 있는 경우 등) → 가장 작은 id 만 유지.
+    -->
+    <changeSet id="v1.5.2-pnt-cleanup-remaining" author="claude">
+        <validCheckSum>9:441963f760ca386b5da92a56c59773fc</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_node_tool" constraintName="uq_pnt_node_tool_name"/></not>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_pipeline_node_tool
+            WHERE EXISTS (
+              SELECT 1 FROM quvi_pipeline_node_tool t2
+              WHERE t2.pipeline_node_id = quvi_pipeline_node_tool.pipeline_node_id
+                AND t2.tool_name = quvi_pipeline_node_tool.tool_name
+                AND t2.id &lt; quvi_pipeline_node_tool.id
+            )
+        </sql>
+        <rollback>
+            <empty/>
+        </rollback>
+    </changeSet>
+
+    <!--
+      CS-3: tool_name 이 NULL 인 구버전 row 가 있다면 Tool.tool_name 에서 백필.
+            UPDATE 자체가 멱등이므로 항상 실행 가능 (해당 row 없으면 0건 영향).
+    -->
+    <changeSet id="v1.5.2-pnt-tool-name-fill-from-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node_tool" columnName="tool_name"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_pipeline_node_tool
+            SET tool_name = (
+              SELECT t.tool_name FROM quvi_tool t WHERE t.id = quvi_pipeline_node_tool.tool_id
+            )
+            WHERE tool_name IS NULL AND tool_id IS NOT NULL
+        </sql>
+        <rollback>
+            <empty/>
+        </rollback>
+    </changeSet>
+
+    <!--
+      CS-4: tool_name 을 NOT NULL 로. 이전 백필 단계 이후 실행되어야 함.
+    -->
+    <changeSet id="v1.5.2-pnt-tool-name-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_pipeline_node_tool WHERE tool_name IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint
+            tableName="quvi_pipeline_node_tool"
+            columnName="tool_name"
+            columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <!--
+      CS-5: (pipeline_node_id, tool_name) unique constraint 추가.
+            기존 (pipeline_node_id, tool_id) 는 환경별 자동 이름이라 drop 하지 않고 유지.
+            새 INSERT 의 tool_id=NULL 은 NULL unique semantics 로 자동 무력화 (ANSI 표준).
+    -->
+    <changeSet id="v1.5.2-pnt-add-uq-tool-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_node_tool" constraintName="uq_pnt_node_tool_name"/></not>
+        </preConditions>
+        <addUniqueConstraint
+            tableName="quvi_pipeline_node_tool"
+            columnNames="pipeline_node_id, tool_name"
+            constraintName="uq_pnt_node_tool_name"/>
+    </changeSet>
+
+    <!--
+      CS-6: tool_id 를 nullable 로. 이후 신규 INSERT 는 tool_id=NULL 로 작성된다.
+            기존 row 의 tool_id 값은 보존.
+    -->
+    <changeSet id="v1.5.2-pnt-tool-id-nullable" author="claude">
+        <validCheckSum>9:8983265e32156440c76d021479b2f6f9</validCheckSum>
+        <dropNotNullConstraint
+            tableName="quvi_pipeline_node_tool"
+            columnName="tool_id"
+            columnDataType="BIGINT"/>
+        <rollback>
+            <addNotNullConstraint
+                tableName="quvi_pipeline_node_tool"
+                columnName="tool_id"
+                columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

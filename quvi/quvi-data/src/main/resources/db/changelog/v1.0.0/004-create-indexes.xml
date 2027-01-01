@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.0-idx-idx_code_mapping_target_db" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_code_mapping_target_db"/></not>
+        </preConditions>
+        <createIndex indexName="idx_code_mapping_target_db" tableName="quvi_code_mapping">
+            <column name="target_db"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_column_label_domain" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_column_label_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_column_label_domain" tableName="quvi_column_label">
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_column_label_name" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_column_label_name"/></not>
+        </preConditions>
+        <createIndex indexName="idx_column_label_name" tableName="quvi_column_label">
+            <column name="column_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_column_label_status" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_column_label_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_column_label_status" tableName="quvi_column_label">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_fix_smq_rule_domain" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_fix_smq_rule_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_fix_smq_rule_domain" tableName="quvi_fix_smq_rule">
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_fix_smq_rule_domain_sort" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_fix_smq_rule_domain_sort"/></not>
+        </preConditions>
+        <createIndex indexName="idx_fix_smq_rule_domain_sort" tableName="quvi_fix_smq_rule">
+            <column name="domain_name"/>
+            <column name="sort_order"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_edge_pipeline_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_edge_pipeline_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_edge_pipeline_id" tableName="quvi_pipeline_edge">
+            <column name="pipeline_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_edge_source" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_edge_source"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_edge_source" tableName="quvi_pipeline_edge">
+            <column name="source_node_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_edge_target" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_edge_target"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_edge_target" tableName="quvi_pipeline_edge">
+            <column name="target_node_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_pipeline_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_pipeline_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_pipeline_id" tableName="quvi_pipeline_node">
+            <column name="pipeline_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_response_format_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_response_format_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_response_format_id" tableName="quvi_pipeline_node">
+            <column name="response_format_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_status" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_status" tableName="quvi_pipeline_node">
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_system_prompt_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_system_prompt_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_system_prompt_id" tableName="quvi_pipeline_node">
+            <column name="system_prompt_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_tool_node_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_tool_node_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_tool_node_id" tableName="quvi_pipeline_node_tool">
+            <column name="pipeline_node_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_tool_tool_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_tool_tool_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_tool_tool_id" tableName="quvi_pipeline_node_tool">
+            <column name="tool_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_pipeline_node_user_prompt_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_pipeline_node_user_prompt_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_pipeline_node_user_prompt_id" tableName="quvi_pipeline_node">
+            <column name="user_prompt_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qaa_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qaa_context"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qaa_context" tableName="quvi_analysis_axis">
+            <column name="context_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qac_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qac_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qac_version" tableName="quvi_analysis_context">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qacm_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qacm_context"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qacm_context" tableName="quvi_analysis_context_measure">
+            <column name="context_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qacrm_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qacrm_context"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qacrm_context" tableName="quvi_analysis_context_related_metric">
+            <column name="context_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qae_context" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qae_context"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qae_context" tableName="quvi_analytic_edge">
+            <column name="context_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qae_driver" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qae_driver"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qae_driver" tableName="quvi_analytic_edge">
+            <column name="driver_ref_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qae_target" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qae_target"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qae_target" tableName="quvi_analytic_edge">
+            <column name="target_ref_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qaep_edge" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qaep_edge"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qaep_edge" tableName="quvi_analytic_edge_param">
+            <column name="edge_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qar_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qar_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qar_version" tableName="quvi_analytic_ref">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qlv_branch" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qlv_branch"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qlv_branch" tableName="quvi_layer_version">
+            <column name="db_connection_id"/>
+            <column name="status"/>
+            <column name="branch_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qlv_db_connection" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qlv_db_connection"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qlv_db_connection" tableName="quvi_layer_version">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qse_model" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qse_model"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qse_model" tableName="quvi_semantic_element">
+            <column name="model_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qsj_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qsj_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qsj_version" tableName="quvi_semantic_join">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qsm_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qsm_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qsm_version" tableName="quvi_semantic_model">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qsmc_model" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qsmc_model"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qsmc_model" tableName="quvi_semantic_model_column">
+            <column name="model_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_qsx_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_qsx_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_qsx_version" tableName="quvi_semantic_expression">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_quvi_bot_event_wf" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_bot_event_wf"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_bot_event_wf" tableName="quvi_bot_event">
+            <column name="workflow_id"/>
+            <column name="id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_quvi_predict_time_metadata_connection_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_predict_time_metadata_connection_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_predict_time_metadata_connection_id" tableName="quvi_predict_time_metadata">
+            <column name="db_connection_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_quvi_prompt_domain" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_prompt_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_prompt_domain" tableName="quvi_prompt">
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_quvi_response_format_domain" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_response_format_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_response_format_domain" tableName="quvi_response_format">
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_quvi_workflow_user_id" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_workflow_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_workflow_user_id" tableName="quvi_workflow">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_seed_entry_group" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_seed_entry_group"/></not>
+        </preConditions>
+        <createIndex indexName="idx_seed_entry_group" tableName="quvi_code_value">
+            <column name="code_mapping_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_smq_test_version" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_smq_test_version"/></not>
+        </preConditions>
+        <createIndex indexName="idx_smq_test_version" tableName="quvi_test_smq">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_sql_bookmark_user_domain" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_sql_bookmark_user_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_sql_bookmark_user_domain" tableName="quvi_sql_bookmark">
+            <column name="user_id"/>
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.0.0-idx-idx_text_store_entity" author="claude" failOnError="false">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_text_store_entity"/></not>
+        </preConditions>
+        <createIndex indexName="idx_text_store_entity" tableName="quvi_text_store">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

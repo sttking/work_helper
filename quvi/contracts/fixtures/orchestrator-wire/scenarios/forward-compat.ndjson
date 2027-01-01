@@ -1,0 +1,5 @@
+{"out":{"type":"turn.started","turnId":"t1","futureField":{"a":1}}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"agentMessage","id":"m1","text":"x","futureField":true},"futureField":1}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"hologram","id":"h1"}}}
+{"out":{"type":"future.thing","turnId":"t1","x":1}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed","futureField":[]}}

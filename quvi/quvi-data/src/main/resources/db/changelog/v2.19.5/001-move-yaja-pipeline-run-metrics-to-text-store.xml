@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_yaja_pipeline_run.metrics_json 을 VARCHAR(4000) 컬럼에서 quvi_text_store
+        (YAJA_PIPELINE_RUN / metrics_json)로 옮긴다. 단계 metrics 는 DbConnection 마다 한 줄씩 늘어
+        4000 을 넘으면 단계 종료 UPDATE 가 실패하고 그 row 가 RUNNING 으로 남았다.
+
+        본문 이동은 4000 byte 분할이 필요해 벤더중립 SQL 로 쓸 수 없어 customChange 다. 이동과 컬럼 삭제를
+        한 changeset 에 둬 이동이 끝난 뒤에만 컬럼이 지워진다.
+    -->
+
+    <changeSet id="v2.19.5-move-metrics-json-quvi_yaja_pipeline_run-to-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_pipeline_run" columnName="metrics_json"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.QueryGuardRunMetricsToTextStoreMigration"/>
+        <dropColumn tableName="quvi_yaja_pipeline_run" columnName="metrics_json"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

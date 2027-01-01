@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        branch 가 언제·누가·무슨 이유로 닫혔나. 닫힌 목록이 "자동(N일 변경 없음)" 과 "직접 닫음" 을 가려 보인다.
+        closed_idle_days 가 있으면 Auto-close Rule 이 닫은 것이고 그 값이 그때의 규칙 일수다. 다시 열면 셋 다 빈다.
+        이 컬럼이 생기기 전에 닫힌 branch 는 값이 없고, 값을 지어내 채우지 않는다.
+    -->
+    <changeSet id="v2.16.7-add-layer-version-closed-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="closed_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="closed_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="closed_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.16.7-add-layer-version-closed-by" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="closed_by"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="closed_by" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="closed_by"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.16.7-add-layer-version-closed-idle-days" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="closed_idle_days"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="closed_idle_days" type="INTEGER"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="closed_idle_days"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

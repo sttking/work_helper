@@ -1,0 +1,14 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"show the totals"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"show the totals","joined":false}}}
+{"claude":{"ask":{"toolUseID":"toolu_q","input":{"questions":[{"question":"Which date?","header":"Period","options":[{"label":"Ship date","description":"when the goods left"},{"label":"Order date","description":""}],"multiSelect":false},{"question":"Which figures?","header":"Measures","options":[{"label":"Sales","description":""},{"label":"Cost","description":""}],"multiSelect":true}]}}}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"question","id":"toolu_q","prompt":"1. Which date?\n2. Which figures?","options":[],"allowFreeText":true,"questions":[{"header":"Period","question":"Which date?","options":[{"label":"Ship date","description":"when the goods left"},{"label":"Order date"}]},{"header":"Measures","question":"Which figures?","options":[{"label":"Sales"},{"label":"Cost"}],"multiSelect":true}]}}}
+{"in":{"op":"answer","id":"r3","questionId":"toolu_q","selected":[],"text":"Period: Ship date\nMeasures: Sales, Cost","answers":[{"selected":["Ship date"]},{"selected":["Sales"],"text":"Cost"}]}}
+{"out":{"type":"answered","id":"r3"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"question","id":"toolu_q","prompt":"1. Which date?\n2. Which figures?","options":[],"allowFreeText":true,"questions":[{"header":"Period","question":"Which date?","options":[{"label":"Ship date","description":"when the goods left"},{"label":"Order date"}]},{"header":"Measures","question":"Which figures?","options":[{"label":"Sales"},{"label":"Cost"}],"multiSelect":true}],"answer":"Period: Ship date\nMeasures: Sales, Cost"}}}
+{"expect":{"permission":{"behavior":"allow","updatedInput":{"answers":{"Which date?":"Ship date","Which figures?":"Sales, Cost"}}}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"Done."}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}

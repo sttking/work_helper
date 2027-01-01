@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <!-- Queues this server's own log and pushes it to quring-agent (LogPusher), where GetAgentLog (sourceName=web) reads it.
+         The line shape — time level [thread] [id] logger - message — is the one quring-agent's own lines have; here the
+         bracket holds the request's ID (RequestIdFilter), empty off a request. %msg's CR/LF become spaces so input
+         carried in a message cannot forge log lines. The appender writes exceptions, root cause first.
+         The switch (agent-url, log-ship.key) is read from the same keys as LogPusher — with either empty the appender builds and
+         queues nothing, since nobody would drain it. stdout (CONSOLE) is Spring's default. -->
+    <property name="LOG_SHIP_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{requestId:-}] %logger{36} - %replace(%msg){'[\r\n]+', ' '}%n"/>
+    <springProperty scope="context" name="LOG_SHIP_URL" source="quvi.web.agent-url" defaultValue=""/>
+    <springProperty scope="context" name="LOG_SHIP_KEY" source="quvi.web.log-ship.key" defaultValue=""/>
+    <appender name="LOG_SHIP" class="com.daquv.quviweb.logship.LogShipAppender">
+        <pattern>${LOG_SHIP_PATTERN}</pattern>
+        <url>${LOG_SHIP_URL:-}</url>
+        <key>${LOG_SHIP_KEY:-}</key>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="LOG_SHIP"/>
+    </root>
+</configuration>

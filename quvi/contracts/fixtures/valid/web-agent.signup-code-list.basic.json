@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "4611686018427387905",
+      "roles": [
+        "AUDITOR"
+      ],
+      "universeId": 7,
+      "maxUses": 10,
+      "usedCount": 2,
+      "expiresAt": 1798761600000,
+      "state": "usable",
+      "createdBy": "user1",
+      "createdAt": 1796083200000,
+      "accountExpiresAt": 1801353600000,
+      "issueReason": "Team onboarding"
+    }
+  ]
+}

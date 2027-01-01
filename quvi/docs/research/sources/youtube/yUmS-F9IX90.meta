@@ -1,0 +1,7 @@
+{
+  "title": "Don't Build Slop (4 Levels of AI Agent Maturity) - Ara Khan, Cline",
+  "channel": "AI Engineer",
+  "upload_date": "2026-05-19T08:00:06-07:00",
+  "description": "The prompt for GPT-5.3 is one-third the size of the one written for GPT-5. Frontier models are so capable that longer system prompts cause sensory overload and degrade performance. The rule Ara Khan keeps returning to: every single thing you add to an agent risks making it worse.\\n\\nThe talk breaks agent-building into four levels, from framework prototyping to cloud-native fleets, with five concrete rules for writing your own agent code in between. The form factor argument lands on Kanban boards as the right UX for managing parallel inference-bound agents. He made that prediction publicly on March 26. Claude Code shipped the same thing ten hours before this talk.\\n\\nSpeaker info:\\n- https://x.com/arafatkatze\\n- https://www.linkedin.com/in/arafatkatze/\\n- https://github.com/arafatkatze\\n\\nTimestamps:\\n0:00 Introduction: Addressing the \\",
+  "url": "https://www.youtube.com/watch?v=yUmS-F9IX90"
+}

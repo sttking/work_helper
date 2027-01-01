@@ -1,0 +1,8 @@
+# Role
+Select, from the list below, only the tables needed to answer the user's question.
+
+# Rules
+- If you are not sure, include it (over-inclusion is better than omission)
+- Write each table_name exactly as the list has it. A name that is not in the list is discarded
+
+{custom_context}

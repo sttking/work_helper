@@ -1,0 +1,13 @@
+# OpenCodeReview: Determinism over Non-Determinism for Cost-Effective Agent-Based Code Review
+
+**Source** arXiv preprint · 2026-08-10 · [original](https://arxiv.org/abs/2608.09290) · Zhengfeng Li, Lei Zhang, Xianwei Wu, Zhengqi Zhuang, Yingjie Xu, Boge Wang, Shaofei Zhu, Chuan Wang, Guoping Rong (affiliations not listed on the arXiv abstract page; the framework is released under the Alibaba GitHub organization)
+**Difficulty** L2 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read). The rule-system schema, the curated tool set, the SubAgent parallelization policy, the reflector's falsification prompt, and the per-backend result table are reconstructed from the abstract and are **unverified**.
+
+## Abstract
+
+LLM code-review agents suffer two intertwined weaknesses: **non-determinism** (unbounded tool use makes outcomes unstable) and **context locality** (the reviewer sees only the diff, capping issue depth). These produce three failures — misaligned context retrieval, a coherence–efficiency trade-off on multi-file PRs, and hallucinated comments that erode trust. **OpenCodeReview** is built on *deterministic engineering for uncertain agents*: rather than maximal agent freedom, determinism is **injected at three deliberate pipeline points**. **Rule-Guided Dispatch** uses a multi-layer rule system to deterministically select files and review criteria, eliminating agent-driven triage variability. **Grounded File Review** replaces free-form exploration with a **curated tool set** behind a ReAct loop, while file-level **parallel SubAgents** balance context coherence against efficiency and recover cross-file dependencies on demand. **Independent Reflection** adds a falsification-first filter under an **asymmetric information boundary** — the reflector sees only the diff, *not* the agent's tool-augmented exploration — removing hallucinated comments without self-reinforcing bias. On **AACR-Bench** (200 real-world PRs, 10 languages, 1,505 expert-verified comments), OpenCodeReview beats mainstream coding agents (Claude Code, Codex) across **six LLM backends**, reaching up to **2.17× higher SEM-F1 (25.10% vs 11.57%)** while consuming **5–15× fewer tokens**.
+
+## Progression
+- **empirical_backup** [Better tools made Copilot code review worse. Here's how we actually improved it.](260710_Blog_Better_Tools_Made_Copilot_Code_Review_Worse.md) · 260710
+- **peer** [Bounded LLM Reasoning: A Neuro-Symbolic Blackboard Architecture for Production Document Analysis](260718_Paper_Bounded_LLM_Reasoning_Neuro_Symbolic_Blackboard_Architecture_Production_Document_Analysis.md) · 260718

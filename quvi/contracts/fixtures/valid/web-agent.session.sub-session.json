@@ -1,0 +1,34 @@
+{
+  "id": "c10",
+  "title": "monthly sales",
+  "state": "running",
+  "updatedAt": 1790000009000,
+  "members": [
+    {
+      "id": "user1",
+      "kind": "person",
+      "name": "Ada",
+      "joinedAt": 1790000000000
+    },
+    {
+      "id": "agent-c10-1",
+      "kind": "agent",
+      "name": "default",
+      "joinedAt": 1790000000000
+    }
+  ],
+  "parentSessionId": "c9",
+  "task": "Compare monthly sales",
+  "openedByWorkflowId": "w31",
+  "brief": {
+    "request": "compare this year's monthly sales with last year's",
+    "requestFiles": [
+      "targets.xlsx"
+    ],
+    "goal": "a table of twelve months with the difference",
+    "constraints": "confirmed sales only",
+    "context": "the person's team is the east region",
+    "scope": "do not touch the saved report",
+    "tell": "tell me when June is in"
+  }
+}

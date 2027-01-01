@@ -1,0 +1,29 @@
+## 통합 테스트 러너용 Dockerfile — dialect-it / liquibase-it 이 공유한다
+## (context: monorepo root)
+
+FROM maven:3.10-eclipse-temurin-17
+
+# 1) quvi dependency resolution (cache layer)
+WORKDIR /quvi
+# CI 러너의 Maven 캐시 (quvi-data/Dockerfile 과 같다). 비어 있으면 저장소에서 바로 받는다.
+ARG MAVEN_MIRROR=
+RUN if [ -n "$MAVEN_MIRROR" ]; then printf '%s\n' '<settings><mirrors>' \
+      "<mirror><id>ci-central</id><mirrorOf>central</mirrorOf><url>$MAVEN_MIRROR/central</url></mirror>" \
+      "<mirror><id>ci-cubrid</id><mirrorOf>cubrid</mirrorOf><url>$MAVEN_MIRROR/cubrid</url></mirror>" \
+      '</mirrors></settings>' > "$MAVEN_HOME/conf/settings.xml"; fi
+COPY quvi-data/pom.xml .
+RUN mvn dependency:resolve dependency:resolve-plugins -B
+
+# 2) quvi source copy
+COPY quvi-data/src ./src
+
+# v3.0 → v3.1 Trace 이식 SQL — ChangelogApplyIT 가 ../script/migrate_v30_to_v31 로 읽는다
+COPY script/migrate_v30_to_v31 /script/migrate_v30_to_v31
+
+# Failsafe 러너 공용 이미지 — **command 는 이 이미지가 정하지 않는다.**
+# 소비자 compose 가 각자 `command:` 로 자기 태그를 고른다
+# (dialect-it `-Dgroups=dialect` · liquibase-it `-P liquibase-it`).
+# 기본 CMD 를 두면 태그가 하나 없어졌을 때 "0건을 돌고 PASS" 가 되므로 두지 않는다 —
+# `-Dgroups=engine` 이 실제로 그렇게 됐다(engine-it 삭제, 2026-08-25).
+# 유닛(surefire)은 소비자 쪽에서 `-DskipUnitTests=true` 로 끈다 — build.sh 가 이미 통과시킨다.
+# `-DskipTests` 는 Failsafe 도 읽어 통합 테스트까지 꺼지므로 쓰지 않는다(pom.xml 의 skipUnitTests).

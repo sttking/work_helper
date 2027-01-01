@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        그 사람이 고른 화면 밝기(WHITE·BLACK). nullable 이고 기본값을 두지 않는다: null 은 "아직 안 골랐다" 이고 그때는
+        밝은 화면이 선다. ui_language 옆인 이유도 같다 — 운영자 console 과 chat part 가 같은 값을 그려야 하고, chat part 를
+        끈 배포에는 chat 사용자 설정 표가 쓰이지 않는다. 그 표에 있던 값은 기동이 옮긴다(UiThemeSettingMigration).
+    -->
+    <changeSet id="v2.15.0-add-user-ui-theme" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="ui_theme"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="ui_theme" type="VARCHAR(10)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="ui_theme"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

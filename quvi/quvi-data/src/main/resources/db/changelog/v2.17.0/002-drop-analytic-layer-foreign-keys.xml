@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Analytic Layer 표에 걸린 FK 를 표보다 먼저 명시 drop 한다. LIQUIBASE_CONTEXTS=no-fk 배포엔 애초에 제약이 없어
+        무관하지만, FK 가 있는 배포에서 순서를 어기면 "Cannot drop X because FK depends on it" 으로 멈춘다.
+        남은 FK 는 v2.1.7(version 축)과 v2.11.7(복합 PK 의 자식 → 부모) 이 건 것이다.
+    -->
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_axis_context_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_axis_context_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_axis"
+                                  constraintName="fk_quvi_analysis_axis_context_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_axis_ref_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_axis_ref_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_axis"
+                                  constraintName="fk_quvi_analysis_axis_ref_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_context_anchor_context_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_context_anchor_context_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_anchor"
+                                  constraintName="fk_quvi_analysis_context_anchor_context_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_context_anchor_ref_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_context_anchor_ref_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_anchor"
+                                  constraintName="fk_quvi_analysis_context_anchor_ref_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_context_measure_context_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_context_measure_context_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_measure"
+                                  constraintName="fk_quvi_analysis_context_measure_context_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-quvi_analysis_context_measure_ref_id_version_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_analysis_context_measure_ref_id_version_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context_measure"
+                                  constraintName="fk_quvi_analysis_context_measure_ref_id_version_id"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-fk_qac_version" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qac_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analysis_context" constraintName="fk_qac_version"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-fk-fk_qar_version" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_qar_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_analytic_ref" constraintName="fk_qar_version"/>
+    </changeSet>
+
+</databaseChangeLog>

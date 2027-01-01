@@ -1,0 +1,408 @@
+/* 하나 고르기(카드) — 라디오 하나가 카드 한 장. 카드 전체가 label 이라 어디를 눌러도 고르고, 고른 카드에만 `__more` 가 펼쳐진다. */
+
+/* 고르지 않은 선택지의 입력칸이 늘어서 있으면 무엇을 채워야 하는지 읽기 어렵다 — 그래서 `__more` 는 고른 카드 바로 뒤에서만 열린다. */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* 선택지가 서넛이고 이름이 짧을 때 — 한 줄에 나란히. 세로로 쌓으면 아래 칸들이 카드 높이만큼 밀려 내려간다.
+   `__more` 는 이 모양에서 쓰지 않는다 — 고른 것에 딸린 칸은 줄 아래 폼이 그린다. */
+.choice-list--row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.choice-list--row .choice-list__item {
+  padding: 0.5rem 0.75rem;
+}
+
+.choice-list__group {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.choice-list__count {
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-hover);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* 선택지가 많을 때 — 접힌 동안은 높이를 묶지 않고, 펼치면 이 안에서만 스크롤한다. */
+.choice-list__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.choice-list__scroll--open {
+  max-height: 15rem;
+  overflow-y: auto;
+  /* 고른 카드의 빛 테두리(3px)가 스크롤 상자에 잘리지 않게 */
+  padding: 4px;
+  margin: -4px;
+  overscroll-behavior: contain;
+}
+
+/* 접어 두는 묶음의 머리 — 누르면 아래 `__fold` 가 열린다. */
+.choice-list__disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__disclosure:hover {
+  color: var(--text-primary);
+  background-color: var(--fill-hover);
+}
+
+.choice-list__disclosure:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.choice-list__chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__disclosure[aria-expanded='true'] .choice-list__chevron {
+  transform: rotate(45deg);
+}
+
+.choice-list__fold {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: choice-list-fold-in 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes choice-list-fold-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.choice-list__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface-alt);
+  cursor: pointer;
+  transition:
+    border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__item:hover {
+  border-color: var(--border-brand-weak);
+  transform: translateY(-1px);
+}
+
+/* 늘어선 것 가운데 지금 못 고르는 것 — 빼면 왜 없는지 모르므로 흐리게 두고, 까닭은 `__meta` 가 말한다. */
+.choice-list__item--disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.choice-list__item--disabled:hover {
+  border-color: var(--border-line);
+  transform: none;
+}
+
+.choice-list__item:has(.choice-list__input:checked),
+.choice-list__details[open] > .choice-list__item {
+  border-color: var(--border-brand);
+  background-color: var(--fill-selected);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.choice-list__item:has(.choice-list__input:focus-visible),
+.choice-list__details > .choice-list__item:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+/* 라디오는 접근성을 위해 남기되 보이지 않게 — 모양은 __mark 가 그린다. */
+.choice-list__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.choice-list__mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-round);
+  transition: border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__input:checked + .choice-list__mark,
+.choice-list__details[open] > .choice-list__item > .choice-list__mark {
+  border-color: var(--border-brand);
+  box-shadow: inset 0 0 0 3px var(--fill-surface), inset 0 0 0 8px var(--fill-brand);
+}
+
+.choice-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.choice-list__title {
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.choice-list__meta {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.choice-list__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -0.5rem;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    margin-top 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__more > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 키로 고르는 카드 — 키 표시는 카드의 오른쪽 끝에 선다. */
+.choice-list__key {
+  margin-left: auto;
+  flex: none;
+  min-width: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  font-size: var(--type-micro);
+  line-height: 1.25rem;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+/* 펼쳐지는 칸의 안쪽 — 카드의 글자 줄(라디오 다음)에 맞춰 들여 세운다. */
+.choice-list__more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.5rem calc(1rem + 1rem + 0.75rem);
+}
+
+.choice-list__item:has(.choice-list__input:checked) + .choice-list__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+}
+
+/* 다시 눌러 접히는 카드 — 라디오 카드는 고른 것을 다시 눌러도 풀리지 않는다. 고르는 것이 값이 아니라 "어느 칸을 펼칠지"면
+   `<details name>` 으로 묶는다: 같은 name 끼리 하나만 열리고, 연 것을 다시 누르면 접힌다. */
+.choice-list__details > summary {
+  list-style: none;
+}
+
+.choice-list__details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.choice-list__details[open] > .choice-list__more-body {
+  margin-top: 0.5rem;
+}
+
+/* 여럿 고르기 — 동그라미는 "하나만" 으로 읽히므로 표시를 네모로 바꾼다. */
+.choice-list--multi .choice-list__mark {
+  border-radius: var(--radius-chip);
+}
+
+/* 선택지 대여섯을 설명과 함께 읽고 골라야 할 때 — 한 줄에 하나, 이름 열 뒤에 설명이 나란히 선다. `--row` 는 설명이 칸 폭에
+   접혀 두세 줄로 꺾이고, 설명을 감추면 처음 고르는 사람이 무엇인지 모른 채 고른다. */
+.choice-list--lines {
+  gap: 0.25rem;
+}
+
+.choice-list--lines .choice-list__item {
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+}
+
+.choice-list--lines .choice-list__mark {
+  margin-top: 0;
+}
+
+.choice-list--lines .choice-list__text {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.choice-list--lines .choice-list__title {
+  flex: none;
+  min-width: 5rem;
+  font-size: var(--type-label);
+}
+
+.choice-list--lines .choice-list__meta {
+  font-size: var(--type-caption);
+}
+
+/* 내가 가진 것 가운데 하나를 고르는 목록 — 줄이 한 틀 안에 붙어 서고, 덧말(바뀐 때)은 오른쪽 끝에 선다. */
+.choice-list--framed {
+  gap: 0;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.choice-list--framed .choice-list__item {
+  align-items: center;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--fill-surface);
+}
+
+.choice-list--framed .choice-list__item + .choice-list__item {
+  border-top: 1px solid var(--border-line);
+}
+
+.choice-list--framed .choice-list__item:hover {
+  background-color: var(--fill-hover);
+  transform: none;
+}
+
+.choice-list--framed .choice-list__item:has(.choice-list__input:checked) {
+  background-color: var(--fill-selected);
+  box-shadow: none;
+}
+
+.choice-list--framed .choice-list__item:has(.choice-list__input:focus-visible) {
+  outline-offset: -2px;
+}
+
+.choice-list--framed .choice-list__mark {
+  margin-top: 0;
+}
+
+.choice-list--framed .choice-list__text {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.choice-list--framed .choice-list__meta {
+  flex: none;
+}
+
+/* 누르는 것이 곧 답인 선택지 — 고른 표시(__mark)가 없고, 누른 것만 답이 가는 동안 고른 카드의 모양을 입는다. */
+.choice-list__button {
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  background-color: var(--fill-surface);
+  font: inherit;
+  text-align: left;
+}
+
+.choice-list__button .choice-list__title {
+  font-weight: 600;
+}
+
+.choice-list__button:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.choice-list__button--suggested {
+  border-color: var(--border-brand);
+}
+
+/* 되돌리기 어려운 것 — 누르는 순간 답이 가므로 누르기 전부터 위험 색이다. */
+.choice-list__button--danger,
+.choice-list__button--danger:hover {
+  border-color: var(--border-danger);
+}
+
+.choice-list__button--danger .choice-list__title {
+  color: var(--text-danger);
+}
+
+.choice-list__button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  transform: none;
+}
+
+.choice-list__button[aria-busy='true'] {
+  border-color: var(--border-brand);
+  background-color: var(--fill-selected);
+  opacity: 1;
+}
+
+.choice-list__button--danger[aria-busy='true'] {
+  border-color: var(--fill-danger);
+  background-color: var(--fill-danger-weak);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-list__item,
+  .choice-list__more,
+  .choice-list__chevron {
+    transition: none;
+  }
+
+  .choice-list__fold {
+    animation: none;
+  }
+
+  .choice-list__item:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "roles": [
+    "AUDITOR"
+  ],
+  "universeId": 7,
+  "maxUses": 10,
+  "expiresAt": 1798761600000,
+  "accountExpiresAt": 1801353600000,
+  "issueReason": "Team onboarding"
+}

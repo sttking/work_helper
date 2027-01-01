@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="picker.title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <h1 data-t="picker.title"></h1>
+  <p class="note" data-t="picker.note"><code data-in="ssh" class="mono">ssh &lt;<span data-t="picker.aliasWord"></span>&gt;</code><code data-in="scp" class="mono">scp</code></p>
+  <p id="error" class="warning" hidden></p>
+
+  <section id="step-hosts">
+    <h2 data-t="picker.step1"></h2>
+    <p id="unlinked" class="warning" hidden data-t="picker.unlinked"></p>
+    <p id="hosts-loading" class="note" data-t="picker.loading"></p>
+    <ul id="hosts" class="picker-list"></ul>
+  </section>
+
+  <section id="step-browse" hidden>
+    <h2 data-t="picker.step2"><span data-in="host" id="browse-host"></span></h2>
+    <nav id="crumbs" data-untold="names of directories" class="crumbs"></nav>
+    <p id="browse-loading" class="note" hidden data-t="picker.reading"></p>
+    <ul id="dirs" data-untold="names of directories" class="picker-list"></ul>
+    <p id="partial" class="note" hidden data-t="picker.partial"></p>
+    <div class="buttons">
+      <button id="back-hosts" type="button" data-t="picker.otherServer"></button>
+      <span class="spacer"></span>
+      <button id="choose" type="button" class="primary" data-t="picker.choose"></button>
+    </div>
+  </section>
+
+  <section id="step-attach" hidden>
+    <h2 data-t="picker.step3"></h2>
+    <dl class="rows">
+      <dt data-t="common.server"></dt><dd id="attach-host"></dd>
+      <dt data-t="picker.startDir"></dt><dd id="attach-dir" data-untold="a directory" class="mono"></dd>
+      <dt data-t="common.account"></dt><dd id="attach-account"></dd>
+      <dt>Tier</dt><dd id="attach-tier"></dd>
+    </dl>
+    <div class="fields">
+      <label for="alias" data-t="common.alias"></label>
+      <input id="alias" maxlength="32" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="note" data-t="picker.aliasNote"><code data-in="ssh" class="mono">ssh &lt;<span data-t="picker.aliasWord"></span>&gt;</code></p>
+    <div class="buttons">
+      <button id="back-browse" type="button" data-t="picker.back"></button>
+      <span class="spacer"></span>
+      <button id="cancel" type="button" data-t="common.cancel"></button>
+      <button id="attach" type="button" class="primary" data-t="picker.attach"></button>
+    </div>
+  </section>
+</main>
+<script src="remote-picker.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+[package]
+name = "quring-hold"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Runs a program that touches files so that the operating system keeps it out of what is blocked (docs/spec/pc_files.md PCF-I7)."
+
+[[bin]]
+name = "quring-hold"
+path = "src/main.rs"
+
+[[bin]]
+name = "quring-hold-try"
+path = "src/bin/try.rs"
+
+[[bin]]
+name = "quring-files"
+path = "src/bin/files.rs"
+
+[[bin]]
+name = "quring-type"
+path = "src/bin/type.rs"
+
+[[bin]]
+name = "quring-hands"
+path = "src/bin/hands.rs"
+
+[[bin]]
+name = "quring-camera"
+path = "src/bin/camera.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The look through a file (src/bin/files/look.rs): each reads one format, without the parts of it that are not used.
+cfb = "0.17"
+encoding_rs = "0.8"
+flate2 = "1"
+# With its fonts: the letters of a font that a PDF names and does not carry would be passed over without a word.
+hayro-interpret = "0.10"
+quick-xml = "0.43"
+sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+
+[target.'cfg(windows)'.dependencies]
+mxc-sdk = { git = "https://github.com/microsoft/mxc", rev = "5a1dae7e58940f4af9c1ae0372a42ae38f5f5b86" }
+
+# The recycle bin and a camera's motor are reached through the system's own objects only. At the version MXC takes.
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.62.2"
+features = [
+  "Win32_Foundation",
+  "Win32_Media_DirectShow",
+  "Win32_Media_MediaFoundation",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_Shell_PropertiesSystem",
+]
+
+[target.'cfg(windows)'.dependencies.windows-core]
+version = "0.62.2"
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.61.2"
+features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_Storage_Xps",
+  "Win32_System_Com",
+  "Win32_System_Console",
+  "Win32_System_JobObjects",
+  "Win32_System_LibraryLoader",
+  "Win32_System_StationsAndDesktops",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_System_WindowsProgramming",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+strip = true
+panic = "abort"
+
+# A test unpacks more than a gigabyte.
+[profile.dev.package]
+hayro-syntax = { opt-level = 2 }

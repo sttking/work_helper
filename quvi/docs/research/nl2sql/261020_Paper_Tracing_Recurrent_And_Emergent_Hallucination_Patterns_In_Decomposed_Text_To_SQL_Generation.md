@@ -1,0 +1,7 @@
+# Tracing Recurrent and Emergent Hallucination Patterns in Decomposed Text-to-SQL Generation
+
+**Source** UncertaiNLP 2026 (EMNLP 2026 workshop) · 2026-10-20 · [original](https://arxiv.org/abs/2610.27720) · Hayden Moore, Abhinav Verma, Anshuman Dutt
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+LLMs can score well on Text-to-SQL benchmarks while still producing schema and query-logic errors, and most evaluations look for such errors only in the final query. The paper presents a drill-down evaluation framework that decomposes a Text-to-SQL query into progressively more complex executable sub-queries with matching natural-language questions, so rule-based hallucination categories can be examined along the whole generation path. A hallucination is recurrent when the same category is observed at an earlier step and again in the final query, and emergent when the category appears at the final step with no earlier detection on that path. Across five LLMs on an expanded BIRD-mini benchmark, several categories show appreciable recurrence probabilities, while clause abuse shows comparatively higher conditional emergence. With conversational history added, recurrence is generally higher and emergence generally lower, so the two measures do not move together under more context; the authors argue for trajectory-level analysis in addition to final-output evaluation. Code and evaluation artifacts are released.

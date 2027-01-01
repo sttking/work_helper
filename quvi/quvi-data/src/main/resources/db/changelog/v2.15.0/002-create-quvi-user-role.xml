@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람에게 붙은 역할 — 한 사람이 여럿을 가진다. quvi_user.role 은 이 표에서 유도한 등급을 담는
+        자리로 남는다(쓰는 쪽은 UserRoleService 하나).
+
+        source_cd 는 그 역할이 어디서 왔는가다: 운영자가 화면에서 준 것(DIRECT)과, 로그인 때 IdP 가
+        실어 온 값을 매핑으로 옮긴 것(IDP). 같은 역할이 두 출처로 함께 설 수 있다 — IdP 쪽은 로그인마다
+        갈아 끼워지고, 운영자가 준 쪽은 그것과 무관하게 남아야 해서 행을 나눈다.
+    -->
+
+    <changeSet id="v2.15.0-seq-quvi-user-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_user_role"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_user_role" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-user-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_user_role"/></not>
+        </preConditions>
+        <createTable tableName="quvi_user_role">
+            <column name="user_role_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_user_role">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_cd" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_cd" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 준 사람. IdP 출처면 사람이 아니라 그 경로가 앉는다. -->
+            <column name="granted_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="granted_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_user_role"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-user-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_user_role"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_user_role" columnNames="user_role_id"
+                       constraintName="pk_quvi_user_role"/>
+    </changeSet>
+
+    <!-- 사람 하나를 읽는 것이 거의 모든 조회다 — 맨 앞 칸이 user_id 라 그 조회도 이 제약이 받는다. -->
+    <changeSet id="v2.15.0-uq-quvi-user-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_user_role_user_id_role_cd_source_cd"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_user_role" columnNames="user_id,role_cd,source_cd"
+                             constraintName="uq_quvi_user_role_user_id_role_cd_source_cd"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-user-role-user-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_user_role"
+                                             foreignKeyName="fk_quvi_user_role_user_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 사용자 삭제 시 이 표의 정리는 app(UserService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_user_role"
+                                 baseColumnNames="user_id"
+                                 referencedTableName="quvi_user"
+                                 referencedColumnNames="user_id"
+                                 constraintName="fk_quvi_user_role_user_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_user_role" constraintName="fk_quvi_user_role_user_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

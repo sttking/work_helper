@@ -1,0 +1,6 @@
+{
+  "seq": 4,
+  "type": "message.delta",
+  "messageId": "i2",
+  "text": "he"
+}

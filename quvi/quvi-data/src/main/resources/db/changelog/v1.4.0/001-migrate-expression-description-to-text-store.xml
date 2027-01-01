@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.4.0-migrate-expression-description-to-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="description"/>
+        </preConditions>
+        <comment>quvi_semantic_expression.description 값을 quvi_text_store(EXPRESSION/description, seq=1)로 복사. 기존 컬럼이 VARCHAR(4000)이라 모든 row가 4000자 이하 → 단일 seq로 충분.</comment>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'EXPRESSION', CAST(expression_id AS VARCHAR(255)), 'description', 1, description
+              FROM quvi_semantic_expression
+             WHERE description IS NOT NULL
+               AND description &lt;&gt; ''
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.4.0-drop-expression-description-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_expression" columnName="description"/>
+        </preConditions>
+        <comment>description 컬럼 제거. 본 시점부터 quvi_text_store(EXPRESSION/description) 가 유일한 저장소.</comment>
+        <dropColumn tableName="quvi_semantic_expression" columnName="description"/>
+    </changeSet>
+
+</databaseChangeLog>

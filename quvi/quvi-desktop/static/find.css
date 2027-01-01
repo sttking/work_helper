@@ -1,0 +1,17 @@
+/* The find bar (main/find.ts), in the console's tokens. The page is transparent: only the card is drawn, with room around it for
+   the shadow. The view's size is FIND_BAR in core/find.ts. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { padding: 6px 16px 14px; font-family: var(--font-body); font-size: var(--type-label); color: var(--text-primary); user-select: none; }
+.bar { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 6px 0 14px; background: var(--fill-surface); border-radius: var(--radius-card);
+  border: 1px solid var(--border-line); box-shadow: var(--shadow-float, 0 4px 12px rgba(0, 0, 0, 0.14)); }
+input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; color: inherit; user-select: text; }
+input::placeholder { color: var(--text-tertiary); }
+.count { padding: 0 8px; font-size: var(--type-caption); font-variant-numeric: tabular-nums; color: var(--text-secondary); white-space: nowrap; }
+.count.none { color: var(--text-danger); }
+.line { width: 1px; height: 20px; margin-right: 4px; background: var(--border-line); }
+button { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--text-secondary); cursor: pointer; }
+button:hover:not(:disabled) { background: color-mix(in srgb, var(--text-primary) 7%, transparent); color: var(--text-primary); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible { outline: 2px solid var(--fill-brand); outline-offset: -2px; }
+svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }

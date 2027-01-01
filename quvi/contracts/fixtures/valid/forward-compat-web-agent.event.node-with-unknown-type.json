@@ -1,0 +1,9 @@
+{
+  "seq": 21,
+  "type": "node.completed",
+  "workflowId": "t1",
+  "node": {
+    "type": "diagram",
+    "id": "i10"
+  }
+}

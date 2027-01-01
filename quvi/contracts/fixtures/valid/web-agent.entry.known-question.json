@@ -1,0 +1,9 @@
+{
+  "type": "question",
+  "id": "i4",
+  "kind": "ask",
+  "prompt": "which?",
+  "fields": [],
+  "state": "open",
+  "origin": "declared"
+}

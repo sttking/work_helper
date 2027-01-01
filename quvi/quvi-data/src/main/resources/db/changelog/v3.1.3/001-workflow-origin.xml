@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 그 turn 을 연 요청의 접속 IP·채널 — turn 행 하나에 딸린 짧은 값이고 없으면 요청 없이 열렸거나 이 칸 도입 전 turn 이라
+     text_store 가 아니라 그 행의 컬럼이다(DL-I20). client_ip 는 Audit Log 의 client_ip 와 같은 폭이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.1.3-add-quvi_workflow-client_ip" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="client_ip"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="client_ip" type="VARCHAR(45)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="client_ip"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.1.3-add-quvi_workflow-channel" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="channel"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="channel" type="VARCHAR(16)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="channel"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

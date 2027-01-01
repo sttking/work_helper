@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="relay.approveTitle"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1 id="heading"></h1>
+  <dl id="rows" class="rows"></dl>
+  <section id="verdict-box" hidden>
+    <h2 data-t="approval.needed"></h2>
+    <ul id="verdict" class="verdict"></ul>
+  </section>
+  <section id="body-box">
+    <h2 id="body-label"></h2>
+    <p id="hidden-warning" class="warning" hidden data-t="approval.hidden"></p>
+    <pre id="body" class="body"></pre>
+  </section>
+  <p id="caution" class="warning" hidden></p>
+  <label id="remember-box" class="check" hidden><input id="remember" type="checkbox"> <span data-t="approval.remember"></span></label>
+  <label id="option-box" class="check" hidden><input id="option" type="checkbox"> <span id="option-label"></span></label>
+  <label id="reason-label" for="reason" class="reason-label" data-t="approval.reason"></label>
+  <input id="reason" class="reason" data-voice-writes maxlength="500" autocomplete="off">
+  <p id="note" class="note" data-t="approval.note"></p>
+  <!-- Tab from the reason: [거절], then [승인]. [터미널 열기] comes last in that order and is drawn on the left (style.css). -->
+  <div class="buttons approval-buttons">
+    <span class="spacer"></span>
+    <button id="reject" type="button" data-answers="reject"></button>
+    <button id="accept" type="button" class="primary" data-answers="approve"></button>
+    <button id="terminal" type="button" class="secondary" hidden data-t="approval.terminal"></button>
+  </div>
+</main>
+<script src="approval.js"></script>
+</body>
+</html>

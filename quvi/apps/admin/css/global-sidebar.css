@@ -1,0 +1,334 @@
+/* 어드민 앱의 왼쪽 레일 — web_quvi shared-css/global-sidebar.css 가운데 운영 목록(`gnb-nav--console`)이 쓰는 규칙: 레일·접기 단추·
+ * 항목·묶음과 그 flyout·폰의 덮는 패널. web_quvi 의 변수는 토큰으로 바꿨다. 로고·[Chat | Admin] 전환·채팅 목록·계정 줄·폭 끌기는
+ * 콘솔의 것이라 옮기지 않았다(콘솔의 레일이 갖는다). 접힘은 `html.gnb-collapsed` 한 곳에 산다(core/admin-menu.js). */
+
+:root {
+    --gnb-width: 16.25rem;
+    /* 배경 회색. 레일 위의 손 올림 바탕은 한 단계 짙은 테두리 회색이다 — 세 색(기본 파랑·배경 회색·테두리 회색) 밖의 회색을 두지 않는다. */
+    --gnb-bg: var(--fill-surface-alt);
+    --gnb-hover: var(--border-line);
+    --gnb-btn-size: 1.875rem;
+    --gnb-start: 1rem;
+    --gnb-hamburger-x: calc(var(--gnb-start) - (var(--gnb-btn-size) - 16px) / 2);
+    /* 머리 줄 높이 — 옆 칸 맨 위의 version 줄과 같은 줄에 선다. */
+    --gnb-head-height: 2.75rem;
+    /* 접혔을 때 옆 칸 머리(version 줄)가 비워 둘 폭 — 버튼 오른쪽 끝 + 간격. */
+    --gnb-collapsed-reserve: calc(var(--gnb-hamburger-x) + var(--gnb-btn-size) + 0.5rem);
+}
+
+/* 레일과 옆 칸 — web_quvi 셸의 `.gnb` + `.app-content`. 레일은 in-flow 로 서서 옆 화면을 가리지 않는다. */
+.admin-frame {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.gnb {
+    flex: 0 0 var(--gnb-width);
+    width: var(--gnb-width);
+    min-width: 0;
+    /* 접혔을 때 접기 단추가 이 상자를 기준으로 뜬다(폭 0 이라 frame 왼쪽 끝에 앉는다). */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--gnb-bg);
+    border-right: 1px solid var(--border-line);
+    font-size: var(--type-body);
+    line-height: var(--type-leading-ui);
+}
+
+.gnb-inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.gnb-head {
+    flex-shrink: 0;
+    min-height: var(--gnb-head-height);
+}
+
+/* 레일을 접는 손잡이. 접히면 이 버튼이 되돌리는 유일한 수단이다. */
+.gnb-hamburger {
+    position: absolute;
+    top: calc((var(--gnb-head-height) - var(--gnb-btn-size)) / 2);
+    left: var(--gnb-hamburger-x);
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--gnb-btn-size);
+    height: var(--gnb-btn-size);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text-tertiary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+}
+
+.gnb-hamburger:hover {
+    background-color: var(--gnb-hover);
+    color: var(--text-primary);
+}
+
+.gnb-hamburger svg {
+    width: 16px;
+    height: 16px;
+}
+
+.gnb-nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.25rem calc(var(--gnb-start) - 0.75rem) 0.75rem;
+}
+
+/* 묶음 머리(.gnb-group__head)도 레일에서는 같은 칸이라 같이 건다 — 생김새를 두 벌로 그리면 한쪽만 손보게 된다. */
+.gnb-item,
+.gnb-group__head {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: none;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    position: relative;
+    box-sizing: border-box;
+    transition: background-color 200ms, color 200ms;
+}
+
+.gnb-item:hover,
+.gnb-group__head:hover {
+    background-color: var(--gnb-hover);
+    color: var(--text-primary);
+}
+
+.gnb-item.is-active,
+.gnb-group__head.is-active {
+    color: var(--text-brand);
+    background-color: var(--fill-brand-weak);
+    font-weight: 600;
+}
+
+.gnb-item-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.gnb-item-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 레일 항목의 신호 점 — web_quvi 의 `.gnb-badge`·`.gnb-signals`(quring-web components/global-sidebar.css 의 토큰 사본)와 급한 신호
+   `--alert`. 채우기 전까지는 비어 있고 숨는다. 급한 신호는 파랑(볼 것이 쌓였다)과 색만이 아니라 크기·'!' 로도 가른다 — 색만으로
+   가르면 색을 못 가리는 사람과 흑백 화면에서는 어느 쪽이 켜졌는지 라벨을 읽어야 안다. 글자(건수)는 font-size 0 으로 감추고 '!' 만
+   그린다. */
+.gnb-badge {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    min-width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--fill-brand);
+    font-size: 0;
+    line-height: 0;
+}
+
+.gnb-badge:empty {
+    display: none;
+}
+
+.gnb-badge--alert {
+    min-width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    background-color: var(--fill-danger);
+}
+
+.gnb-badge--alert::before {
+    content: '!';
+    display: block;
+    color: var(--text-on-brand);
+    font-size: var(--type-micro);
+    font-weight: 800;
+    line-height: 0.75rem;
+    text-align: center;
+}
+
+/* 칸 모서리가 아니라 아이콘 우상단에 붙는다. 테두리는 레일 바탕색이라 아이콘 선과 겹쳐도 신호가 읽힌다. */
+.gnb-signals {
+    position: absolute;
+    top: -5px;
+    left: 11px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.gnb-signals .gnb-badge {
+    position: static;
+    box-shadow: 0 0 0 1.5px var(--gnb-bg);
+}
+
+.gnb-item-text {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--type-body);
+    font-weight: inherit;
+    line-height: var(--type-leading-ui);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 위(agent 가 읽는 화면)와 아래(못 읽는 화면)를 가르는 선. 이름표를 달지 않는 이유는 레일 폭에서 그
+   글자가 항목 라벨과 같은 크기로 읽혀 목록의 한 칸처럼 보이기 때문이다 — 가름은 선으로 족하다. */
+.gnb-divider {
+    margin: 0.5rem 0.75rem;
+    border-top: 1px solid var(--border-line);
+}
+
+/* ----- 묶음과 flyout ------------------------------------------------- */
+/* ⛔ 묶음 머리는 갈 곳이 아니다 — `<button>` 이고 `data-path` 가 없다. */
+.gnb-group {
+    position: relative;
+}
+
+/* 안이 더 있다는 표시. 칸 오른쪽 끝에 붙는다 — 라벨 옆이면 줄 수에 따라 흔들린다. */
+.gnb-group__chevron {
+    position: absolute;
+    top: 50%;
+    right: 0.875rem;
+    margin-top: -5px;
+    width: 10px;
+    height: 10px;
+    opacity: 0.5;
+}
+
+.gnb-group__chevron svg {
+    width: 10px;
+    height: 10px;
+}
+
+.gnb-group__head[aria-expanded="true"] .gnb-group__chevron {
+    opacity: 1;
+}
+
+/* 패널은 frame 좌표로 뜬다(position: fixed) — 레일 안이 `overflow-x: hidden` 이라 absolute 로 옆에 펴면 잘린다. 좌표는
+ * core/admin-menu.js 가 머리의 위치에서 계산해 심는다.
+ * 함정: 조상에 `transform`·`filter`·`will-change` 가 생기면 fixed 가 그 조상 안에 갇혀 다시 잘린다. */
+.gnb-flyout {
+    position: fixed;
+    z-index: 1000;
+    min-width: 12rem;
+    max-width: 16rem;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 0.375rem;
+    background-color: var(--fill-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popover);
+}
+
+.gnb-flyout[hidden] {
+    display: none;
+}
+
+/* 어느 묶음을 열었는지 — 머리는 레일 저쪽에 있고 패널은 떠 있어, 이름이 없으면 둘이 이어지지 않는다. */
+.gnb-flyout__title {
+    margin: 0.125rem 0.5rem 0.375rem;
+    font-size: var(--type-caption);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.gnb-flyout .gnb-item {
+    gap: 0.5rem;
+    padding: 0.4375rem 0.5rem;
+}
+
+.gnb-flyout .gnb-item:hover {
+    background-color: var(--fill-hover);
+}
+
+/* ----- 접힘 ---------------------------------------------------------- */
+html.gnb-collapsed .gnb {
+    flex-basis: 0;
+    width: 0;
+    border-right: none;
+}
+
+html.gnb-collapsed .gnb-nav,
+html.gnb-collapsed .gnb-head {
+    display: none;
+}
+
+/* 떠 있는 접기 단추가 옆 칸 머리 위에 앉지 않도록 그 자리를 비운다. */
+html.gnb-collapsed .version-bar--top .version-bar__inner {
+    padding-left: var(--gnb-collapsed-reserve);
+}
+
+/* ----- 폰 (≤767px) ---------------------------------------------------
+ * 레일이 폭을 가질 자리가 없다 — 접힌 채로 시작하고(core/admin-menu.js), 펴면 레일이 화면 위에 덮는 패널로 뜬다. 패널이 덮는
+ * 동안 바깥은 가라앉고, 바깥을 누르면 접힌다. */
+@media (max-width: 767px) {
+    html:not(.gnb-collapsed) .gnb {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: min(var(--gnb-width), 85vw);
+        z-index: 1000;
+        /* 바깥을 가라앉히는 막 — 요소를 따로 두지 않고 그림자로 화면 전체를 덮는다. */
+        box-shadow: 0 0 0 100vmax var(--fill-scrim);
+    }
+
+    html:not(.gnb-collapsed) .gnb-nav > .gnb-item,
+    html:not(.gnb-collapsed) .gnb-group__head {
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+    }
+
+    html:not(.gnb-collapsed) .gnb-group__chevron {
+        right: 1rem;
+    }
+
+    /* 패널 위의 flyout 은 패널보다 위에 뜬다. */
+    .gnb-flyout {
+        z-index: 1001;
+    }
+}

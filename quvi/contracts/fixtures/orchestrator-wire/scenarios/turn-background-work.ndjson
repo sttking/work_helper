@@ -1,0 +1,39 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"run the checks"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"run the checks","joined":false}}}
+{"claude":{"type":"assistant","message":{"id":"msg_1","role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"Bash","input":{"command":"make test"}}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_1","name":"Bash","arguments":{"command":"make test"},"state":"running","startedAt":1790000000000}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"b1","tool_use_id":"toolu_1","description":"run the tests","is_backgrounded":false,"task_type":"local_bash"}}
+{"claude":{"type":"system","subtype":"task_notification","task_id":"b1","tool_use_id":"toolu_1","status":"completed","summary":"run the tests","duration_ms":5011}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":"all passed"}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_1","name":"Bash","arguments":{"command":"make test"},"state":"completed","result":"all passed","startedAt":1790000000000,"endedAt":1790000000002}}}
+{"claude":{"type":"assistant","message":{"id":"msg_2","role":"assistant","content":[{"type":"tool_use","id":"toolu_2","name":"Bash","input":{"command":"make lint","run_in_background":true}}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_2","name":"Bash","arguments":{"command":"make lint","run_in_background":true},"state":"running","startedAt":1790000000003}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"b2","tool_use_id":"toolu_2","description":"lint","is_backgrounded":true,"task_type":"local_bash"}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"task","id":"b2","title":"lint","parentId":"toolu_2","kind":"background","state":"run"}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_2","content":"Command running in background with ID: b2."}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_2","name":"Bash","arguments":{"command":"make lint","run_in_background":true},"state":"completed","result":"Command running in background with ID: b2.","startedAt":1790000000003,"endedAt":1790000000005}}}
+{"claude":{"type":"assistant","message":{"id":"msg_3","role":"assistant","content":[{"type":"tool_use","id":"toolu_3","name":"Bash","input":{"command":"make build","timeout":4000}}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_3","name":"Bash","arguments":{"command":"make build","timeout":4000},"state":"running","startedAt":1790000000006}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"b3","tool_use_id":"toolu_3","description":"build","is_backgrounded":false,"task_type":"local_bash"}}
+{"claude":{"type":"system","subtype":"task_updated","task_id":"b3","patch":{"is_backgrounded":true}}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"task","id":"b3","title":"build","parentId":"toolu_3","kind":"background","state":"run"}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_3","content":"Command did not complete within its 4s timeout and was moved to the background (ID: b3)."}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_3","name":"Bash","arguments":{"command":"make build","timeout":4000},"state":"completed","result":"Command did not complete within its 4s timeout and was moved to the background (ID: b3).","startedAt":1790000000006,"endedAt":1790000000008}}}
+{"claude":{"type":"system","subtype":"task_updated","task_id":"b2","patch":{"status":"failed","end_time":1790000000100}}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"task","id":"b2","title":"lint","parentId":"toolu_2","kind":"background","state":"fail"}}}
+{"claude":{"type":"system","subtype":"task_notification","task_id":"b2","tool_use_id":"toolu_2","status":"failed","summary":"lint"}}
+{"claude":{"type":"assistant","message":{"id":"msg_4","role":"assistant","content":[{"type":"tool_use","id":"toolu_4","name":"Workflow","input":{"name":"spec"}}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_4","name":"Workflow","arguments":{"name":"spec"},"state":"running","startedAt":1790000000009}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"w1","tool_use_id":"toolu_4","description":"write the spec","task_type":"local_workflow","workflow_name":"spec"}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"task","id":"w1","title":"write the spec","parentId":"toolu_4","kind":"background","state":"run"}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_4","content":"Workflow launched in background. Task ID: w1"}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_4","name":"Workflow","arguments":{"name":"spec"},"state":"completed","result":"Workflow launched in background. Task ID: w1","startedAt":1790000000009,"endedAt":1790000000011}}}
+{"claude":{"type":"system","subtype":"task_updated","task_id":"w1","patch":{"status":"completed"}}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"task","id":"w1","title":"write the spec","parentId":"toolu_4","kind":"background","state":"ok"}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"d1","description":"housekeeping","task_type":"dream","skip_transcript":true,"ambient":true}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"Done."}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}

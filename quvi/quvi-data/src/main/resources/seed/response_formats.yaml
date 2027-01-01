@@ -1,0 +1,212 @@
+# Quvi system default response_format seed (structured-output JSON schemas).
+#
+# 여기 있는 이름의 response format 은 제품 소유다 — SeedLoader 가 매 기동 각 Universe 의 main(새 커밋)과 살아 있는
+# Branch 의 행을 이 파일의 description·schema 로 맞추고(없으면 넣는다), 운영자의 생성·편집·삭제는 거부된다. 대조는
+# 대소문자 무시다.
+# schema is a raw JSON schema string stored on quvi_response_format.schema.
+#
+# agentTypes: 어느 AgentType 의 node 용으로 의도된 response format 인지의 분류 metadata.
+# 생략/빈 list = 모든 AgentType 에 공통 노출 (universal). UI strict filter 만의 입력값.
+response_formats:
+  - name: metadata_label
+    description: metadata_label
+    agentTypes: [NL2SQL]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": { "type": "string" },
+                "label": {
+                  "type": "string",
+                  "description": "What the column means in this answer: what the SQL computed for it and from what, in the user's language and words (what the user called it, not the internal column name). It names the column for this question; whether it is also kept for later questions is decided separately. When the SQL rescales the value, end the label with the result's unit in parentheses, e.g. 매출액(억원) for an amount divided by 100000000, 구성비(%) for a ratio multiplied by 100. When the Semantic Layer References state the unit a stored value is in, that unit goes in the same way. Otherwise add no unit."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": ["integer", "number", "varchar", "date", "datetime", "time", "boolean"],
+                  "description": "Display type, judged from the data values and the SQL, not the DB column type. integer and number are quantities, shown with thousands separators. integer: whole-number quantities (counts, numbers of people or items). number: amounts, ratios and measurements. A SUM, COUNT or AVG result is integer or number. varchar: names, codes, categories, and numbers that identify rather than measure (IDs, serial numbers, years, year-months such as 202401, codes) — these are never integer or number. date: a date (YYYY-MM-DD, YYYYMMDD, ...). datetime: a date with a time. time: a time of day without a date (HH:MM:SS, HHMMSS, ...). boolean: true/false."
+                }
+              },
+              "required": ["column", "label", "type"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["columns"],
+        "additionalProperties": false
+      }
+
+  - name: label_review
+    description: label_review
+    agentTypes: [UTILITY]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "description": "The column name exactly as listed under Columns."
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "One sentence, written before the label is decided: what in the column name and SELECT expression a saved label would rest on, or why the column name does not settle the meaning."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The label to save as this column's Column Label, in the language of the turn's label; every later question that returns this column name shows it without generating one. It is the turn's label with what holds only for that question taken out, or the turn's label unchanged when nothing needs to go."
+                }
+              },
+              "required": ["column", "reason", "label"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["columns"],
+        "additionalProperties": false
+      }
+
+  - name: analysis_intent
+    description: analysis_intent
+    agentTypes: [UTILITY]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "One sentence, written before the intent is chosen: whether reading the result would answer the question, and if not, what the answer has to interpret or compare."
+          },
+          "intent": {
+            "type": "string",
+            "enum": ["not_analysis", "analysis"],
+            "description": "not_analysis: the returned rows answer the question as they are (a single value, a list, a ranking or a total), however many numbers or however complex the aggregation. Asking for values side by side without asking how they differ is still not_analysis. analysis: the question is answered only by interpreting the result after reading it — why something changed or what drives it ('Why did it drop?', 'What do customers who leave have in common?'), what a difference between groups, periods or items means, or how they compare ('Compare A and B' is an analysis even when the rows laid side by side answer it), how something moves over time and where it is heading (asking only for the values per period is not_analysis), whether an action, event or change made a difference ('Did the promotion raise the average order value?'), or what to do based on the data."
+          }
+        },
+        "required": ["reason", "intent"],
+        "additionalProperties": false
+      }
+
+  - name: starter_harvest
+    description: starter_harvest
+    agentTypes: [UTILITY]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer",
+            "description": "1 to 5, how worth asking the sentence is as a first question. 5: clear and worth a lot (a cause, a comparison, a change, a forecast, headroom against a limit, an idea to test, a recurring check). 4: clearly useful. 3: a plain lookup. 2: vague or little to gain. 1: not a data question, or unclear. How many people asked it does not move it. A sentence that does not read alone is rated for the question it most likely stands for."
+          },
+          "readsAlone": {
+            "type": "boolean",
+            "description": "true when the sentence can be asked on an empty screen without the earlier conversation. false when it leans on an earlier question, such as 'and last month?', 'among those' or 'from the result above'."
+          },
+          "namesNoOne": {
+            "type": "boolean",
+            "description": "true when the sentence names no person and holds no value that identifies one (a customer number, account number, employee number, phone number). Words that point at the asker, such as 'my accounts' or 'our branch', are fine: whoever presses it gets an answer for their own scope."
+          },
+          "dates": {
+            "type": "array",
+            "description": "Every date phrase in the sentence. Empty unless score is 3 or more and readsAlone and namesNoOne are both true.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "phrase": {
+                  "type": "string",
+                  "description": "Exactly as written in the sentence."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["period", "relative", "anchor", "other"],
+                  "description": "period: one calendar year, month or day. relative: said relative to now (last month, this year). anchor: a fixed point that must not move (a founding date). other: anything else (a quarter, a week, a range, a month whose year the asked date cannot settle)."
+                },
+                "period": {
+                  "type": "string",
+                  "description": "For period: YYYY, YYYY-MM or YYYY-MM-DD, a missing year read from the asked date; else empty."
+                }
+              },
+              "required": ["phrase", "kind", "period"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["score", "readsAlone", "namesNoOne", "dates"],
+        "additionalProperties": false
+      }
+
+  - name: starter_harvest_pool
+    description: starter_harvest_pool
+    agentTypes: [UTILITY]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "array",
+            "description": "One per Pool sentence, in the order given.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The Pool sentence's id."
+                },
+                "same": {
+                  "type": "boolean",
+                  "description": "true when the Sentence asks what the Pool sentence already asks, even in other words or with another date phrase on the same basis. false when it asks for something else, however many words they share."
+                }
+              },
+              "required": ["id", "same"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["answers"],
+        "additionalProperties": false
+      }
+
+  - name: schema_linking
+    description: schema_linking
+    agentTypes: [NL2SQL]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["tables"],
+        "additionalProperties": false
+      }
+
+  - name: context_compact
+    description: context_compact
+    agentTypes: [BOT]
+    schema: |
+      {
+        "type": "object",
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "description": "Check-only; never passed to the agent. Go through the folded conversation in order and note the requirement in each user utterance, the tool calls actually executed and their results, errors and their resolutions, and what differs from the previous summary. Then cross-check that summary leaves out nothing the instructions say to keep verbatim."
+          },
+          "summary": {
+            "type": "string",
+            "description": "The summary the agent continues from. These sections in this order, each under its heading written exactly as given — the Korean heading when the instructions are in Korean, the English one otherwise. `## 목표` / `## Goal`: what the user is trying to achieve, in one or two sentences. `## 사용자 요구와 제약` / `## User requirements and constraints`: user utterances quoted verbatim, only those still in effect. `## 정한 것` / `## Decisions`: what was decided and why, marking what the user decided with (사용자) / (user); also abandoned approaches, with the reason. `## 진행 상태` / `## Progress`, with the subsections `### 끝남` / `### Done`, `### 진행 중` / `### In progress` and `### 막힘` / `### Blocked`; for a blocker, what is blocked, what must exist first, and who can clear it (user, agent, external). `## 원문으로 남길 값` / `## Values to keep verbatim`: the final SQL that worked (code block, whole), figures given to the user with their units, periods and reference dates, Semantic Layer / context values changed (the target and the new value), verbatim text of unresolved errors. `## 다시 볼 곳` / `## Where to look again`: `tool(arguments)`: what can be seen there — only which tool to call with which arguments, not what it showed; most important first, at most 15. `## 지금 하던 일` / `## What was being done`: the work being done right before compaction, quoting the last user utterance verbatim."
+          }
+        },
+        "required": ["analysis", "summary"],
+        "additionalProperties": false
+      }
+

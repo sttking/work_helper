@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP(Model Context Protocol) 서버 연결 registry.
+        quvi 가 client 로서 소비하는 외부 MCP 서버의 연결정보만 보유한다 — 도구 스펙은 원격
+        서버가 정본이라 저장하지 않고 런타임 tools/list 캐시(McpToolRegistry)가 정본.
+        (knowledge-storage/thinking/quvi_action_orchestration_thesis.md §4.2)
+    -->
+
+    <changeSet id="v1.11.0-seq-mcp-server" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_mcp_server"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_mcp_server" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.11.0-alter-seq-mcp-server-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_mcp_server"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_mcp_server INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.11.0-create-mcp-server" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_mcp_server"/></not>
+        </preConditions>
+        <createTable tableName="quvi_mcp_server">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_mcp_server">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 도구 namespacing prefix (alias__rawName). 고유. -->
+            <column name="alias" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- HTTP | STDIO (MVP 는 HTTP 만 동작) -->
+            <column name="transport" type="VARCHAR(20)" defaultValue="HTTP">
+                <constraints nullable="false"/>
+            </column>
+            <!-- HTTP: streamable-HTTP JSON-RPC 엔드포인트 URL -->
+            <column name="endpoint" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- MVP 한정 static bearer (Authorization 헤더 값 전체). null=무인증. -->
+            <column name="auth_token" type="VARCHAR(4000)"/>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.11.0-pk-mcp-server" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_mcp_server"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_mcp_server" columnNames="id" constraintName="pk_quvi_mcp_server"/>
+    </changeSet>
+
+    <changeSet id="v1.11.0-uq-mcp-server-alias" author="claude">
+        <addUniqueConstraint tableName="quvi_mcp_server" columnNames="alias"
+                             constraintName="uq_quvi_mcp_server_alias"/>
+    </changeSet>
+
+</databaseChangeLog>

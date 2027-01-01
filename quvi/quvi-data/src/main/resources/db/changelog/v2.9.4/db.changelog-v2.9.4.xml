@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v2.9.4/001-add-universe-id-quvi-test-sql.xml"/>
+    <include file="db/changelog/v2.9.4/002-backfill-universe-id-quvi-test-sql.xml"/>
+    <include file="db/changelog/v2.9.4/003-drop-db-connection-id-constraints.xml"/>
+    <include file="db/changelog/v2.9.4/004-rekey-anchors-to-universe-id.xml"/>
+    <include file="db/changelog/v2.9.4/005-swap-ek-generation-primary-key.xml"/>
+    <include file="db/changelog/v2.9.4/006-drop-db-connection-id-columns.xml"/>
+    <include file="db/changelog/v2.9.4/007-move-ek-file-source-scope-to-universe.xml"/>
+</databaseChangeLog>

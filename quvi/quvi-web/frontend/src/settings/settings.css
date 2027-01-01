@@ -1,0 +1,107 @@
+/* 에이전트 설정 — 45rem 기둥에 제목과 카드를 쌓는다. 그리는 것은 부품이고 여기는 이 화면에만 있는 배치다. */
+.st {
+  flex: 1;
+  /* 흐린 글과 상태의 글 — 토큰 그대로면 옅은 바탕을 칠한 줄에서 몇몇 테마의 대비가 4.5 에 못 미친다. */
+  --st-quiet: color-mix(in srgb, var(--text-secondary) 55%, var(--text-primary));
+  --st-warning: color-mix(in srgb, var(--text-warning) 70%, var(--text-primary));
+  --st-danger: color-mix(in srgb, var(--text-danger) 70%, var(--text-primary));
+}
+/* 여백은 스크롤하는 상자 안에 둔다 — 밖에 두면 끝에 선 탭과 카드의 초점 테두리가 상자에 잘린다. */
+.st > .admin-form__body { padding: 1.5rem clamp(1rem, 4vw, 3rem) 2rem; }
+.st-stack { display: flex; flex-direction: column; gap: 0.875rem; }
+.st-note { margin: 0; }
+
+.st-head { margin-bottom: 1.125rem; }
+.st-head__title { margin: 0; font-size: var(--type-display); font-weight: 700; line-height: var(--type-leading-ui); color: var(--text-primary); }
+.st-head__sub { margin: 0.125rem 0 0; font-size: var(--type-body); color: var(--st-quiet); }
+.st-head > .tabs { margin-top: 1rem; }
+
+/* 이름과 그 아래 한 줄. 이름과 주소는 길이가 정해져 있지 않다 — 자르지 않고 꺾는다. */
+.st-name { margin: 0; font-size: var(--type-heading); font-weight: 600; line-height: var(--type-leading-ui); color: var(--text-primary); overflow-wrap: anywhere; }
+.st-meta { font-size: var(--type-caption); line-height: var(--type-leading-body); color: var(--st-quiet); overflow-wrap: anywhere; }
+
+/* 지금 기본 모델 */
+.st-default {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--border-brand-weak);
+  border-radius: var(--radius-sheet);
+  background: var(--fill-selected);
+}
+.st-default__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: var(--radius-card);
+  background: var(--fill-selected);
+  color: var(--text-brand);
+}
+.st-default__icon > .icon { width: 1.375rem; height: 1.375rem; transform: translateY(8%); }
+.st-default__text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.st-default__label { font-size: var(--type-caption); font-weight: 600; color: var(--st-quiet); }
+.st-default__name { font-size: var(--type-title); font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.st-default__desc { font-size: var(--type-label); color: var(--st-quiet); }
+
+/* 공급자 카드 — 머리 한 줄, 모델 줄들, 끝에 [모델 더하기]. */
+.st-provider { padding: 0.375rem 0.5rem 0.5rem; }
+.st-provider__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.75rem; padding: 0.625rem 0.25rem 0.625rem 0.625rem; }
+.st-provider__text { display: flex; flex-direction: column; min-width: 0; }
+.st-provider__empty { margin: 0; padding: 0.25rem 0.625rem 0.5rem 3.375rem; }
+/* 표시와 글이 위 줄들의 동그라미·이름과 같은 선에 선다. */
+.st-provider__add { margin: 0.25rem 0 0 0.4375rem; gap: 1.3125rem; color: var(--text-primary); font-weight: 600; }
+.st-provider__add > svg { color: var(--text-brand); }
+.st-key { display: inline-flex; align-items: center; gap: 0.3125rem; min-width: 0; font-size: var(--type-caption); color: var(--st-quiet); }
+.st-key > .icon { flex: none; width: 0.8125rem; height: 0.8125rem; }
+.st-key--stored > .icon { color: var(--text-success); }
+
+/* 모델 한 줄 — 줄 전체가 라디오의 이름표라 어디를 눌러도 고른다. ⋯ 는 그 밖에 선다. */
+.st-model { display: flex; align-items: center; gap: 0.5rem; padding-right: 0.25rem; border-radius: var(--radius-card); }
+.st-model:hover { background: var(--fill-hover); }
+.st-model--on,
+.st-model--on:hover { background: var(--fill-selected); }
+.st-model:has(.st-model__input:focus-visible) { outline: 2px solid var(--border-brand); outline-offset: -2px; }
+.st-model__pick { position: relative; flex: 1; display: flex; align-items: center; gap: 1.125rem; min-width: 0; padding: 0.625rem 0 0.625rem 1rem; cursor: pointer; }
+.st-model--on .st-model__pick { cursor: default; }
+.st-model__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.st-model__mark { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--text-tertiary); border-radius: var(--radius-round); }
+.st-model__mark > .icon { width: 0.75rem; height: 0.75rem; visibility: hidden; }
+.st-model__input:checked + .st-model__mark { border-color: var(--fill-brand); background: var(--fill-brand); color: var(--text-on-brand); }
+.st-model__input:checked + .st-model__mark > .icon { visibility: visible; }
+.st-model__text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.st-model__default { flex: none; font-size: var(--type-caption); font-weight: 600; color: var(--text-primary); }
+
+/* 계정 카드 — 점과 이름, 그 상태의 뜻, 아래 흐린 한 줄. */
+.st-accounts { display: flex; flex-direction: column; gap: 0.5rem; }
+.st-account { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 0.625rem; padding: 0.75rem 0.625rem 0.75rem 1rem; }
+.st-account__dot { width: 0.5625rem; height: 0.5625rem; border-radius: var(--radius-round); background: var(--fill-strong); }
+.st-account__text { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.st-account__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+.st-account__standing { font-size: var(--type-label); color: var(--st-quiet); }
+.st-account__sessions { font-size: var(--type-label); color: var(--st-quiet); white-space: nowrap; }
+.st-account--ok > .st-account__dot { background: var(--fill-success); }
+.st-account--warning > .st-account__dot { background: var(--fill-warning); }
+.st-account--warning .st-account__first { color: var(--st-warning); }
+.st-account--error > .st-account__dot { background: var(--fill-danger); }
+.st-account--error .st-account__first { color: var(--st-danger); }
+
+/* 어댑터가 쓰는 모델 — 칸 하나와 그 아래 버튼 줄. */
+.st-adapter { --settings-control-height: 2.5rem; }
+.st-adapter .settings-field__label { font-size: var(--type-heading); font-weight: 600; }
+.st-adapter .settings-field__desc { font-size: var(--type-caption); color: var(--st-quiet); }
+.st-adapter .settings-input { padding: 0 0.75rem; background: var(--fill-ground); font-size: var(--type-body); }
+.st-adapter__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.625rem; }
+.st-adapter__foot > .button--ghost { margin-left: -0.75rem; }
+
+/* 한국어 문장이 낱말 가운데서 꺾이지 않게. */
+.st { word-break: keep-all; }
+
+@media (max-width: 767px) {
+  .st > .admin-form__body { padding-top: 0.5rem; }
+  /* 자격은 주소 아래로 — 이름과 주소가 남은 폭을 쓴다. */
+  .st-provider__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .st-provider__head > .st-key { grid-column: 2; grid-row: 2; }
+}

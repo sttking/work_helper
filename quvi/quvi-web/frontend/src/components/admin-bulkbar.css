@@ -1,0 +1,40 @@
+/* 고른 것 줄 — 고른 행에만 걸리는 조작이 서는 줄. 고른 것이 없으면 줄 자체가 없다. 판 바닥에 서는 변형은 `--bottom`. */
+
+/* 조건 줄에 두지 않는다 — 언제나 누를 수 있는 button 과 나란하면 둘의 차이가 안 보인다. 비활성 button 으로 남기지 않는 것은
+ * 비활성 button 이 왜 못 누르는지를 스스로 설명하지 못해서다. */
+.admin-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-brand-weak);
+}
+
+/* 판(스크롤 상자)의 마지막 자식으로 둔다 — 표 위에 끼우면 고르는 순간 표가 밀려 이어 누른 자리가 다른 행이 된다.
+ * 행 위에 떠 있으므로 바탕을 불투명하게 깐다(옅은 파랑이 반투명일 수 있다). */
+.admin-bulkbar--bottom {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  margin: 1rem 0 0;
+  background: linear-gradient(var(--fill-brand-weak), var(--fill-brand-weak)), var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.admin-bulkbar__count {
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.admin-bulkbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}

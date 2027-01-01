@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사내 박스의 스위치(quvi#11558, RD-I30) — 박스 관리자가 한 번이라도 바꾼 박스만 줄이 있다. 줄이 없으면 켜진 것이다: 스위치는 멈추는
+        길이지 허락이 아니다. 박스는 reach 파일의 이름이라 그 줄이 DB 에 없다 — 이름으로 잇는다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.3-create-quring-box-switch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_box_switch"/></not>
+        </preConditions>
+        <createTable tableName="quring_box_switch">
+            <column name="box_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_box_switch"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.3-pk-quring-box-switch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_box_switch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_box_switch" columnNames="box_name"
+                       constraintName="pk_quring_box_switch"/>
+    </changeSet>
+</databaseChangeLog>

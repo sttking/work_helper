@@ -1,0 +1,32 @@
+{
+  "type": "userMessage",
+  "id": "i7",
+  "text": "2 updates from handed-over work.",
+  "author": {
+    "kind": "person",
+    "id": "person-1"
+  },
+  "attachments": [
+    {
+      "name": "outputs/monthly sales/sales.csv",
+      "size": 10240
+    }
+  ],
+  "at": 1790000009000,
+  "origin": "report",
+  "reports": [
+    {
+      "sessionId": "c10",
+      "title": "monthly sales",
+      "status": "completed",
+      "files": [
+        "outputs/monthly sales/sales.csv"
+      ]
+    },
+    {
+      "sessionId": "c12",
+      "title": "stock check",
+      "status": "asking"
+    }
+  ]
+}

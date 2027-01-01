@@ -1,0 +1,23 @@
+# Python dependencies for docs/research/scripts and the research skills.
+#
+# Install with uv (the venv has no pip):
+#
+#     uv pip install -r docs/research/requirements.txt --python .venv/bin/python
+#
+# Use `uv pip sync` instead of `install` to also prune anything no longer listed
+# here.
+#
+# Two interpreters are in play, deliberately:
+#   * .venv/bin/python — the skills, i.e. everything below.
+#   * the system python3 — build_catalog.py, validate_catalog.py, and the rest of
+#     docs/research/scripts/*.py. It uses the standard library only: the daily_check container
+#     ships a bare python3 with no pip, and a fresh sandbox has no venv.
+
+# docs/research/scripts/check_source_urls.py — source URL liveness
+requests
+
+# .claude/skills/read-pdf/extract_pdf.py — PDF text extraction (imported as `fitz`)
+pymupdf
+
+# .claude/skills/verify-source-docs — page images for scanned PDFs with no text layer
+pypdf

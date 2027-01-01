@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        v2.9.0/005 와 같은 형태 — 상관 서브쿼리에서 바깥 테이블을 별칭 없이 전체 이름으로 가리켜
+        dialect 를 안 탄다. universe_id IS NULL 조건이 재실행 안전성을 준다.
+
+        db_connection_id 가 NOT NULL 이던 표라 여기서 NOT NULL 로 조인다 — 안 채워진 행이 남았다면
+        실재하지 않는 연결을 가리키는 고아이고, 옛 컬럼이 아직 살아 있는 이 시점에 시끄럽게 드러나는
+        편이 절단 뒤에 발견되는 것보다 낫다.
+    -->
+
+    <changeSet id="v2.9.4-backfill-universe-id-quvi_test_sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="universe_id"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_test_sql SET universe_id =
+                (SELECT us.universe_id FROM quvi_universe_source us
+                  WHERE us.source_kind = 'DB' AND us.source_id = quvi_test_sql.db_connection_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-not-null-universe-id-quvi_test_sql" author="claude">
+        <addNotNullConstraint tableName="quvi_test_sql" columnName="universe_id" columnDataType="BIGINT"/>
+        <rollback><dropNotNullConstraint tableName="quvi_test_sql" columnName="universe_id" columnDataType="BIGINT"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

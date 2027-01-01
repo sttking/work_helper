@@ -1,0 +1,4 @@
+{
+  "settings": { "chatPaneWidth": "448px" },
+  "applied": { "language": "ko", "theme": "light", "timeDisplay": "absolute", "clock": "24h", "chatSide": "left", "resultPlace": "workspace", "followUps": "on", "answerSqlFolded": false, "chatPaneWidth": "448px" }
+}

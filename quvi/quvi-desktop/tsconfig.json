@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    // The shell's own contract types (the bridge the console reads and this preload writes, the relay socket, the call
+    // judgement): one copy under quvi-desktop/contracts, read as source. `@shell/*` is the shell's own source, for an
+    // extension built with this tsconfig's paths (scripts/build.mjs) to reach it without a relative path out of its tree.
+    "paths": { "@contracts/*": ["./contracts/src/*"], "@shell/*": ["./src/*"] }
+  },
+  "include": ["src", "test", "scripts/extensionManifest.mts", "vitest.config.ts"]
+}

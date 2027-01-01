@@ -1,0 +1,17 @@
+{
+  "pending": {
+    "id": "scr-5f0c2a9e-4d1b-4f0e-9c1a-2b3c4d5e6f70",
+    "message": "Save it as 'Monthly sales'? You can open it again from the list.",
+    "requestedSchema": {
+      "type": "object",
+      "properties": {
+        "choice": { "type": "string", "title": "Decision", "enum": ["approve", "decline"], "default": "decline" },
+        "text": { "type": "string", "title": "Reason (if you decline)" }
+      },
+      "required": ["choice"]
+    },
+    "state": "qd1.eyJqIjoiZXhhbXBsZSJ9.c2lnbmVk",
+    "token": "qsa1.eyJpIjoic2NyLTVmMGMifQ.c2lnbmVk",
+    "expiresAt": 1765875600000
+  }
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.3/001-create-app-report-version.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 가진 Quvi App 의 Report Version 한 줄 — 저장 한 번이 남긴 그 앱의 정의. 정의는 번들(manifest 포함)이고 번들은 해시로
+        불변이라 bundle_hash 만 든다(번들의 글은 quring_app_bundle·quring_text_store 에 이미 있다). version_no 는 앱마다
+        1 부터 오르는 번호이고 (app_id, version_no) 가 키라서, 같은 앱을 두 저장이 함께 남겨도 한 번호에는 한 줄만 선다. saved_by 는
+        OWNER·OPERATOR·UNTRACKED(값의 집합은 앱이 쥔다) — 운영자가 주인 자리에서 저장한 것을 주인 것과 갈라 둔다. app_name 은 그때의
+        이름으로 목록에 보일 뿐이다. 앱마다 배포가 정한 수만 남고, 앱을 지우면 앱이 그 줄을 지운다 — app_id 에 FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.3-create-quring-app-report-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_app_report_version"/></not>
+        </preConditions>
+        <createTable tableName="quring_app_report_version">
+            <column name="app_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bundle_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="app_name" type="${quring.human.varchar}(255)"/>
+            <column name="saved_by" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="saved_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_app_report_version"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.3-pk-quring-app-report-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_app_report_version"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_app_report_version" columnNames="app_id,version_no"
+                       constraintName="pk_quring_app_report_version"/>
+    </changeSet>
+</databaseChangeLog>

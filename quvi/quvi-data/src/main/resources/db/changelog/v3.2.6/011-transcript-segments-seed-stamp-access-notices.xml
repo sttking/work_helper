@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 한 행에 딸린 짧은 값 넷을 text_store 칸에서 그 행의 컬럼으로 옮긴다(DL-I20 3행).
+     - quvi_quvibot_session_state.transcript_segments: QuviBot session 화면 기록의 조각 수(QUVIBOT_SESSION "transcriptSegments").
+       null 이면 조각으로 나누기 전의 session 이거나 기록이 없다.
+     - quvi_universe.seed_boot_stamp: 지난 기동의 seed 맞추기가 본 표준값·코드·main·Branch 의 지문(SHA-256 hex, CONTEXT_SCOPE
+       "seedBootStamp"). 옛 값은 이 릴리스의 맞추기 코드 지문과 맞을 수 없어 옮기지 않는다 — 첫 기동이 모든 Universe 를 한 번 맞춘다.
+     - quvi_custom_report.access_notices·quvi_report_viewer_slot.access_notices: 그 스냅샷·사람 칸을 낸 실행에 권한 셰이핑이
+       걸렸다는 고지(JSON 문자열 목록, CUSTOM_REPORT_DATA·_VIEWER "_notices"). null 이면 고지가 없다.
+     옛 칸은 기동 보정이 옮기고 지운다(QuviBotTranscriptSegmentsColumnMigration·SeedBootStampColumnMigration·
+     ReportAccessNoticesColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_quvibot_session_state-transcript_segments" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_quvibot_session_state"/>
+                <not><columnExists tableName="quvi_quvibot_session_state" columnName="transcript_segments"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_quvibot_session_state">
+            <column name="transcript_segments" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_quvibot_session_state" columnName="transcript_segments"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe-seed_boot_stamp" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe"/>
+                <not><columnExists tableName="quvi_universe" columnName="seed_boot_stamp"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe">
+            <column name="seed_boot_stamp" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe" columnName="seed_boot_stamp"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_custom_report-access_notices" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_custom_report"/>
+                <not><columnExists tableName="quvi_custom_report" columnName="access_notices"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="access_notices" type="VARCHAR(1000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_custom_report" columnName="access_notices"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_report_viewer_slot-access_notices" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_report_viewer_slot"/>
+                <not><columnExists tableName="quvi_report_viewer_slot" columnName="access_notices"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_report_viewer_slot">
+            <column name="access_notices" type="VARCHAR(1000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_report_viewer_slot" columnName="access_notices"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

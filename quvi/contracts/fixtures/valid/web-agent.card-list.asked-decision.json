@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "sessionId": "c-9",
+      "workflowId": "ask-order-7",
+      "about": "Which drawing of the order screen do we take?",
+      "at": 1785000300000,
+      "card": {
+        "type": "question",
+        "id": "ask-order-7",
+        "kind": "ask",
+        "prompt": "Which drawing of the order screen do we take?",
+        "fields": [],
+        "state": "open",
+        "questions": [
+          {
+            "header": "",
+            "question": "Which drawing of the order screen do we take?",
+            "options": []
+          }
+        ],
+        "async": true
+      },
+      "asked": {
+        "by": "Kim",
+        "reason": "The two drawings differ only in where the total stands.",
+        "before": [
+          "Lee"
+        ],
+        "decides": true
+      }
+    }
+  ]
+}

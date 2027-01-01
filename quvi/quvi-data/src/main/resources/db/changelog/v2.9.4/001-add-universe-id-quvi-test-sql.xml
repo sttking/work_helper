@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_test_sql 은 v2.9.0/004 가 유일하게 뺀 표다 — 당시 유일성 키가 (연결, 질문)이라
+        "한 Universe 에 이종 dialect 가 묶이면 한 질문 = N 정답을 표현 못 한다"가 미결이었다.
+        그 미결은 ADR 0087 D10(한 Universe 안에서 소스 합류 금지)이 닫았고, 이행 깊이는 단순
+        re-anchor 로 정해졌다 — 술어 완화도 display_no 재부여도 하지 않는다.
+
+        여기까지는 순수 추가라 되돌릴 수 있다. 절단은 003~ 이다.
+    -->
+
+    <changeSet id="v2.9.4-add-universe-id-quvi_test_sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_test_sql" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

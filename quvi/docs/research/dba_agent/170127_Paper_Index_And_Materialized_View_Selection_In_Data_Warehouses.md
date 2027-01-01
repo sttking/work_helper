@@ -1,0 +1,20 @@
+# Index and Materialized View Selection in Data Warehouses
+
+**Source** Handbook of Research on Innovations in Database Technologies and Applications II, pp. 693-700 (2009) · 2017-01-27 · [original](https://arxiv.org/abs/1701.08029) · Kamel Aouiche (Centre LICEF — TÉLUQ), Jérôme Darmont (ERIC, Université de Lyon)
+**Difficulty** L3 · **Verdict** KEEP
+
+## Abstract
+
+An overview of the major families of **index and materialized view selection** methods in data warehouses, with a discussion of open issues and future trends in warehouse performance optimization. The authors focus on **data-mining-based heuristics** they developed to reduce the complexity of the selection problem and to target the most pertinent candidate indexes and materialized views.
+
+**The reason to hold a 2009 survey**: view selection is the formally studied version of the question "which derivations are worth precomputing." It is established as **NP-hard**, and the dominant approach is **workload-driven** — syntactically analyze the observed workload to enumerate candidate views, then call the query optimizer to greedily assemble a configuration under a storage budget. Any modern argument that pre-built derived models are speculative, and that the transform should instead be paid for when a question asks for it, is re-entering this literature; what would be genuinely new is not the demand-driven principle but a **different demand signal** — an agent's own execution trace rather than a human-issued query log.
+
+**Source access**: the arXiv listing is the 2017 deposit of a 2009 handbook chapter; only the abstract page was read.
+
+## Progression
+The pre-LLM anchor of the physical-design line, held for what it forecloses. View selection is the formally studied version of *which derivations are worth precomputing* — established NP-hard, and answered workload-driven by analyzing the observed query log to enumerate candidates under a storage budget. Any modern argument that pre-built derived models are speculative, and that the transform should instead be paid for when a question asks for it, is re-entering this literature; what would be genuinely new is not the demand-driven principle but a different demand signal or a different judge. The LLM entries change exactly those two: [「LLMIA」(250310)](250310_Paper_LLMIA_An_Out_Of_The_Box_Index_Advisor_Via_In_Context_Learning_With_LLMs.md) replaces thousands of what-if calls with a few rounds of proposals checked against the database, and [「MVGPT」(260106)](260106_Paper_MVGPT_Generative_Materialized_View_Forecasting.md) forecasts views for queries an outside event will create instead of mining the past log. [「Accelerating Semantic Views with Materializations」(260812)](../ontology/260812_Blog_Accelerating_Semantic_Views_With_Materializations.md) is where the same problem resurfaces inside the semantic layer, as a plan-rewrite target whose reuse is governed by metric additivity.
+
+- **next** [Accelerating Semantic Views with Materializations](../ontology/260812_Blog_Accelerating_Semantic_Views_With_Materializations.md) · 260812 — semantic-view materialization re-encounters the classical view-selection problem (NP-hard, workload-driven candidate enumeration) inside the semantic layer
+- **next** [LLMIA: An Out-of-the-Box Index Advisor via In-Context Learning with LLMs](250310_Paper_LLMIA_An_Out_Of_The_Box_Index_Advisor_Via_In_Context_Learning_With_LLMs.md) · 250310 — the workload-driven candidate search over thousands of what-if calls that LLMIA replaces with a few rounds of LLM proposals and database feedback
+- **next** [MVGPT: Generative Materialized View Forecasting](260106_Paper_MVGPT_Generative_Materialized_View_Forecasting.md) · 260106 — view selection from the past workload, which MVGPT replaces with forecasting views for queries an outside event will create
+- **see also** [Algorithms for Rewriting Aggregate Queries Using Views](../nl2sql/000501_Paper_Algorithms_For_Rewriting_Aggregate_Queries_Using_Views.md) · 000501 — the other half of the problem: whether a query is derivable from the views this survey decides to keep

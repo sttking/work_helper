@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Issue 가 가리키는 것 — Trace turn·VOC·Suggestion·Test Case·Branch·Pull Request. 복사가 아니라 가리킴이라
+        ref_id 는 그 대상의 식별자 문자열이고 대상 table 로 FK 를 두지 않는다(대상의 종류마다 table 이 다르고,
+        대상이 사라져도 "무엇을 가리켰나" 는 남아야 한다).
+        (link_type_cd, ref_id) index 는 Pull Request 가 merge 될 때 그것을 가리키는 Issue 를 찾는 길이다.
+    -->
+
+    <changeSet id="v2.16.5-seq-quvi-issue-link" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_issue_link"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_issue_link" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-create-quvi-issue-link" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_issue_link"/></not>
+        </preConditions>
+        <createTable tableName="quvi_issue_link">
+            <column name="issue_link_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_issue_link">
+                <constraints nullable="false"/>
+            </column>
+            <column name="issue_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="link_type_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="VARCHAR(300)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_issue_link"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.16.5-pk-quvi-issue-link" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_issue_link"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_issue_link" columnNames="issue_link_id"
+                       constraintName="pk_quvi_issue_link"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-uq-quvi-issue-link-issue-id-link-type-cd-ref-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_issue_link_issue_id_link_type_cd_ref_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_issue_link" columnNames="issue_id,link_type_cd,ref_id" constraintName="uq_quvi_issue_link_issue_id_link_type_cd_ref_id"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-idx-quvi-issue-link-link-type-cd-ref-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_issue_link_link_type_cd_ref_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_issue_link_link_type_cd_ref_id" tableName="quvi_issue_link">
+            <column name="link_type_cd"/>
+            <column name="ref_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.5-fk-quvi-issue-link-issue-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_issue_link"
+                                             foreignKeyName="fk_quvi_issue_link_issue_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — Issue 를 지우는 길은 없고, 정리가 필요해지면 app 이 자식부터 명시로 지운다. -->
+        <addForeignKeyConstraint baseTableName="quvi_issue_link"
+                                 baseColumnNames="issue_id"
+                                 referencedTableName="quvi_issue"
+                                 referencedColumnNames="issue_id"
+                                 constraintName="fk_quvi_issue_link_issue_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_issue_link" constraintName="fk_quvi_issue_link_issue_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

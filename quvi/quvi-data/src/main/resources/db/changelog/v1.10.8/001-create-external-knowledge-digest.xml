@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        External Knowledge origin↔digest N:M + watcher 모델 (docs/spec/external_knowledge.md).
+        기존 1:1 모델(quvi_external_knowledge)은 cutover 시점까지 병존하므로 여기서 drop 하지 않는다.
+        origin(quvi_external_knowledge_origin)은 재활용하며 content_checksum 컬럼만 추가.
+    -->
+
+    <!-- 시퀀스: digest -->
+    <changeSet id="v1.10.8-seq-ek-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_external_knowledge_digest"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_external_knowledge_digest" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- 시퀀스: digest_origin 조인 -->
+    <changeSet id="v1.10.8-seq-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_external_knowledge_digest_origin"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_external_knowledge_digest_origin" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- 시퀀스: review 큐 -->
+    <changeSet id="v1.10.8-seq-ek-review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_external_knowledge_review"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_external_knowledge_review" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!--
+        Hibernate allocationSize=50 정합. v1.10.0 패턴 동일 — Liquibase <alterSequence incrementBy>
+        는 H2(PG-compat) 검증에서 거부되므로 ANSI 호환 <sql> 로 작성 (PG/Oracle/H2 모두 지원).
+    -->
+    <changeSet id="v1.10.8-alter-seq-ek-digest-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_digest INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.8-alter-seq-ek-digest-origin-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest_origin"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_digest_origin INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.8-alter-seq-ek-review-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_review"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_review INCREMENT BY 50</sql>
+    </changeSet>
+
+    <!-- origin 에 watcher 증분 대조용 content_checksum 추가 -->
+    <changeSet id="v1.10.8-alter-ek-origin-add-checksum" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_external_knowledge_origin"/>
+                <not><columnExists tableName="quvi_external_knowledge_origin" columnName="content_checksum"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="content_checksum" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- quvi_external_knowledge_digest: 정제본 (version-free, db_connection 도메인 귀속) -->
+    <changeSet id="v1.10.8-create-ek-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_external_knowledge_digest"/></not>
+        </preConditions>
+        <createTable tableName="quvi_external_knowledge_digest">
+            <column name="digest_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_external_knowledge_digest">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.8-pk-ek-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_external_knowledge_digest"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_external_knowledge_digest"
+                       columnNames="digest_id"
+                       constraintName="pk_quvi_ek_digest"/>
+    </changeSet>
+
+    <changeSet id="v1.10.8-uq-ek-digest-dbconn-name" author="claude">
+        <addUniqueConstraint tableName="quvi_external_knowledge_digest"
+                             columnNames="db_connection_id, name"
+                             constraintName="uq_ek_digest_dbconn_name"/>
+    </changeSet>
+
+    <!-- quvi_external_knowledge_digest_origin: N:M membership (version-free) -->
+    <changeSet id="v1.10.8-create-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_external_knowledge_digest_origin"/></not>
+        </preConditions>
+        <createTable tableName="quvi_external_knowledge_digest_origin">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_external_knowledge_digest_origin">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="origin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- watcher 가 이 origin 을 마지막으로 대조했을 때의 content_checksum -->
+            <column name="collation_checksum" type="VARCHAR(64)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.8-pk-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_external_knowledge_digest_origin"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_external_knowledge_digest_origin"
+                       columnNames="id"
+                       constraintName="pk_quvi_ek_digest_origin"/>
+    </changeSet>
+
+    <changeSet id="v1.10.8-uq-ek-digest-origin-pair" author="claude">
+        <addUniqueConstraint tableName="quvi_external_knowledge_digest_origin"
+                             columnNames="digest_id, origin_id"
+                             constraintName="uq_ek_digest_origin_pair"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.8-fk-ek-digest-origin-digest" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_external_knowledge_digest_origin"
+                                 baseColumnNames="digest_id"
+                                 referencedTableName="quvi_external_knowledge_digest"
+                                 referencedColumnNames="digest_id"
+                                 constraintName="fk_ek_digest_origin_digest"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.8-fk-ek-digest-origin-origin" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_external_knowledge_digest_origin"
+                                 baseColumnNames="origin_id"
+                                 referencedTableName="quvi_external_knowledge_origin"
+                                 referencedColumnNames="origin_id"
+                                 constraintName="fk_ek_digest_origin_origin"/>
+    </changeSet>
+
+    <!-- quvi_external_knowledge_review: watcher drift 검수 큐 (version-free) -->
+    <changeSet id="v1.10.8-create-ek-review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_external_knowledge_review"/></not>
+        </preConditions>
+        <createTable tableName="quvi_external_knowledge_review">
+            <column name="review_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_external_knowledge_review">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- DIGEST_MISSYNTHESIZED | ORIGIN_OUTDATED -->
+            <column name="drift_kind" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="question" type="VARCHAR(4000)"/>
+            <!-- PENDING | RESOLVED -->
+            <column name="status" type="VARCHAR(16)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.8-pk-ek-review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_external_knowledge_review"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_external_knowledge_review"
+                       columnNames="review_id"
+                       constraintName="pk_quvi_ek_review"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.8-fk-ek-review-digest" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_external_knowledge_review"
+                                 baseColumnNames="digest_id"
+                                 referencedTableName="quvi_external_knowledge_digest"
+                                 referencedColumnNames="digest_id"
+                                 constraintName="fk_ek_review_digest"/>
+    </changeSet>
+
+    <changeSet id="v1.10.8-idx-ek-review-dbconn-status" author="claude">
+        <createIndex tableName="quvi_external_knowledge_review" indexName="idx_ek_review_dbconn_status">
+            <column name="db_connection_id"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

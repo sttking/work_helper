@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- quvi_node_config.llm_override → node_override
+         이 컬럼은 LLM 호출 파라미터뿐 아니라 agent 실행 제어값(maxIterations·retryCount)도
+         담는 노드별 override 묶음이라 "llm"이 아니라 "node" override 가 정확한 이름이다.
+         기존 JSON 값은 보존된다 (키 이름 불변, 컬럼명만 변경). 자세한 배경: docs/spec/quvibot.md §3.I10. -->
+    <changeSet id="v2.1.4-rename-llm-override-to-node-override" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_node_config" columnName="llm_override"/>
+            <not><columnExists tableName="quvi_node_config" columnName="node_override"/></not>
+        </preConditions>
+        <renameColumn tableName="quvi_node_config"
+                      oldColumnName="llm_override"
+                      newColumnName="node_override"
+                      columnDataType="VARCHAR(4000)"/>
+    </changeSet>
+
+</databaseChangeLog>

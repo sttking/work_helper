@@ -1,0 +1,7 @@
+{
+  "title": "RAG is dead, right?? — Kuba Rogut, Turbopuffer",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-09T10:00:27-07:00",
+  "description": "Cursor added semantic search and measured a 24% increase in answer accuracy on their composer model, a 2.6% gain in code retention in large codebases, and a 2.2% drop in dissatisfied user requests. Those numbers look small until you factor in that semantic search does not fire on every query. Meanwhile Google search volume for RAG hit a new inflection point in mid 2025 and went through the roof. The Twitter \\",
+  "url": "https://www.youtube.com/watch?v=UM6sFg_jdlE"
+}

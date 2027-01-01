@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Audit Log 줄에 그 요청이 실은 access token 의 id(jti)와, token 이 사람을 대신해 부르는 쪽으로 이름 댄 client(act.sub)를
+        싣는다. platform 은 자기 Audit Log 에 같은 token id 와 호출 id(이 요청의 X-Request-Id)를 남기므로, 두 기록이 token id 로는
+        한 실행의 호출들로, 요청 ID 로는 호출 하나로 이어진다.
+
+        전부 NULL 허용이다 — token 없이 온 요청의 줄, 요청이 없는 줄, 이 changeset 이전의 줄은 값이 없다. 기존 줄을 채우지 않는다.
+        두 index 는 "이 token(또는 이 호출)의 줄" 을 찾는 읽기가 쓴다.
+    -->
+
+    <changeSet id="v3.4.0-add-quvi_audit_log-token_id-acting_client" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_audit_log"/>
+                <not><columnExists tableName="quvi_audit_log" columnName="token_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_audit_log">
+            <column name="token_id" type="VARCHAR(100)"/>
+            <column name="acting_client" type="VARCHAR(200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_audit_log">
+                <column name="token_id"/>
+                <column name="acting_client"/>
+            </dropColumn>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.4.0-idx-quvi_audit_log-token_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_audit_log_token_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_audit_log_token_id" tableName="quvi_audit_log">
+            <column name="token_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.4.0-idx-quvi_audit_log-request_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_audit_log_request_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_audit_log_request_id" tableName="quvi_audit_log">
+            <column name="request_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

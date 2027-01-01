@@ -1,0 +1,25 @@
+{
+  "id": "sess_home",
+  "title": "기본 채팅",
+  "state": "idle",
+  "updatedAt": 1735600000000,
+  "unread": false,
+  "pinned": true,
+  "defaultChat": true,
+  "subSessions": [
+    {
+      "id": "sess_sub_1",
+      "title": "월별 매출 집계",
+      "task": "이번 달 매출 집계표 만들기",
+      "state": "idle",
+      "createdAt": 1735599000000,
+      "updatedAt": 1735599500000,
+      "unread": false,
+      "openedByWorkflowId": "wf_open_1",
+      "status": "completed",
+      "startedAt": 1735599000000,
+      "endedAt": 1735599500000,
+      "deliveredWorkflowIds": ["wf_deliver_1"]
+    }
+  ]
+}

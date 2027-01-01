@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         Feature 디버깅 surface 활성화 — Phase A/C.
+
+         1) quvi_predict_timeout_log.top_contributors_json (VARCHAR(4000))
+            매 게이팅 호출마다 SHAP top-N feature 기여도를 항상 저장.
+            작은 페이로드(top-10 가정 시 ~1KB).
+
+         2) quvi_setting.predict_timeout_feature_logging_enabled (INT 0/1)
+            true면 추가로 348개 feature_values 전체를 quvi_text_store에 저장
+            (entity_type=predict_timeout_log, field_name=feature_values).
+            사용자별 토글 — 디버깅 사이클 동안만 켬.
+         ============================================================ -->
+
+    <changeSet id="v1.2.2-add-predict_timeout_log-top_contributors_json" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_predict_timeout_log"/>
+                <not><columnExists tableName="quvi_predict_timeout_log" columnName="top_contributors_json"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_predict_timeout_log">
+            <column name="top_contributors_json" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.2.2-add-quvi_setting-predict_timeout_feature_logging_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="predict_timeout_feature_logging_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="predict_timeout_feature_logging_enabled" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

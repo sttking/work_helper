@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        digest body 의 content-addressed 포인터 (ADR 0064 D2). 본문은 blob(ek/blob/{sha256})에 살고
+        RDB 는 sha256 만 든다. text_store(EK_DIGEST_BODY) custody 를 대체한다.
+
+        nullable 인 이유: 이 재편 이전 행은 아직 text_store 에 있다. 읽기 경로가 body_hash == null 을
+        보면 text_store 를 읽어 blob 으로 옮기고 이 컬럼을 채운다(lazy backfill) — 배포 일괄 작업도
+        data changeset 도 두지 않는다. 잔여 행이 정리되면 backfill 코드를 지운다.
+
+        description(4000자 프로즈)은 그대로 RDB 에 남는다. 가르는 기준은 크기가 아니라 질의 여부다 —
+        description 은 검색·필터 표면이고 body 는 아니다.
+    -->
+
+    <changeSet id="v2.6.4-add-ek-digest-body-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_digest" columnName="body_hash"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_digest">
+            <column name="body_hash" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

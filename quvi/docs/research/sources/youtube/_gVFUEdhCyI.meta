@@ -1,0 +1,7 @@
+{
+  "title": "Gemma, DeepMind's Family of Open Models — Omar Sanseviero, Google DeepMind",
+  "channel": "AI Engineer",
+  "upload_date": "2026-04-20T08:15:06-07:00",
+  "description": "Google DeepMind’s Gemma family is expanding. Join us for a deep dive into the latest models of the Gemma ecosystem. From vibe fine-tuning to Sovereign AI, you'll learn about the latest model capabilities, how to build high-performance applications, and how to get started with open models.\\n\\nSpeaker info:\\n- https://x.com/osanseviero\\n- https://www.linkedin.com/in/omarsanseviero/\\n- https://github.com/osanseviero\\n\\nTimestamps\\n0:00 Introduction to the Gemma model family\\n0:41 Evolution from Gemma 3 to Gemma 4\\n1:21 Overview of the new Gemma 4 capabilities\\n2:31 Live demonstrations of on-device applications\\n3:38 LM Arena scores and performance benchmarks\\n5:07 Apache 2 license transition\\n5:27 Technical deep dive: The E2B architecture and per-layer embeddings\\n6:57 Multimodal understanding and multilingual support\\n8:43 Ecosystem growth and community adoption\\n10:07 Product integrations, including Android Studio\\n10:46 Statistics on model downloads and fine-tuning\\n11:27 Official Gemma variants: Shield Gemma and MedGemma\\n12:16 Community research and sovereign AI efforts\\n12:56 Real-world applications, from cancer therapy to offline tasks\\n14:05 Closing remarks and future outlook",
+  "url": "https://www.youtube.com/watch?v=_gVFUEdhCyI"
+}

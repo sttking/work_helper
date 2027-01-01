@@ -1,0 +1,113 @@
+# agent DB 통합 시험 — PostgreSQL·MySQL·MariaDB·Oracle·MSSQL 빈 DB 에 agent 체인(quring_*)을 적용하고 저장소 시험(대화·턴·항목·
+# 참가자·협조·확인 대기)을 그 DB 에서 돌린다. 러너와 DB 는 한 compose 네트워크 안에서만 연결한다(Testcontainers/소켓 마운트 없음).
+#
+# 러너(agent-runner)는 고정 DB 를 안 가진다 — script/integration-test.sh agent 가 dialect 별로 해당 DB 서비스를 띄우고
+# `run -e DB_URL=...` 로 주입한다. 그래서 dialect 추가 = DB 서비스만 추가.
+# DB 서비스 정의는 docker-compose.liquibase-it.yml 의 것과 같은 이미지·계정이다.
+#
+# ⚠️ name: 으로 메인 docker-compose.yml(기본 프로젝트명 'quvi')과 프로젝트를 분리 — down -v 가 dev 컨테이너를 죽이지 않게.
+#
+# 실행: script/integration-test.sh agent
+name: quring-agent-it
+
+x-agit-maria: &agit-maria
+  environment:
+    MARIADB_DATABASE: testdb
+    MARIADB_USER: testuser
+    MARIADB_PASSWORD: testpw
+    MARIADB_ROOT_PASSWORD: rootpw
+  healthcheck:
+    test: ["CMD-SHELL", "mariadb -h127.0.0.1 -utestuser -ptestpw -e 'SELECT 1' testdb"]
+    interval: 4s
+    timeout: 4s
+    retries: 40
+  networks: [agit-net]
+
+services:
+  agit-pg:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d testdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [agit-net]
+
+  agit-mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpw
+      MYSQL_ROOT_PASSWORD: rootpw
+    healthcheck:
+      # testdb/testuser 가 실제 준비된 뒤에만 통과 (init 중 temp 서버 오탐 방지)
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -utestuser -ptestpw -e 'SELECT 1' testdb"]
+      interval: 4s
+      timeout: 4s
+      retries: 40
+    networks: [agit-net]
+
+  # explicit_defaults_for_timestamp 가 꺼진 서버는 표의 첫 TIMESTAMP NOT NULL 열에 ON UPDATE CURRENT_TIMESTAMP 를 스스로 붙인다.
+  # 10.6 은 기본이 꺼짐, 10.11 은 끄고 띄우며, 11.4 는 기본(켜짐) 그대로다 — 두 값을 다 본다.
+  agit-maria-10-6:
+    image: mariadb:10.6
+    <<: *agit-maria
+
+  agit-maria-10-11:
+    image: mariadb:10.11
+    command: ["--explicit-defaults-for-timestamp=OFF"]
+    <<: *agit-maria
+
+  agit-maria-11-4:
+    image: mariadb:11.4
+    <<: *agit-maria
+
+  # 이미지 ~2GB, 기동 분 단위. HEALTHCHECK 내장.
+  agit-oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: testpw
+      APP_USER: testuser
+      APP_USER_PASSWORD: testpw
+    networks: [agit-net]
+
+  # 이미지가 DB 를 자동으로 만들지 않아 healthcheck 가 testdb 를 멱등 생성한다. 로그인은 sa — 러너에 DB_USER/DB_PASS 를 준다.
+  # 최소 메모리 2GB.
+  agit-mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Testpw#12345"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q \"IF DB_ID('testdb') IS NULL CREATE DATABASE testdb\""]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [agit-net]
+
+  # 먼저 접은 체인과 접기 전 체인을 견주고(ChangelogSquashIT — 끝에 DB 를 비운다), 빈 DB 에 체인만 적용해 본 뒤(ChangelogApplyIT),
+  # 이어서 저장소 시험을 돈다 — 한 mvn 으로 돌리면 순서가 정해지지 않아 "빈 DB 첫 적용"이 다른 시험의 앱 시작 뒤로 밀린다. 앞 단계가
+  # 실패하면 뒤는 돌지 않는다.
+  # 저장소 시험은 JVM 하나로 돈다(surefire.forks=1) — 모두 DB 하나를 비우고 채운다.
+  agent-runner:
+    build:
+      context: .
+      dockerfile: quvi-agent/Dockerfile.test
+      args:
+        MAVEN_MIRROR: ${MAVEN_MIRROR:-}
+    command:
+      - /bin/bash
+      - -c
+      - >-
+        mvn test -B -Dgroups=dialect -Dtest=ChangelogSquashIT -Dsurefire.failIfNoSpecifiedTests=false
+        && mvn test -B -Dgroups=dialect -Dtest=ChangelogApplyIT -Dsurefire.failIfNoSpecifiedTests=false
+        && mvn test -B -Dsurefire.forks=1 -Dgroups=dialect '-Dtest=*DialectIT' -Dsurefire.failIfNoSpecifiedTests=false
+    networks: [agit-net]
+
+networks:
+  agit-net:

@@ -1,0 +1,28 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"poke around"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"poke around"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"poke around","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'poke around'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"poke around","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'poke around'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"commandExecution","id":"c1","command":"/bin/bash -lc 'ls'","cwd":"/work","processId":"1","source":"unifiedExecStartup","status":"inProgress","commandActions":[],"aggregatedOutput":null,"exitCode":null,"startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"out":"item.started t1 toolCall c1 commandExecution running"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"commandExecution","id":"c1","command":"/bin/bash -lc 'ls'","cwd":"/work","processId":"1","source":"unifiedExecStartup","status":"completed","commandActions":[],"aggregatedOutput":"a\nb","exitCode":0,"startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t1 toolCall c1 commandExecution completed 'a\nb'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"fileChange","id":"f1","changes":[{"path":"/work/a.txt","kind":{"type":"add"},"diff":"x"}],"status":"declined","startedAtMs":1790000000000,"completedAtMs":1790000000003}}}}
+{"out":"item.completed t1 toolCall f1 fileChange failed code=declined"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"mcpToolCall","id":"call1","server":"relay","tool":"ListTables","status":"failed","arguments":{},"result":null,"error":{"message":"relay refused"},"startedAtMs":1790000000000,"completedAtMs":1790000000001}}}}
+{"out":"item.completed t1 toolCall call1 ListTables failed 'relay refused' code=mcp_error"}
+{"notify":{"method":"turn/plan/updated","params":{"threadId":"th-1","turnId":"t1","explanation":null,"plan":[{"step":"look","status":"completed"},{"step":"fix","status":"inProgress"},{"step":"check","status":"pending"}]}}}
+{"out":"item.completed t1 plan plan-t1 [look=completed, fix=in_progress, check=pending]"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

@@ -1,0 +1,61 @@
+# dialect-it — 고객 데이터소스 방언 서버(MariaDB + 후보 방언 leg 여섯)를 compose 로 띄워 Failsafe @Tag("dialect") 를
+# 돌린다. 수동 실행 전용이다: 서버 이미지가 크고(Db2 는 privileged + 기동 3~5 분) 결과가 "합격/불합격" 보다
+# "이 서버에서 되쓴 SQL 이 어디까지 도는가" 라는 실측 숫자라, 매 push 에 묶을 성격이 아니다.
+# 숫자와 못 읽은 구문은 job 로그의 [candidate-it] · [db2-it] 줄에 찍힌다 — 그것이 issue #1303 표에 옮길 값이다.
+#
+# suite=agent 는 같은 자리에서 agent 체인·저장소 시험을 PostgreSQL·MySQL·MariaDB·Oracle·MSSQL 빈 DB 에 돌린다(script/integration-test.sh agent).
+# 필수 검사가 아니다 — 이미지가 크고(Oracle ~2GB) DBMS 마다 기동이 분 단위라 요청이 있을 때, 또는 agent 체인·저장소를 고친 PR 에서 손으로 연다.
+name: dialect-it
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "dialect = 고객 데이터소스 방언 서버 · agent = agent 체인·저장소 시험(PostgreSQL·MySQL·MariaDB·Oracle·MSSQL)"
+        type: choice
+        options: [dialect, agent]
+        default: dialect
+      agent_db:
+        description: "suite=agent 일 때 돌릴 DBMS (공백 구분: pg mysql maria-10-6 maria-10-11 maria-11-4 oracle mssql)"
+        required: false
+        default: "pg mysql maria-10-6 maria-10-11 maria-11-4 oracle mssql"
+      skip:
+        description: "건너뛸 leg (쉼표 구분: db2,vertica,trino,clickhouse,cubrid,informix). privileged 가 막힌 러너면 db2"
+        required: false
+        default: ""
+      db2_wait_timeout:
+        description: "Db2 healthy 대기 상한(초)"
+        required: false
+        default: "600"
+
+jobs:
+  dialect-it:
+    runs-on: self-hosted
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: run dialect-it
+        env:
+          SUITE: ${{ github.event.inputs.suite }}
+          AGENT_DB: ${{ github.event.inputs.agent_db }}
+          # 같은 Docker 호스트에서 겹쳐 도는 실행이 서로의 컨테이너를 내리지 않게 실행마다 이름을 가른다.
+          AIT_PROJECT: quring-agent-it-${{ github.run_id }}
+          SKIP: ${{ github.event.inputs.skip }}
+          DB2_WAIT_TIMEOUT: ${{ github.event.inputs.db2_wait_timeout }}
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # while it does not answer, the build uses Maven Central.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            export MAVEN_MIRROR="$CI_MAVEN_MIRROR"
+          fi
+          if [ "$SUITE" = "agent" ]; then
+            script/integration-test.sh agent
+            exit $?
+          fi
+          # 입력의 쉼표 목록을 script 가 읽는 DIALECT_SKIP_<이름>=1 로 푼다.
+          IFS=',' read -ra LEGS <<< "${SKIP// /}"
+          for leg in "${LEGS[@]}"; do
+            [ -n "$leg" ] && export "DIALECT_SKIP_$(echo "$leg" | tr '[:lower:]' '[:upper:]')=1"
+          done
+          env | grep '^DIALECT_SKIP_' || true
+          script/integration-test.sh dialect

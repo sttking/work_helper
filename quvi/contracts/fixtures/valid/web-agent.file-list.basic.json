@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "name": "sales.csv",
+      "size": 10240,
+      "modifiedAt": 1765843200000,
+      "attached": true
+    },
+    {
+      "name": "outputs/summary.csv",
+      "size": 2048,
+      "modifiedAt": 1765843260000
+    }
+  ]
+}

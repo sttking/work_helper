@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 조회 목적 — Universe 설정(켬·접속 중 변경·목적 목록·Access Rule 로 넘기는 이름), 사람이 목적을 고른 기록 한 줄씩,
+     turn 이 어느 고른 기록 아래에서 물었는지. 설정은 Universe 행에 딸린 값이고 목적 목록은 짧은 목록이라 그 행의 컬럼이다
+     (DL-I20 3행). 고른 기록은 쌓이기만 하는 자기 표다. 참조 무결성은 app 이 지킨다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.27-add-quvi_universe_config-inquiry_purpose" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="inquiry_purpose_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="inquiry_purpose_enabled" type="INT"/>
+            <column name="inquiry_purpose_allow_change" type="INT"/>
+            <column name="inquiry_purpose_options" type="VARCHAR(4000)"/>
+            <column name="inquiry_purpose_attribute" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_enabled"/>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_allow_change"/>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_options"/>
+            <dropColumn tableName="quvi_universe_config" columnName="inquiry_purpose_attribute"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.27-create-seq-quvi-inquiry-purpose-choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_inquiry_purpose_choice"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_inquiry_purpose_choice" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.0.27-create-quvi-inquiry-purpose-choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_inquiry_purpose_choice"/></not>
+        </preConditions>
+        <createTable tableName="quvi_inquiry_purpose_choice">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="purpose_code" type="VARCHAR(50)"><constraints nullable="false"/></column>
+            <column name="purpose_name" type="VARCHAR(200)"><constraints nullable="false"/></column>
+            <column name="reason" type="VARCHAR(500)"/>
+            <column name="channel" type="VARCHAR(30)"/>
+            <column name="client_ip" type="VARCHAR(45)"/>
+            <column name="chosen_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_inquiry_purpose_choice" columnNames="id" constraintName="pk_quvi_inquiry_purpose_choice"/>
+    </changeSet>
+
+    <changeSet id="v3.0.27-idx-quvi-inquiry-purpose-choice-universe-id-chosen-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_inquiry_purpose_choice_universe_id_chosen_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_inquiry_purpose_choice_universe_id_chosen_at" tableName="quvi_inquiry_purpose_choice">
+            <column name="universe_id"/>
+            <column name="chosen_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.0.27-idx-quvi-inquiry-purpose-choice-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_inquiry_purpose_choice_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_inquiry_purpose_choice_user_id" tableName="quvi_inquiry_purpose_choice">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.0.27-add-quvi_workflow-inquiry_purpose_choice_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="inquiry_purpose_choice_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="inquiry_purpose_choice_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="inquiry_purpose_choice_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.27-idx-quvi-workflow-inquiry-purpose-choice-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_workflow_inquiry_purpose_choice_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_workflow_inquiry_purpose_choice_id" tableName="quvi_workflow">
+            <column name="inquiry_purpose_choice_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

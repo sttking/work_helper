@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        편입 판정 — "이 origin 은 지식 페이지의 구성이 아니다" 라는 사람의 결론.
+        도메인 의도·invariant 는 docs/spec/external_knowledge.md I34, 결정 서사는 ADR 0085.
+
+        의미는 "이 origin 이 지금 어디에도 안 속한 *이유*" 다. 어느 digest 에도 안 속한 origin 은
+        판정이 있거나 없거나 둘 중 하나이고, 없으면 저작 대기이거나 중단 잔여라 종전대로 저작·회수
+        대상이다. 판정이 있으면 무인 저작 큐·고아 회수·구조화 이름 충돌 정리 어디에도 안 든다.
+
+        세 칸을 다 두는 이유: 판정의 값은 시각이 아니라 **재실행 불가능한 근거**에 있다. 시각만
+        남기면 다음 큐레이터가 같은 조사를 처음부터 다시 하고 같은 것을 사람에게 다시 묻는다.
+
+        열거형 컬럼을 두지 않는다 — 실제 판정이 「지식 아님」이 아니라 「단독 페이지 감이 아니라 주제
+        페이지로 흡수돼야 함」처럼 묶음에 대한 진술이라 고정 enum 에 안 들어간다. 사유가 열린
+        텍스트인 것이 이 설계의 핵심이지 미완성이 아니다.
+
+        retired_at·promoted_at 과 같은 모양이다 — null 이면 미발생, 시각이 찍히면 발생.
+    -->
+
+    <changeSet id="v2.8.0-add-ek-origin-admission-verdict" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_origin" columnName="verdict_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_origin">
+            <column name="verdict_at" type="TIMESTAMP"/>
+            <column name="verdict_by" type="VARCHAR(255)"/>
+            <column name="verdict_reason" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

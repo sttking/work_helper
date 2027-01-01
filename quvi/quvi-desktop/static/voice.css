@@ -1,0 +1,7 @@
+/* 보이스의 작은 창 — 다른 창 위에 뜬다. 안에 그리는 것은 콘솔의 small-window.css 이고, 여기에는 앱의 창이라서 있는 것만 둔다: 창 자체는
+   투명해 카드의 테두리가 필요하고, 잡아 옮긴다. */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+.small-window { border: 1px solid var(--border-line); border-radius: 16px; cursor: default; -webkit-app-region: drag; }
+.small-window button:enabled { -webkit-app-region: no-drag; }
+.orb { width: 56px; height: 56px; color: var(--fill-brand); outline-color: var(--text-on-brand); }
+.orb.muted { color: var(--text-secondary); }

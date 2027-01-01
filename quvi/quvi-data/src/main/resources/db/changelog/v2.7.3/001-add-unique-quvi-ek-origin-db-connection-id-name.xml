@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_ek_origin (db_connection_id, name) 에 UNIQUE 제약 추가.
+
+        EkDigestService.upsertOrigin 은 "(db_connection_id, name) 으로 찾고 없으면 생성" 한다.
+        연결 안에서 origin 이름은 1개가 의도이나, 동시 등록(이중화의 두 프로세스 또는 한 프로세스의
+        두 요청)에서 둘 다 "없음" 을 보면 중복 행이 생긴다.
+
+        중복이 생기면 손해가 그 행 하나로 끝나지 않는다 — 조회가
+        EkOriginRepository.findByDbConnectionIdAndName(...) : Optional 이라, 중복이 한 번 생긴
+        순간부터 그 이름의 모든 조회가 실패해 재등록이 영구 차단된다. UNIQUE 가 그 상태를 애초에
+        만들 수 없게 한다(패배한 등록은 애플리케이션이 트랜잭션 경계에서 1회 재시도해 재등록
+        경로로 흡수 — EkDigestService.upsertOriginTx).
+
+        표준 SQL UNIQUE 는 다중 NULL 을 허용하나 name 은 등록 입력에서 항상 채워지므로 영향 없다
+        (벤더중립: Oracle/PostgreSQL/MySQL 모두 동일).
+
+        주의(에어갭 적용 전 사전검증): 기존 데이터에 동일 (db_connection_id, name) 이 중복 존재하면
+        제약 생성이 실패한다. 적용 전
+          SELECT db_connection_id, name, COUNT(*) FROM quvi_ek_origin
+          GROUP BY db_connection_id, name HAVING COUNT(*) > 1;
+        로 중복을 확인하고 운영 정리한 뒤 적용할 것. (위 조회 계약상 중복이 있으면 이미 해당
+        origin 의 재등록이 깨져 있으므로, 실제로 남아 있을 가능성은 낮다.)
+    -->
+
+    <changeSet id="v2.7.3-uq-quvi_ek_origin_db_connection_id_name" author="claude">
+        <!--
+            v1.10.0 의 uq_ek_origin_dbconn_name 이 같은 (db_connection_id, name) 에 이미 걸려 있으면 건너뛴다.
+            Oracle 은 같은 컬럼 조합에 UNIQUE 를 두 번 못 건다(ORA-02261) — PostgreSQL 은 허용해서 드러나지 않았다.
+            어느 쪽이든 v2.9.4/003 이 두 이름을 다 걷고 컬럼째 지운다.
+        -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <or>
+                    <uniqueConstraintExists tableName="quvi_ek_origin"
+                                            constraintName="uq_quvi_ek_origin_db_connection_id_name"/>
+                    <uniqueConstraintExists tableName="quvi_ek_origin"
+                                            constraintName="uq_ek_origin_dbconn_name"/>
+                </or>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_ek_origin"
+                             columnNames="db_connection_id, name"
+                             constraintName="uq_quvi_ek_origin_db_connection_id_name"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,19 @@
+# Learned Execution Graphs for Anomaly Detection & Drift in APIs — Ritvik Pandya, JP Morgan Chase
+
+**Source** AI Engineer (JP Morgan Chase) · 2026-07-22 · [original](https://youtu.be/u1yaOeEX4e8) · Ritvik Pandya (leads the payments team, JP Morgan Chase) — AI Engineer (AI Engineer World's Fair 2026), graph track; published on the AI Engineer channel
+**Difficulty** L3 · **Verdict** KEEP
+
+## Summary
+- The organizing idea is the **execution graph** — a short-lived DAG of a single request's processing, explicitly not the persistent property graph you store and query.
+- What it buys is localization: "the FX rate service is taking more time than usual" is actionable in a way that "overall latency is up" is not.
+- The distinction that decides the response is anomaly versus drift — and drift's correct answer is a new baseline, not an alert.
+
+## Progression
+This is the collection's **traditional-observability baseline**, and its value is mostly as the thing agent observability is defined against. 「How Agent Observability Differs from Traditional Observability」 (Braintrust) is the explicit counterpart: Braintrust's argument is that traditional observability (Grafana/Datadog, metric + trace + span) is mature and answers "is the system up?", while agent traces are **non-deterministic** (so "why did it take this path" needs qualitative measures like groundedness and tool-use correctness), enormous (traces exceeding 1GB, spans at 20MB), and read by non-technical SMEs. Pandya's talk is the mature side of that contrast rendered in full — a deterministic DAG with a known node set, where the interesting question really is "which node got slower," and where a statistical threshold on latency is a sufficient detector. Reading the two together is the point: **his framework works precisely because the execution graph is stable and enumerable**, which is the assumption agent traces violate.
+
+Where it *does* transfer is the **anomaly/drift distinction and the drift taxonomy**, which the agent-side literature has been circling without naming as cleanly. [「Evaluating Agentic AI in the Wild: Failure Modes, Drift Patterns, and a Production Evaluation Framework」](260502_Evaluating_Agentic_AI_In_The_Wild_Failure_Modes_PAEF.md) catalogues seven agent failure modes and argues for continuous evaluation over production traffic rather than episodic benchmarks — but its experiments run on synthetic traces, whereas this is (unquantified) production practice at a bank. 「Observability for any agent, anywhere: Production-ready tracing with OpenTelemetry」 shares the OpenTelemetry substrate; what this adds is the **decision layer above the trace** — classify the deviation, then choose between alert, rebaseline, scale, and rollback, which is a step none of them specify. Its risk-gated canary remediation also rhymes with 「How My Agents Self-Heal in Production (260403)」 from the automated-response side, and its "the system must know about new deployments to decide rollback" is the same causal-attribution problem [「Continuous Monitoring of Large-Scale Generative AI via Deterministic Knowledge Graph Structures」](250904_Paper_Continuous_Monitoring_Of_Large_Scale_Generative_AI_Via_Deterministic_Knowledge_Graph_Structures.md) approaches structurally.
+
+- **prev** [Continuous Monitoring of Large-Scale Generative AI via Deterministic Knowledge Graph Structures](250904_Paper_Continuous_Monitoring_Of_Large_Scale_Generative_AI_Via_Deterministic_Knowledge_Graph_Structures.md) · 250904
+- **prev** [Agent Observability Powers Agent Evaluation](260222_Agent_Observability_Powers_Evaluation.md) · 260222
+- **prev** [Signals: Trajectory Sampling and Triage for Agentic Interactions](260401_Signals_Trajectory_Sampling_Triage_Agentic_Interactions.md) · 260401
+- **peer** [Evaluating Agentic AI in the Wild: Failure Modes, Drift Patterns, and a Production Evaluation Framework](260502_Evaluating_Agentic_AI_In_The_Wild_Failure_Modes_PAEF.md) · 260502

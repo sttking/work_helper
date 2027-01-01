@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        백필 — 오늘의 상태를 그대로 관계로 옮긴다. 새 사실을 만들지 않는다.
+
+        Tenant        = domain_name 의 distinct 값
+        Membership    = 그 값을 든 사용자
+        UniverseAccess = 사용자가 오늘 실제로 닿는 Universe
+
+        마지막 줄이 핵심이다. 오늘 사용자는 자기 Setting 이 가리키는 연결로만 질의하고
+        (user → setting → connection), 그 Setting 은 A-P2a 에서
+        universe_id 를 이미 들었다. 그래서 "Setting 이 가리키는 Universe" 가 오늘의 도달 집합이고,
+        그것만 심으면 접근 검사를 켜도 아무도 잃는 것이 없다.
+
+        ⚠️ domain_name 이 null 인 사용자는 Tenant 가 없다 — 오늘도 도메인이 없는 사용자라
+        만들어 붙이면 없던 소속을 발명하는 것이다.
+
+        id 는 컬럼 DEFAULT(시퀀스)에 맡긴다 — INSERT ... SELECT 가 벤더중립으로 서고,
+        NEXTVAL 문법 차이를 타지 않는다.
+    -->
+
+    <changeSet id="v2.9.3-backfill-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tenant</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_tenant (name, created_at)
+            SELECT DISTINCT u.domain_name, CURRENT_TIMESTAMP
+              FROM quvi_user u
+             WHERE u.domain_name IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.3-backfill-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tenant_membership</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_tenant_membership (tenant_id, user_id)
+            SELECT t.tenant_id, u.user_id
+              FROM quvi_user u
+              JOIN quvi_tenant t ON t.name = u.domain_name
+             WHERE u.domain_name IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.9.3-backfill-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_universe_access</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_universe_access (universe_id, principal_id, created_at)
+            SELECT DISTINCT s.universe_id, s.user_id, CURRENT_TIMESTAMP
+              FROM quvi_setting s
+             WHERE s.universe_id IS NOT NULL
+               AND s.user_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

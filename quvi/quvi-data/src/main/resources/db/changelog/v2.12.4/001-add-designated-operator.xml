@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 유발하지 않은 실행에 담당자를 세운다 (ADR 0144).
+
+        고객 DB 로 나가는 문장 중 셋 — 비정형 원천 읽기 · 코드 사전 수집 · 야자 실측 — 은 요청한
+        사람이 없어 신원을 비운 채 나가고 있었다. 비운 자리는 배포처가 채우므로 그 권한이 무엇을
+        읽을 수 있는지가 우리 쪽 어디에도 안 적힌 채 손으로 관리된다. 담당자를 두면 읽을 수 있는
+        것이 그 사람의 권한을 상한으로 갖는다.
+
+        담당자가 사는 자리가 셋인 것은 그 셋이 서로 다른 것의 담당자이기 때문이다: 비정형은
+        지정마다(요소), 수집은 문장마다(매핑), 야자는 연결마다(pool 하나에 사람 하나).
+
+        길이는 quvi_user.user_id 와 같은 VARCHAR(100) — 그 값이 그대로 들어간다.
+
+        FK 를 걸지 않는다. 참조무결성은 app 단일 소유이고, 무엇보다 이 값은 무효가 되는 것이
+        정상 상태다 — 담당자가 유효하지 않으면 그 경로가 멈추는 것이 설계된 동작이라, FK 로
+        사용자 삭제를 막으면 그 동작이 성립하지 않는다.
+
+        기존 행은 전부 null 이고 그 셋은 배포 직후 멈춘다 — 의도된 fail-closed 다. 이관 UPDATE 로
+        아무 계정이나 채우지 않는 것은, 채우는 순간 그 계정의 권한이 아무도 고르지 않은 신원으로
+        되돌아가기 때문이다.
+    -->
+
+    <changeSet id="v2.12.4-add-element-unstructured-operator" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element"
+                               columnName="unstructured_operator_user_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="unstructured_operator_user_id" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_element"
+                        columnName="unstructured_operator_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.4-add-code-mapping-collection-operator" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_code_mapping"
+                               columnName="collection_operator_user_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_code_mapping">
+            <column name="collection_operator_user_id" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_code_mapping"
+                        columnName="collection_operator_user_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.4-add-yaja-measurement-operator" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_connection_setting"
+                               columnName="measurement_operator_user_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_connection_setting">
+            <column name="measurement_operator_user_id" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_yaja_connection_setting"
+                        columnName="measurement_operator_user_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        systemDefault = version_id IS NULL로 통합.
+        1. version_id를 nullable로 변경
+        2. 기존 ACTIVE 프롬프트/툴/RF의 version_id를 NULL로 설정 (= systemDefault)
+        3. 중복 정리: 같은 (version_id, name) 조합에서 최신 1개만 ACTIVE 유지
+        4. system_default 컬럼 제거
+    -->
+
+    <!-- 1. version_id nullable -->
+    <changeSet id="v1.0.2-prompt-version-nullable" author="claude">
+        <validCheckSum>9:d168a00fd7e53285e4048a5a75808197</validCheckSum>
+        <dropNotNullConstraint tableName="quvi_prompt" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="v1.0.2-tool-version-nullable" author="claude">
+        <validCheckSum>9:a0659b013267b2d39c49ee02699040bf</validCheckSum>
+        <dropNotNullConstraint tableName="quvi_tool" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+    <changeSet id="v1.0.2-rf-version-nullable" author="claude">
+        <validCheckSum>9:b72ad4121d1c07db9d04dbda4d266456</validCheckSum>
+        <dropNotNullConstraint tableName="quvi_response_format" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- 2. 기존 ACTIVE → version_id = NULL (systemDefault 전환) -->
+    <changeSet id="v1.0.2-prompt-active-to-global" author="claude">
+        <sql>UPDATE quvi_prompt SET version_id = NULL WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-tool-active-to-global" author="claude">
+        <sql>UPDATE quvi_tool SET version_id = NULL WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-rf-active-to-global" author="claude">
+        <sql>UPDATE quvi_response_format SET version_id = NULL WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+
+    <!-- 3. 중복 정리: (version_id IS NULL, name) 조합에서 최신 1개만 ACTIVE -->
+    <!-- PostgreSQL/H2 -->
+    <changeSet id="v1.0.2-dedup-global-prompts-pg" author="claude" dbms="postgresql,h2">
+        <sql>
+            UPDATE quvi_prompt SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND prompt_id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(prompt_id) AS keep_id
+                      FROM quvi_prompt WHERE status = 'ACTIVE' AND version_id IS NULL
+                      GROUP BY prompt_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-global-tools-pg" author="claude" dbms="postgresql,h2">
+        <sql>
+            UPDATE quvi_tool SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(id) AS keep_id
+                      FROM quvi_tool WHERE status = 'ACTIVE' AND version_id IS NULL
+                      GROUP BY tool_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-global-formats-pg" author="claude" dbms="postgresql,h2">
+        <sql>
+            UPDATE quvi_response_format SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(id) AS keep_id
+                      FROM quvi_response_format WHERE status = 'ACTIVE' AND version_id IS NULL
+                      GROUP BY format_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+
+    <!-- Oracle -->
+    <changeSet id="v1.0.2-dedup-global-prompts-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_prompt SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND prompt_id NOT IN (
+                  SELECT MAX(prompt_id)
+                  FROM quvi_prompt WHERE status = 'ACTIVE' AND version_id IS NULL
+                  GROUP BY prompt_name
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-global-tools-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_tool SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND id NOT IN (
+                  SELECT MAX(id)
+                  FROM quvi_tool WHERE status = 'ACTIVE' AND version_id IS NULL
+                  GROUP BY tool_name
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-global-formats-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_response_format SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE' AND version_id IS NULL
+              AND id NOT IN (
+                  SELECT MAX(id)
+                  FROM quvi_response_format WHERE status = 'ACTIVE' AND version_id IS NULL
+                  GROUP BY format_name
+              )
+        </sql>
+    </changeSet>
+
+    <!-- 4. system_default 컬럼 제거 -->
+    <changeSet id="v1.0.2-drop-system-default-prompt" author="claude">
+        <dropColumn tableName="quvi_prompt" columnName="system_default"/>
+    </changeSet>
+    <changeSet id="v1.0.2-drop-system-default-tool" author="claude">
+        <dropColumn tableName="quvi_tool" columnName="system_default"/>
+    </changeSet>
+    <changeSet id="v1.0.2-drop-system-default-rf" author="claude">
+        <dropColumn tableName="quvi_response_format" columnName="system_default"/>
+    </changeSet>
+
+</databaseChangeLog>

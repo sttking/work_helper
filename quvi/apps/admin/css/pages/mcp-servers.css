@@ -1,0 +1,219 @@
+/* MCP Servers 화면 — 목록 틀(framed-list) 위에 이 화면만의 것: 찾기 줄의 [+]·거르기 줄, 그리고 연 서버의 판.
+   판은 칸을 탭으로 나누지 않고 카드로 위에서 아래로 쌓는다. 서버 이름은 위 탭이 말하므로 판 머리에 다시 쓰지 않는다.
+   web_quvi css/pages/mcp-servers.css 의 사본이고, web_quvi 의 변수를 토큰으로 바꿨다(굵기는 값으로, 표 가장자리 그림자의 옛
+   그림자 색은 --border-strong). 색은 테마 토큰만 쓴다 — 두 테마를 다 탄다. */
+
+.mcp-servers__body {
+    padding: 0;
+    gap: 0;
+    min-height: 0;
+}
+
+/* 찾기 칸 옆 [+] — 찾기 띠의 높이 안에 정사각으로 선다 */
+.mcp-servers__create {
+    flex: none;
+    margin-left: 0.375rem;
+}
+
+.mcp-servers__create .menu__trigger {
+    width: 1.875rem;
+    height: 1.875rem;
+    min-height: 1.875rem;
+    padding: 0;
+}
+
+.mcp-servers__create .menu__list {
+    right: 0;
+    left: auto;
+    min-width: 16rem;
+}
+
+/* 상태·종류 거르기 — 찾기 띠 바로 아래 한 줄 */
+.mcp-servers__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    flex: none;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border-line);
+}
+
+.mcp-servers__filters .segmented__option {
+    padding: 0 0.5rem;
+}
+
+/* ── 판 ── 넓은 화면에서 끝없이 늘어나지 않게 폭을 둔다 */
+.mcp-pane {
+    max-width: 68rem;
+    padding-top: 1.25rem;
+}
+
+.mcp-pane__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.875rem;
+}
+
+.mcp-pane__lead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mcp-pane__title {
+    margin: 0;
+    font-size: var(--type-title);
+    font-weight: 700;
+    line-height: var(--type-leading-ui);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.mcp-pane__state {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.25rem;
+    font-size: var(--type-label);
+    color: var(--text-secondary);
+}
+
+.mcp-pane__state:empty {
+    display: none;
+}
+
+.mcp-pane__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.375rem;
+    flex: none;
+    max-width: 60%;
+}
+
+.mcp-pane__actions .menu__list {
+    right: 0;
+    left: auto;
+    min-width: 12rem;
+}
+
+/* 승인 대기 요청 — 노란 상자 대신 옅은 바탕의 한 줄. 무엇을 · 누가 언제 · 그 자리에서 승인·반려 */
+.mcp-pane__pending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--fill-warning-weak);
+}
+
+.mcp-pane__meta {
+    min-width: 0;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.mcp-pane__pending-acts {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.mcp-pane__alert {
+    margin-bottom: 0.875rem;
+}
+
+.mcp-pane__card {
+    margin-bottom: 0.875rem;
+    overflow: hidden;
+}
+
+.mcp-pane__card .card__header {
+    padding: 0.625rem 1rem;
+}
+
+.mcp-pane__count {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.mcp-pane__link {
+    font-size: var(--type-caption);
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.mcp-pane__link:hover {
+    color: var(--text-brand);
+}
+
+.mcp-pane__body > .kv-list {
+    padding: 0.25rem 1rem;
+}
+
+/* 표는 카드 폭을 그대로 쓴다 — 카드 안에 테두리가 한 겹 더 서지 않게. 칸이 많아 넘치면(승인 대기 줄의 단추들) 카드 안에서 옆으로 민다.
+   밀 수 있는 쪽 가장자리에 그림자를 둔다 — 없으면 잘린 칸이 끝 칸으로 읽혀 뒤에 칸이 더 있는 줄 모른다. 그림자(scroll)는 판에
+   붙어 있고 덮개(local)는 표 끝을 따라 움직여, 그 끝까지 밀면 덮개가 그 쪽 그림자를 가린다. 그림자 색은 글자색에서 섞는다 —
+   검정 고정이면 다크 테마의 어두운 판에서 안 보인다. color-mix 를 못 읽는 브라우저는 앞 줄을 그대로 쓴다. */
+.mcp-pane__table {
+    --mcp-pane-edge: var(--border-strong);
+    --mcp-pane-edge: color-mix(in srgb, var(--text-primary) 18%, transparent);
+
+    overflow-x: auto;
+    background:
+        linear-gradient(to right, var(--fill-surface) 40%, transparent) left / 2rem 100% no-repeat local,
+        linear-gradient(to left, var(--fill-surface) 40%, transparent) right / 2rem 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--mcp-pane-edge), transparent) left / 0.875rem 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--mcp-pane-edge), transparent) right / 0.875rem 100% no-repeat scroll;
+}
+
+.mcp-pane__table > .admin-table {
+    width: 100%;
+    margin: 0;
+}
+
+.mcp-pane__table > .admin-table tr:last-child td {
+    border-bottom: 0;
+}
+
+/* MCP Server Version 의 이유 — 그 행 바로 아래 온 폭 한 줄. 두 줄이 한 행으로 읽히게 사이 선을 걷고 hover 도 함께 받는다.
+   max-width:0 이 없으면 긴 이유가 칸들의 폭 배분을 끌어당긴다. */
+.mcp-pane__table tr.mcp-pane__row--reasoned > td {
+    border-bottom: 0;
+    padding-bottom: 0.25rem;
+}
+
+.mcp-pane__table tr.mcp-pane__reason > td {
+    max-width: 0;
+    padding-top: 0;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.mcp-pane__table tr.mcp-pane__row--reasoned:hover + tr.mcp-pane__reason,
+.mcp-pane__table tr.mcp-pane__row--reasoned:has(+ tr.mcp-pane__reason:hover) {
+    background-color: var(--fill-hover);
+}
+
+.mcp-pane__empty {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    font-size: var(--type-label);
+    color: var(--text-tertiary);
+}
+
+.mcp-pane__sub {
+    padding: 0.75rem 1rem 0.375rem;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.mcp-pane__json {
+    margin: 0 1rem 1rem;
+}

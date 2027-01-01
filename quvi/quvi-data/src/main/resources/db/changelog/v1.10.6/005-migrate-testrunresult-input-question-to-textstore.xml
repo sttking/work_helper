@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_test_run_result.input_question (VARCHAR(4000)) → quvi_text_store 마이그레이션.
+        text_store entity_type=TEST_RUN_RESULT (이미 gold_sql 등 저장 중), field="input_question"
+        (이 entity_type 의 다른 필드와 동일하게 snake_case 유지). id 는 numeric PK → (id || '').
+    -->
+
+    <changeSet id="v1.10.6-backfill-testrunresult-input-question-to-text-store" author="claude">
+        <validCheckSum>9:dd90637dfcc10f19d36cd4cc48ac29cb</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_run_result" columnName="input_question"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'TEST_RUN_RESULT', CONCAT(r.id, ''), 'input_question', 0, r.input_question
+            FROM quvi_test_run_result r
+            WHERE r.input_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'TEST_RUN_RESULT'
+                    AND ts.entity_id = CONCAT(r.id, '')
+                    AND ts.field_name = 'input_question'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.6-drop-testrunresult-input-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_run_result" columnName="input_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_test_run_result" columnName="input_question"/>
+    </changeSet>
+
+</databaseChangeLog>

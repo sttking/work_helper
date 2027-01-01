@@ -1,0 +1,9 @@
+{
+  "type": "canvasLook",
+  "id": "look-6f7a8b9c",
+  "mode": "app",
+  "actions": [
+    { "action": "call", "tool": "show_month", "args": { "month": 3 } }
+  ],
+  "state": "open"
+}

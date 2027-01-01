@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        피드백 원장 — 사람이 남긴 사건을 append-only 로 쌓는다 (ADR 0126).
+
+        <b>이 표는 아무 상태도 소유하지 않는다.</b> 행이 하나 늘어도 어떤 verdict 도 전이하지
+        않고, 읽는 쪽(정책)이 큐를 가르고 정렬할 뿐이다. 그래서 되돌림이 싸다 — 정책을 끄면
+        읽히지 않는 기록으로만 남는다.
+
+        갱신·삭제가 없어 updated_at 이 없다. kind 가 부호(긍정/부정)와 자기부담 여부를 함께
+        소유하므로 그 둘은 컬럼이 아니다 — 해석은 코드가 바꿀 수 있어야 하고, 이미 적힌 사건은
+        바뀌면 안 된다.
+
+        workflow_id 에 FK 를 두지 않는다 — quvi_sql_novelty·quvi_chat_voc 와 같은 자리이고,
+        참조무결성은 app 이 단일 소유한다(범위 해체는 UniverseDeletionService 가 지운다).
+    -->
+
+    <changeSet id="v2.11.0-seq-quvi-feedback-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_feedback_event"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_feedback_event" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.11.0-create-quvi-feedback-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_feedback_event"/></not>
+        </preConditions>
+        <createTable tableName="quvi_feedback_event">
+            <column name="event_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_feedback_event">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 이 사건이 가리키는 turn. -->
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- SignalKind. 값은 은퇴시켜도 지우지 않는다 — 옛 행을 못 읽게 된다. -->
+            <column name="kind" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 신호를 낸 사람. null 은 사람이 아닌 발행지(자동 경로)를 뜻한다. -->
+            <column name="user_id" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_feedback_event"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.0-pk-quvi-feedback-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_feedback_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_feedback_event" columnNames="event_id"
+                       constraintName="pk_quvi_feedback_event"/>
+    </changeSet>
+
+    <!-- 검수 큐가 한 turn 의 사건을 모아 읽는 것이 유일한 접근 형태다. -->
+    <changeSet id="v2.11.0-idx-quvi-feedback-event-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_feedback_event_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_feedback_event_workflow_id" tableName="quvi_feedback_event">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 범위 해체가 이 축으로 훑는다. -->
+    <changeSet id="v2.11.0-idx-quvi-feedback-event-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_feedback_event_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_feedback_event_universe_id" tableName="quvi_feedback_event">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

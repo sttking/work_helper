@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.5.0-add-connection-type-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="quvi_db_connections" columnName="connection_type"/>
+            </not>
+        </preConditions>
+        <comment>quvi_db_connections에 connection_type 컬럼 추가 (JDBC | CUSTOM). transport 메커니즘을 db_type(=dialect)와 분리.</comment>
+        <addColumn tableName="quvi_db_connections">
+            <column name="connection_type" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-bigquery" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='bigquery' → db_type=BIGQUERY, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="BIGQUERY"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'bigquery'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-oracle" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='oracle' → db_type=ORACLE, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="ORACLE"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'oracle'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-tsql" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='tsql' → db_type=MSSQL, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="MSSQL"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'tsql'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-mysql" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='mysql' → db_type=MYSQL, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="MYSQL"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'mysql'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-snowflake" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='snowflake' → db_type=SNOWFLAKE, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="SNOWFLAKE"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'snowflake'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-postgres" author="claude">
+        <comment>db_type=CUSTOM_API + database_name='postgres' → db_type=POSTGRESQL, connection_type=CUSTOM</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="POSTGRESQL"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND database_name = 'postgres'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-migrate-custom-api-empty-dialect" author="claude">
+        <comment>db_type=CUSTOM_API + database_name 비어있음 → 기존 fallback이었던 POSTGRESQL+CUSTOM으로</comment>
+        <update tableName="quvi_db_connections">
+            <column name="db_type" value="POSTGRESQL"/>
+            <column name="connection_type" value="CUSTOM"/>
+            <column name="database_name" valueComputed="NULL"/>
+            <where>db_type = 'CUSTOM_API' AND (database_name IS NULL OR database_name = '')</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-default-jdbc-for-existing" author="claude">
+        <comment>나머지 일반 JDBC connection들에 connection_type='JDBC' 채움</comment>
+        <update tableName="quvi_db_connections">
+            <column name="connection_type" value="JDBC"/>
+            <where>connection_type IS NULL</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.5.0-connection-type-not-null" author="claude">
+        <comment>connection_type을 NOT NULL로 강제 (모든 row가 채워진 뒤)</comment>
+        <addNotNullConstraint tableName="quvi_db_connections" columnName="connection_type" columnDataType="VARCHAR(20)"/>
+    </changeSet>
+
+</databaseChangeLog>

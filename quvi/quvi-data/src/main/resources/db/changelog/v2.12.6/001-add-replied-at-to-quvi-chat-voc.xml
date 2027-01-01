@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        신고는 대화다 — 운영자와 신고자가 번갈아 말하고, 닫기는 따로 없다. 차례는 마지막으로 말한 쪽이
+        정한다: 운영자가 마지막으로 말한 시각은 기존 answered_at 이, 신고자가 마지막으로 말한 시각은
+        이 컬럼이 든다. 기존 행은 null 이라 지금과 똑같이 읽힌다(백필 없음).
+
+        발언 본문은 여기 없다. 신고의 다른 본문과 같은 text store 키(VOC/{voc_id}/thread)에 살아서,
+        신고를 지우는 기존 경로가 그것까지 함께 지운다 — 자식 테이블을 두면 FK 를 끈 배포에서 남는
+        고아를 app 이 따로 치워야 한다.
+
+        컬럼이 필요한 것은 차례 하나다. 미답변 뱃지·목록 필터가 WHERE 로 세는데, 차례가 본문 JSON
+        안에 있으면 셀 수 없다.
+    -->
+
+    <changeSet id="v2.12.6-add-replied-at-to-quvi-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_chat_voc" columnName="replied_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_chat_voc">
+            <column name="replied_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_chat_voc" columnName="replied_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

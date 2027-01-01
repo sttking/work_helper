@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/v2.15.0/001-add-user-ui-language.xml"/>
+    <include file="db/changelog/v2.15.0/002-create-quvi-user-role.xml"/>
+    <include file="db/changelog/v2.15.0/003-create-quvi-role-idp-mapping.xml"/>
+    <include file="db/changelog/v2.15.0/004-add-universe-sl-required-approvals.xml"/>
+    <include file="db/changelog/v2.15.0/005-add-layer-version-pr-opened-by.xml"/>
+    <include file="db/changelog/v2.15.0/006-create-quvi-sl-pr-review.xml"/>
+    <include file="db/changelog/v2.15.0/007-create-quvi-sl-model-owner.xml"/>
+    <include file="db/changelog/v2.15.0/008-node-config-on-version-axis.xml"/>
+    <include file="db/changelog/v2.15.0/009-code-mapping-on-version-axis.xml"/>
+    <include file="db/changelog/v2.15.0/010-test-case-on-version-axis.xml"/>
+    <include file="db/changelog/v2.15.0/011-create-column-label-history.xml"/>
+    <include file="db/changelog/v2.15.0/012-add-semantic-rls-description.xml"/>
+    <include file="db/changelog/v2.15.0/013-add-user-ui-theme.xml"/>
+
+</databaseChangeLog>

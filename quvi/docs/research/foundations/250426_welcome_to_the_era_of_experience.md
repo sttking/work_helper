@@ -1,0 +1,29 @@
+# Welcome to the Era of Experience
+
+**Source** Google DeepMind / MIT Press preprint · 2025-04-26 · [original](https://storage.googleapis.com/deepmind-media/Era-of-Experience%20/The%20Era%20of%20Experience%20Paper.pdf) · David Silver (Google DeepMind / UCL), Richard S. Sutton (University of Alberta / RLAI)
+**Difficulty** L4 · **Verdict** CORE
+
+## Abstract
+
+Silver and Sutton argue that the supply of high-quality human data is nearly exhausted — in mathematics, coding and science the knowledge extractable from it is "rapidly approaching a limit" — and that its successor is experience the agent generates itself by acting in an environment, data that keeps improving as the agent grows stronger, since any static procedure for synthetic generation is "quickly outstripped". Four dimensions define the era: lifelong **streams** rather than short episodes; **actions and observations** grounded in the environment rather than a privileged human-dialogue channel; **rewards** grounded in consequences; and planning over a learned world model rather than reasoning solely in human terms.
+
+The reward argument is the sharpest move, and it does not locate the ceiling in humanness. What imposes "an impenetrable ceiling" is *prejudgement* — an expert rating a proposed action "in absence of their consequences" — which leaves the agent unable to discover strategies the rater underrates. Humans inside the agent's environment still supply grounded reward whenever they report an outcome (the cake was tasty, the exercise was exhausting), and footnote 2 states outright that experience and human data are not opposites. Against the single-signal reading of the authors' own Reward is Enough (210601) — cited here, then judged not to meet the requirements of an AI steerable toward arbitrary user goals — they sketch a bi-level scheme: a reward network reading both user and environment interaction, with user feedback tuning it as the top-level objective and grounded environmental signals optimised beneath it, so that "a small amount of human data may facilitate a large amount of autonomous learning".
+
+A position paper — preprint of a chapter for MIT Press's *Designing an Intelligence* — with no experiments; the mechanisms are offered as one sketch among possible others, and AlphaProof and AlphaZero carry the load as existence proofs by analogy.
+
+## Progression
+Building on the foundation in which LeCun laid out the JEPA blueprint, hierarchical planning, and a configurable world model in [A Path Towards Autonomous Machine Intelligence (220627)](220627_A_Path_Towards_Autonomous_Machine_Intelligence.md), this position paper — co-authored by Silver and Sutton — concretizes that vision into a systematic framework of four dimensions (Streams / Actions / Rewards / World Models) and translates "learning from experience" into the design language of AI systems. Its spoken antecedent is 「Is human data enough? — David Silver (250410)」, recorded from a draft of this paper and released 16 days earlier — the same thesis in Silver's voice without Sutton present, valuable mainly for dating the argument and for the two things speech preserves: the self-reinforcing loop redeployed as a direct rebuttal to the synthetic-data camp, and Silver's markedly warmer stance toward current LLMs than his co-author's later [dead-end verdict (250926)](250926_richard_sutton_rl_llms_dead_end_dwarkesh.md). Later, [Why AI Systems Don't Learn (260316)](260316_Why_AI_Systems_Dont_Learn_And_What_To_Do_About_It.md) synthesizes the progression into a System A/B/M unified architecture.
+
+- **prev** [The Bitter Lesson](190313_blog_the_bitter_lesson_rich_sutton.md) · 190313
+- **prev** [Reward is Enough](210601_Reward_Is_Enough.md) · 210601
+- **prev** [A Path Towards Autonomous Machine Intelligence](220627_A_Path_Towards_Autonomous_Machine_Intelligence.md) · 220627
+- **prev** [Richard Feynman: Can Machines Think?](850926_blog_richard_feynman_can_machines_think.md) · 850926
+- **next** [Scaling Test Time Compute to Multi-Agent Civilizations — Noam Brown](250619_noam_brown_scaling_test_time_compute_multi_agent.md) · 250619
+- **next** [Ilya Sutskever – We're moving from the age of scaling to the age of research](251125_ilya_sutskever_age_of_scaling_to_age_of_research.md) · 251125
+- **next** [Adam Marblestone – AI is missing something fundamental about the brain](251230_adam_marblestone_ai_missing_something_fundamental_brain.md) · 251230
+- **next** [Why AI systems don't learn and what to do about it: Lessons on autonomous learning from cognitive science](260316_Why_AI_Systems_Dont_Learn_And_What_To_Do_About_It.md) · 260316
+- **next** [Richard Sutton – Father of RL thinks LLMs are a dead end](250926_richard_sutton_rl_llms_dead_end_dwarkesh.md) · 250926 — Interview form of the same Silver/Sutton thesis; 250426 names Sutton's 4-part agent model (policy/value/perception/transition) verbatim as unlinked text
+- **next** [Rich Sutton and Khurram Javed: Why AI Models Stop Learning, and How to Start It Again](260818_Blog_Why_AI_Models_Stop_Learning_And_How_To_Start_It_Again_Sutton_Javed.md) · 260818 — The written position paper whose experiential paradigm this talk supplies the update rule for
+- **rival** [First Steps Toward Automated AI Research — Richard Socher, CEO Recursive AI](260730_Blog_First_Steps_Toward_Automated_AI_Research_Richard_Socher.md) · 260730 — the other route to open-ended improvement — grounded in interaction rather than in an automated scientific method
+- **empirical_backup** [Learning on the Job: The Future of Post-Training — Raymond Feng, Applied Compute](../model_training/260731_Blog_Learning_On_The_Job_The_Future_Of_Post_Training_Raymond_Feng.md) · 260731
+- **see also** [Intelligence + Continual Learning = Expertise — Yu Su, NeoCognition](260812_Blog_Intelligence_Continual_Learning_Expertise_Yu_Su_NeoCognition.md) · 260812

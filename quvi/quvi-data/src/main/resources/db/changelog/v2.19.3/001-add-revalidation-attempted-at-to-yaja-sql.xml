@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        야간 재검증이 실측 없이 끝난 마지막 시도 시각. 재검증 순서의 키가 마지막 야간 실측뿐이면 실측이 안 나오는
+        항목(실행 오류·본문 없음·관문 제외)은 시도해도 제자리라 매일 밤 앞자리를 차지한다.
+
+        backfill 없음 — 기존 행은 시도한 적 없는 것으로 보고 null 로 둔다.
+    -->
+    <changeSet id="v2.19.3-add-revalidation-attempted-at-to-yaja-sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_sql" columnName="revalidation_attempted_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_sql">
+            <column name="revalidation_attempted_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

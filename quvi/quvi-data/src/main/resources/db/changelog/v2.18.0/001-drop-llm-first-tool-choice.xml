@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        첫 LLM 호출의 tool_choice 설정(firstToolChoice)을 걷는다 — 모든 호출이 auto 다. 첫 호출만 도구를 강제하던 것은 작은 로컬
+        모델이 도구 없이 답하던 때의 장치였고, 지금 모델에서는 도구가 필요 없는 요청까지 도구를 부르게 하고 Claude 의 대화 cache 를
+        turn 마다 한 번 깨뜨렸다.
+    -->
+    <changeSet id="v2.18.0-drop-quvi_setting-llm_first_tool_choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="llm_first_tool_choice"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="llm_first_tool_choice"/>
+        <rollback>
+            <addColumn tableName="quvi_setting">
+                <column name="llm_first_tool_choice" type="VARCHAR(20)" defaultValue="required"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.18.0-drop-quvi_universe_config-llm_first_tool_choice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="llm_first_tool_choice"/>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_config" columnName="llm_first_tool_choice"/>
+        <rollback>
+            <addColumn tableName="quvi_universe_config">
+                <column name="llm_first_tool_choice" type="VARCHAR(20)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

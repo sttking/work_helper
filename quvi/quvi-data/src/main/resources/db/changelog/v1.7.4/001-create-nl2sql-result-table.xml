@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      NL2SQL 결과 영속 저장용 메타 테이블.
+      현재 Nl2sqlWorkflowRegistry.activeAgentWorkflows 메모리에만 보관 (10분 TTL)되어
+      클라이언트가 재조회/페이지네이션 불가능. LRO 패턴 도입을 위해 영속화.
+
+      메타데이터(workflow_id, user_id, row_count, created_at)는 이 테이블에,
+      sql / columnMetadata / finalAnswer / 각 row JSON 은 quvi_text_store 에
+      entity_type='NL2SQL_RESULT' 로 분할 저장 (quvi 표준 패턴).
+    -->
+
+    <changeSet id="v1.7.4-create-quvi-nl2sql-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_nl2sql_result"/></not>
+        </preConditions>
+        <createTable tableName="quvi_nl2sql_result">
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="row_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex tableName="quvi_nl2sql_result" indexName="idx_quvi_nl2sql_result_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_nl2sql_result" indexName="idx_quvi_nl2sql_result_user_id"/>
+            <dropTable tableName="quvi_nl2sql_result"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

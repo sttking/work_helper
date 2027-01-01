@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        시험 DB 에 quvi-data 가 먼저 만들어 둔 보고서 표 — 한 번만 도는 보고서 이관이 읽고(보고서·공유·대시보드·자동 갱신) 읽고 쓰는(Universe 의 DB Source 는 읽기만, Saved SQL 행·
+        Data Endpoint 공유) 칸만 옮겨 적었다. quvi-data 의 표가 바뀌면 여기도 바꾼다.
+    -->
+
+    <changeSet id="fixture-quvi-reports" author="claude">
+        <createTable tableName="quvi_custom_report">
+            <column name="report_id" type="BIGINT"><constraints nullable="false" primaryKey="true"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="title" type="VARCHAR(500)"><constraints nullable="false"/></column>
+            <column name="bookmark_id" type="BIGINT"/>
+            <column name="visibility" type="VARCHAR(20)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="quvi_report_share_target">
+            <column name="report_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="sort_order" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_report_share_target" columnNames="report_id, user_id" constraintName="pk_quvi_report_share_target"/>
+        <createTable tableName="quvi_dashboard_config">
+            <column name="config_id" type="BIGINT"><constraints nullable="false" primaryKey="true"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="report_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="quvi_report_auto_refresh">
+            <column name="report_id" type="BIGINT"><constraints nullable="false" primaryKey="true"/></column>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="interval_sec" type="INT"/>
+            <column name="cron" type="VARCHAR(255)"/>
+            <column name="probes" type="VARCHAR(4000)"/>
+            <column name="suspended_reason" type="VARCHAR(1000)"/>
+        </createTable>
+        <createSequence sequenceName="seq_quvi_sql_bookmark" startValue="1000" incrementBy="1"/>
+        <createTable tableName="quvi_sql_bookmark">
+            <column name="bookmark_id" type="BIGINT"><constraints nullable="false" primaryKey="true"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_source_id" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="format_fields_json" type="VARCHAR(4000)"/>
+            <column name="title" type="VARCHAR(255)"/>
+            <column name="source" type="VARCHAR(20)"/>
+            <column name="parameter_origin" type="VARCHAR(20)"/>
+            <column name="endpoint_id" type="VARCHAR(64)"/>
+            <column name="endpoint_visibility" type="VARCHAR(20)"/>
+            <column name="endpoint_shared_at" type="TIMESTAMP"/>
+            <column name="is_default" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+        <createTable tableName="quvi_universe_source">
+            <column name="universe_source_id" type="BIGINT"><constraints nullable="false" primaryKey="true"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="source_kind" type="VARCHAR(16)"><constraints nullable="false"/></column>
+            <column name="source_id" type="BIGINT"><constraints nullable="false"/></column>
+        </createTable>
+        <createTable tableName="quvi_data_endpoint_share_target">
+            <column name="bookmark_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="shared_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_data_endpoint_share_target" columnNames="bookmark_id, user_id"
+                       constraintName="pk_quvi_data_endpoint_share_target"/>
+    </changeSet>
+</databaseChangeLog>

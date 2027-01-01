@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.2-drop-domain-name-from-quvi-prompt" author="claude">
+        <validCheckSum>9:985c6bf7b060e66172e5c3c5e53d5a51</validCheckSum>
+        <comment>quvi_prompt 테이블에서 domain_name 컬럼 제거 (모든 프롬프트가 global/systemDefault로 전환)</comment>
+        <dropIndex tableName="quvi_prompt" indexName="idx_quvi_prompt_domain"/>
+        <dropColumn tableName="quvi_prompt" columnName="domain_name"/>
+    </changeSet>
+
+    <changeSet id="v1.0.2-drop-domain-name-from-quvi-response-format" author="claude">
+        <validCheckSum>9:3200ef79af3e59388aec58b97bceb8ba</validCheckSum>
+        <comment>quvi_response_format 테이블에서 domain_name 컬럼 제거 (모든 Response Format이 global/systemDefault로 전환)</comment>
+        <dropIndex tableName="quvi_response_format" indexName="idx_quvi_response_format_domain"/>
+        <dropColumn tableName="quvi_response_format" columnName="domain_name"/>
+    </changeSet>
+
+</databaseChangeLog>

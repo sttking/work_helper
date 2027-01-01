@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      display_type 표준화: InformationSchemaService 기준 6개 타입으로 통일
+      int → integer, float/decimal → number, text → varchar, percent → number
+    -->
+
+    <changeSet id="v1.0.6-normalize-column-label-display-type" author="claude">
+        <sql>UPDATE quvi_column_label SET display_type = 'integer'  WHERE display_type = 'int'</sql>
+        <sql>UPDATE quvi_column_label SET display_type = 'number'   WHERE display_type IN ('float', 'decimal', 'percent')</sql>
+        <sql>UPDATE quvi_column_label SET display_type = 'varchar'  WHERE display_type = 'text'</sql>
+    </changeSet>
+
+</databaseChangeLog>

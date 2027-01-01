@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        발급 코드 — 운영자가 발행하고, 그 코드로 가입한 사람이 도착하는 순간 담긴 자리에 선다.
+
+        이 표가 소유하는 것은 <b>자리</b>(role + universe_id)이지 사람이 아니다. 한 코드를 여럿이
+        쓰므로 계정과 1:1 이 아니고, 코드가 만료돼도 그 코드로 이미 선 계정은 그대로 선다 — 계정에
+        상태 축을 만들지 않는 것이 이 설계의 요점이다.
+
+        code_hash 만 저장한다. 코드를 아는 것이 곧 그 등급과 범위를 얻는 것이라, 저장물을 읽을 수
+        있는 사람이 그 등급을 얻어서는 안 된다(비밀번호와 같은 취급). 조회는 해시로만 하므로
+        unique 가 곧 조회 인덱스다.
+
+        revoked_at 은 행을 지우는 대신 표시한다 — 지우면 "누가 무엇을 발행했었나" 가 함께 사라진다.
+        created_by 는 그 기록이지 권한의 근거가 아니다: 폐기 게이트는 발행자가 아니라 등급과 범위를
+        본다(한 범위에 운영자가 여럿일 수 있고, 새는 코드를 멈추는 일은 그 범위를 책임지는 사람의
+        것이다).
+    -->
+
+    <changeSet id="v2.11.3-seq-quvi-signup-code" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_signup_code"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_signup_code" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.11.3-create-quvi-signup-code" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_signup_code"/></not>
+        </preConditions>
+        <createTable tableName="quvi_signup_code">
+            <column name="signup_code_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_signup_code">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 원문은 여기 없다 — 발행 응답에 한 번 실리고 그뿐이다. -->
+            <column name="code_hash" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 이 코드로 서는 등급. quvi_user.role 과 같은 어휘다. -->
+            <column name="role" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 이 코드로 서는 범위. 발행 시점에 정해진다. -->
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 유출 시 피해가 멈추는 지점. -->
+            <column name="max_uses" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="used_count" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 만료는 기본값이 있다 — 잊힌 코드가 영원히 유효한 것이 이 비밀의 유일한 실패 양식이다. -->
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <!-- null 은 "아직 폐기되지 않았다" 는 값이다. -->
+            <column name="revoked_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_signup_code"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.3-pk-quvi-signup-code" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_signup_code"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_signup_code" columnNames="signup_code_id"
+                       constraintName="pk_quvi_signup_code"/>
+    </changeSet>
+
+    <!-- 해시가 곧 조회 키다. 가입 경로가 이 인덱스 하나로만 코드를 찾는다. -->
+    <changeSet id="v2.11.3-uq-quvi-signup-code-code-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_signup_code_code_hash"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_signup_code" columnNames="code_hash"
+                             constraintName="uq_quvi_signup_code_code_hash"/>
+    </changeSet>
+
+    <!-- 목록이 호출자의 범위로 좁혀 읽고, 범위 해체가 같은 축으로 훑는다. -->
+    <changeSet id="v2.11.3-idx-quvi-signup-code-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_signup_code_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_signup_code_universe_id" tableName="quvi_signup_code">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.11.3-fk-quvi-signup-code-universe-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists
+                    foreignKeyName="fk_quvi_signup_code_universe_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 범위 해체 시 이 표의 정리는 app(UniverseDeletionService)이
+             명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_signup_code"
+                                 baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe"
+                                 referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_signup_code_universe_id"/>
+    </changeSet>
+
+</databaseChangeLog>

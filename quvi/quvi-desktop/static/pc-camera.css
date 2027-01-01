@@ -1,0 +1,43 @@
+/* The camera's small window (renderer/pc-camera.ts). */
+.camera main {
+  box-sizing: border-box;
+  height: 100vh;
+  overflow: hidden;
+  padding: 12px 14px;
+  border: 1px solid var(--border-line);
+}
+
+.camera p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.camera-on {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.camera-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fill-danger);
+}
+
+.off .camera-dot {
+  background: var(--text-secondary);
+}
+
+.camera video {
+  display: block;
+  width: 100%;
+  height: 200px;
+  margin: 10px 0 8px;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+  background: var(--fill-surface-alt);
+}

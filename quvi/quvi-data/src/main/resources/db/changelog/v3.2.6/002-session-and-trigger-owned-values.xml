@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 대화·QuviBot session·Conversation Trigger 의 짧은 값과 조정 상태를 text_store 에서 schema 로 옮긴다(DL-I20). 긴 본문(맡아 둔
+     Trigger turn 의 답, QuviBot 대화·작업 계획, Trigger 목록·받은 사람 기록)은 그대로 text_store 에 있다.
+     - quvi_session: 대화를 연 Conversation Trigger 의 id, 작업 계획을 쓴 turn 의 workflowId — 그 행 하나에 딸린 값(3행).
+     - quvi_session.trigger_turn_held: 화면이 아직 남기지 않은 Trigger turn 의 표시 — 표시가 서 있을 때만 비우는 UPDATE 한 문장이
+       고친 행 수로 이긴 쪽 하나를 가른다(1행). 대화 행에 딸린 표시라 그 행의 컬럼이다.
+     - quvi_quvibot_session_state: QuviBot session 의 Branch·agent 가 안 Branch·연 사람·Test Run 횟수. QuviBot session 에는 붙을
+       행이 없다(5행). 사람·Universe 마다인 quvi_quvibot_branch_pointer 와 키가 다르다.
+     - quvi_universe_config: Universe 의 무인 발화 한도 세 값(3행). 없으면 걸지 않는다(0). 기능을 꺼 둔 instance 가 남긴 꺼짐과 그
+       끝은 배포에 하나라 배포 행(universe_id = 0)의 두 컬럼이다(3행).
+     옛 칸은 기동 보정이 옮기고 지운다(SessionTriggerValuesMigration·QuviBotSessionStateTableMigration·
+     ConversationTriggerOwnedValuesMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_session-conversation_trigger_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_session"/>
+                <not><columnExists tableName="quvi_session" columnName="conversation_trigger_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="conversation_trigger_id" type="VARCHAR(36)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="conversation_trigger_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_session-plan_turn" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_session"/>
+                <not><columnExists tableName="quvi_session" columnName="plan_turn"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="plan_turn" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="plan_turn"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_session-trigger_turn_held" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_session"/>
+                <not><columnExists tableName="quvi_session" columnName="trigger_turn_held"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="trigger_turn_held" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="trigger_turn_held"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-create-quvi_quvibot_session_state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_quvibot_session_state"/></not>
+        </preConditions>
+        <createTable tableName="quvi_quvibot_session_state">
+            <column name="session_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"/>
+            <column name="agent_branch" type="VARCHAR(255)"/>
+            <column name="started_by" type="VARCHAR(100)"/>
+            <column name="test_run_count" type="INT"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_quvibot_session_state" columnNames="session_id"
+                       constraintName="pk_quvi_quvibot_session_state"/>
+        <rollback>
+            <dropTable tableName="quvi_quvibot_session_state"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-trigger_min_cron_interval_minutes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="trigger_min_cron_interval_minutes"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="trigger_min_cron_interval_minutes" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="trigger_min_cron_interval_minutes"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-trigger_api_min_interval_seconds" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="trigger_api_min_interval_seconds"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="trigger_api_min_interval_seconds" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="trigger_api_min_interval_seconds"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-trigger_api_max_per_hour" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="trigger_api_max_per_hour"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="trigger_api_max_per_hour" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="trigger_api_max_per_hour"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-trigger_off_marked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="trigger_off_marked"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="trigger_off_marked" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="trigger_off_marked"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-trigger_off_until" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="trigger_off_until"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="trigger_off_until" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="trigger_off_until"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

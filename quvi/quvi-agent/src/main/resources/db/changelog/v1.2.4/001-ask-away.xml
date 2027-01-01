@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        회사가 쉬는 날 — 근무 시간만 세는 단계는 이 날들을 세지 않는다. 날짜는 접속의 시간대에 밀리지 않게 글(2027-01-01)로 둔다.
+    -->
+    <changeSet id="v1.2.4-create-quring-holiday" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_holiday"/></not>
+        </preConditions>
+        <createTable tableName="quring_holiday">
+            <column name="holiday_day" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="holiday_nm" type="${quring.human.varchar}(100)"/>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_holiday"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.4-pk-quring-holiday" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_holiday"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_holiday" columnNames="holiday_day" constraintName="pk_quring_holiday"/>
+    </changeSet>
+
+    <!--
+        Ask Order 의 수 제한 — 한때에 묻고 있는 수와 한 사람에게 24시간에 묻는 수. 비면 제한이 없다.
+    -->
+    <changeSet id="v1.2.4-add-quring-ask-order-open-limit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask_order" columnName="open_limit"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask_order">
+            <column name="open_limit" type="INT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.2.4-add-quring-ask-order-day-limit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask_order" columnName="day_limit"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask_order">
+            <column name="day_limit" type="INT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

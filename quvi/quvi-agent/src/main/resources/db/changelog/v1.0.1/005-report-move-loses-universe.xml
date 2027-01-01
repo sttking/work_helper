@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옮긴 보고서의 결과 줄에서 universe_id 를 지운다 — 옮기는 주인의 계정이 선 Universe 를 적어 둘 뿐 어디서도 읽지 않았고, 보고서 자신의
+        Universe 는 quvi 쪽 보고서에 있다. (quring_trigger_move.universe_id 는 옮긴 트리거가 서는 Universe 라 그대로 둔다.)
+    -->
+    <changeSet id="v1.0.1-drop-quring-report-move-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_report_move" columnName="universe_id"/>
+        </preConditions>
+        <dropColumn tableName="quring_report_move" columnName="universe_id"/>
+    </changeSet>
+</databaseChangeLog>

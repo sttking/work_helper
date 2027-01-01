@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사용자가 등록한 표현 규칙("내 규칙") — 질의 시점에 노드 프롬프트로 실린다.
+        도메인 의도·invariant 는 docs/spec/agent_context.md.
+
+        한 테이블에 두 종류를 담는다(kind = ALWAYS | TRIGGERED). 항상 실리는 규칙과 조건이
+        맞을 때만 실리는 규칙은 컬럼의 90% 가 같고 소유·상한·삭제 경로도 같다 — 쪼개면 읽기·정리·
+        이름 규칙이 매번 어느 쪽인지 판단해야 한다.
+
+        본문(body)은 여기 없다 — quvi_text_store 로 간다(long-text 규약). description 은 본문이
+        아니라 "언제 적용할까요" 이며, TRIGGERED 전량이 발동 판정 입력으로 실리므로 길이가 곧
+        판정 프롬프트 크기다. 500 은 그 상한이지 텍스트 여유가 아니다.
+
+        target_nodes 같은 컬럼을 두지 않는다 — 규칙이 어느 노드에 실릴지는 category 가 결정하고
+        그 매핑은 코드가 단독 소유한다(spec I7). 데이터로도 저장하면 코드 매핑과 갈라져 어느 쪽이
+        정본인지 매번 판단해야 한다.
+
+        owner_key 에 FK 를 걸지 않는다. 참조무결성은 app 이 단독 소유하고(부모 삭제 경로에서 명시
+        delete), 애초에 owner_type=GLOBAL 이 owner_key='*' 라 어떤 사용자 행도 가리키지 않는다.
+
+        status 는 BOOLEAN 이 아니다 — Oracle 에 BOOLEAN 이 없다(벤더 중립). 그리고 끄기/삭제가
+        서로 다른 조작이라 2값이 아니라 상태값이다: 끄기는 행을 남기고, 상한의 자리는 비우지 않는다.
+    -->
+
+    <changeSet id="v2.7.1-seq-agent-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_agent_context"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_agent_context" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.7.1-alter-seq-agent-context-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_agent_context"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_agent_context INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.7.1-create-agent-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_agent_context"/></not>
+        </preConditions>
+        <createTable tableName="quvi_agent_context">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_agent_context">
+                <constraints nullable="false"/>
+            </column>
+            <!-- USER | GLOBAL. TEAM 은 어휘만 예약 — 팀 개념이 아직 없다 -->
+            <column name="owner_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- userId, GLOBAL 이면 '*'. nullable 로 두면 unique 가 소유자별로 안 걸린다 -->
+            <column name="owner_key" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- ALWAYS | TRIGGERED -->
+            <column name="kind" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- slug. 발동 판정 결과와 관측 기록이 참조하므로 생성 후 불변 -->
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 사용자가 타이핑하는 표시명. name 은 여기서 파생된다 -->
+            <column name="title" type="VARCHAR(200)"/>
+            <!-- "언제 적용할까요". TRIGGERED 전용이자 발동 판정의 유일한 입력 -->
+            <column name="description" type="VARCHAR(500)"/>
+            <!-- OUTPUT_FORMAT | TABLE_SHAPE | SQL_RULE | DOMAIN_TERM | OTHER -->
+            <column name="category" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 같은 소유 층 안의 나열 순서. 뒤에 놓인 것이 강하다 -->
+            <column name="priority" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <!-- ACTIVE | DEACTIVE -->
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 전역 규칙을 등록한 운영자. 개인 규칙은 owner_key 와 같다 -->
+            <column name="created_by" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.7.1-pk-agent-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_agent_context"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_agent_context" columnNames="id"
+                       constraintName="pk_quvi_agent_context"/>
+    </changeSet>
+
+    <changeSet id="v2.7.1-uq-agent-context-owner-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_agent_context"
+                    constraintName="uq_quvi_agent_context_owner_type_owner_key_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_agent_context"
+                             columnNames="owner_type,owner_key,name"
+                             constraintName="uq_quvi_agent_context_owner_type_owner_key_name"/>
+    </changeSet>
+
+    <!-- 질의 경로의 유일한 조회 모양: 이 소유자의 살아 있는 규칙 전부 -->
+    <changeSet id="v2.7.1-idx-agent-context-owner-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_agent_context_owner_type_owner_key_status"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_agent_context"
+                     indexName="idx_quvi_agent_context_owner_type_owner_key_status">
+            <column name="owner_type"/>
+            <column name="owner_key"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

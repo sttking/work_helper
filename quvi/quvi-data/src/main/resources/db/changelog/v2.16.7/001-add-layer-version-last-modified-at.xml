@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        branch 에 마지막으로 쓴 시각. 쓰기 게이트가 쓰기마다 찍고(분 단위로 솎는다), 방치 판정이 이 값을 읽는다.
+        비어 있으면 만든 시각(created_at)으로 본다 — 이 컬럼이 생기기 전의 branch 는 값이 없고, 값을 지어내 채우지 않는다.
+    -->
+    <changeSet id="v2.16.7-add-layer-version-last-modified-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="last_modified_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="last_modified_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="last_modified_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

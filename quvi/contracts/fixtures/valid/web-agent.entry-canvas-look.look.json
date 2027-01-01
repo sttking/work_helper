@@ -1,0 +1,10 @@
+{
+  "type": "canvasLook",
+  "id": "look-1a2b3c4d",
+  "mode": "look",
+  "name": "outputs/report/index.html",
+  "actions": [
+    { "scroll": { "dy": 600 } }
+  ],
+  "state": "open"
+}

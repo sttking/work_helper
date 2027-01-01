@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        QuviBot 압축 트리거 임계 산정용 모델 context window(입력 토큰 한도) 전역 override.
+        nullable / default 없음 — null = provider API 자동 조회(fetchContextWindow) 값 사용,
+        조회 불가 provider(gpt 등)면 char 임계 fallback. 운영자가 /llm 에서 직접 입력 시
+        자동 조회보다 우선. INT 매핑(다른 llm_* 정수 컬럼과 일관).
+    -->
+
+    <changeSet id="v2.1.0-add-llm-context-window-tokens" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_setting" columnName="llm_context_window_tokens"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="llm_context_window_tokens" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

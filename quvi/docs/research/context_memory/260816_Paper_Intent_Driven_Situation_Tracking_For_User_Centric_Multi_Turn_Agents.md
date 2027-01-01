@@ -1,0 +1,14 @@
+# Intent-Driven Situation Tracking for User-Centric Multi-Turn Agents
+
+**Source** arXiv preprint · 2026-08-16 · [original](https://arxiv.org/abs/2608.15755) · Meiling Tao, Yiling Tao, Peng Wang (affiliations not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read). The state schema, the provenance representation, the constraint-propagation rule, the three benchmarks' identities, and all numeric results are reconstructed from the abstract and are **unverified**.
+
+## Abstract
+
+A user-centric multi-turn agent acts on an **evolving task situation** shaped by changing intents, accumulated tool-grounded facts, missing information and execution constraints. Existing context management improves *use of past interaction history* but rarely maintains an **explicit situation state that separates grounded facts from task-state judgments** — so agents must infer fine-grained attributes, task dependencies and constraint satisfaction implicitly from the dialogue trace. **IDSS (Intent-Driven Situation States)** is a **training-free** framework maintaining an explicit situation state alongside the dialogue: it **parses tool returns into provenance-aware entities and attributes**, tracks **user intents, required variables, constraints and execution status**, and **propagates new facts to task constraints to update action executability**. This lets the agent avoid infeasible actions, advance dependent goals, and reuse information without re-searching raw history. Experiments on **three interactive benchmarks across eight LLMs** show improvements in **task completion, preference elicitation and interaction efficiency**, with the clearest gains on tasks involving **multi-entity coordination, evolving user constraints and constraint-aware replanning**. Ablations attribute the improvements to the interaction between **fact persistence, intent-centred state tracking and constraint modelling**.
+
+## Progression
+- **prev** [Track, Rank, Crack: Epistemic Working Memory Scales Multi-Hop Reasoning in Language Agents](260714_Paper_Track_Rank_Crack_Epistemic_Working_Memory_Scales_Multi_Hop_Reasoning.md) · 260714 — typed epistemic state moved from single-question multi-hop into drifting-intent multi-turn
+- **next** [Recursive Experiential-Working Memory Evolution for Long-Horizon Agent Harnesses](260825_Paper_Recursive_Experiential_Working_Memory_Evolution_For_Long_Horizon_Agent_Harnesses.md) · 260825 — typed situation state reused as the skill-selection key for long-horizon harnesses
+- **peer** [MemFlow: Intent-Driven Memory Orchestration for Small Language Model Agents](260505_MemFlow_Intent_Driven_Memory_SLM_Agents.md) · 260505 · [LiveMem: Maintaining Memory State Continuity in Long-Running LLM Inference](260803_Paper_LiveMem_Maintaining_Memory_State_Continuity_In_Long_Running_LLM_Inference.md) · 260803

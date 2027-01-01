@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_pipeline_node_tool.tool_id 와 그 종속 객체 제거.
+
+      배경: v1.5.2 에서 참조 키를 tool_id (versioned) → tool_name (version-agnostic) 으로 전환했고,
+            이후 tool_id 는 nullable 로 deprecate 되어 신규 row 는 항상 NULL 로 작성되어 왔다.
+            entity/service/repository 코드 모두 tool_name 만 사용 → tool_id 는 dead column.
+
+      drop 대상 (FK / index 이름은 환경별로 다름):
+        - FK: PostgreSQL `quvi_pipeline_node_tool_tool_fkey`, Oracle `FK_PNT_TOOL`
+        - Unique constraint (pipeline_node_id, tool_id): 양 환경 동일 이름 `uq_pipeline_node_tool`
+          (Oracle 은 case-insensitive 매칭)
+        - FK 가속 index: PostgreSQL `idx_pipeline_node_tool_tool_id`, Oracle `IDX_PNT_TOOL_ID`
+        - Column: tool_id
+
+      모든 changeset 은 preConditions 로 존재 시에만 실행 (MARK_RAN) → 멱등.
+    -->
+
+    <changeSet id="v1.5.6-pnt-drop-fk-tool-id-pg" author="claude" dbms="postgresql,mssql">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_pipeline_node_tool"
+                                        foreignKeyName="quvi_pipeline_node_tool_tool_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="quvi_pipeline_node_tool"
+            constraintName="quvi_pipeline_node_tool_tool_fkey"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.5.6-pnt-drop-fk-tool-id-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_pipeline_node_tool"
+                                        foreignKeyName="FK_PNT_TOOL"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="quvi_pipeline_node_tool"
+            constraintName="FK_PNT_TOOL"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.5.6-pnt-drop-uq-tool-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_pipeline_node_tool"
+                                    constraintName="uq_pipeline_node_tool"/>
+        </preConditions>
+        <dropUniqueConstraint
+            tableName="quvi_pipeline_node_tool"
+            constraintName="uq_pipeline_node_tool"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.5.6-pnt-drop-idx-tool-id-pg" author="claude" dbms="postgresql,mssql">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_pipeline_node_tool"
+                         indexName="idx_pipeline_node_tool_tool_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline_node_tool"
+                   indexName="idx_pipeline_node_tool_tool_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.5.6-pnt-drop-idx-tool-id-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_pipeline_node_tool"
+                         indexName="IDX_PNT_TOOL_ID"/>
+        </preConditions>
+        <dropIndex tableName="quvi_pipeline_node_tool"
+                   indexName="IDX_PNT_TOOL_ID"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v1.5.6-pnt-drop-column-tool-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node_tool" columnName="tool_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node_tool" columnName="tool_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

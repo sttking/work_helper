@@ -1,0 +1,1182 @@
+/* 편집에 쓰는 공용 부품 — quring-web frontend/src/components 의 같은 이름 파일을 그대로 옮겨 둔 것(components.css 와 같은 규칙). 고칠 때는
+ * quring-web 의 그 파일과 함께 고친다. 끝의 두 묶음은 web_quvi 의 것을 토큰으로 옮긴 것이다 — quring-web 부품에 없는 web_quvi 입력칸(편집
+ * 창이 그 이름으로 그린다)과 Semantic Layer 화면의 편집 규칙. 짝은 앞 PR 들과 같다. */
+
+/* ===== modal.css ===== */
+/* 모달 — 폼 계열(`.modal`)과 app 계열(`.modal.modal--app`). 긴 본문은 `--scroll`, 단계마다 높이가 다르면 `__container--tall`. */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  overflow-y: auto;
+  height: 100%;
+  width: 100%;
+  z-index: 50;
+}
+
+.modal--hidden {
+  display: none;
+}
+
+.modal__container {
+  position: relative;
+  top: 5rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  width: 600px;
+  max-width: 90%;
+}
+
+.modal--medium .modal__container {
+  width: 600px;
+}
+
+.modal__header {
+  margin-top: 0.75rem;
+}
+
+.modal__title {
+  margin: 0 0 1rem;
+  font-size: var(--type-title);
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* 본문이 긴 모달 — 컨테이너 높이를 뷰포트에 묶고 body 만 스크롤시킨다.
+   기본 .modal 은 페이지가 스크롤되는 모델이라(top:5rem) 본문이 길면 헤더가 위로 밀려 나가 닫기 버튼이 화면 밖에 선다. */
+.modal--scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: hidden;
+}
+
+.modal--scroll.modal--hidden {
+  display: none;
+}
+
+.modal--scroll > .modal__container {
+  top: 0;
+  padding: 0;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal__header--bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal__header--bar .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+}
+
+.modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal__body {
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+/* footer·field·container 크기 변형은 계열을 안 가린다. 체크박스만 `--app` 에 묶는다 — 안 붙인 모달의 겉모습까지 바꾼다. */
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 저장 사유·시험 결과 — 본문 끝이 아니라 바닥 줄 위에 한 줄을 다 쓴다. 바닥 줄은 스크롤하지 않아 늘 보인다. */
+.modal__footer--message {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.modal__footer--message > [data-test-result] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 바닥 왼쪽 손잡이가 없는 모달 — 사유가 단추와 한 줄에 서서 줄이 서고 걷혀도 창 높이와 [저장] 자리가 그대로다.
+   `.alert` 의 flex 로 두면 사유와 「칸으로 이동」이 따로 칸이 되어 단추 밑으로 넘친다. */
+.modal__footer--message-inline > [data-test-result] {
+  display: block;
+  overflow-wrap: anywhere;
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.modal__footer-left {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* 바닥 왼쪽의 상태 글(고른 수) — 버튼 글과 같은 크기라 버튼 옆에서 따로 놀지 않는다. */
+.modal__footer-note {
+  font-size: var(--type-label);
+  align-self: center;
+  color: var(--text-secondary);
+}
+
+/* 바닥 줄 왼쪽의 거절 줄 — 단추와 한 줄에 서서 줄이 서고 걷혀도 단추가 움직이지 않는다. */
+.modal__footer .modal__footer-alert {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.modal__footer-right {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.modal__footer .button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.modal__field {
+  margin-bottom: 0.75rem;
+}
+
+.modal__label {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.modal__field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__field--checkbox .modal__label {
+  display: inline;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 같은 목록에서 여럿을 순서대로 고르는 자리 — 칸 하나가 단일 select 와 같은 컨트롤이고 칸이 늘 뿐이라, 배치만 둔다. */
+.modal__picklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal__picklist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__picklist-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__picklist-row > .button {
+  flex: none;
+}
+
+.modal__picklist-add {
+  margin-top: 0.5rem;
+}
+
+.modal--app input[type='checkbox'] {
+  appearance: auto !important;
+  width: 16px !important;
+  height: 16px;
+  accent-color: var(--fill-brand);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* 크기 변형은 `width` 를 올린다 — `max-width` 만 올리면 기본 600px 에 못박혀 아무 일도 하지 않고, base 의 90% 가드까지
+   덮어 좁은 화면에서 모달이 뷰포트 밖으로 나간다. 그래서 90% 가드를 같이 쓴다. */
+.modal__container--lg {
+  width: 640px;
+  max-width: 90%;
+}
+
+.modal__container--xl {
+  width: 800px;
+  max-width: 90%;
+}
+
+/* 여러 칸을 나란히 세우는 모달(목록 · 상세 · 고른 것, 또는 `.modal__columns` 의 폼 · 읽기 두 열). 한 칸짜리 폼에는 쓰지 않는다. */
+.modal__container--wide {
+  width: 1100px;
+  max-width: 94%;
+}
+
+/* 단계마다 내용 높이가 다른 모달 — 높이를 고정해 바닥 단추가 단계를 넘어 같은 자리에 선다. `.modal--scroll` 과 함께 쓴다. */
+.modal__container--tall {
+  height: min(88vh, 760px);
+}
+
+/* 폼 계열은 본문이 남는 높이를 먹지 않아 바닥 줄이 본문 바로 밑에 떠 버린다. */
+.modal__container--tall > .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.modal__container--diff {
+  width: 1100px;
+  max-width: 90%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal--app .modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal--app .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal--app .modal__close {
+  color: var(--text-tertiary);
+  padding: 0 4px;
+}
+
+.modal--app .modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal--app .modal__body {
+  padding: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 두 열 — 왼쪽 폼, 오른쪽 읽기. 폭은 `__container--wide` 가 준다.
+   스크롤은 modal__body 가 소유한다 — 열이 높이를 정하면 두 겹으로 스크롤된다. */
+.modal__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.modal__aside {
+  min-width: 0;
+  border-left: 1px solid var(--border-line);
+  padding-left: 1.25rem;
+}
+
+/* 머리줄의 보기 토글(읽기 열 열기·닫기) — 제목과 닫기 사이, 닫기 바로 옆. 켜진 동안은 눌린 모양으로 선다. */
+.modal__header-toggle {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+.modal__header-toggle[aria-expanded='true'] {
+  background-color: var(--fill-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+}
+
+.modal__columns--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.modal__columns--solo { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 60rem) {
+  .modal__columns { grid-template-columns: minmax(0, 1fr); }
+  .modal__aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-line); padding-top: 1rem; }
+}
+
+/* 머리 줄을 잡고 끌어 창 옮기기(Modal.tsx). 한 번 옮긴 창은 막을 걷고 누름을 뒤로 흘려, 뒤 화면을 넘기고 고르며 쓸 수 있게 한다. */
+.modal__header--grip {
+  cursor: move;
+}
+
+.modal--floating {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.modal--floating > .modal__container {
+  position: fixed;
+  margin: 0;
+  pointer-events: auto;
+}
+
+body.modal-dragging {
+  user-select: none;
+  cursor: move;
+}
+
+/* ===== confirm-dialog.css ===== */
+/* 확인 창 — confirm() 을 대신하는 Promise 창. markup 은 confirmDialog() 만 낸다. 편집 모달·토스트 위에 뜬다. */
+
+.confirm-dialog {
+  position: fixed;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  animation: confirm-dialog-fade-in 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirm-dialog--closing {
+  animation: confirm-dialog-fade-out 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.confirm-dialog__container {
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-overlay);
+  width: 400px;
+  max-width: 90vw;
+  animation: confirm-dialog-scale-in 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.confirm-dialog--closing .confirm-dialog__container {
+  animation: confirm-dialog-scale-out 150ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.confirm-dialog__header {
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.confirm-dialog__title {
+  margin: 0;
+  font-size: var(--type-heading);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.confirm-dialog__body {
+  padding: 0.5rem 1.25rem 1rem;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.confirm-dialog__message {
+  margin: 0;
+  font-size: var(--type-body);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.confirm-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+
+@keyframes confirm-dialog-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirm-dialog-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes confirm-dialog-scale-in {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes confirm-dialog-scale-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+/* ===== choice-list.css ===== */
+/* 하나 고르기(카드) — 라디오 하나가 카드 한 장. 카드 전체가 label 이라 어디를 눌러도 고르고, 고른 카드에만 `__more` 가 펼쳐진다. */
+
+/* 고르지 않은 선택지의 입력칸이 늘어서 있으면 무엇을 채워야 하는지 읽기 어렵다 — 그래서 `__more` 는 고른 카드 바로 뒤에서만 열린다. */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* 선택지가 서넛이고 이름이 짧을 때 — 한 줄에 나란히. 세로로 쌓으면 아래 칸들이 카드 높이만큼 밀려 내려간다.
+   `__more` 는 이 모양에서 쓰지 않는다 — 고른 것에 딸린 칸은 줄 아래 폼이 그린다. */
+.choice-list--row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.choice-list--row .choice-list__item {
+  padding: 0.5rem 0.75rem;
+}
+
+.choice-list__group {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.choice-list__count {
+  margin-left: 0.25rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-hover);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* 선택지가 많을 때 — 접힌 동안은 높이를 묶지 않고, 펼치면 이 안에서만 스크롤한다. */
+.choice-list__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.choice-list__scroll--open {
+  max-height: 15rem;
+  overflow-y: auto;
+  /* 고른 카드의 빛 테두리(3px)가 스크롤 상자에 잘리지 않게 */
+  padding: 4px;
+  margin: -4px;
+  overscroll-behavior: contain;
+}
+
+/* 접어 두는 묶음의 머리 — 누르면 아래 `__fold` 가 열린다. */
+.choice-list__disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color 200ms cubic-bezier(0.4, 0, 0.2, 1), background-color 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__disclosure:hover {
+  color: var(--text-primary);
+  background-color: var(--fill-hover);
+}
+
+.choice-list__disclosure:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.choice-list__chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__disclosure[aria-expanded='true'] .choice-list__chevron {
+  transform: rotate(45deg);
+}
+
+.choice-list__fold {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: choice-list-fold-in 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes choice-list-fold-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.choice-list__item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface-alt);
+  cursor: pointer;
+  transition:
+    border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__item:hover {
+  border-color: var(--border-brand-weak);
+  transform: translateY(-1px);
+}
+
+.choice-list__item:has(.choice-list__input:checked),
+.choice-list__details[open] > .choice-list__item {
+  border-color: var(--border-brand);
+  background-color: var(--fill-selected);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.choice-list__item:has(.choice-list__input:focus-visible),
+.choice-list__details > .choice-list__item:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+/* 라디오는 접근성을 위해 남기되 보이지 않게 — 모양은 __mark 가 그린다. */
+.choice-list__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.choice-list__mark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  border: 1.5px solid var(--text-tertiary);
+  border-radius: var(--radius-round);
+  transition: border-color 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__input:checked + .choice-list__mark,
+.choice-list__details[open] > .choice-list__item > .choice-list__mark {
+  border-color: var(--border-brand);
+  box-shadow: inset 0 0 0 3px var(--fill-surface), inset 0 0 0 8px var(--fill-brand);
+}
+
+.choice-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.choice-list__title {
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.choice-list__meta {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+}
+
+.choice-list__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -0.5rem;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    margin-top 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.choice-list__more > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 펼쳐지는 칸의 안쪽 — 카드의 글자 줄(라디오 다음)에 맞춰 들여 세운다. */
+.choice-list__more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0.25rem 0.5rem calc(1rem + 1rem + 0.75rem);
+}
+
+.choice-list__item:has(.choice-list__input:checked) + .choice-list__more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0;
+}
+
+/* 다시 눌러 접히는 카드 — 라디오 카드는 고른 것을 다시 눌러도 풀리지 않는다. 고르는 것이 값이 아니라 "어느 칸을 펼칠지"면
+   `<details name>` 으로 묶는다: 같은 name 끼리 하나만 열리고, 연 것을 다시 누르면 접힌다. */
+.choice-list__details > summary {
+  list-style: none;
+}
+
+.choice-list__details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.choice-list__details[open] > .choice-list__more-body {
+  margin-top: 0.5rem;
+}
+
+/* 여럿 고르기 — 동그라미는 "하나만" 으로 읽히므로 표시를 네모로 바꾼다. */
+.choice-list--multi .choice-list__mark {
+  border-radius: var(--radius-chip);
+}
+
+/* 선택지 대여섯을 설명과 함께 읽고 골라야 할 때 — 한 줄에 하나, 이름 열 뒤에 설명이 나란히 선다. `--row` 는 설명이 칸 폭에
+   접혀 두세 줄로 꺾이고, 설명을 감추면 처음 고르는 사람이 무엇인지 모른 채 고른다. */
+.choice-list--lines {
+  gap: 0.25rem;
+}
+
+.choice-list--lines .choice-list__item {
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+}
+
+.choice-list--lines .choice-list__mark {
+  margin-top: 0;
+}
+
+.choice-list--lines .choice-list__text {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.choice-list--lines .choice-list__title {
+  flex: none;
+  min-width: 5rem;
+  font-size: var(--type-label);
+}
+
+.choice-list--lines .choice-list__meta {
+  font-size: var(--type-caption);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-list__item,
+  .choice-list__more,
+  .choice-list__chevron {
+    transition: none;
+  }
+
+  .choice-list__fold {
+    animation: none;
+  }
+
+  .choice-list__item:hover {
+    transform: none;
+  }
+}
+
+/* ===== admin-bulkbar.css ===== */
+/* 고른 것 줄 — 고른 행에만 걸리는 조작이 서는 줄. 고른 것이 없으면 줄 자체가 없다. 판 바닥에 서는 변형은 `--bottom`. */
+
+/* 조건 줄에 두지 않는다 — 언제나 누를 수 있는 button 과 나란하면 둘의 차이가 안 보인다. 비활성 button 으로 남기지 않는 것은
+ * 비활성 button 이 왜 못 누르는지를 스스로 설명하지 못해서다. */
+.admin-bulkbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-brand-weak);
+}
+
+/* 판(스크롤 상자)의 마지막 자식으로 둔다 — 표 위에 끼우면 고르는 순간 표가 밀려 이어 누른 자리가 다른 행이 된다.
+ * 행 위에 떠 있으므로 바탕을 불투명하게 깐다(옅은 파랑이 반투명일 수 있다). */
+.admin-bulkbar--bottom {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  margin: 1rem 0 0;
+  background: linear-gradient(var(--fill-brand-weak), var(--fill-brand-weak)), var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.admin-bulkbar__count {
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.admin-bulkbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* ===== version-bar.css ===== */
+/* version 바 — 지금 보는 version(branch)을 고르는 줄. 기본은 사이드바 바닥에 붙고, `--top` 은 화면 위 한 줄이다. */
+.version-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--fill-surface-alt);
+  border-top: 1px solid var(--border-line);
+  padding: 0.5rem 0.75rem;
+  flex-shrink: 0;
+}
+
+.version-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-bar__icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+/* 화살표는 테마를 타도록 토큰 색의 gradient 로 그린다.
+ * 상한이 없으면 불러오는 동안(뱃지·단추가 아직 숨은 때) 줄 끝까지 늘었다가 단추가 서며 줄어든다. */
+.version-bar__select {
+  flex: 1;
+  min-width: 0;
+  max-width: 24rem;
+  padding: 0.25rem 24px 0.25rem 0.5rem;
+  font-size: var(--type-caption);
+  color: var(--text-primary);
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 13px center, right 8px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+/* 펼친 목록은 페이지가 그린다(customizable select) — 줄 끝까지 늘어난 select 를 Windows Chrome 에서 펼치면 OS 목록 창이
+ * select 보다 좁게 열려 이름 앞쪽이 잘렸다. 목록의 생김새는 menu 의 목록·항목을 따른다. */
+@supports (appearance: base-select) {
+  .version-bar__select,
+  .version-bar__select::picker(select) {
+    appearance: base-select;
+  }
+
+  .version-bar__select {
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* base-select 의 닫힌 select 는 text-overflow 를 따르지 않아 긴 이름이 화살표 밑까지 간다 — 화살표 칸을 바탕색으로 덮어
+   * 글자가 그 앞에서 흐려지며 끝나게 한다. */
+  .version-bar__select::picker-icon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    content: '';
+    background:
+      linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%) right 13px center / 5px 5px no-repeat,
+      linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%) right 8px center / 5px 5px no-repeat,
+      linear-gradient(to right, transparent, var(--fill-surface) 16px);
+    border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+  }
+
+  .version-bar__select::picker(select) {
+    margin-top: 4px;
+    padding: 0.25rem;
+    background-color: var(--fill-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .version-bar__select option {
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-chip);
+    font-size: var(--type-caption);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .version-bar__select option:hover,
+  .version-bar__select option:focus-visible {
+    background-color: var(--fill-hover);
+    outline: none;
+  }
+}
+
+.version-bar__select--failed {
+  color: var(--text-danger);
+}
+
+.version-bar__select:hover {
+  border-color: var(--border-brand);
+}
+
+.version-bar__select:focus {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 2px var(--border-brand-weak);
+}
+
+/* 고르기 곁의 한 줄 — 지금 화면에서 그 Branch 가 뜻하는 것. */
+.version-bar__note {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 6px;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.version-bar__note-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 폰에서는 한 줄에 둘이 서면 둘 다 잘린다 — 안내를 고르기 아랫줄로 내린다. */
+@media (max-width: 767px) {
+  .version-bar__inner:has(> .version-bar__note:not([hidden])) {
+    flex-wrap: wrap;
+  }
+
+  .version-bar__note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+.version-bar__badge {
+  flex-shrink: 0;
+  font-size: var(--type-micro);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-chip);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.version-bar__badge--deployed {
+  background: var(--fill-success-weak);
+  color: var(--text-success);
+}
+
+.version-bar__badge--branch {
+  background: var(--fill-brand-weak);
+  color: var(--text-brand);
+}
+
+.version-bar__badge--behind {
+  background: var(--fill-warning-weak);
+  color: var(--text-warning);
+}
+
+/* 뒤처진 branch 의 rebase — 뱃지가 상태를, 글이 동작을 말한다. */
+.version-bar__rebase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-bar__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.version-bar__copy:hover {
+  color: var(--text-brand);
+  background-color: var(--fill-hover);
+}
+
+.version-bar__copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.version-bar__merge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.version-bar__merge-icon {
+  display: inline-flex;
+}
+
+.version-bar__merge-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* 화면 위 한 줄 — sticky 를 top 으로 뒤집고 테두리 방향만 바꾼다. 셸의 거터 밖으로 물려 양 끝이 화면 끝에 닿는다(거터 안이면
+ * 화면 위에 뜬 회색 상자로 보인다). 거터 값은 셸이 변수로 내걸고 여기서는 되읽기만 한다 — 숫자를 베끼면 셸이 거터를 바꿀 때
+ * 줄이 그 자리를 덮는다. */
+.version-bar--top {
+  position: sticky;
+  top: 0;
+  bottom: auto;
+  margin:
+    calc(var(--app-content-gutter-top, 0px) * -1)
+    calc(var(--app-content-gutter-x, 0px) * -1)
+    0.75rem;
+  border-top: none;
+  border-bottom: 1px solid var(--border-line);
+}
+
+/* 고를 것이 없이 말만 하는 줄 — 높이는 select 가 선 줄과 같다(화면을 오갈 때 아래가 밀리지 않는다). */
+.version-bar__inner--note {
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  min-height: 1.75rem;
+  font-size: var(--type-caption);
+  color: var(--text-primary);
+}
+
+.version-bar__aside {
+  color: var(--text-tertiary);
+}
+
+.version-bar__link {
+  margin-left: auto;
+  color: var(--text-brand);
+  text-decoration: none;
+}
+
+.version-bar__link:hover {
+  text-decoration: underline;
+}
+
+/* ===== web_quvi components/form.css·modal.css — 편집 창의 입력칸 =====
+ * `--editor-sidebar-bg`→`--fill-surface`, `--editor-text`→`--text-primary`, `--editor-text-muted`·`--text-muted`→`--text-tertiary`,
+ * `--editor-border`·`--border-color`→`--border-line`, `--daquv-blue`→`--border-brand`, `--daquv-blue-20`→`--border-brand-weak`,
+ * `--radius-base`→`--radius-control`, `--radius-sm`→`--radius-chip`, `--color-danger`→`--border-danger`, 간격은 값으로. */
+.input--dark,
+.textarea--dark,
+.select--dark {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  font-size: var(--type-body);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-line);
+}
+
+.textarea--dark {
+  font-family: var(--font-mono);
+  resize: vertical;
+}
+
+.input--dark:focus,
+.textarea--dark:focus,
+.select--dark:focus {
+  border-color: var(--border-brand);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-brand-weak);
+}
+
+.input--dark::placeholder,
+.textarea--dark::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Description textarea — word-wrap. */
+.textarea--desc {
+  font-family: inherit;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+
+.input--dark[readonly],
+.input--dark:disabled,
+.textarea--dark:disabled,
+.select--dark:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.modal__field--error .input--dark,
+.modal__field--error .textarea--dark,
+.modal__field--error .select--dark,
+.modal__field--error .input--dark:focus,
+.modal__field--error .textarea--dark:focus {
+  border-color: var(--border-danger);
+}
+
+.modal__field-action {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 2px 0.5rem;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+}
+
+.modal__field-action:hover {
+  color: var(--text-primary);
+  border-color: var(--text-tertiary);
+}
+
+/* ===== web_quvi pages/semantic-layer.css — 편집 규칙 =====
+ * `--font-size-sm`→`--type-body`, `--font-size-xs`→`--type-caption`, `--radius-md`→`--radius-control`, `--color-red-500`→`--text-danger`,
+ * `--color-green-500`→`--text-success`, `--color-amber-100`→`--fill-warning-weak`, `--daquv-blue`→`--text-brand`, 간격은 값으로. */
+.sl-actions-row { margin-top: 0.5rem; }
+.sl-row-actions { display: inline-flex; gap: 4px; }
+
+.sl-mask { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.sl-mask .modal__field { margin-bottom: 0; }
+.sl-mask__link { align-self: flex-start; background: none; border: none; padding: 0; color: var(--text-brand); cursor: pointer; font-size: var(--type-caption); text-decoration: underline; }
+.sl-mask__box { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border-line); border-radius: var(--radius-control); font-size: var(--type-body); }
+.sl-mask__row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.sl-mask__num { width: 4.5rem; }
+.sl-mask__char { width: 3rem; text-align: center; }
+.sl-mask__inline { width: auto; }
+.sl-mask__mono { font-family: var(--font-mono); }
+.sl-mask__steps { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.sl-mask__step { display: grid; grid-template-columns: 1.25rem 1fr 1rem 1fr auto; gap: 0.5rem; align-items: center; }
+.sl-mask__step-no { font-size: var(--type-caption); color: var(--text-tertiary); text-align: right; }
+.sl-mask__arrow { color: var(--text-tertiary); text-align: center; }
+.sl-mask__add { align-self: flex-start; margin-top: 0.5rem; }
+.sl-mask__error { color: var(--text-danger); font-size: var(--type-caption); }
+.sl-mask__preview { width: 100%; border-collapse: collapse; font-size: var(--type-caption); }
+.sl-mask__preview th, .sl-mask__preview td { padding: 0.25rem 0.5rem; border-bottom: 1px solid var(--border-line); text-align: left; vertical-align: middle; }
+.sl-mask__preview th { font-weight: 600; color: var(--text-tertiary); }
+.sl-mask__preview input { width: 100%; }
+.sl-mask__out { font-family: var(--font-mono); white-space: nowrap; }
+.sl-mask__out mark { background: var(--fill-warning-weak); color: inherit; border-radius: 2px; }
+.sl-mask__check { width: 1.5rem; text-align: center; font-weight: 700; }
+.sl-mask__check--ok { color: var(--text-success); }
+.sl-mask__check--ng { color: var(--text-danger); }
+.sl-mask-policy-divider { border: none; border-top: 1px solid var(--border-line); margin: 0.75rem 0; }
+
+/* 연 version 이 PR 이 열린 Branch 라 편집 단추가 없다는 줄 — 탐색기 위에 한 줄. */
+#slFrozenNotice { margin: 0 0 0.75rem; }
+
+/* Semantic Context 편집 판과 [[인용]] 자동완성 — web_quvi pages/semantic-layer.css 의 것을 같은 짝으로. `--editor-sidebar-bg`→`--fill-surface`,
+ * `--editor-hover-bg`→`--fill-hover`, 그림자는 `--shadow-popover`, 선택된 줄은 `--fill-brand`·`--text-on-brand`, 종류 칩은
+ * `--fill-category-*`·`--text-category-*`, `--font-weight-medium`→500. */
+.sl-sc-editor .form { display: flex; flex-direction: column; gap: 1rem; }
+.sl-sc-editor__body {
+    min-height: 20rem;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: var(--type-caption);
+    line-height: 1.7;
+}
+
+.sg-col-dropdown {
+    position: absolute;
+    z-index: 10002;
+    background: var(--fill-surface);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+    max-height: 220px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-popover);
+}
+.sg-col-dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: var(--type-body);
+    color: var(--text-primary);
+    transition: background 0.1s;
+}
+.sg-col-dropdown-item:hover { background: var(--fill-hover); }
+.sg-col-dropdown-item--active { background: var(--fill-brand) !important; color: var(--text-on-brand); }
+.sg-col-dropdown-item--active .sg-col-dropdown-badge { background: transparent; color: var(--text-on-brand); border-color: var(--text-on-brand); }
+.sg-col-dropdown-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-col-dropdown-badge {
+    font-size: var(--type-caption);
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: var(--radius-chip);
+    margin-left: 0.5rem;
+    flex-shrink: 0;
+    background: var(--fill-hover);
+    color: var(--text-tertiary);
+    border: 1px solid var(--border-line);
+}
+.sg-col-dropdown-badge--expr { background: var(--fill-category-blue); color: var(--text-category-blue); border-color: var(--fill-category-blue); }
+.sg-col-dropdown-badge--column { background: var(--fill-category-green); color: var(--text-category-green); border-color: var(--fill-category-green); }

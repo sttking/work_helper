@@ -1,0 +1,6 @@
+/* 보고서 화면 전체 폭 — 대화 화면의 보고서 iframe 과 HTML 내려받기 파일이 같은 한 벌을 싣는다.
+   파일이 화면과 다른 폭으로 열리면 "보이는 그대로" 가 아니다. */
+.report-container,[class*="container"],main,.wrapper,.dashboard,.content{max-width:100%!important;width:100%!important;box-sizing:border-box!important}
+body{margin:0!important;padding:0!important}
+table{width:100%!important}
+.chart-container,canvas{max-width:100%!important}

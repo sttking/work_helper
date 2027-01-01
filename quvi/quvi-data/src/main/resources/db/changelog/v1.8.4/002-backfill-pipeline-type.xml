@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기존 prompt / tool / response_format 의 pipeline_type backfill.
+        모든 UPDATE 는 `pipeline_type IS NULL` 조건으로 idempotent (재실행 시 noop).
+        매핑은 docs/spec/pipeline.md 와 PipelineNodeType.allowedModes 의 NodeType ↔ PipelineType
+        매핑을 따른다 (해당 노드의 default context_name = prompt_name = response_format format_name).
+
+        분류 근거:
+          NL2SQL    = MODEL_SELECTOR, SQL_AGENT, RESPONDENT, NODATA_RESPONDENT, LABEL
+          BOT       = QUVI_BOT, ANALYZE_FAILURE, CONTEXT_SUMMARY
+          SUPERVISOR= CLASSIFY_INTENT, KILLJOY
+          ANALYTICS = CUSTOM_REPORT_GENERATE, CUSTOM_REPORT_REFINE,
+                      CHART_METADATA_GENERATE, SQL_BOOKMARK_ANALYZE
+          UTILS     = YAJA_GAP_FILL, YAJA_TIMEOUT_CAPTURE, GOLD_DIGGER
+
+        매핑되지 않은 prompt/tool/rf 는 NULL (universal) 로 남는다 → 모든 PipelineType chip
+        에서 노출. 운영자가 UI 에서 손수 조정 가능 (단 SL workflow 상 branch 에서만 update).
+    -->
+
+    <!-- ========== quvi_prompt ========== -->
+    <changeSet id="v1.8.4-backfill-prompt-pipeline-type" author="claude">
+        <!-- NL2SQL -->
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'model_selector' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'sql_agent' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'respondent' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'nodata_respondent' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'safe_guard' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>prompt_name = 'metadata_label' AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- BOT -->
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="BOT"/>
+            <where>prompt_name = 'quvi_bot' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="BOT"/>
+            <where>prompt_name = 'context_summary' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="BOT"/>
+            <where>prompt_name = 'analyze_failure' AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- SUPERVISOR -->
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="SUPERVISOR"/>
+            <where>prompt_name = 'classify_intent' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="SUPERVISOR"/>
+            <where>prompt_name = 'killjoy' AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- ANALYTICS -->
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>prompt_name = 'custom_report_generate' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>prompt_name = 'custom_report_refine' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>prompt_name = 'chart_metadata_generate' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>prompt_name = 'sql_bookmark_analyze' AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- UTILS -->
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="UTILS"/>
+            <where>prompt_name = 'gold_digger' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="UTILS"/>
+            <where>prompt_name = 'yaja_gap_fill' AND pipeline_type IS NULL</where>
+        </update>
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="UTILS"/>
+            <where>prompt_name = 'yaja_timeout_capture' AND pipeline_type IS NULL</where>
+        </update>
+    </changeSet>
+
+    <!-- ========== quvi_tool ========== -->
+    <changeSet id="v1.8.4-backfill-tool-pipeline-type" author="claude">
+        <!-- NL2SQL : SQL_AGENT 노드의 native tool-calling -->
+        <update tableName="quvi_tool">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>tool_name IN ('GetTableSchema', 'ExecuteSql', 'ListAnalysisContexts', 'GetAnalysisContext') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- BOT : QUVI_BOT 노드의 semantic 편집 tool -->
+        <update tableName="quvi_tool">
+            <column name="pipeline_type" value="BOT"/>
+            <where>tool_name IN ('editTable', 'editColumn', 'addExpression', 'editExpression', 'deleteExpression', 'addJoin', 'editJoin', 'deleteJoin', 'runTest') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- ANALYTICS : CUSTOM_REPORT_GENERATE / REFINE 의 파일 편집 tool -->
+        <update tableName="quvi_tool">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>tool_name IN ('list', 'read', 'write', 'edit', 'delete') AND pipeline_type IS NULL</where>
+        </update>
+    </changeSet>
+
+    <!-- ========== quvi_response_format ========== -->
+    <!-- ResponseFormat 의 format_name 은 보통 노드의 context_name (= prompt_name) 과 동일.
+         tool-calling 노드는 RF 미사용이므로 해당 이름의 row 가 없을 가능성 큼 — 그 경우 UPDATE 는 noop. -->
+    <changeSet id="v1.8.4-backfill-response-format-pipeline-type" author="claude">
+        <!-- NL2SQL -->
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>format_name IN ('model_selector', 'respondent', 'nodata_respondent', 'safe_guard', 'metadata_label') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- BOT -->
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="BOT"/>
+            <where>format_name IN ('context_summary', 'analyze_failure') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- SUPERVISOR -->
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="SUPERVISOR"/>
+            <where>format_name IN ('classify_intent', 'killjoy') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- ANALYTICS -->
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>format_name IN ('chart_metadata_generate', 'sql_bookmark_analyze') AND pipeline_type IS NULL</where>
+        </update>
+
+        <!-- UTILS -->
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="UTILS"/>
+            <where>format_name IN ('gold_digger', 'yaja_gap_fill', 'yaja_timeout_capture') AND pipeline_type IS NULL</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        트리거의 발화 한 번 — 사건 하나(event_key: 끝난 턴·시각·호출)에 한 줄. fire_status 는 STARTED·REFUSED·FAILED·DONE·UNKNOWN(값의
+        집합은 앱이 쥔다), reason 은 거절·실패의 까닭. 연 대화와 턴(session_id·workflow_id)은 턴을 연 발화에만 있다. 트리거를 지우면 함께
+        지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-trigger-fire" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_trigger_fire"/></not>
+        </preConditions>
+        <createTable tableName="quring_trigger_fire">
+            <column name="fire_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="trigger_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_key" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fire_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="${quring.human.varchar}(1000)"/>
+            <column name="session_id" type="VARCHAR(255)"/>
+            <column name="workflow_id" type="VARCHAR(64)"/>
+            <column name="fired_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ended_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_trigger_fire"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-trigger-fire" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_trigger_fire"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_trigger_fire" columnNames="fire_id" constraintName="pk_quring_trigger_fire"/>
+    </changeSet>
+    <!-- 인스턴스 둘이 같은 사건을 함께 보아도 발화는 하나만 선다. -->
+    <changeSet id="v1.0.0-uq-quring-trigger-fire-trigger-id-event-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_trigger_fire" columnNames="trigger_id,event_key"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_trigger_fire_trigger_id_event_key"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_trigger_fire" columnNames="trigger_id,event_key" constraintName="uq_quring_trigger_fire_trigger_id_event_key"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-trigger-fire-trigger-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_fire_trigger_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_fire_trigger_id" tableName="quring_trigger_fire">
+            <column name="trigger_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- 턴의 끝을 기다리는 발화(STARTED)를 tick 마다 찾는다. -->
+    <changeSet id="v1.0.0-idx-quring-trigger-fire-fire-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_fire_fire_status"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_fire_fire_status" tableName="quring_trigger_fire">
+            <column name="fire_status"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

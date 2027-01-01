@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- text_store 에서 소유 table 의 컬럼으로 옮기는 값 — quvi_user · quvi_db_connections · quvi_universe_source · quvi_universe_config (#7096).
+     값은 행과 수명이 같은 짧은 스칼라다. 옛 text_store 값은 기동 변환이 옮기고 끝 표시를 남긴다 — changeset 은 컬럼만 더한다.
+     불리언은 INT 0/1 이다: 꺼짐이 기본인 칸은 NOT NULL DEFAULT 0, 비우면 제품 기본값을 따르는 칸은 NULL 을 허용한다.
+     컬럼마다 changeset 하나다 — 여러 컬럼을 한 changeset 에 두면 일부만 더해진 배포를 precondition 이 "끝났다" 로 건너뛴다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 계정을 들인 Signup Code. 스스로 가입한 계정에만 있다. -->
+    <changeSet id="v3.0.1-add-quvi_user-signup_code_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_user"/>
+                <not><columnExists tableName="quvi_user" columnName="signup_code_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="signup_code_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="signup_code_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_user-link_entry_allowed" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_user"/>
+                <not><columnExists tableName="quvi_user" columnName="link_entry_allowed"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="link_entry_allowed" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="link_entry_allowed"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Execute as subject. 꺼짐이 기본이다. -->
+    <changeSet id="v3.0.1-add-quvi_db_connections-execute_as_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="execute_as_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="execute_as_enabled" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_db_connections" columnName="execute_as_enabled"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_db_connections-execute_as_role_template" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="execute_as_role_template"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="execute_as_role_template" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_db_connections" columnName="execute_as_role_template"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_db_connections-execute_as_lowercase" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <not><columnExists tableName="quvi_db_connections" columnName="execute_as_lowercase"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="execute_as_lowercase" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_db_connections" columnName="execute_as_lowercase"/>
+        </rollback>
+    </changeSet>
+
+    <!-- 호출자 마스킹의 예외 정책명 — DB Source 자리(binding)마다 하나. -->
+    <changeSet id="v3.0.1-add-quvi_universe_source-mask_policy_fallback_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_source"/>
+                <not><columnExists tableName="quvi_universe_source" columnName="mask_policy_fallback_name"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_source">
+            <column name="mask_policy_fallback_name" type="VARCHAR(200)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_source" columnName="mask_policy_fallback_name"/>
+        </rollback>
+    </changeSet>
+
+    <!-- Universe 마다의 설정. 비어 있으면 꺼짐이거나 제품 기본값이다. -->
+    <changeSet id="v3.0.1-add-quvi_universe_config-branch_auto_close_days" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="branch_auto_close_days"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="branch_auto_close_days" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="branch_auto_close_days"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-starter_question_draw_count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="starter_question_draw_count"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="starter_question_draw_count" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="starter_question_draw_count"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-retrieval_auto_apply" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="retrieval_auto_apply"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="retrieval_auto_apply" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="retrieval_auto_apply"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-web_search_backend" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="web_search_backend"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="web_search_backend" type="VARCHAR(50)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="web_search_backend"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-web_search_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="web_search_model"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="web_search_model" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="web_search_model"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-web_search_mcp_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="web_search_mcp_tool"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="web_search_mcp_tool" type="VARCHAR(255)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="web_search_mcp_tool"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.1-add-quvi_universe_config-assignment_condition" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="assignment_condition"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="assignment_condition" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="assignment_condition"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

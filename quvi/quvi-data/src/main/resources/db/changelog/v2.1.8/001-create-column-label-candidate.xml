@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_column_label_candidate — 라벨 freeze 게이트의 후보
+        (docs/spec/column_label_gate.md). (columnName, domainName, labelHash) 1조합 = 1행.
+
+        후보 정체성(어떤 컬럼의 어떤 라벨인가)을 여기 한 번만 저장하고, 그 후보가 서로 다른 질문
+        컨텍스트에서 재생성된 개별 이벤트는 quvi_column_label_evidence 가 append-only 로 적립한다 —
+        PR #847 의 단일 quvi_column_label_observation 이 이벤트마다 (컬럼·도메인·라벨 원문)을 복제하던
+        중복을 grain 분리로 제거한 격리형 설계.
+
+        유일성((columnName, domainName, labelHash))은 서비스의 find-or-create 로 보장한다 — nullable
+        domain 에 대한 vendor 별 unique 취급 편차를 피하려 DB unique 제약을 두지 않는다
+        (quvi_column_label 과 동일 방식). FK 없음 — 참조무결성 app 소유.
+    -->
+
+    <changeSet id="v2.1.8-create-seq-col-label-candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_col_label_candidate"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_col_label_candidate" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.1.8-create-column-label-candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_label_candidate"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_label_candidate">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- null = global (quvi_column_label 의 domain 스코프 규칙과 동일) -->
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="column_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 정규화 라벨 SHA-256 — 후보 식별 키 -->
+            <column name="label_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 라벨 원문 — 후보당 1회 저장(표시·감사용) -->
+            <column name="label" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- auto-ACTIVE 로 얼려진 시점. null = 아직 관측 중 (§6 감사) -->
+            <column name="promoted_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.1.8-idx-col-label-candidate-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_col_label_cand_key"/></not>
+        </preConditions>
+        <!-- find-or-create 조회 경로 (column_name, domain_name, label_hash) — non-unique -->
+        <createIndex tableName="quvi_column_label_candidate" indexName="idx_quvi_col_label_cand_key">
+            <column name="column_name"/>
+            <column name="domain_name"/>
+            <column name="label_hash"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

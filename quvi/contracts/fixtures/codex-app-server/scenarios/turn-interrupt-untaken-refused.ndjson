@@ -1,0 +1,30 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"do a long thing"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"do a long thing"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"do a long thing","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'do a long thing'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"do a long thing","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'do a long thing'"}
+{"call":{"say":"and the columns"}}
+{"in":{"method":"turn/steer","params":{"threadId":"th-1","expectedTurnId":"t1","input":[{"type":"text","text":"and the columns"}]}}}
+{"result":{"turnId":"t1"}}
+{"out":"untaken.changed t1"}
+{"settle":true}
+{"call":{"interrupt":true}}
+{"in":{"method":"turn/interrupt","params":{"threadId":"th-1","turnId":"t1"}}}
+{"result":{}}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"interrupted","error":null}}}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"and the columns"}],"approvalPolicy":"never"}}}
+{"error":{"code":-32600,"message":"no"}}
+{"out":"item.completed t1 userMessage untaken-t1-1 joined=true 'and the columns'"}
+{"out":"notice t1 warn '1 message(s) sent while the turn ran did not reach the agent. Send them again if they still matter.'"}
+{"out":"turn.completed t1 INTERRUPTED"}

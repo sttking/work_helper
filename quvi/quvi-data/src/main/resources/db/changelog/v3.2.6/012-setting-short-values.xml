@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 설정의 짧은 값 넷을 text_store 밖으로 둔다(DL-I20). 모두 주인 행 하나에 붙는 JSON 한 칸이고, 쓰기 전에 byte 길이를 잰다.
+     - Masking Exception — Universe 설정 행. 키가 모두 enum(관리 화면 묶음 × 역할)이라 다 채워도 수백 byte 다.
+     - LLM 호출 정책 — Universe 설정의 배포 행(universe_id = 0). 재시도 키가 정해져 있어 다 채워도 2000 byte 안이다.
+     - 메일 통로의 허용 도메인과 속성 이름 매핑 — 배포 행. 합쳐 4000 byte 까지 받는다.
+     quvi_universe_config 에는 VARCHAR(4000) 이 이미 여럿이라(MySQL 의 행 크기는 선언 길이로 잰다) 필요한 만큼만 연다.
+     옛 칸은 기동 보정이 옮긴다(SettingColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-masking_exception" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="masking_exception"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="masking_exception" type="VARCHAR(500)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="masking_exception"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-llm_call_policy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="llm_call_policy"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="llm_call_policy" type="VARCHAR(2000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="llm_call_policy"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-notification_mail_allowed_domains" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="notification_mail_allowed_domains"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="notification_mail_allowed_domains" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="notification_mail_allowed_domains"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.6-add-quvi_universe_config-attribute_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <not><columnExists tableName="quvi_universe_config" columnName="attribute_mapping"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="attribute_mapping" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="attribute_mapping"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

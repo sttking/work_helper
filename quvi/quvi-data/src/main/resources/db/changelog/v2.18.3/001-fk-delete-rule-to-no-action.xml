@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        남은 SET NULL FK 를 NO ACTION 으로 전환한다 — 켜진 FK 의 delete rule 은 언제나 NO ACTION 이다.
+        부모 삭제 경로가 자식 참조를 직접 비우거나(SavedSqlService#delete, TestRunResultRepository#nullifySqlTestIds)
+        자식을 먼저 지우므로 FK 를 끈 배포와 동작이 같다.
+
+        각 FK 마다 drop(ungated, 없으면 MARK_RAN) 뒤 add(context="with-fk", onDelete 생략). 새 FK 이름은 {접두}_{table}_{column} 규칙 이름이다(옛 이름은 이 changeset 이 지운다).
+    -->
+
+    <changeSet id="v2.18.3-fk-noaction-drop-fk_custom_report_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_custom_report_bookmark"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_custom_report" constraintName="fk_custom_report_bookmark"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.18.3-fk-noaction-add-fk_quvi_custom_report_bookmark_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_custom_report_bookmark_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_custom_report" baseColumnNames="bookmark_id"
+                                 referencedTableName="quvi_sql_bookmark" referencedColumnNames="bookmark_id"
+                                 constraintName="fk_quvi_custom_report_bookmark_id"/>
+    </changeSet>
+
+    <changeSet id="v2.18.3-fk-noaction-drop-fk_test_run_result_sql_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_test_run_result_sql_test_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result" constraintName="fk_test_run_result_sql_test_id"/>
+    </changeSet>
+    <changeSet context="with-fk" id="v2.18.3-fk-noaction-add-fk_quvi_test_run_result_sql_test_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_test_run_result_sql_test_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_test_run_result" baseColumnNames="sql_test_id"
+                                 referencedTableName="quvi_test_sql" referencedColumnNames="id"
+                                 constraintName="fk_quvi_test_run_result_sql_test_id"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- turn 의 문장마다 재작성 제안 하나 — 동시에 같은 문장을 연 검수자 여럿 중 먼저 든 제안 하나만 서야 사람의 판정이 대기로 되돌려지지
+     않는다. 기본키(workflow_id, stmt_index)가 이긴 쪽을 한 문장으로 가른다(DL-I20). 본문은 그대로 text_store(WORKFLOW,
+     "rewriteProposal[:n]") 에 있다. FK 없이 turn 을 지우는 쪽이 함께 지운다. 이 table 이 생기기 전의 제안은 표시가 없어도 본문이 먼저
+     읽히므로 옮기지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.32-create-quvi-rewrite-proposal-claim" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_rewrite_proposal_claim"/></not>
+        </preConditions>
+        <createTable tableName="quvi_rewrite_proposal_claim">
+            <column name="workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="stmt_index" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_rewrite_proposal_claim" columnNames="workflow_id, stmt_index"
+                       constraintName="pk_quvi_rewrite_proposal_claim"/>
+        <rollback>
+            <dropTable tableName="quvi_rewrite_proposal_claim"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

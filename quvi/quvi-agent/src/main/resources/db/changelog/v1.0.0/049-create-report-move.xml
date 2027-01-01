@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi-data 의 보고서 하나를 Quvi App 으로 옮긴 결과 한 줄 — report_id(quvi-data 의 보고서 id)마다 한 줄이라 옮긴 보고서는 앱 하나만
+        가리킨다. outcome 은 CONVERTED·FAILED·SKIPPED(값의 집합은 앱이 쥔다). CONVERTED 면 app_id 가 그 앱이고 left_out 은 옮기지 못한 것의
+        줄들, 그 밖이면 reason 이 까닭이다. 원본은 quvi-data 의 표에 그대로 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-report-move" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_report_move"/></not>
+        </preConditions>
+        <createTable tableName="quring_report_move">
+            <column name="move_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="report_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="report_title" type="${quring.human.varchar}(500)"/>
+            <column name="outcome" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="app_id" type="VARCHAR(64)"/>
+            <column name="reason" type="${quring.human.varchar}(1000)"/>
+            <column name="left_out" type="${quring.human.varchar}(1000)"/>
+            <column name="moved_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_report_move"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-report-move" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_report_move"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_report_move" columnNames="move_id" constraintName="pk_quring_report_move"/>
+    </changeSet>
+    <!-- 한 보고서를 두 요청이 함께 옮겨도 한 줄만 선다. -->
+    <changeSet id="v1.0.0-uq-quring-report-move-report-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_report_move" columnNames="report_id"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_report_move_report_id"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_report_move" columnNames="report_id" constraintName="uq_quring_report_move_report_id"/>
+    </changeSet>
+    <!-- 주인의 결과 목록. -->
+    <changeSet id="v1.0.0-idx-quring-report-move-owner-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_report_move_owner_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_report_move_owner_id" tableName="quring_report_move">
+            <column name="owner_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

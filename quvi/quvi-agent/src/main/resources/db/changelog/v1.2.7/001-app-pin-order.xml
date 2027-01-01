@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        고정한 앱을 사람이 세운 순서 — 작은 것이 위다. 비면 순서를 정하지 않은 핀이고, 정한 것들 뒤에 이름순으로 선다.
+    -->
+    <changeSet id="v1.2.7-add-quring-app-mark-pin-order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_app_mark" columnName="pin_order"/></not>
+        </preConditions>
+        <addColumn tableName="quring_app_mark">
+            <column name="pin_order" type="INT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

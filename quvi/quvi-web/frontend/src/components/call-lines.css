@@ -1,0 +1,16 @@
+/* 부를 도구와 인자 — quring 이 스스로 묻는 확인에 선다. 접힌 줄은 전체 길이를 말하는 단추로 펼친다. */
+.call-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.call-lines__more {
+  white-space: nowrap;
+}

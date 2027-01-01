@@ -1,0 +1,21 @@
+{
+  "type": "confirmation",
+  "id": "conf-msg-1",
+  "tool": "SendRoomMessage",
+  "summary": ["Send a message to Ada"],
+  "expiresAt": 1767225600000,
+  "state": "done",
+  "origin": "declared",
+  "author": { "id": "a1" },
+  "visibility": "requester",
+  "decidedAt": 1767225500000,
+  "message": {
+    "to": "Ada",
+    "kind": "direct",
+    "personId": "u2",
+    "text": "Stock is low.\nPlease order today.",
+    "files": [{ "name": "outputs/stock.html", "size": 2048 }],
+    "result": "sent",
+    "replyTo": { "author": "Ada", "text": "How is the stock?", "files": 1 }
+  }
+}

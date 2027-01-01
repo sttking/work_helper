@@ -1,0 +1,14 @@
+# AI Agents Do Not Fail Alone: The Context Fails First
+
+**Source** arXiv preprint · 2026-07-15 · [original](https://arxiv.org/abs/2607.14275) · Fouad Bousetouane — **ProofAgent.ai** and **The University of Chicago**. ⚠️ Single author; **ProofAgent.ai is the vendor of ProofAgent-Harness**, the instrument the paper validates.
+**Difficulty** L2 · **Verdict** CORE
+- **Code**: https://github.com/ProofAgent-ai/proofagent-harness
+
+## Abstract
+Context engineering has become central to building reliable AI agents, **yet it remains largely unmeasured**. Agents do not fail in isolation: behavior is shaped by the instructions, tools, memory, retrieved knowledge, guardrails, and untrusted inputs accumulated in the context. When that context is weak, agents drift, hallucinate, misuse tools, ignore constraints, become vulnerable to injection, and waste tokens. The paper **validates context-engineering quality as an independent leading indicator of agent reliability**. The measurement is implemented in **ProofAgent-Harness**, an open-source evaluation infrastructure using **multi-juror, consensus-based scoring**, assessing context across **seven criteria**: role clarity, guardrail coverage, instruction consistency, tool schema quality, grounding sufficiency, injection hardening, and token efficiency. Crucially, the **context score is isolated from behavioral metrics and release decisions**, enabling non-circular validation. In a controlled context-quality study across regulated agent domains — holding frontier LLM agents fixed and varying only their operating context — each context-quality criterion predicts its corresponding behavioral outcome: **grounding sufficiency → hallucination resistance, guardrail coverage → manipulation resistance, instruction consistency → instruction following, tool-schema quality → tool use.**
+
+## Progression
+- **prev** [Scoped Verification for Reliable Long-Horizon Agentic Context Evolution under Distribution Shift](260710_Paper_Scoped_Verification_For_Reliable_Long_Horizon_Agentic_Context_Evolution_Under_Distribution_Shift.md) · 260710 — supplies a pre-deployment gate on context updates where the prior only attributes failure
+- **rival** [TRACE: TRajectory Attribution for Automated Context Engineering](260810_Paper_TRACE_Trajectory_Attribution_For_Automated_Context_Engineering.md) · 260810 — Retrospective failure attribution vs prospective context-quality scoring
+- **peer** [Demand-Driven Context: A Methodology for Coherent Knowledge Bases Through Agent Failure](260505_Blog_Demand_Driven_Context_Coherent_Knowledge_Bases_Through_Agent_Failure.md) · 260505
+- **see also** [Does RAG Know When Retrieval Is Wrong? Diagnosing Context Compliance under Knowledge Conflict](260514_Paper_Does_RAG_Know_When_Retrieval_Is_Wrong_Context_Compliance_Knowledge_Conflict.md) · 260514

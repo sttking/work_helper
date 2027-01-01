@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         predict_timeout_filtering_enabled 토글의 소속 테이블 변경:
+         quvi_db_connections → quvi_setting.
+
+         배경: 게이팅 활성/비활성은 사용자 단위(=Setting) 관리 대상이므로
+         smq_to_sql_auto_execute 등과 동일하게 quvi_setting에서 관리한다.
+         관리 UI도 admin_quvi의 Agent 그룹 설정 화면(toggle)으로 노출된다.
+
+         v1.2.0/004에서 추가했던 quvi_db_connections.predict_timeout_filtering_enabled
+         컬럼은 본 changeset에서 drop. quvi_setting에 동일 이름의 컬럼을 신규 추가
+         (INT 0/1 — BooleanIntegerConverter 매핑, 다른 boolean 필드와 동일 패턴).
+         기본값 0 (= false): 명시적으로 켠 사용자에게만 게이팅 적용.
+         ============================================================ -->
+
+    <changeSet id="v1.2.1-add-quvi_setting-predict_timeout_filtering_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="predict_timeout_filtering_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="predict_timeout_filtering_enabled" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.2.1-drop-quvi_db_connections-predict_timeout_filtering_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <columnExists tableName="quvi_db_connections" columnName="predict_timeout_filtering_enabled"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_db_connections" columnName="predict_timeout_filtering_enabled"/>
+    </changeSet>
+
+</databaseChangeLog>

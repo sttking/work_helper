@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      003-rename-smq-think-to-sql-agent.xml 누락분 보완.
+
+      `quvi_pipeline_node.node_type` 컬럼은 PipelineNode 엔티티의 @Enumerated(EnumType.STRING)
+      매핑이라 Hibernate 가 enum.name() 값(`SMQ_THINK`)을 그대로 저장한다. 003 의 lowercase
+      `smqThink`/`smq_think` migration 은 NodeType enum 의 nodeName/contextName 필드 값에는
+      맞지만, JPA-mapped 컬럼 자체는 손대지 못했다.
+
+      본 changeset 은 그 enum.name() 값을 `SMQ_THINK` → `SQL_AGENT` 로 마이그레이션한다.
+      적용 후 Spring 기동 시 enum lookup 이 정상 동작 (이전엔 IllegalArgumentException 으로
+      ApplicationContext bootstrap 실패).
+    -->
+
+    <changeSet id="v1.6.0-rename-pipeline-node-type-enum-name" author="claude">
+        <update tableName="quvi_pipeline_node">
+            <column name="node_type" value="SQL_AGENT"/>
+            <where>node_type = 'SMQ_THINK'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        운영자가 화면에서 고른 배포 전체의 설정 한 줄 — 키 하나의 값. 고르지 않은 값은 줄이 없고 그때는 배포 설정(env)이 처음 값이다.
+        값의 집합은 앱이 쥔다. 값은 비밀이 아니다 — 공급자의 API 키는 여기 두지 않고 자격 파일만 쥔다.
+    -->
+    <changeSet id="v1.0.0-create-quring-deployment-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_deployment_setting"/></not>
+        </preConditions>
+        <createTable tableName="quring_deployment_setting">
+            <column name="setting_key" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="setting_value" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_deployment_setting"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-deployment-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_deployment_setting"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_deployment_setting" columnNames="setting_key"
+                       constraintName="pk_quring_deployment_setting"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP Server 의 도구 하나에 붙인 Tool Screen. version_no 는 마지막 변경의 번호이고, drawn_version_no 는 지금 그리는 HTML 의
+        번호다 — 지웠으면 비고, 지난 것은 남아 되돌릴 수 있다. HTML 은 quring_text_store 에 있다.
+    -->
+    <changeSet id="v1.1.17-create-quring-tool-screen" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_tool_screen"/></not>
+        </preConditions>
+        <createTable tableName="quring_tool_screen">
+            <column name="screen_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_nm" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="drawn_version_no" type="BIGINT"/>
+            <column name="failed_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_tool_screen"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-tool-screen" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_tool_screen"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_tool_screen" columnNames="screen_id" constraintName="pk_quring_tool_screen"/>
+    </changeSet>
+    <changeSet id="v1.1.17-uq-quring-tool-screen-server-nm-tool-nm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quring_tool_screen_server_nm_tool_nm"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_tool_screen" columnNames="server_nm, tool_nm"
+                             constraintName="uq_quring_tool_screen_server_nm_tool_nm"/>
+    </changeSet>
+
+    <!--
+        Tool Screen 의 변경 하나 — change_kind 의 값은 앱이 정한다.
+    -->
+    <changeSet id="v1.1.17-create-quring-tool-screen-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_tool_screen_version"/></not>
+        </preConditions>
+        <createTable tableName="quring_tool_screen_version">
+            <column name="screen_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="change_kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="change_reason" type="VARCHAR(500)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_tool_screen_version"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-tool-screen-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_tool_screen_version"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_tool_screen_version" columnNames="screen_id, version_no" constraintName="pk_quring_tool_screen_version"/>
+    </changeSet>
+</databaseChangeLog>

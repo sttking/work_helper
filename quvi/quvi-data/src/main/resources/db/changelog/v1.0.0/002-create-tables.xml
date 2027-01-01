@@ -1,0 +1,957 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.0-table-quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_axis"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_axis">
+            <column name="axis_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analysis_axis">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="strategy" type="VARCHAR(4000)"/>
+            <column name="priority" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="time_axis" type="VARCHAR(1)" defaultValue="N">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analysis_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_context"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_context">
+            <column name="context_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analysis_context">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analysis_context_anchor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_context_anchor"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_context_anchor">
+            <column name="context_anchor_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analysis_ctx_anchor">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_context_measure"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_context_measure">
+            <column name="context_measure_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analysis_context_measure">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analysis_context_related_metric" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analysis_context_related_metric"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analysis_context_related_metric">
+            <column name="context_related_metric_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analysis_ctx_rm">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analytic_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analytic_edge"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analytic_edge">
+            <column name="edge_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analytic_edge">
+                <constraints nullable="false"/>
+            </column>
+            <column name="context_id" type="BIGINT"/>
+            <column name="driver_ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mechanism" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="params" type="VARCHAR(4000)"/>
+            <column name="confidence" type="DOUBLE"/>
+            <column name="note" type="VARCHAR(4000)"/>
+            <column name="observation_window_start" type="DATE"/>
+            <column name="observation_window_end" type="DATE"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analytic_edge_param" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analytic_edge_param"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analytic_edge_param">
+            <column name="param_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analytic_edge_param">
+                <constraints nullable="false"/>
+            </column>
+            <column name="edge_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="condition_expr" type="VARCHAR(4000)"/>
+            <column name="value" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="priority" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="effect" type="VARCHAR(4000)"/>
+            <column name="valid_from" type="DATE"/>
+            <column name="valid_to" type="DATE"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_analytic_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_analytic_ref"/></not>
+        </preConditions>
+        <createTable tableName="quvi_analytic_ref">
+            <column name="analytic_ref_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_analytic_ref">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_kind" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ref_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_api_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_api_key"/></not>
+        </preConditions>
+        <createTable tableName="quvi_api_key">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_api_key">
+                <constraints nullable="false"/>
+            </column>
+            <column name="api_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="key_name" type="VARCHAR(100)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP"/>
+            <column name="last_used_at" type="TIMESTAMP"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)"/>
+            <column name="key_type" type="VARCHAR(20)" defaultValue="USER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_bot_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_bot_event"/></not>
+        </preConditions>
+        <createTable tableName="quvi_bot_event">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_bot_event">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="event_data" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_test_sql" author="claude">
+        <validCheckSum>9:936331f214dd0990decdc7aa60494221</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_test_sql"/></not>
+        </preConditions>
+        <createTable tableName="quvi_test_sql">
+            <column name="id" type="INT" defaultValueSequenceNext="seq_quvi_test_sql">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_db" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_question" type="VARCHAR(4000)"/>
+            <column name="condition_cols" type="VARCHAR(4000)"/>
+            <column name="ignore_row_order" type="BOOLEAN" defaultValueBoolean="true"/>
+            <column name="tolerance" type="DOUBLE" defaultValueNumeric="0.01"/>
+            <column name="ignore_column_order" type="BOOLEAN"/>
+            <column name="allow_extra_column" type="BOOLEAN"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_code_mapping"/></not>
+        </preConditions>
+        <createTable tableName="quvi_code_mapping">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_code_mapping">
+                <constraints nullable="false"/>
+            </column>
+            <column name="filter_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="collection_query" type="VARCHAR(4000)"/>
+            <column name="schedule" type="VARCHAR(20)" defaultValue="manual"/>
+            <column name="db_connection_id" type="BIGINT"/>
+            <column name="last_collected_at" type="TIMESTAMP"/>
+            <column name="last_collection_status" type="VARCHAR(20)"/>
+            <column name="last_collection_message" type="VARCHAR(4000)"/>
+            <column name="target_db" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_code_value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_code_value"/></not>
+        </preConditions>
+        <createTable tableName="quvi_code_value">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_code_value">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_mapping_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_value" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source" type="VARCHAR(20)" defaultValue="manual"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_column_label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_label"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_label">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_column_label">
+                <constraints nullable="false"/>
+            </column>
+            <column name="column_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="display_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_db_connections" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_db_connections"/></not>
+        </preConditions>
+        <createTable tableName="quvi_db_connections">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_db_connections">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="host" type="VARCHAR(255)"/>
+            <column name="port" type="INT"/>
+            <column name="database_name" type="VARCHAR(255)"/>
+            <column name="db_user_id" type="VARCHAR(255)"/>
+            <column name="db_user_pw" type="VARCHAR(255)"/>
+            <column name="sid_or_service" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(50)"/>
+            <column name="use_cte" type="INT"/>
+            <column name="deployed_version_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_fix_smq_rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_fix_smq_rule"/></not>
+        </preConditions>
+        <createTable tableName="quvi_fix_smq_rule">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_fix_smq_rule">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule_type" type="VARCHAR(20)" defaultValue="conditional">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule_name" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="sort_order" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="when_clause" type="VARCHAR(4000)"/>
+            <column name="then_clause" type="VARCHAR(4000)"/>
+            <column name="fixed_values" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_generation"/></not>
+        </preConditions>
+        <createTable tableName="quvi_generation">
+            <column name="id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="generation_end" type="TIMESTAMP"/>
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="generation_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_usage" type="VARCHAR(4000)"/>
+            <column name="node_id" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_layer_version" author="claude">
+        <validCheckSum>9:7e290fb28aa65b053f3cce77fb7d729f</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_layer_version"/></not>
+        </preConditions>
+        <createTable tableName="quvi_layer_version">
+            <column name="version_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_layer_version">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="branch_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_version_id" type="BIGINT"/>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)"/>
+            <column name="merged_at" type="TIMESTAMP"/>
+            <column name="merged_by" type="VARCHAR(100)"/>
+            <column name="pr_title" type="VARCHAR(500)"/>
+            <column name="pr_description" type="VARCHAR(2000)"/>
+            <column name="pr_created_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_log" author="claude">
+        <validCheckSum>9:fe47c8e00b9b88961071ff7b83c5c6d3</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_log"/></not>
+        </preConditions>
+        <createTable tableName="quvi_log">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_log">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_node" author="claude">
+        <validCheckSum>9:933cf3616a72199c4c4769e60acea9ed</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_node"/></not>
+        </preConditions>
+        <createTable tableName="quvi_node">
+            <column name="node_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_name" type="VARCHAR(255)"/>
+            <column name="node_status" type="VARCHAR(4000)" defaultValue="active"/>
+            <column name="node_start" type="TIMESTAMP"/>
+            <column name="node_end" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_pipeline">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="pipeline_type" type="VARCHAR(20)" defaultValue="WORKFLOW">
+                <constraints nullable="false"/>
+            </column>
+            <column name="system_default" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_pipeline_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_edge"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_edge">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_pipeline_edge">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_node_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_node_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="edge_type" type="VARCHAR(20)" defaultValue="ALWAYS">
+                <constraints nullable="false"/>
+            </column>
+            <column name="condition" type="VARCHAR(4000)"/>
+            <column name="priority" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_pipeline_node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_node"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_node">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_pipeline_node">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_prompt_id" type="BIGINT"/>
+            <column name="edges" type="VARCHAR(4000)"/>
+            <column name="step_config" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="system_prompt_id" type="BIGINT"/>
+            <column name="response_format_id" type="BIGINT"/>
+            <column name="node_alias" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_pipeline_node_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_node_tool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_node_tool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_pipeline_node_tool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_node_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sort_order" type="INT" defaultValueNumeric="0"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_predict_time_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_predict_time_metadata"/></not>
+        </preConditions>
+        <createTable tableName="quvi_predict_time_metadata">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_predict_time_metadata">
+                <constraints nullable="false"/>
+            </column>
+            <column name="db_connection_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="metadata_json" type="VARCHAR(4000)"/>
+            <column name="collected_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="SUCCESS">
+                <constraints nullable="false"/>
+            </column>
+            <column name="error_message" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_prompt"/></not>
+        </preConditions>
+        <createTable tableName="quvi_prompt">
+            <column name="prompt_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_prompt">
+                <constraints nullable="false"/>
+            </column>
+            <column name="prompt_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="domain_name" type="VARCHAR(100)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_response_format"/></not>
+        </preConditions>
+        <createTable tableName="quvi_response_format">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_response_format">
+                <constraints nullable="false"/>
+            </column>
+            <column name="format_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="schema" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="domain_name" type="VARCHAR(100)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_semantic_element"/></not>
+        </preConditions>
+        <createTable tableName="quvi_semantic_element">
+            <column name="element_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_semantic_element">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="element_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="type" type="VARCHAR(50)"/>
+            <column name="label" type="VARCHAR(500)"/>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="column_name" type="VARCHAR(4000)"/>
+            <column name="is_custom" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_semantic_expression"/></not>
+        </preConditions>
+        <createTable tableName="quvi_semantic_expression">
+            <column name="expression_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_semantic_expression">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="type" type="VARCHAR(50)"/>
+            <column name="label" type="VARCHAR(500)"/>
+            <column name="expr" type="VARCHAR(4000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_semantic_join"/></not>
+        </preConditions>
+        <createTable tableName="quvi_semantic_join">
+            <column name="join_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_semantic_join">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="from_model_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="to_model_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="join_key" type="VARCHAR(255)"/>
+            <column name="left_column" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="right_column" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="join_type" type="VARCHAR(20)"/>
+            <column name="is_default" type="INT" defaultValueNumeric="1"/>
+            <column name="description" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="expr" type="VARCHAR(2000)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_semantic_model"/></not>
+        </preConditions>
+        <createTable tableName="quvi_semantic_model">
+            <column name="model_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_semantic_model">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="db_name" type="VARCHAR(255)"/>
+            <column name="schema_name" type="VARCHAR(255)"/>
+            <column name="table_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_semantic_model_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_semantic_model_column"/></not>
+        </preConditions>
+        <createTable tableName="quvi_semantic_model_column">
+            <column name="column_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_semantic_model_column">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="column_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="data_type" type="VARCHAR(100)"/>
+            <column name="mapped_type" type="VARCHAR(50)"/>
+            <column name="ordinal_position" type="INT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_setting"/></not>
+        </preConditions>
+        <createTable tableName="quvi_setting">
+            <column name="id" type="INT" defaultValueSequenceNext="seq_quvi_setting">
+                <constraints nullable="false"/>
+            </column>
+            <column name="llm_url" type="VARCHAR(255)"/>
+            <column name="llm_model_name" type="VARCHAR(255)"/>
+            <column name="llm_model_type" type="VARCHAR(50)"/>
+            <column name="llm_temperature" type="DOUBLE"/>
+            <column name="llm_max_tokens" type="INT"/>
+            <column name="llm_thinking_budget" type="INT"/>
+            <column name="llm_verbosity" type="VARCHAR(50)"/>
+            <column name="llm_effort" type="VARCHAR(50)"/>
+            <column name="llm_json_key_file_path" type="VARCHAR(255)"/>
+            <column name="quvi_engine_url" type="VARCHAR(255)"/>
+            <column name="agent_max_iterations" type="INT"/>
+            <column name="prompt_formatter_db_date" type="VARCHAR(50)"/>
+            <column name="db_connection_id" type="BIGINT"/>
+            <column name="max_safeguard_retry" type="INT"/>
+            <column name="workflow_pipeline_id" type="BIGINT"/>
+            <column name="user_id" type="VARCHAR(100)"/>
+            <column name="nl2sql_test_max_batch" type="INT" defaultValueNumeric="20"/>
+            <column name="bot_pipeline_id" type="BIGINT"/>
+            <column name="bot_max_overflow_recovery" type="INT"/>
+            <column name="smq_to_sql_auto_execute" type="INT"/>
+            <column name="smq_preview_row_limit" type="INT"/>
+            <column name="execute_max_rows" type="INT"/>
+            <column name="nl2sql_mode" type="VARCHAR(255)"/>
+            <column name="agent_pipeline_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_sql_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_sql_bookmark"/></not>
+        </preConditions>
+        <createTable tableName="quvi_sql_bookmark">
+            <column name="bookmark_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_sql_bookmark">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="format_fields_json" type="VARCHAR(4000)"/>
+            <column name="original_question" type="VARCHAR(2000)"/>
+            <column name="target_db_id" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_test_smq" author="claude">
+        <validCheckSum>9:002665f52fac9fe9c07760ddcf16661d</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_test_smq"/></not>
+        </preConditions>
+        <createTable tableName="quvi_test_smq">
+            <column name="id" type="INT" defaultValueSequenceNext="seq_quvi_test_smq">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_db" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_question" type="VARCHAR(4000)"/>
+            <column name="gold_smq" type="VARCHAR(4000)"/>
+            <column name="condition_cols" type="VARCHAR(4000)"/>
+            <column name="ignore_row_order" type="BOOLEAN" defaultValueBoolean="true"/>
+            <column name="tolerance" type="DOUBLE" defaultValueNumeric="0.01"/>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ignore_column_order" type="BOOLEAN"/>
+            <column name="allow_extra_column" type="BOOLEAN"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_text_store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_text_store"/></not>
+        </preConditions>
+        <createTable tableName="quvi_text_store">
+            <column name="entity_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field_name" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seq" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tool"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tool">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_tool">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="parameters" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_user"/></not>
+        </preConditions>
+        <createTable tableName="quvi_user">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_pwd" type="VARCHAR(4000)"/>
+            <column name="user_nm" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="role" type="VARCHAR(50)" defaultValue="customer">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.0.0-table-quvi_workflow" author="claude">
+        <validCheckSum>9:71b903c6b4bf2c6421b0f4434dbae244</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_workflow"/></not>
+        </preConditions>
+        <createTable tableName="quvi_workflow">
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_start" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_end" type="TIMESTAMP"/>
+            <column name="workflow_status" type="VARCHAR(50)" defaultValue="active"/>
+            <column name="user_id" type="VARCHAR(100)"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

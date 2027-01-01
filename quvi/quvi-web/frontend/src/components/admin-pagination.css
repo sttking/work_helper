@@ -1,0 +1,38 @@
+/* 페이지 바 — 목록 화면 바닥의 페이지 이동 줄. 한 화면 안 여러 섹션이 각자 페이징하는 자리에는 맞지 않는다. */
+
+/* 위에 선을 하나 더 긋지 않는다 — 표의 마지막 줄선과 겹쳐 두 겹이 된다. */
+.admin-pagination {
+  padding: 0;
+}
+
+.admin-pagination__gap {
+  color: var(--text-tertiary);
+  font-size: var(--type-body);
+}
+
+.admin-pagination__inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 0 0.25rem;
+}
+
+/* 왼쪽에 한 줄이 서도 쪽 단추는 가운데 그대로다 — 줄이 서고 걷힐 때 누르려던 단추가 옮겨 가지 않게 양옆이 같은 폭을 갖는다. */
+.admin-pagination--noted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.admin-pagination__note {
+  padding: 0.875rem 0 0.25rem;
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  overflow-wrap: anywhere;
+}
+
+.admin-pagination__note:only-child {
+  grid-column: 1 / -1;
+}

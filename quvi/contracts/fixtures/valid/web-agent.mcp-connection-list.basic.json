@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "serverName": "flow",
+      "ref": "Q2XNlJrX0y3bV1m5w8uT6sE4hKfAzPcRgDiLoB7tYkM",
+      "connected": true,
+      "connectedAt": "2026-12-28T02:09:00Z"
+    },
+    {
+      "serverName": "drawings",
+      "ref": "v9KcTnW2eRjUoZpLxGhB4aSdFqY7mI1N0OQyE5uV3Xw",
+      "connected": false
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "shell": {
+    "addressTitle": "{product} server address",
+    "addressLine": "Enter the {product} address your company uses.",
+    "addressBad": "Enter a server address that starts with https://.",
+    "addressOpen": "Open",
+    "signInTitle": "Sign in with your browser",
+    "signInLine": "You return to the app once you have signed in.",
+    "signedOutTitle": "You have signed out",
+    "signInOpen": "Open the browser to sign in",
+    "offlineTitle": "Cannot reach the server",
+    "offlineLine": "The app reopens by itself once it is connected.",
+    "retry": "Try again",
+    "changeAddress": "Change the server address",
+    "codeRefused": "The sign-in did not reach the app. Sign in again.",
+    "foreignSignIn": "This app did not start that sign-in. Sign in again from the app.",
+    "noBrowser": "There is no browser to open the sign-in page.",
+    "saved": "Saved to Downloads: ",
+    "saveFailed": "Could not save the file: "
+  },
+  "ios": {
+    "NSMicrophoneUsageDescription": "The microphone is used when you type by speaking.",
+    "NSCameraUsageDescription": "The camera is used to take a photo to attach to a conversation.",
+    "NSPhotoLibraryUsageDescription": "Your photos are read when you pick one to attach to a conversation."
+  },
+  "android": {
+    "quring_push_channel": "Notifications",
+    "quring_push_waiting": "Something is waiting for your answer",
+    "quring_push_message": "You have a message to read",
+    "quring_push_answer": "Your answer has arrived",
+    "quring_push_call": "Your agent has something to tell you",
+    "quring_push_test": "This is a test notification",
+    "quring_push_other": "There is something new",
+    "quring_link_channel": "Server connection",
+    "quring_link": "Ready to receive notifications",
+    "quring_update_channel": "App updates",
+    "quring_updated": "%1$s was updated to version %2$s"
+  }
+}

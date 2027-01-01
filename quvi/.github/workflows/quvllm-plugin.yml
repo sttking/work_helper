@@ -1,0 +1,46 @@
+name: quvllm-plugin
+
+# The vLLM plugin (quvllm-plugin/) is a wheel, not a container image or a Maven module, and it has its own version and
+# release tag (quvllm-plugin-release.yml). This workflow only says whether the tree is sound: it runs when quvllm-plugin/
+# changed, so a plugin change builds no image (deploy.yml's images.json paths do not name quvllm-plugin/) and a change
+# elsewhere does not run it.
+on:
+  pull_request:
+    branches:
+      - main
+      - 'release/v*'
+    paths:
+      - 'quvllm-plugin/**'
+      # the job is defined here — a change to it must run it, or its steps are never exercised before merge
+      - '.github/workflows/quvllm-plugin.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'quvllm-plugin/**'
+      - '.github/workflows/quvllm-plugin.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quvllm-plugin-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: quvllm-plugin
+    steps:
+      - uses: actions/checkout@v4
+      # The runner's python3 has no venv module; uv brings its own way to make one
+      - uses: astral-sh/setup-uv@v6
+      - name: Test
+        run: |
+          uv venv --python 3.10
+          # torch and numpy come from the serving venv in production; the tests need a CPU build of each
+          uv pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -q -e '.[dev]' numpy
+          .venv/bin/python -m pytest -q

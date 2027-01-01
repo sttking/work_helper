@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quring 이 스스로 닿지 못해 사람의 PC 를 거쳐 등록한 MCP Server — 1 이면 대화에서만, 그 대화를 만든 사람의 PC 를 거쳐 부른다. 앞서
+        등록한 서버는 모두 직접 닿는 것(0)이다.
+    -->
+    <changeSet id="v1.1.1-add-quring-mcp-server-reached-via-pc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_mcp_server" columnName="reached_via_pc"/></not>
+        </preConditions>
+        <addColumn tableName="quring_mcp_server">
+            <column name="reached_via_pc" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <!--
+        동의를 물은 대화 — PC 를 거쳐야 닿는 서버의 동의에만 있다. 인가 서버와의 왕복도 그 대화의 PC 를 거친다.
+    -->
+    <changeSet id="v1.1.1-add-quring-mcp-client-auth-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_mcp_client_auth" columnName="session_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_mcp_client_auth">
+            <column name="session_id" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

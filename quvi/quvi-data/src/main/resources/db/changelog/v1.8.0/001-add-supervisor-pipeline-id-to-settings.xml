@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- supervisor PipelineType 신설에 따라 Setting 에 supervisor_pipeline_id 추가.
+         backfill은 DefaultPipelineInitializer가 시드된 SUPERVISOR pipeline ID로 수행. -->
+    <changeSet id="v1.8.0-add-supervisor-pipeline-id-to-settings" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="settings"/>
+                <not><columnExists tableName="settings" columnName="supervisor_pipeline_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="settings">
+            <column name="supervisor_pipeline_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="settings" columnName="supervisor_pipeline_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

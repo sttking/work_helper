@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_origin → quvi_document. Origin 은 은퇴한 이름이고 이 표는 이제 Document 행이다.
+
+        표 · 컬럼 · PK · UNIQUE 이름을 갚는다. 시퀀스(seq_quvi_origin)는 그대로 둔다 — 표를 개명해도 시퀀스는
+        개명하지 않는 것이 규약이다(DL-N4). entity 가 옛 시퀀스 이름을 그대로 쓴다.
+
+        PK 는 drop+add 가 아니라 RENAME CONSTRAINT 다. MySQL 은 PK 이름이 PRIMARY 로 고정이라 대상이 아니다.
+        UNIQUE 는 drop+add 한 묶음을 한 changeset 에 둔다 — 이름 변경 구문이 방언마다 갈린다.
+    -->
+
+    <changeSet id="v2.17.5-rename-table-origin-to-document" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_origin"/>
+            <not><tableExists tableName="quvi_document"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_origin" newTableName="quvi_document"/>
+    </changeSet>
+
+    <changeSet id="v2.17.5-rename-column-document-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_document" columnName="origin_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_document" oldColumnName="origin_id" newColumnName="document_id"
+                      columnDataType="BIGINT"/>
+    </changeSet>
+
+    <changeSet id="v2.17.5-rename-pk-document" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_origin" tableName="quvi_document"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_document RENAME CONSTRAINT pk_quvi_origin TO pk_quvi_document</sql>
+    </changeSet>
+
+    <changeSet id="v2.17.5-rename-uq-document-universe-id-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_document" constraintName="uq_quvi_origin_universe_id_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_document" constraintName="uq_quvi_origin_universe_id_name"/>
+        <addUniqueConstraint tableName="quvi_document" columnNames="universe_id, name"
+                             constraintName="uq_quvi_document_universe_id_name"/>
+        <rollback>
+            <dropUniqueConstraint tableName="quvi_document" constraintName="uq_quvi_document_universe_id_name"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

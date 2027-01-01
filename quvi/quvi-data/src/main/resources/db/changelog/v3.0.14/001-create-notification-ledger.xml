@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Notification 장부 — text_store(NOTIFICATION, "ledger") 의 Universe 한 칸에서 받는 곳마다의 행으로. 오늘 보낸 수는 받는 곳·날마다
+     한 행이라 조건 붙은 UPDATE 하나가 하루 상한의 자리를 가르고, 발송 지문은 보낸 시각을 든 행이라 지난 것을 시각으로 걷는다.
+     보류 건수는 받는 곳·사유마다 한 행이다. FK 없이 Universe 해체가 지운다. 옛 칸은 기동 보정이 옮기고
+     지운다(NotificationLedgerTableMigration). 최근 알림은 text_store 에 남는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.14-create-quvi-notification-daily-sent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_notification_daily_sent"/></not>
+        </preConditions>
+        <createTable tableName="quvi_notification_daily_sent">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="recipient_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="sent_day" type="DATE"><constraints nullable="false"/></column>
+            <column name="sent_count" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_notification_daily_sent" columnNames="universe_id, recipient_id, sent_day"
+                       constraintName="pk_quvi_notification_daily_sent"/>
+    </changeSet>
+
+    <changeSet id="v3.0.14-create-quvi-notification-sent-mark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_notification_sent_mark"/></not>
+        </preConditions>
+        <createTable tableName="quvi_notification_sent_mark">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="recipient_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="fingerprint" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="sent_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_notification_sent_mark" columnNames="universe_id, recipient_id, fingerprint"
+                       constraintName="pk_quvi_notification_sent_mark"/>
+    </changeSet>
+
+    <changeSet id="v3.0.14-create-quvi-notification-held-count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_notification_held_count"/></not>
+        </preConditions>
+        <createTable tableName="quvi_notification_held_count">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="recipient_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="reason" type="VARCHAR(40)"><constraints nullable="false"/></column>
+            <column name="held_count" type="INT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_notification_held_count" columnNames="universe_id, recipient_id, reason"
+                       constraintName="pk_quvi_notification_held_count"/>
+    </changeSet>
+
+</databaseChangeLog>

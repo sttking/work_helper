@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         FixSmqRule.domain_name 컬럼 제거.
+         spec docs/spec/code_mapping_and_fix_smq.md §5에 따라 격리 단위는
+         versionId(=dbConnection chain) 단일이며 domain은 의미 없음.
+         관리 권한은 CodeMappingCrudService와 동일한 PR 방식(versionId NotNull,
+         master/admin 분기 없음)으로 정렬.
+         ============================================================ -->
+
+    <changeSet id="v1.5.5-drop-idx-fix_smq_rule_domain_sort" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_fix_smq_rule_domain_sort"/>
+        </preConditions>
+        <dropIndex tableName="quvi_fix_smq_rule" indexName="idx_fix_smq_rule_domain_sort"/>
+    </changeSet>
+
+    <changeSet id="v1.5.5-drop-fix_smq_rule-domain_name" author="claude">
+        <validCheckSum>9:a13fa1f110b873daef4806fb701733ee</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_fix_smq_rule"/>
+                <columnExists tableName="quvi_fix_smq_rule" columnName="domain_name"/>
+            </and>
+        </preConditions>
+        <dropIndex tableName="quvi_fix_smq_rule" indexName="idx_fix_smq_rule_domain"/>
+        <dropColumn tableName="quvi_fix_smq_rule" columnName="domain_name"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,7 @@
+{
+  "title": "Understanding is the new bottleneck — Geoffrey Litt, Notion",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-10T15:14:52-07:00",
+  "description": "Autonomous loops are hot, but the reality is that most agentic tasks still require human judgement. And to guide your agents well, it's not enough to just verify correctness -- you actually need to understand the work they're doing.\\n\\nIn this talk, I'll share some techniques for staying in the loop and efficiently developing understanding, combining old ideas from education and cognitive science with modern agent capabilities. You'll walk away with some practical tips for moving faster with agents by understanding more, not less.",
+  "url": "https://www.youtube.com/watch?v=WkBPX-oDMnA"
+}

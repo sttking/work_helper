@@ -1,0 +1,12 @@
+{
+  "type": "question",
+  "id": "i4",
+  "kind": "form",
+  "prompt": "fill",
+  "fields": [
+    {
+      "name": "a"
+    }
+  ],
+  "state": "answered"
+}

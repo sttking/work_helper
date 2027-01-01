@@ -1,0 +1,16 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.daquv.quring'
+version = '1.0.0'
+
+android {
+  namespace "com.daquv.quring.push"
+}
+
+dependencies {
+  // React Native's own, in the version it brings.
+  compileOnly 'com.squareup.okhttp3:okhttp:4.9.2'
+}

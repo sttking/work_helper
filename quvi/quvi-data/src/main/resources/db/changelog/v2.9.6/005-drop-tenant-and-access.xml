@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Tenant · TenantMembership · UniverseAccess 폐기 (ADR 0092 D2).
+
+        자식(membership) → 부모(tenant) 순서로 지운다. FK 는 with-fk 배포에만 있어서 따로 떼지
+        않는다 — 참조하는 표를 먼저 지우면 같이 사라진다.
+
+        시퀀스는 표 뒤에 지운다: 표의 컬럼 DEFAULT 가 시퀀스를 물고 있다.
+    -->
+
+    <changeSet id="v2.9.6-drop-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tenant_membership"/>
+        </preConditions>
+        <dropTable tableName="quvi_tenant_membership"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_universe_access"/>
+        </preConditions>
+        <dropTable tableName="quvi_universe_access"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tenant"/>
+        </preConditions>
+        <dropTable tableName="quvi_tenant"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-seq-tenant-membership" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tenant_membership"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_tenant_membership"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-seq-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_universe_access"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_universe_access"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.6-drop-seq-tenant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tenant"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_tenant"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

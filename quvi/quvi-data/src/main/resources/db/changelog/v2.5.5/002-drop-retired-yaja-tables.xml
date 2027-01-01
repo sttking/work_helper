@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        은퇴 테이블·컬럼 정리. <b>데이터를 지운다</b> — 되돌릴 수 없다.
+
+        종전에는 "테이블은 drop 하지 않고 코드만 은퇴"를 방침으로 삼았다(배포 데이터 보존). 그 방침을
+        여기서 뒤집는 이유:
+          - 합성 계보(template/sql_pool/execution_result/learning_candidate/test_query)와 tree-ensemble
+            모델(model_artifact*)은 ADR 0050 으로 은퇴했고, 되살릴 계획이 없다. 남겨두면 yaja 를 쓰지
+            않는 고객까지 이 스키마를 지고 가야 한다(엔티티가 항상 validate 대상이라 테이블이 없으면
+            기동이 실패한다).
+          - pool 3종·gate_log 는 001 의 새 구조로 대체됐다. 두 구조를 병존시키면 어느 쪽이 진실인지
+            모호해진다.
+
+        <b>이관은 하지 않는다</b>: 새 yaja(v2.5.0 pool 구조)는 아직 어느 배포에서도 가동된 적이 없어
+        옮길 데이터가 없다. 그래서 001 은 생성만 하고 여기서 옛것을 지운다.
+
+        순서: FK·자식 → 부모 → 시퀀스 → text_store 고아 행 → 죽은 컬럼.
+    -->
+
+    <!-- ── tuning_attempt: 부모를 blocked_pool → yaja_sql 로 갈아끼움 ────── -->
+
+    <changeSet id="v2.5.5-tuning-attempt-drop-old-fk" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_tuning_attempt_blocked_pool"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_tuning_attempt"
+                                  constraintName="fk_yaja_tuning_attempt_blocked_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-tuning-attempt-add-sql-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_tuning_attempt" columnName="sql_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_tuning_attempt">
+            <column name="sql_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.5.5-tuning-attempt-drop-blocked-pool-id" author="claude">
+        <validCheckSum>9:da82bfa10af1435bc02d70ef45271da2</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_tuning_attempt" columnName="blocked_pool_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_yaja_tuning_attempt" indexName="idx_yaja_tuning_attempt_blocked"/>
+        <dropColumn tableName="quvi_yaja_tuning_attempt" columnName="blocked_pool_id"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-fk-tuning-attempt-sql" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_yaja_tuning_attempt_sql"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_yaja_tuning_attempt" baseColumnNames="sql_id"
+            referencedTableName="quvi_yaja_sql" referencedColumnNames="id"
+            constraintName="fk_yaja_tuning_attempt_sql"/>
+    </changeSet>
+
+    <!-- ── 대체된 옛 pool 구조 drop (자식 먼저) ──────────────────────────── -->
+
+    <changeSet id="v2.5.5-drop-safe-verification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_safe_verification"/>
+        </preConditions>
+        <dropTable tableName="quvi_yaja_safe_verification"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-safe-pool" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_safe_pool"/></preConditions>
+        <dropTable tableName="quvi_yaja_safe_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-candidate-pool" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_candidate_pool"/></preConditions>
+        <dropTable tableName="quvi_yaja_candidate_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-blocked-pool" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_blocked_pool"/></preConditions>
+        <dropTable tableName="quvi_yaja_blocked_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-gate-log" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_gate_log"/></preConditions>
+        <dropTable tableName="quvi_yaja_gate_log"/>
+    </changeSet>
+
+    <!--
+        은퇴 계보 drop. <b>FK 의존 순서를 지켜야 한다</b> — 자식이 부모를 참조하므로 자식부터:
+          learning_candidate → (test_query, template)
+          execution_result   → sql_pool → template
+          model_artifact     → model_artifact_group
+        순서를 어기면 "Cannot drop X because FK depends on it" 으로 마이그레이션이 멈춘다.
+        (FK 금지 배포에서는 제약이 없어 순서와 무관하지만, 있는 배포 기준으로 맞춘다.)
+    -->
+
+    <changeSet id="v2.5.5-drop-learning-candidate" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_learning_candidate"/></preConditions>
+        <dropTable tableName="quvi_yaja_learning_candidate"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-test-query" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_test_query"/></preConditions>
+        <dropTable tableName="quvi_yaja_test_query"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-execution-result" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_execution_result"/></preConditions>
+        <dropTable tableName="quvi_yaja_execution_result"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-sql-pool" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_sql_pool"/></preConditions>
+        <dropTable tableName="quvi_yaja_sql_pool"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-template" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_template"/></preConditions>
+        <dropTable tableName="quvi_yaja_template"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-model-artifact" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_model_artifact"/></preConditions>
+        <dropTable tableName="quvi_yaja_model_artifact"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-model-artifact-group" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_yaja_model_artifact_group"/></preConditions>
+        <dropTable tableName="quvi_yaja_model_artifact_group"/>
+    </changeSet>
+
+    <!-- ── 시퀀스 ────────────────────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.5-drop-retired-sequences" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_template"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_template"/>
+        <dropSequence sequenceName="seq_quvi_yaja_sql_pool"/>
+        <dropSequence sequenceName="seq_quvi_yaja_execution_result"/>
+    </changeSet>
+
+    <changeSet id="v2.5.5-drop-retired-sequences-2" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_safe_pool"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_safe_pool"/>
+        <dropSequence sequenceName="seq_quvi_yaja_safe_verification"/>
+        <dropSequence sequenceName="seq_quvi_yaja_candidate_pool"/>
+        <dropSequence sequenceName="seq_quvi_yaja_blocked_pool"/>
+    </changeSet>
+
+    <!--
+        ⚠️ text_store 고아 정리. 본문은 (entity_type, entity_id) 로만 매달려 있고 DB FK 가 없으므로,
+        부모 테이블을 지워도 본문 행은 <b>그대로 남는다</b>. 지우지 않으면 되살릴 수 없는 쓰레기가
+        영구히 쌓인다(대개 SQL 전문이라 양도 크다).
+    -->
+    <changeSet id="v2.5.5-purge-orphan-text-store" author="claude">
+        <sql>
+            DELETE FROM quvi_text_store
+             WHERE entity_type IN ('YAJA_TEMPLATE', 'YAJA_SQL_POOL', 'YAJA_EXECUTION_RESULT',
+                                   'YAJA_LEARNING_CANDIDATE', 'YAJA_TEST_QUERY',
+                                   'YAJA_MODEL_ARTIFACT', 'YAJA_MODEL_GROUP',
+                                   'YAJA_SAFE_POOL', 'YAJA_CANDIDATE_POOL', 'YAJA_BLOCKED_POOL',
+                                   'YAJA_GATE_LOG')
+        </sql>
+    </changeSet>
+
+    <!-- ── 죽은 컬럼 ─────────────────────────────────────────────────────── -->
+
+    <!-- captureFeatures 가 ADR 0050 이후 no-op 이라 Java 매핑을 이미 걷었다. -->
+    <changeSet id="v2.5.5-drop-setting-feature-logging" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="predict_timeout_feature_logging_enabled"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="predict_timeout_feature_logging_enabled"/>
+    </changeSet>
+
+    <!-- v2.5.3 이 quvi_yaja_connection_setting 으로 값을 옮기고 남겨둔 원본. -->
+    <changeSet id="v2.5.5-drop-db-connections-yaja-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_enabled"/>
+        </preConditions>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_enabled"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_start_time"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_end_time"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_execute_timeout_ms"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_explain_gate_enabled"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_gate_mode"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_explain_timeout_ms"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_max_per_entry"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_similarity_block_threshold"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_min_safe_pool_size"/>
+        <dropColumn tableName="quvi_db_connections" columnName="yaja_response_top_k"/>
+    </changeSet>
+
+</databaseChangeLog>

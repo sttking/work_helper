@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        "Pipeline" 을 데이터를 싣는 기능에 넘기면서(#10084) 그 낱말을 쓰던 Query Guard 의 주기 실행 기록 테이블을 옮긴다:
+        quvi_yaja_pipeline_run → quvi_query_guard_run.
+
+        옮기지 않는 이름:
+        - 시퀀스 seq_quvi_yaja_pipeline_run (DL-N4 — rename 문법이 DBMS 마다 갈린다).
+        - 옛 테이블의 PK·FK·index 이름(quvi_yaja_pipeline_run_pkey · fk_yaja_pipeline_run_db_connection ·
+          idx_yaja_pipeline_run_*). DL-N1 이전의 이름이라 테이블 이름에서 계산되지도 않았고, 제약 rename 은
+          drop 후 재생성이 되어 이력 행을 들고 있는 테이블에서 할 일이 아니다.
+    -->
+
+    <changeSet id="v3.3.0-rename-table-query-guard-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_yaja_pipeline_run"/>
+                <not><tableExists tableName="quvi_query_guard_run"/></not>
+            </and>
+        </preConditions>
+        <renameTable oldTableName="quvi_yaja_pipeline_run" newTableName="quvi_query_guard_run"/>
+    </changeSet>
+
+</databaseChangeLog>

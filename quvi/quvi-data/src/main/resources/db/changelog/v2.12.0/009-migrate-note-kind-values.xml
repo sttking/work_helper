@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        commit 항목의 종류와 검수의 drift 종류도 옛 어휘를 문자열로 들고 있다. 컬럼 이름은 개명으로
+        옮겼지만 값은 그대로라, 옮기지 않으면 이력 화면이 지금 쓰지 않는 낱말로 과거를 말하고
+        코드의 상수와도 어긋난다(코드가 새 값만 쓰면 옛 행은 어느 갈래에도 안 걸린다).
+    -->
+
+    <changeSet id="v2.12.0-migrate-commit-entry-kind-note" author="claude">
+        <update tableName="quvi_note_commit_entry">
+            <column name="kind" value="NOTE"/>
+            <where>kind = 'DIGEST'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_note_commit_entry">
+                <column name="kind" value="DIGEST"/>
+                <where>kind = 'NOTE'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-migrate-commit-entry-kind-clip" author="claude">
+        <update tableName="quvi_note_commit_entry">
+            <column name="kind" value="CLIP"/>
+            <where>kind = 'UNIT'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_note_commit_entry">
+                <column name="kind" value="UNIT"/>
+                <where>kind = 'CLIP'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-migrate-commit-entry-kind-clip-link" author="claude">
+        <update tableName="quvi_note_commit_entry">
+            <column name="kind" value="CLIP_LINK"/>
+            <where>kind = 'UNIT_LINK'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_note_commit_entry">
+                <column name="kind" value="UNIT_LINK"/>
+                <where>kind = 'CLIP_LINK'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-migrate-review-drift-kind-note" author="claude">
+        <update tableName="quvi_note_review">
+            <column name="drift_kind" value="NOTE_MISSYNTHESIZED"/>
+            <where>drift_kind = 'DIGEST_MISSYNTHESIZED'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_note_review">
+                <column name="drift_kind" value="DIGEST_MISSYNTHESIZED"/>
+                <where>drift_kind = 'NOTE_MISSYNTHESIZED'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.0-migrate-review-drift-kind-clip" author="claude">
+        <update tableName="quvi_note_review">
+            <column name="drift_kind" value="CLIP_EXTRACTION_STALE"/>
+            <where>drift_kind = 'UNIT_EXTRACTION_STALE'</where>
+        </update>
+        <rollback>
+            <update tableName="quvi_note_review">
+                <column name="drift_kind" value="UNIT_EXTRACTION_STALE"/>
+                <where>drift_kind = 'CLIP_EXTRACTION_STALE'</where>
+            </update>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

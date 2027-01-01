@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_yaja_scheduler_lock — yaja 스케줄러 결정 구간 직렬화용 단일-행 sentinel
+        (spec yaja_and_predict_timeout §Q-008 "동시에 하나만 실행").
+
+        다중 인스턴스에서 YajaScheduleDispatcher.tick() 은 매 인스턴스가 매분 발화한다. cycle
+        시작/재개 결정(YajaPipelineRunService.decideScheduledCycle)이 이 행을 SELECT ... FOR UPDATE
+        로 잠그고 그 안에서 RUNNING cycle row 를 작성/재개하므로, 두 인스턴스가 같은 분에 cycle 을
+        이중 시작하지 못한다. 행은 고정 sentinel(lock_id=1) 하나뿐 — 비즈니스/컨텍스트 데이터가
+        아닌 조정 메커니즘의 일부라 changeset 으로 시딩한다.
+    -->
+
+    <changeSet id="v2.1.6-table-quvi_yaja_scheduler_lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_scheduler_lock"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_scheduler_lock">
+            <column name="lock_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.1.6-pk-quvi_yaja_scheduler_lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_yaja_scheduler_lock"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_yaja_scheduler_lock" columnNames="lock_id"
+                       constraintName="pk_quvi_yaja_scheduler_lock"/>
+    </changeSet>
+
+    <changeSet id="v2.1.6-seed-quvi_yaja_scheduler_lock-row" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_yaja_scheduler_lock WHERE lock_id = 1</sqlCheck>
+        </preConditions>
+        <insert tableName="quvi_yaja_scheduler_lock">
+            <column name="lock_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>

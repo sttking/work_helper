@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기존 pipeline 4개 테이블 + quvi_setting의 5개 pipeline FK 컬럼 drop.
+        quvi_node_config로 마이그레이션 완료 후 실행.
+        FK 의존 순서: setting FK → node_tool → edge → node → pipeline.
+    -->
+
+    <!-- 1. quvi_setting에서 pipeline FK 제약 + 컬럼 drop -->
+    <!-- 컬럼보다 FK 를 먼저 지운다 — PG·Oracle 은 컬럼과 함께 FK 를 지우지만 MSSQL 은 DROP COLUMN 을 거부한다.
+         FK 를 끈 배포(no-fk)와 이미 컬럼을 지운 배포에는 FK 가 없어 MARK_RAN 이 된다. 컬럼 drop 바로 앞이어야 해서
+         새 version 디렉터리가 아니라 이 자리에 둔다. -->
+    <changeSet id="v1.9.2-drop-fk-quvi_setting_nl2sql_pipeline_id_fkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting" foreignKeyName="quvi_setting_nl2sql_pipeline_id_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="quvi_setting_nl2sql_pipeline_id_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-setting-nl2sql-pipeline-fk" author="claude">
+        <validCheckSum>9:c1fb53d6a8eb2ab652fa28073f4f3fdd</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="nl2sql_pipeline_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_nl2sql_pipe"/>
+        <dropColumn tableName="quvi_setting" columnName="nl2sql_pipeline_id"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-setting-supervisor-pipeline-fk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="supervisor_pipeline_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="supervisor_pipeline_id"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-fk-fk_quvi_setting_bot_pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting" foreignKeyName="fk_quvi_setting_bot_pipeline"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="fk_quvi_setting_bot_pipeline"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-setting-bot-pipeline-fk" author="claude">
+        <validCheckSum>9:08cfcfd3bd7b3118f1872e0624f3090e</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="bot_pipeline_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_bot_pipe"/>
+        <dropColumn tableName="quvi_setting" columnName="bot_pipeline_id"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-fk-quvi_setting_analytics_pipeline_id_fkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting" foreignKeyName="quvi_setting_analytics_pipeline_id_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="quvi_setting_analytics_pipeline_id_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-setting-analytics-pipeline-fk" author="claude">
+        <validCheckSum>9:608d5ecd8c2254dce537f8b8b27f4994</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="analytics_pipeline_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_anl_pipe"/>
+        <dropColumn tableName="quvi_setting" columnName="analytics_pipeline_id"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-fk-quvi_setting_utils_pipeline_id_fkey" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_setting" foreignKeyName="quvi_setting_utils_pipeline_id_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_setting" constraintName="quvi_setting_utils_pipeline_id_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-setting-utils-pipeline-fk" author="claude">
+        <validCheckSum>9:c6158dfd7a51778b866bf530089a6cd7</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="utils_pipeline_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_setting" indexName="idx_quvi_setting_utils_pipe"/>
+        <dropColumn tableName="quvi_setting" columnName="utils_pipeline_id"/>
+    </changeSet>
+
+    <!-- 2. quvi_pipeline_node_tool (FK → pipeline_node) -->
+    <changeSet id="v1.9.2-drop-pipeline-node-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_pipeline_node_tool"/>
+        </preConditions>
+        <dropTable tableName="quvi_pipeline_node_tool"/>
+    </changeSet>
+
+    <!-- 3. quvi_pipeline_edge (FK → pipeline_node, pipeline) -->
+    <changeSet id="v1.9.2-drop-pipeline-edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_pipeline_edge"/>
+        </preConditions>
+        <dropTable tableName="quvi_pipeline_edge"/>
+    </changeSet>
+
+    <!-- 4. quvi_pipeline_node (FK → pipeline) -->
+    <changeSet id="v1.9.2-drop-pipeline-node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_pipeline_node"/>
+        </preConditions>
+        <dropTable tableName="quvi_pipeline_node"/>
+    </changeSet>
+
+    <!-- 5. quvi_pipeline -->
+    <changeSet id="v1.9.2-drop-pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_pipeline"/>
+        </preConditions>
+        <dropTable tableName="quvi_pipeline"/>
+    </changeSet>
+
+    <!-- 6. 관련 시퀀스 drop -->
+    <changeSet id="v1.9.2-drop-seq-pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_pipeline"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_pipeline"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-seq-pipeline-node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_pipeline_node"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_pipeline_node"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-seq-pipeline-edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_pipeline_edge"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_pipeline_edge"/>
+    </changeSet>
+
+    <changeSet id="v1.9.2-drop-seq-pipeline-node-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_pipeline_node_tool"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_pipeline_node_tool"/>
+    </changeSet>
+
+</databaseChangeLog>

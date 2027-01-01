@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        반입(ship_send, quvi#11558, RD-I34)의 마지막으로 보고된 단계 — 단계·보고한 기기·때·대상에서 다시 확인했는가·보낸 바이트·이어 올린 자리.
+        한 호출의 짧은 값이라 그 줄의 열이다(DL-I20). 끝 단계(DONE·FAILED)가 서면 조건부 갱신이 더는 바꾸지 않는다. 실패의 말은 quring_text_store 에
+        있다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.7-add-quring-pc-call-ship-stage" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="ship_stage"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="ship_stage" type="VARCHAR(16)"/>
+            <column name="ship_device" type="VARCHAR(128)"/>
+            <column name="ship_reported_at" type="TIMESTAMP"/>
+            <column name="ship_remote_verified" type="BOOLEAN"/>
+            <column name="ship_sent_bytes" type="BIGINT"/>
+            <column name="ship_resumed_from" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

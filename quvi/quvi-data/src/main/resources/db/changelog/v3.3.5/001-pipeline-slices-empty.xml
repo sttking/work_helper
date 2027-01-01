@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pipeline 응답 규칙이 레코드 없이 끝낸 받기 수 — 실행과 Stream 마다의 실행 결과 행 컬럼이다(DL-I20). 실패한 받기와 따로 센다: 허용된 빈 조각이다. NULL 은 이 칸이 생기기 전의 실행이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.3.5-add-quvi_pipeline_run-slices_empty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run"/>
+                <not><columnExists tableName="quvi_pipeline_run" columnName="slices_empty"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run">
+            <column name="slices_empty" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run" columnName="slices_empty"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.5-add-quvi_pipeline_run_stream-slices_empty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_pipeline_run_stream"/>
+                <not><columnExists tableName="quvi_pipeline_run_stream" columnName="slices_empty"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_run_stream">
+            <column name="slices_empty" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_pipeline_run_stream" columnName="slices_empty"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

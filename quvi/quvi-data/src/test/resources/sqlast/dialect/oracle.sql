@@ -1,0 +1,42 @@
+-- Oracle — Tibero 가 같은 방언으로 붙는다
+--
+-- 표시 없음  읽히고, 다시 써서 다시 읽어도 같은 트리다.
+-- `!`        아직 못 읽는다. 게이트가 거절하므로 정직한 실패다. 읽히기 시작하면 표시를 지운다.
+-- `?`        읽히지만 상류와 다르게 읽는다. 아무 신호가 없으므로 이쪽이 더 나쁘다.
+--
+-- 한 줄 = 한 질의. 세미콜론 없음.
+
+SELECT CONNECT_BY_ROOT nm AS root_nm FROM emp CONNECT BY PRIOR id = mgr
+SELECT CONNECT_BY_ROOT e.nm FROM emp e CONNECT BY PRIOR e.id = e.mgr
+SELECT LEVEL, id FROM emp CONNECT BY PRIOR id = mgr
+SELECT CONNECT_BY_ISLEAF, id FROM emp CONNECT BY PRIOR id = mgr
+SELECT SYS_CONNECT_BY_PATH(nm, '/') FROM emp CONNECT BY PRIOR id = mgr
+SELECT id FROM emp WHERE ROWNUM <= 10
+SELECT a.id, b.nm FROM a, b WHERE a.id = b.id(+)
+SELECT id FROM t1 MINUS SELECT id FROM t2
+SELECT SYSDATE FROM dual
+SELECT DECODE(st, 'A', 1, 'B', 2, 0) FROM t
+SELECT NVL(a, 0), NVL2(a, 1, 2) FROM t
+SELECT TO_CHAR(dt, 'YYYY-MM-DD'), TO_DATE('20260101', 'YYYYMMDD') FROM t
+SELECT /*+ INDEX(t idx_t_id) */ id FROM t
+SELECT MAX(sal) KEEP (DENSE_RANK FIRST ORDER BY hd) FROM emp
+SELECT ROWID, id FROM t
+SELECT TRUNC(dt, 'MM') FROM t
+SELECT dt + INTERVAL '1' DAY FROM t
+SELECT RATIO_TO_REPORT(sal) OVER (PARTITION BY dept) FROM emp
+SELECT q'[it's]' FROM dual
+SELECT seq_t.NEXTVAL FROM dual
+SELECT id FROM t FOR UPDATE
+SELECT * FROM t1 CROSS APPLY (SELECT 1 AS x FROM dual) d
+SELECT EXTRACT(YEAR FROM dt) FROM t
+SELECT CAST(MULTISET(SELECT id FROM t) AS t_tab) FROM dual
+SELECT LISTAGG(nm, ',') WITHIN GROUP (ORDER BY nm) OVER (PARTITION BY dept) FROM emp
+SELECT LAST_VALUE(sal IGNORE NULLS) OVER (PARTITION BY dept ORDER BY hd) FROM emp
+SELECT LAST_VALUE(sal) IGNORE NULLS OVER (PARTITION BY dept ORDER BY hd) FROM emp
+SELECT LAG(sal) RESPECT NULLS OVER (ORDER BY hd) FROM emp
+SELECT ERPUSER.DHAFN_DS_CODE('CN', 'K', cd) FROM dual
+SELECT ERPUSER.PKG.FN(id) FROM t
+SELECT NVL(nm, ERPUSER.FN(cd)) FROM t
+SELECT a.id, b.nm FROM a, b WHERE a.id = b.id(+) AND ERPUSER.FN(a.id) = 'Y'
+SELECT ERPUSER."My Fn"(id) FROM t
+SELECT id FROM t WHERE nm COLLATE BINARY_CI = 'a' ORDER BY nm COLLATE BINARY_CI DESC

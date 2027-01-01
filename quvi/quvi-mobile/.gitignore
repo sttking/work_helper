@@ -1,0 +1,7 @@
+node_modules/
+.expo/
+# Made from app.config.ts by `npm run prebuild` — never edited, never committed.
+/android/
+/ios/
+*.apk
+/e2e/shots/

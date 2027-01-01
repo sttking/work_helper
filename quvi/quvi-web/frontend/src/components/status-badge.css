@@ -1,0 +1,102 @@
+/* 판정 칩 — 통과/실패/보류를 말하는 점 하나와 낱말. 종류 구분은 이것이 아니라 `.pill` 이다. */
+
+/* 바탕을 칠한 덩어리는 표 한 줄에 여럿 서면 무엇이 문제인지 가리지 못한다 — 점만 칠하고, 글자를 붉게 하는 것은 실패뿐이다. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  font-size: var(--type-label);
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  /* 칸보다 넓어지지 않는다 — 넘치는 만큼은 __clip 이 줄인다. */
+  max-width: 100%;
+}
+
+.status-badge::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background-color: var(--fill-strong);
+}
+
+/* 배지 문구 속 둘레 문구 — 줄지도 꺾이지도 않는다. */
+.status-badge__fixed {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* 배지 문구 속 길이가 정해지지 않은 값만 줄이고 둘레 문구는 남긴다. 전문은 title. */
+.status-badge__clip {
+  display: inline-block;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 회색 점은 기본값과 같지만 이름을 남긴다 — 마크업이 "판정 없음" 을 뜻으로 고른 자리다. */
+.status-badge--neutral::before {
+  background-color: var(--fill-strong);
+}
+
+.status-badge--success::before {
+  background-color: var(--fill-success);
+}
+
+.status-badge--error {
+  color: var(--text-danger);
+}
+
+.status-badge--error::before {
+  background-color: var(--fill-danger);
+}
+
+/* 아직 판정이 안 났거나 사람이 다시 봐야 하는 상태. */
+.status-badge--warning::before {
+  background-color: var(--fill-warning);
+}
+
+/* 지금 돌고 있는 일 — 사람이 할 것은 없다. 사람을 기다리는 warning 과 색으로 갈린다. */
+.status-badge--running::before {
+  background-color: var(--fill-brand);
+}
+
+/* 줄 끝에 하나만 서는 표시 — 대화 목록의 「확인 필요」(q-play ask-badge). 점 대신 그 색의 바탕에 굵은 낱말이다. 한 열에 여럿 서는
+   표에는 쓰지 않는다(위의 까닭). */
+.status-badge--filled {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: var(--type-micro);
+  font-weight: 700;
+  line-height: var(--type-leading-ui);
+  background-color: var(--fill-surface-alt);
+  color: var(--text-secondary);
+}
+
+.status-badge--filled::before {
+  content: none;
+}
+
+.status-badge--filled.status-badge--success {
+  background-color: var(--fill-success-weak);
+  color: var(--text-success);
+}
+
+.status-badge--filled.status-badge--error {
+  background-color: var(--fill-danger-weak);
+  color: var(--text-danger);
+}
+
+.status-badge--filled.status-badge--warning {
+  background-color: var(--fill-warning-weak);
+  color: var(--text-warning);
+}
+
+.status-badge--filled.status-badge--running {
+  background-color: var(--fill-brand-weak);
+  color: var(--text-brand);
+}

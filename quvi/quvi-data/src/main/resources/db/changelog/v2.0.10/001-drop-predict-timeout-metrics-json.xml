@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      predict-timeout 모델 metrics_json 을 VARCHAR(4000) 직접 매핑에서 quvi_text_store
+      분할 저장(field_name="metrics_json")으로 전환. feature_importance + special_op_coverage
+      가 실리며 4000자를 초과(ORA-12899)해 모델 upload 가 실패하던 문제 해결.
+      CLAUDE.md long-field 규칙(엔티티에 CLOB/JSON 직접 매핑 금지) 준수.
+      모델 binary(file_blob)가 이미 동일 패턴으로 text_store 에 저장 중이라 메커니즘 재사용.
+    -->
+
+    <changeSet id="v2.0.10-001-drop-metrics-json-artifact" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_predict_timeout_model_artifact" columnName="metrics_json"/>
+        </preConditions>
+        <dropColumn tableName="quvi_predict_timeout_model_artifact" columnName="metrics_json"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.0.10-001-drop-metrics-json-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_predict_timeout_model_artifact_group" columnName="metrics_json"/>
+        </preConditions>
+        <dropColumn tableName="quvi_predict_timeout_model_artifact_group" columnName="metrics_json"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

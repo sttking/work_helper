@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사용자 저장물은 범위 없이 존재할 수 없다.
+
+        축 없이 저장된 행은 저장만 되고 쓸 수가 없었다 — 실행 좌표가 유도되지 않아 돌릴 수 없고,
+        그 사용자가 범위를 고르는 순간 목록 조회가 concrete id 로만 훑어 영영 안 보이며, 그때는
+        지우는 경로도 그 행을 못 잡았다. 코드는 이미 입구를 막았고(축 없으면 저장 거절) 여기서
+        DB 가 같은 것을 잠근다.
+
+        <b>quvi_session 은 여기 없다 — 일부러다.</b> 세션은 사용자 저장물이 아니라 이력이고,
+        축이 비면 상세 화면에서 범위 이름이 안 뜨는 것이 전부다. 그리고 세션 행은 quvi_user 에
+        행이 없는 요청자(운영자만 등록해 두고 질의는 위임 신원으로 받는 배포)도 만든다 — 그쪽은
+        배포 기본 범위가 설정되지 않으면 축 없이 태어나므로, NOT NULL 은 표시 하나를 위해 그
+        배포의 질의를 통째로 막는 거래가 된다.
+
+        잔여 NULL 은 사람이 먼저 처리한다 — 자동으로 지우거나 아무 범위에 배정하면 그 사용자의
+        저장물이 남의 범위에서 되살아난다.
+    -->
+
+    <changeSet id="v2.10.7-require-universe-id-quvi_sql_bookmark" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_sql_bookmark 에 universe_id 가 NULL 인 행이 있다. 백필이 그 사용자의 범위를 찾지 못했다는 뜻이다 — quvi_user 에 그 user_id 의 배정을 채우고 다시 배포하거나, 그 행들을 지운 뒤 배포할 것. 지금도 실행되지 않는 행들이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_sql_bookmark WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_sql_bookmark"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_sql_bookmark"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.7-require-universe-id-quvi_custom_report" author="claude">
+        <validCheckSum>9:80f526ba2c0481b923abd8f20c2c01c2</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_custom_report 에 universe_id 가 NULL 인 행이 있다. quvi_user 에 그 user_id 의 배정을 채우고 다시 배포하거나, 그 행들을 지운 뒤 배포할 것 — 지금도 재실행·내보내기가 안 되는 행들이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_custom_report WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_custom_report" indexName="idx_quvi_custom_report_user_id_universe_id"/>
+        <addNotNullConstraint tableName="quvi_custom_report"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <createIndex tableName="quvi_custom_report" indexName="idx_quvi_custom_report_user_id_universe_id">
+            <column name="user_id"/>
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_custom_report"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.7-require-universe-id-quvi_dashboard_config" author="claude">
+        <validCheckSum>9:f4662e2c3c1bc26e1dc6ed0635f15e05</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_dashboard_config 에 universe_id 가 NULL 인 행이 있다. 대시보드 고정은 재현이 쉬우므로 판단이 서지 않으면 삭제가 안전하다 — 그 행은 지금도 화면에 뜨지 않는다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_dashboard_config WHERE universe_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_dashboard_config" constraintName="uq_quvi_dashboard_config_user_id_universe_id"/>
+        <addNotNullConstraint tableName="quvi_dashboard_config"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <addUniqueConstraint tableName="quvi_dashboard_config" columnNames="user_id, universe_id" constraintName="uq_quvi_dashboard_config_user_id_universe_id"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_dashboard_config"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

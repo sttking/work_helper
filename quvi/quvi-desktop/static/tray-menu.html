@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:">
+<title data-t="tray.menu"></title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="tray-menu.css">
+</head>
+<body>
+<div id="card" class="card" hidden>
+  <div class="head" aria-hidden="true"><img id="icon" alt=""><span id="name"></span></div>
+  <div id="menu" class="menu" role="menu" tabindex="-1"></div>
+</div>
+<script src="tray-menu.js"></script>
+</body>
+</html>

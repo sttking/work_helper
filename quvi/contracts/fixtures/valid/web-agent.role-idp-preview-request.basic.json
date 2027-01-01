@@ -1,0 +1,21 @@
+{
+  "mappings": [
+    {
+      "role": "AUDITOR",
+      "attribute": "groups",
+      "value": "auditors"
+    },
+    {
+      "role": "SYSTEM_ADMIN",
+      "attribute": "groups",
+      "value": "admins"
+    }
+  ],
+  "attributes": {
+    "groups": [
+      "staff",
+      "auditors"
+    ],
+    "dept": "finance"
+  }
+}

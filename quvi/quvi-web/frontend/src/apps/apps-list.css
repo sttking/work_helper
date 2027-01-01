@@ -1,0 +1,66 @@
+/* 앱 목록 화면 — 이 화면만의 배치. 조건 줄·표·페이지 바·폴더는 부품이 그린다. */
+
+/* 셸이 이 화면에 내주는 거터 — 다른 목록 화면(Audit Log)과 같은 수치다. */
+.apps-list {
+  padding: 0.75rem 1.5rem 1rem;
+}
+
+.apps-list .admin-filters .apps-list__select {
+  width: 9rem;
+  min-width: 0;
+}
+
+/* 이름이 남는 폭을 다 받는다(cell-fill). 폰에서는 0 까지 눌리므로 바닥을 두고, 모자란 폭은 표가 옆으로 민다. */
+.admin-table td.apps-list__name-cell {
+  min-width: 10rem;
+}
+
+/* 아이콘·이름·그 아래 한 줄이 링크 하나다 — 행을 끌 때도 링크는 행의 일부로 끌린다. */
+.apps-list__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.apps-list__name:hover .clip {
+  color: var(--text-brand);
+}
+
+.apps-list__text {
+  min-width: 0;
+}
+
+.apps-list__about {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  word-break: keep-all;
+}
+
+.apps-list__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+/* 첫 화면·고정은 눌린 상태가 색으로 읽힌다 — 켜진 것은 브랜드 색, 꺼진 것은 흐리게. */
+.apps-list__mark {
+  color: var(--text-tertiary);
+}
+
+.apps-list__mark[aria-pressed='true'] {
+  color: var(--text-brand);
+}
+
+/* 거르기 없이 비었을 때의 안내 카드 — 이웃 화면의 빈 상태 카드와 같은 폭. */
+.apps-list > .start-guide {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Recursive Model Improvement — Lee Robinson, Cursor, SpaceXAI",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-15T13:13:51-07:00",
+  "description": "Lee Robinson discusses the future of Cursor and AI-native software development.\\n\\nSpeaker:\\nLee Robinson — ML, Model Behavior, Cursor\\n\\nModel research and personality at Cursor. Previously Vercel.\\n\\nX: https://x.com/leerob\\nLinkedIn: https://www.linkedin.com/in/leeerob/\\nGitHub: https://github.com/leerob\\nWebsite: https://leerob.com\\n\\nTimestamps\\n\\n0:37 - Introduction and recursive model improvement overview\\n1:55 - The two-loop training framework (inner and outer loops)\\n2:33 - Progress and success of Composer 2.5\\n4:31 - Improving the outer loop with user feedback\\n5:40 - Climbing the inner loop with high-quality evals\\n6:52 - Solving reward hacking in public benchmarks\\n8:27 - Scaling training with ambitious problems\\n9:53 - New learning methods: Teacher-student textual feedback\\n11:34 - Scaling compute infrastructure with SpaceX and Colossus\\n13:06 - Understanding compute allocation in model training\\n15:28 - Agent-based automation and research efficiency\\n18:30 - The recursive future: Models training models",
+  "url": "https://www.youtube.com/watch?v=q4Tr-DknG2M"
+}

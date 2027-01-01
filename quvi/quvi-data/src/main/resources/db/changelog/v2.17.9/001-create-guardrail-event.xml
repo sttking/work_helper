@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP Guardrail 이벤트 — 규칙이 tool 인자나 결과에서 무언가를 잡을 때마다 규칙당 한 줄.
+
+        preview 는 이미 가려진 짧은 조각이다. 원본을 들고 있는 가드레일 기록은 같은 문제를 하나 더 만드는 것이라
+        이 표에는 원본을 두는 칸이 없다. false_positive 만 운영자가 나중에 고친다(오탐 표시).
+        규칙 id 에 FK 를 두지 않는다 — 규칙은 text_store 문서의 키이고, 규칙이 지워져도 그 규칙이 잡은 기록은 남는다.
+        오래된 줄은 application 이 지운다(GuardrailService 가 상한을 넘으면 앞쪽을 지운다).
+    -->
+
+    <changeSet id="v2.17.9-seq-quvi-guardrail-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_guardrail_event"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_guardrail_event" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.17.9-create-quvi-guardrail-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_guardrail_event"/></not>
+        </preConditions>
+        <createTable tableName="quvi_guardrail_event">
+            <column name="guardrail_event_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_guardrail_event">
+                <constraints nullable="false"/>
+            </column>
+            <column name="occurred_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rule_id" type="VARCHAR(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="direction" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="detector" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 규칙이 정한 동작(BLOCK·MASK·FLAG). 실제로 그렇게 됐는지는 enforced. -->
+            <column name="action" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Monitor 에서는 거짓 — 잡기만 하고 호출은 그대로 갔다. -->
+            <column name="enforced" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surface" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="actor" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="preview" type="VARCHAR(400)"/>
+            <column name="false_positive" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_guardrail_event"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.9-pk-quvi-guardrail-event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_guardrail_event"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_guardrail_event" columnNames="guardrail_event_id"
+                       constraintName="pk_quvi_guardrail_event"/>
+    </changeSet>
+
+    <!-- 규칙별 탐지 수와 규칙으로 거른 목록. -->
+    <changeSet id="v2.17.9-idx-quvi-guardrail-event-rule-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_guardrail_event_rule_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_guardrail_event_rule_id" tableName="quvi_guardrail_event">
+            <column name="rule_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

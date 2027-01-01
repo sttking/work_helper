@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 실패한 LLM 호출 하나가 무엇으로 끝났는지(빈 응답·출력 한도 등, turn 의 실패 분류와 같은 이름) — 한 행에 속하는 짧은 값이라
+     그 호출 행의 컬럼이다(DL-I20). 없으면 분류가 없는 실패이거나 이 기록 전의 호출이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.7-add-quvi_generation-failure_category" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_generation"/>
+                <not><columnExists tableName="quvi_generation" columnName="failure_category"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_generation">
+            <column name="failure_category" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_generation" columnName="failure_category"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,6 @@
+.dk-sec + .dk-sec { margin-top: 1rem; }
+.dk-note { margin: 0 0 0.5rem; }
+.dk-update { margin-bottom: 0.75rem; }
+.dk-fold > summary { padding: 0.625rem 1rem; cursor: pointer; font-size: var(--type-body); color: var(--text-secondary); }
+.dk-fold[open] > summary { border-bottom: 1px solid var(--border-line); }
+.dk-open { margin: 0 0 0.75rem; }

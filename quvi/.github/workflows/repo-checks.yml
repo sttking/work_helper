@@ -1,0 +1,72 @@
+name: Repo checks
+
+# The checks that need the whole checkout, not one module's image build: glossary, specs, env documents.
+# pr-check.yml calls this file on a PR (job check-repo). A push to main runs it on what was merged, because a PR is
+# merged without waiting for its checks: a violation that lands would otherwise stay unseen and turn every later PR red.
+# No paths filter on the push - docs/** is most of what is checked, and deploy.yml skips it.
+# A failure on main reaches quring through quring-main-ci.yml, which knows this workflow by its name.
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+
+# One run at a time per ref. A running one is never cancelled, or a busy main would never finish a check; of those waiting,
+# GitHub keeps the newest, so the last commit is always checked.
+concurrency:
+  group: repo-checks-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ${{ fromJSON(startsWith(github.head_ref, 'code-review/') && vars.NIGHTLY_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # The checks are independent: each runs even after an earlier one failed, so one red step hides no other result.
+      - name: 화면·spec 이 ui_glossary 표기를 지키는가
+        run: python3 script/check_glossary.py
+      - name: 저장소에 고객사명이 적혀 있지 않은가
+        if: success() || failure()
+        run: python3 script/check_customer_terms.py
+      - name: 사람이 읽는 글에 제품 이름을 박아 넣지 않았는가
+        if: success() || failure()
+        run: python3 script/check_product_name.py
+      - name: spec 의 정의 이름에 쓰이지 않는 두 번째 이름이 달렸는가
+        if: success() || failure()
+        run: python3 script/check_spec_alias.py
+      - name: quring-agent 의 새 changeset 이 옛 버전이 쓰는 것을 없애거나 좁히지 않는가
+        if: success() || failure()
+        env:
+          SCHEMA_OVERLAP_MODE: ${{ vars.QUVI_SCHEMA_OVERLAP_MODE || 'enforce' }}
+        run: python3 script/check_schema_overlap.py
+      - name: 옛 버전과 함께 돌 수 없는 quvi-data 의 version 이 적혀 있는가
+        if: success() || failure()
+        run: python3 script/check_schema_overlap.py --stops
+      - name: rule card 로 옮긴 spec 이 card 모양을 지키는가
+        if: success() || failure()
+        run: python3 script/check_spec_format.py
+      - name: env 가 yml 의 ${ENV} 로만 들어오는가
+        if: success() || failure()
+        run: python3 script/check_env_entry.py
+      - name: compose 가 읽는 env 가 .env.example 에 다 있는가
+        if: success() || failure()
+        run: python3 script/check_env_example.py
+      - name: cp_share 의 환경 이름이 compose 와 같은가
+        if: success() || failure()
+        run: python3 script/check_cp_share.py
+      - name: 손으로 쓴 CSS 의 괄호가 짝이 맞는가
+        if: success() || failure()
+        run: python3 script/check_css_syntax.py
+      - name: rule card 의 Code·Tests link 가 실재하는가
+        if: success() || failure()
+        run: python3 script/spec_links.py check
+      - name: 밤 리뷰의 구역이 지금 저장소의 모듈·spec 을 다 덮는가
+        if: success() || failure()
+        run: python3 .claude/skills/quvi-review/test_scripts.py
+      - name: 배포 단위 경계 위반(R1·R2)이 기준선보다 늘지 않았는가
+        if: success() || failure()
+        run: python3 script/check_boundaries.py --check

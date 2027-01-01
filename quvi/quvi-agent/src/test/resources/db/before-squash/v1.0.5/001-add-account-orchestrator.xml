@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.5/001-add-account-orchestrator.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        계정 풀의 계정은 오케스트레이터마다 따로 선다(claude·codex) — orchestrator 가 어느 풀의 계정인지 말하고, 이미 있던 줄은 모두
+        Claude 의 것이다. 표 이름의 claude 는 이 표가 처음 Claude 계정만 들었던 때의 이름으로 남는다. 계정 이름은 풀을 가리지 않고
+        하나뿐이다(대화의 고정이 이름만 든다). 값의 집합은 앱이 쥔다.
+    -->
+    <changeSet id="v1.0.5-add-quring-claude-account-orchestrator" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="orchestrator"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="orchestrator" type="VARCHAR(16)" defaultValue="claude">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="orchestrator"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

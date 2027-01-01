@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        요소의 노출 축 element_type → visibility (ADR 0151). 같은 행에 가산성이라는 둘째 분류가
+        붙으면서 일반명 "type" 이 어느 축인지 안 갈린다.
+
+        제약을 먼저 떼고 rename 한 뒤 다시 건다 — CHECK 가 참조하는 컬럼의 rename 을 거부하는 dialect 가
+        있고(MySQL 8), 표현식 제약이라 rename 이 없어 drop/add 말고는 길이 없다. 값 집합은 그대로다.
+    -->
+
+    <changeSet id="v2.13.0-drop-element-type-check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.0-drop-element-type-check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_element_type</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.0-rename-element-type-to-visibility" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_element" columnName="element_type"/>
+            <not><columnExists tableName="quvi_semantic_element" columnName="visibility"/></not>
+        </preConditions>
+        <renameColumn tableName="quvi_semantic_element"
+                      oldColumnName="element_type"
+                      newColumnName="visibility"
+                      columnDataType="VARCHAR(20)"/>
+    </changeSet>
+
+    <changeSet id="v2.13.0-add-visibility-check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CK_QUVI_SEMANTIC_ELEMENT_VISIBILITY'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_visibility
+            CHECK (visibility IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+        <rollback>
+            <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_visibility</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.0-add-visibility-check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CK_QUVI_SEMANTIC_ELEMENT_VISIBILITY'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT ck_quvi_semantic_element_visibility
+            CHECK (visibility IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+        <rollback>
+            <sql>ALTER TABLE quvi_semantic_element DROP CONSTRAINT ck_quvi_semantic_element_visibility</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

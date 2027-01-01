@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/020-create-oauth-code-use.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        쓴 authorization code — 한 줄이 이미 토큰으로 바꾼 code 하나다(code_jti). 기본 키가 "한 번만" 을 가른다: 같은 code 를
+        두 인스턴스가 동시에 바꿔도 INSERT 하나만 이긴다. expires_at 이 지나면 지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-oauth-code-use" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_oauth_code_use"/></not>
+        </preConditions>
+        <createTable tableName="quring_oauth_code_use">
+            <column name="code_jti" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_oauth_code_use"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-oauth-code-use" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_oauth_code_use"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_oauth_code_use" columnNames="code_jti"
+                       constraintName="pk_quring_oauth_code_use"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-oauth-code-use-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_oauth_code_use_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_oauth_code_use_expires_at" tableName="quring_oauth_code_use">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

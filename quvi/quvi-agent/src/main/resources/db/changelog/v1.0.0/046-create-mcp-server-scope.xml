@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        등록한 MCP Server 가 보호 자원 메타데이터의 scopes_supported 로 알린 scope 한 줄 — 한 줄이 (서버 이름, scope) 하나다. scope_cd 는
+        서버가 알린 그대로이고 Permission 의 이름은 앱이 정한다. 값의 집합은 앱이 쥔다(CHECK 없음). 서버를 빼면 앱이 그 줄들을 함께 지운다 — FK 를 두지 않는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-mcp-server-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_mcp_server_scope"/></not>
+        </preConditions>
+        <createTable tableName="quring_mcp_server_scope">
+            <column name="mcp_server_scope_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scope_cd" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_mcp_server_scope"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-mcp-server-scope" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_mcp_server_scope"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_mcp_server_scope" columnNames="mcp_server_scope_id"
+                       constraintName="pk_quring_mcp_server_scope"/>
+    </changeSet>
+    <!-- 앞 열이 server_nm 이라 "이 서버의 scope" 읽기도 이 색인이 받는다. -->
+    <changeSet id="v1.0.0-uq-quring-mcp-server-scope-declared" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_mcp_server_scope" columnNames="server_nm,scope_cd"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_mcp_server_scope_server_nm_scope_cd"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_mcp_server_scope" columnNames="server_nm,scope_cd"
+                             constraintName="uq_quring_mcp_server_scope_server_nm_scope_cd"/>
+    </changeSet>
+</databaseChangeLog>

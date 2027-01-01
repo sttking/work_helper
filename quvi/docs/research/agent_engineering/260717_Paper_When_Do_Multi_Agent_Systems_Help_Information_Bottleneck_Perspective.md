@@ -1,0 +1,11 @@
+# When Do Multi-Agent Systems Help? An Information Bottleneck Perspective
+
+**Source** arXiv preprint · 2026-07-17 · [original](https://arxiv.org/abs/2607.16133) · Wendi Yu\*, Lianhao Zhou\*, Xiangjue Dong, Sai Sudarshan Barath, Declan Staunton, Byung-Jun Yoon, Xiaoning Qian, James Caverlee, Shuiwang Ji (\*equal contribution) — **Texas A&M University** (CSE + ECE) and **Brookhaven National Laboratory**; funded in part by ARPA-H · code: `github.com/divelab/MAS-SAS`
+**Difficulty** L4 · **Verdict** KEEP
+
+## Abstract
+LLM-powered multi-agent systems (MAS) are a promising paradigm, but their advantage over single-agent systems (SAS) is inconsistent across settings. This paper offers an **information-bottleneck (IB)** account of the difference. The key observation: a SAS accumulates its **full reasoning trace in one shared context**, while a MAS uses **isolated local contexts connected by bounded relay messages**. Under *infinite* relay bandwidth, any SAS can be simulated by a MAS that transmits the full upstream context — so the nontrivial MAS advantage arises only under **bounded relays**, where compression introduces a fundamental trade-off: reducing redundant context improves efficiency but may lose task-relevant information. The authors formalize this as an information bottleneck controlled by an effective parameter **β**, which captures how the balance shifts with model capability, and show MAS gains appear **when context reduction outweighs relay information loss**. Across **18 controlled experiments** (five benchmarks, three model scales), MAS consistently helps when relays are near-sufficient — especially for weaker models — while gains shrink or reverse when relays incur information loss, especially for stronger models that already extract useful signal from redundant context.
+
+## Progression
+- **prev** [Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets](260402_Single_Agent_LLMs_Outperform_Multi_Agent_Under_Equal_Token_Budgets.md) · 260402
+- **peer** 「Precise but Uncoupled: Reviewer Precision Does Not Guarantee Critique Uptake in Multi-Agent Math Reasoning」 · 260716 · 「How Task Structure Limits Multi-Agent Success: An Information-Theoretic Analysis」 · 260611 · 「The Collaboration Tax: How Much LLM Multi-Agent Systems Pay to Coordinate」 · 260823

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 방의 답장이 가리키는 말의 id. 원본의 글은 담지 않고, 원본이 사라져도 값은 남는다 — 사라진 원본을 가리키는 것이 곧 답장의 표시다. -->
+    <changeSet id="v1.2.6-add-quring-workflow-reply-to-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_workflow" columnName="reply_to_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_workflow">
+            <column name="reply_to_id" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

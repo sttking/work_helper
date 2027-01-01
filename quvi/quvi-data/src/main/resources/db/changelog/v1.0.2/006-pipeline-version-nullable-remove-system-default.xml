@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Pipeline도 Prompt/Tool/ResponseFormat과 동일하게
+        systemDefault = version_id IS NULL 패턴으로 통합.
+        1. version_id를 nullable로 변경
+        2. 기존 system_default=true인 파이프라인의 version_id를 NULL로 설정
+        3. system_default 컬럼 제거
+    -->
+
+    <!-- 1. version_id nullable -->
+    <changeSet id="v1.0.2-pipeline-version-nullable" author="claude">
+        <validCheckSum>9:1cdaf8cfbb4206f7ed1056116fa1aff5</validCheckSum>
+        <dropNotNullConstraint tableName="quvi_pipeline" columnName="version_id" columnDataType="BIGINT"/>
+    </changeSet>
+
+    <!-- 2. system_default=true -> version_id=NULL (Oracle) -->
+    <changeSet id="v1.0.2-pipeline-default-to-global-ora" author="claude" dbms="oracle">
+        <sql>UPDATE quvi_pipeline SET version_id = NULL WHERE system_default = 1</sql>
+    </changeSet>
+
+    <!-- 2. system_default=true -> version_id=NULL (PostgreSQL, H2) -->
+    <changeSet id="v1.0.2-pipeline-default-to-global-pg" author="claude" dbms="postgresql,h2">
+        <sql>UPDATE quvi_pipeline SET version_id = NULL WHERE system_default = true</sql>
+    </changeSet>
+
+    <!-- 3. system_default 컬럼 제거 -->
+    <changeSet id="v1.0.2-drop-system-default-pipeline" author="claude">
+        <dropColumn tableName="quvi_pipeline" columnName="system_default"/>
+    </changeSet>
+
+</databaseChangeLog>

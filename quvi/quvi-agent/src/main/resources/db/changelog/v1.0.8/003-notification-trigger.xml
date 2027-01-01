@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        알림이 가리키는 Conversation Trigger — 꺼짐·첫 실패·대상 대화의 새 사건에만 있다. 이름은 싣지 않고 읽을 때 찾는다. 턴을 열지 못하고
+        꺼진 트리거의 알림은 가리킬 대화가 없어 session_id 가 빈다.
+    -->
+    <changeSet id="v1.0.8-add-quring-notification-trigger-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_notification" columnName="trigger_id"/></not>
+        </preConditions>
+        <addColumn tableName="quring_notification">
+            <column name="trigger_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.0.8-nullable-quring-notification-session-id" author="claude">
+        <dropNotNullConstraint tableName="quring_notification" columnName="session_id" columnDataType="VARCHAR(255)"/>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

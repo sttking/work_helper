@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        파일 소스가 들고 있던 스코프 컬럼을 binding 으로 옮긴다. 002 가 그 컬럼을 걷으므로 반드시
+        먼저 돈다.
+
+        <sql> 이 아니라 customChange 인 이유는 alias 다 — 소스 이름을 식별자로 정규화하고, 그
+        Universe 안에서 이미 쓰이는 이름이면 꼬리를 붙여야 하는데 둘 다 벤더중립 SQL 로 못 쓴다.
+        전역(universe_id NULL) 행은 옮기지 않는다: 누가 쓸 수 있느냐에는 답하지만 수집한 지식이
+        누구 것이 되느냐에는 답을 못 하는 값이라, 그대로 두면 세계 없는 binding 을 만들게 된다.
+        그 소스는 운영자가 /db 에서 다시 묶는다.
+    -->
+
+    <changeSet id="v2.9.7-bind-ek-file-source-to-universe" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_source"/>
+                <columnExists tableName="quvi_ek_file_source" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.EkFileSourceBindingBackfillMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

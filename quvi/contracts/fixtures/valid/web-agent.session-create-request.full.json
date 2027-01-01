@@ -1,0 +1,8 @@
+{
+  "firstMessage": "hi",
+  "clientRequestId": "r1",
+  "universeId": 7,
+  "model": "m-1",
+  "effort": "high",
+  "orchestrator": "claude"
+}

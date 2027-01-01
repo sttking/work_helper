@@ -1,0 +1,8 @@
+{
+  "type": "notice",
+  "id": "failure-5e6f7a8b",
+  "level": "warn",
+  "code": "failure.mcp.auth",
+  "text": "MCP Server quvi.example: authentication failed (401)",
+  "source": "quvi.example"
+}

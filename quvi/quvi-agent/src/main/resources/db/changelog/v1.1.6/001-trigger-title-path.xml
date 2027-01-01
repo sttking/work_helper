@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.1.6-add-quring-trigger-title-path" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="title_path"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="title_path" type="${quring.human.varchar}(200)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.1.6-add-quring-trigger-fire-session-title" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger_fire" columnName="session_title"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger_fire">
+            <column name="session_title" type="${quring.human.varchar}(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

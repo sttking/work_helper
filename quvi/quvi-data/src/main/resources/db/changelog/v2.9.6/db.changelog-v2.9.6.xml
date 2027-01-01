@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v2.9.6/001-add-universe-id-domain-scoped-tables.xml"/>
+    <include file="db/changelog/v2.9.6/002-backfill-universe-id-from-setting.xml"/>
+    <include file="db/changelog/v2.9.6/003-backfill-column-label-universe.xml"/>
+    <include file="db/changelog/v2.9.6/004-index-column-label-universe.xml"/>
+    <include file="db/changelog/v2.9.6/005-drop-tenant-and-access.xml"/>
+    <include file="db/changelog/v2.9.6/006-drop-domain-name-user-artifacts.xml"/>
+    <include file="db/changelog/v2.9.6/007-drop-domain-name-column-label.xml"/>
+    <include file="db/changelog/v2.9.6/008-drop-domain-name-session.xml"/>
+    <include file="db/changelog/v2.9.6/009-drop-domain-name-user.xml"/>
+</databaseChangeLog>

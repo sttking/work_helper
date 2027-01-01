@@ -1,0 +1,13 @@
+{
+  "type": "toolCall",
+  "id": "tc9",
+  "name": "ListTables",
+  "server": "data",
+  "target": "tables",
+  "state": "ok",
+  "chars": 42,
+  "author": {
+    "kind": "agent",
+    "id": "agent-c-1"
+  }
+}

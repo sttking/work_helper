@@ -1,0 +1,7 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "icon": "sparkles",
+  "rail": "main",
+  "needs": null
+}

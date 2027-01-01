@@ -1,0 +1,692 @@
+/* Version 화면과 그 창들(diff·Pull Request·rebase)·Resources Version 화면 — web_quvi css/pages/versions.css 와 pages/semantic-layer.css 의 Diff Modal
+ * 묶음, 그리고 quring-web components 의 menu.css·person.css 사본. web_quvi 의 변수는 앞 PR 들과 같은 짝으로 토큰에
+ * 옮겼다(간격·굵기·줄 높이는 값으로, `--font-size-sm`→`--type-body`, `--font-size-xs`→`--type-caption`, `--font-size-2xs`→
+ * `--type-micro`, `--editor-text-muted`→`--text-tertiary`, `--editor-border`→`--border-line`, `--editor-hover-bg`→`--fill-hover`, 초록·빨강·호박색 줄은 success·danger·warning 토큰). */
+
+/* ===== web_quvi pages/versions.css ===== */
+/* Version 화면 — 탭 줄과 머리 단추. 목록 골격은 admin-list 부품이 전부 든다. */
+.versions__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.versions__head-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+/* 검색은 commit message·Branch 이름·제목을 보므로 다른 조건 줄의 칸보다 길다. */
+.admin-filter-input--wide {
+    min-width: 18rem;
+}
+/* main commit 이 어느 PR 에서 왔나 — message 아래 한 줄. */
+.versions__provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 4px;
+}
+.versions__provenance .sg__version-message {
+    flex: 0 1 auto;
+}
+/* 손잡이 칸 — 버튼이 줄지 않는 flex 로 세운다. 맨 inline-flex 버튼은 표가 칸의 최소 폭을 작게 재어 버튼이
+   표 밖으로 삐져나갔다(세 버튼 칸이 머리글 "Actions" 폭으로 잡혔다). */
+.versions__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+.versions__actions > .button,
+.versions__actions > .menu {
+    flex: none;
+}
+/* main 이력의 작성자·일시 — 칸을 따로 두지 않고 Version 아래 작은 줄로 모은다. 자동 맞춤 메시지는 앞부분이 늘 같아,
+   그 폭과 둘째 줄을 메시지에 줘야 바뀐 항목이 보인다. Version 칸은 내용만큼만 쓴다. */
+.admin-table td.versions__ver {
+    width: 1%;
+}
+.versions__row-meta {
+    margin-top: 4px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+/* 메시지는 두 줄까지 — Version 칸이 이미 두 줄이라 행 높이는 메시지 길이와 상관없이 같다. 전문은 title. */
+.admin-table td.cell-wrap .versions__message {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+/* 폰 폭에서는 손잡이를 두 줄로 세운다 — 넷이 한 줄이면 메시지 칸의 최소 폭(cell-wrap--min)과 함께 표가 화면 밖으로 넘는다. */
+@media (max-width: 767px) {
+    .versions__actions {
+        display: grid;
+        grid-template-columns: repeat(2, auto);
+        justify-content: end;
+    }
+}
+
+/* Resources Version 의 변경 기록(operations/checkpoint-versions.js) — 탭 줄 바로 아래 판의 조건 줄과 붙지 않게. */
+[data-checkpoint-chain] > .tabs {
+    margin-bottom: 0.75rem;
+}
+
+/* 찾기 칸은 남는 폭을 다 먹지 않는다 — 종류·기간이 바로 곁에 서고 건수만 줄 끝으로 간다. */
+.admin-filters > .checkpoint-log__find {
+    flex: 0 1 16rem;
+}
+
+/* Resources Version 변경 이력 — 날짜 머리 아래 한 건이 한 줄. 바뀐 것이 가운데 폭을 다 쓴다. */
+.checkpoint-log__day {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding: 0.75rem 0 0.375rem;
+    border-bottom: 1px solid var(--border-line);
+    font-size: var(--type-body);
+}
+.checkpoint-log__day strong {
+    font-weight: 600;
+}
+.checkpoint-log__day span {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.checkpoint-log__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--admin-table-line);
+    font-size: var(--type-body);
+}
+.checkpoint-log__time {
+    flex: none;
+    width: 2.75rem;
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+.checkpoint-log__body {
+    flex: 1;
+    min-width: 0;
+}
+.checkpoint-log__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.375rem;
+}
+.checkpoint-log__item strong {
+    font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+/* 정의 한 벌이 통째로 바뀐 값은 수십 줄이다 — 세 줄에서 자르고 전문은 title 과 펼친 기록이 보인다. */
+.checkpoint-log__change {
+    margin-top: 3px;
+    color: var(--text-secondary);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+.checkpoint-log__change code {
+    padding: 1px 5px;
+    border-radius: var(--radius-chip);
+    background: var(--fill-surface-alt);
+    font-size: var(--type-caption);
+}
+.checkpoint-log__who {
+    flex: 0 1 auto;
+    max-width: 14rem;
+    padding-top: 1px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.checkpoint-log__detail {
+    padding: 0.75rem 0 0.75rem 3.625rem;
+    border-bottom: 1px solid var(--admin-table-line);
+}
+@media (max-width: 767px) {
+    .checkpoint-log__row {
+        flex-wrap: wrap;
+        gap: 0.25rem 0.625rem;
+    }
+    .checkpoint-log__body {
+        flex-basis: calc(100% - 3.375rem);
+    }
+    .checkpoint-log__who {
+        flex: 1;
+        max-width: none;
+        padding-left: 3.375rem;
+        text-align: left;
+    }
+    .checkpoint-log__detail {
+        padding-left: 0;
+    }
+}
+
+/* Resources Version 시점 보기 — 종류별 묶음 안에 항목마다 칸을 이름·값 격자로 펼친다. */
+.point-group {
+    margin-top: 0.75rem;
+}
+.point-group__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--fill-hover);
+    border-top: 1px solid var(--border-line);
+    border-bottom: 1px solid var(--border-line);
+}
+.point-group__count {
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+}
+.point-item {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 190px;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-line);
+}
+.point-item__name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.point-item__fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 20px;
+    margin: 0;
+}
+.point-item__fields > div {
+    min-width: 0;
+}
+.point-item__fields dt {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.point-item__fields dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.point-item__field--wide {
+    grid-column: 1 / -1;
+}
+.point-item__last {
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+    text-align: right;
+}
+.point-empty {
+    padding: 0.75rem;
+}
+@media (max-width: 767px) {
+    .point-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+    .point-item__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .point-item__last {
+        text-align: left;
+    }
+}
+
+/* Auto-close Rule — 규칙 상태의 읽기 전용 표시(고치는 일은 채팅에서). */
+.versions__rule-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-tertiary);
+    font-size: var(--type-body);
+}
+
+/* ===== web_quvi pages/semantic-layer.css — commit·Branch 메시지 ===== */
+.sg__version-message {
+    flex: 1 1 0;
+    min-width: 0;
+    contain: inline-size;
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 표의 cell-wrap 칸 안(Version 목록 메시지·provenance 의 PR 제목)에서는 줄을 넘긴다 — 여기서 이 span 은 inline 이라
+   nowrap 만 살아 한 줄 … 이 되고, flex 항목인 PR 제목은 contain 이 폭을 0 으로 잰다.
+   자동 생성 메시지는 열 줄을 넘어 한 행이 표 높이를 다 먹으므로 한 줄에서 자른다(main 이력은 위가 두 줄) — 전문은 title. */
+.admin-table td.cell-wrap .sg__version-message {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    white-space: normal;
+    contain: none;
+}
+
+/* ===== web_quvi pages/semantic-layer.css — Diff Modal ===== */
+.diff__body {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+.diff__pr-info {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+}
+.diff__pr-title {
+    font-weight: 600;
+    font-size: var(--type-body);
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+/* 설명이 길어도 아래 변경 목록(.diff__body)이 모달 높이를 차지하도록 6줄에서 자르고 안에서 스크롤한다. */
+.diff__pr-description {
+    white-space: pre-wrap;
+    color: var(--text-tertiary);
+    font-size: var(--type-body);
+    line-height: 1.5;
+    max-height: 9em;
+    overflow-y: auto;
+}
+/* PR 승인 칸 — 누가 무엇을 판정했나와 남은 요건. 줄마다 판정 칩(status-badge) 하나와 사람. */
+.diff__pr-review {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-line);
+    font-size: var(--type-body);
+}
+.diff__pr-review:empty {
+    display: none;
+}
+.diff__pr-review-head,
+.diff__pr-review-row,
+.diff__pr-review-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.diff__pr-review-proposers,
+.diff__pr-review-lapsed {
+    color: var(--text-tertiary);
+}
+.diff__pr-review-actions {
+    margin-top: 4px;
+}
+/* 호출자가 diff 위에 얹는 안내 — 스크롤하지 않는다. */
+.diff__intro {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-line);
+}
+.diff__summary {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-line);
+    background: var(--fill-surface);
+}
+/* Category groups */
+.diff__group {
+    border-bottom: 1px solid var(--border-line);
+}
+.diff__group:last-child {
+    border-bottom: none;
+}
+.diff__group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+}
+.diff__group-header:hover {
+    background: var(--fill-hover);
+}
+.diff__group-arrow {
+    width: 12px;
+    height: 12px;
+    color: var(--text-tertiary);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+.diff__group-arrow svg {
+    width: 12px;
+    height: 12px;
+}
+.diff__group--open .diff__group-arrow {
+    transform: rotate(90deg);
+}
+.diff__group-title {
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.diff__group-count {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    margin-left: auto;
+}
+.diff__group-body {
+    display: none;
+    padding: 0 16px 8px 36px;
+}
+.diff__group--open .diff__group-body {
+    display: block;
+}
+.diff__no-changes {
+    padding: 8px 0;
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+/* 0건 분류를 모은 맨 아래 한 줄 — 그룹 머리와 같은 들여쓰기. */
+.diff__unchanged {
+    padding: 8px 16px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+/* Entries */
+.diff__entry {
+    padding: 6px 0;
+    border-left: 3px solid transparent;
+    padding-left: 10px;
+    margin-bottom: 4px;
+}
+.diff__entry--added {
+    border-left-color: var(--fill-success);
+}
+.diff__entry--modified {
+    border-left-color: var(--fill-warning);
+}
+.diff__entry--deleted {
+    border-left-color: var(--fill-danger);
+}
+.diff__entry-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.diff__entry-name {
+    font-size: var(--type-body);
+    font-weight: 500;
+    color: var(--text-primary);
+}
+/* 그 항목의 탐색기 page 로 가는 이름 — 지워진 항목·못 짚는 항목은 글자로 남는다. */
+.diff__entry-name--link { color: var(--text-brand); text-decoration: none; }
+.diff__entry-name--link:hover { text-decoration: underline; }
+/* Field changes */
+.diff__changes {
+    margin-top: 4px;
+    padding-left: 4px;
+}
+.diff__change {
+    margin-bottom: 4px;
+}
+.diff__change-field {
+    font-size: var(--type-caption);
+    font-weight: 500;
+    color: var(--text-tertiary);
+}
+.diff__select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 12px;
+    cursor: pointer;
+}
+.diff__entry-desc {
+    margin-left: 6px;
+    color: var(--text-tertiary);
+    font-size: var(--type-caption);
+}
+.diff__conflict-tag {
+    margin-left: 6px;
+    color: var(--text-danger);
+    font-size: var(--type-caption);
+}
+/* Line diff */
+.diff__line-diff {
+    font-family: var(--font-mono);
+    font-size: var(--type-body);
+    line-height: 1.5;
+    margin-top: 4px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-chip);
+    overflow-x: auto;
+}
+/* 강조된 줄은 공백이 &nbsp; 로 나와 낱말에서 접히지 않는다 — 아무 데서나 접는다. */
+.diff__line {
+    padding: 1px 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.diff__line--added {
+    background: var(--fill-success-weak);
+    color: var(--text-success);
+}
+.diff__line--removed {
+    background: var(--fill-danger-weak);
+    color: var(--text-danger);
+}
+.diff__line--separator {
+    color: var(--text-tertiary);
+    text-align: center;
+}
+.diff__line-prefix {
+    user-select: none;
+    margin-right: 8px;
+}
+/* Conflict banner */
+.diff__conflict-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--fill-danger-weak);
+    border: 1px solid var(--border-danger);
+    border-radius: var(--radius-control);
+    color: var(--text-danger);
+}
+.diff__conflict-list {
+    margin-top: 6px;
+    font-size: var(--type-body);
+}
+.diff__conflict-detail {
+    opacity: 0.7;
+    font-size: var(--type-caption);
+}
+/* merge 가 깨뜨릴 Eval Case 목록 */
+.diff__sqltest-cascade {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-control);
+}
+.diff__sqltest-cascade-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.diff__sqltest-list {
+    margin: 6px 0 0 0;
+    padding-left: 18px;
+    font-size: var(--type-caption);
+}
+.diff__sqltest-reason {
+    color: var(--text-tertiary);
+}
+
+/* ===== web_quvi pages/semantic-layer.css — 내보내기 창 (gie-*) ===== */
+/* 가져오기 창은 앱에 없어 내보내기 칸만 옮겼다. `--editor-bg`→`--fill-surface-alt`, `--editor-text`→`--text-primary`,
+ * `--editor-border`→`--border-line`, `--radius-base`→`--radius-chip`, `--spacing-2/3`→0.5/0.75rem. */
+
+.gie-scope-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 0.5rem;
+}
+
+/* 범위를 바꿔 다시 읽는 동안에도 칸 높이를 지킨다 — 비면 창이 줄었다가 다시 커져 아래 단추가 위아래로 뛴다. */
+.gie-export-content {
+    min-height: 396px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.gie-export-textarea {
+    width: 100%;
+    height: 400px;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: var(--type-body);
+    background: var(--fill-surface-alt);
+    color: var(--text-primary);
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-chip);
+    padding: 0.75rem;
+    white-space: pre;
+    overflow: auto;
+}
+
+/* ===== quring-web components/menu.css ===== */
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+/* trigger 의 펼침 표시 — 글자만 있으면 누르면 바로 무언가가 일어나는 button 으로 읽힌다.
+   ::before 에 그리고 order 로 글자 뒤에 세운다 — ::after 는 data-tooltip 의 말풍선 자리라, 거기 그리면 꺾쇠가 말풍선의
+   absolute·투명을 받아 사라진다. */
+.menu__trigger::before {
+  content: '';
+  order: 1;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* ⋯ 만 그린 trigger(`button--square` 와 함께) — 점 셋이 펼침을 말하므로 꺾쇠를 달지 않는다. */
+.menu__trigger--icon::before {
+  content: none;
+}
+
+/* 연 동안은 trigger 의 tooltip 을 띄우지 않는다 — 아래로 펼친 목록의 머리를 덮는다. */
+.menu__trigger[aria-expanded='true']::after {
+  visibility: hidden;
+}
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  /* 아래 표의 sticky 머리(20)보다 위에 — dropdown 단계(10)는 그 아래라 머리에 가린다. */
+  z-index: 30;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem;
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+}
+
+.menu__item {
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible,
+.menu__item--active,
+.menu__item[aria-selected='true'] {
+  background-color: var(--fill-hover);
+  outline: none;
+}
+
+/* 항목 이름 아래 한 줄 설명 — 이름만으로는 갈리지 않는 길을 가른다. 여러 줄 설명은 여기 두지 않는다. */
+.menu__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+}
+
+.menu__divider {
+  margin: 0.25rem 0;
+  border-top: 1px solid var(--border-line);
+}
+
+/* trigger 가 줄의 왼쪽에 있으면 오른쪽 맞춤 목록이 trigger 왼쪽으로 밀려 나간다. */
+.menu__list--start {
+  right: auto;
+  left: 0;
+}
+
+/* 아래쪽 행의 목록은 스크롤 상자 밑으로 빠져 잘리므로 위로 편다. */
+.menu__list--up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* 되돌릴 수 없는 항목 — 목록 맨 아래에 두고 색으로 가른다. */
+.menu__item--danger {
+  color: var(--text-danger);
+}
+
+/* 못 고르는 항목은 빼지 않고 잠근다 — 왜 못 고르는지는 그 항목의 data-tooltip 이 말한다. */
+.menu__item:disabled,
+.menu__item:disabled:hover {
+  background: none;
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+/* ===== quring-web components/person.css ===== */
+/* 사람 이름 — 이름을 보이고 마우스를 올리면 계정 ID(data-tooltip). 이름이 없는 계정은 ID 만 쓰고 이 부품을 달지 않는다. */
+
+/* 점선은 "올려 볼 수 있다" 는 표시다. 손 커서는 링크로 읽혀 help 커서를 쓴다. */
+.person {
+  cursor: help;
+  border-radius: var(--radius-chip);
+  text-decoration: underline dotted var(--text-tertiary);
+  text-underline-offset: 3px;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.person:hover {
+  color: var(--text-brand);
+  background: var(--fill-brand-weak);
+  box-shadow: 0 0 0 3px var(--fill-brand-weak);
+  text-decoration-color: transparent;
+}
+
+/* 비교할 것이 없을 때의 한 줄(core/sg-ui.js SG.empty) — web_quvi css/pages/semantic-layer.css 의 `.sg__empty`. */
+.sg__empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: var(--type-body);
+}

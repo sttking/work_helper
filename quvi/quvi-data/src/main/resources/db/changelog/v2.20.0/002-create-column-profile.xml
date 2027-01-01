@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Column Profile — Physical Column 하나를 관측한 값 (column_profile.md). 고객 DB 의 지금 상태라 Version 축이 아니고
+        Universe 안의 Version·기능이 함께 쓴다. 쓰는 기능이 요구한 column 만 모은다.
+
+        유일성은 profile_key — (universe_source_id, db_name, schema_name, table_name, column_name, operator_user_id) 의
+        SHA-256 — 하나로 건다. db_name·schema_name 은 DBMS 에 따라 비므로, 그 column 들로 unique 를 걸면 NULL 을 다루는
+        방식이 DBMS 마다 달라 유일성이 갈린다. 사람이 읽는 위치 column 들은 그대로 둔다.
+
+        값은 quvi_column_profile_value 의 행 하나씩이다. 값이 같은지는 고객 DB 의 collation 이 정한 것이라 여기 unique 를
+        걸지 않는다 — 대소문자를 구분하는 DB 의 'a'·'A' 를 구분하지 않는 저장 DB 가 거절하게 된다.
+    -->
+
+    <changeSet id="v2.20.0-create-seq-quvi-column-profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_column_profile"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_column_profile" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.20.0-create-quvi-column-profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_profile"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_profile">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_source_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="db_name" type="VARCHAR(255)"/>
+            <column name="schema_name" type="VARCHAR(255)"/>
+            <column name="table_name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="column_name" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="operator_user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="profile_key" type="VARCHAR(64)"><constraints nullable="false"/></column>
+            <column name="row_count" type="BIGINT"/>
+            <column name="null_count" type="BIGINT"/>
+            <column name="distinct_count" type="BIGINT"/>
+            <column name="values_complete" type="BOOLEAN"/>
+            <column name="last_collected_at" type="TIMESTAMP"/>
+            <column name="last_collection_status" type="VARCHAR(20)"/>
+            <column name="last_collection_message" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_column_profile" columnNames="id" constraintName="pk_quvi_column_profile"/>
+    </changeSet>
+
+    <changeSet id="v2.20.0-uq-quvi-column-profile-universe-id-profile-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_column_profile" constraintName="uq_quvi_column_profile_universe_id_profile_key"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_column_profile" columnNames="universe_id, profile_key" constraintName="uq_quvi_column_profile_universe_id_profile_key"/>
+    </changeSet>
+
+    <changeSet id="v2.20.0-create-seq-quvi-column-profile-value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_column_profile_value"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_column_profile_value" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.20.0-create-quvi-column-profile-value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_profile_value"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_profile_value">
+            <column name="id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="profile_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="item_value" type="VARCHAR(500)"><constraints nullable="false"/></column>
+            <column name="frequency" type="BIGINT"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_column_profile_value" columnNames="id" constraintName="pk_quvi_column_profile_value"/>
+    </changeSet>
+
+    <changeSet id="v2.20.0-idx-quvi-column-profile-value-profile-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_column_profile_value_profile_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_column_profile_value_profile_id" tableName="quvi_column_profile_value">
+            <column name="profile_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.20.0-fk-quvi-column-profile-value-profile-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_column_profile_value" foreignKeyName="fk_quvi_column_profile_value_profile_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_column_profile_value" baseColumnNames="profile_id"
+                                 referencedTableName="quvi_column_profile" referencedColumnNames="id"
+                                 constraintName="fk_quvi_column_profile_value_profile_id"/>
+    </changeSet>
+</databaseChangeLog>

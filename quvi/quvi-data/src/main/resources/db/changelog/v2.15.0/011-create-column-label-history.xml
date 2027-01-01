@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Column Label 한 행의 상태·문구가 바뀔 때마다 한 줄. 쌓기만 한다 — quvi_column_label 은 제자리에서
+        고쳐지므로 "누가 언제 무엇을 무엇으로 바꿨나" 는 여기에만 남는다.
+
+        column_label_id 에 FK 를 두지 않는다 — 이력은 그 행보다 오래 사는 기록이다. 지우는 것은
+        Universe 해체 하나뿐이고 그 경로가 universe_id 로 직접 지운다.
+    -->
+
+    <changeSet id="v2.15.0-seq-quvi-column-label-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_column_label_history"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_column_label_history" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-column-label-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_column_label_history"/></not>
+        </preConditions>
+        <createTable tableName="quvi_column_label_history">
+            <column name="column_label_history_id" type="BIGINT"
+                    defaultValueSequenceNext="seq_quvi_column_label_history">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="column_label_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="column_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="label_before" type="VARCHAR(500)"/>
+            <column name="label_after" type="VARCHAR(500)"/>
+            <column name="display_type_before" type="VARCHAR(20)"/>
+            <column name="display_type_after" type="VARCHAR(20)"/>
+            <column name="status_before" type="VARCHAR(20)"/>
+            <column name="status_after" type="VARCHAR(20)"/>
+            <column name="actor_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_column_label_history"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-column-label-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_column_label_history"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_column_label_history" columnNames="column_label_history_id"
+                       constraintName="pk_quvi_column_label_history"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-idx-quvi-column-label-history-universe-id-column-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_column_label_history_universe_id_column_name"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_column_label_history_universe_id_column_name"
+                     tableName="quvi_column_label_history">
+            <column name="universe_id"/>
+            <column name="column_name"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

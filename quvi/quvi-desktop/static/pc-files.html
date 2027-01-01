@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="pcFiles.title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="pc-files">
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <h1 data-t="pcFiles.title"></h1>
+  <p class="note" data-t="pcFiles.intro"></p>
+  <p id="problem" data-names="names of folders of this PC" class="warning" role="alert" hidden></p>
+
+  <section class="group allowed">
+    <h2 data-t="pcFiles.openHeading"></h2>
+    <p id="open-note" data-hints class="note" data-t="pcFiles.openNote"></p>
+    <ul id="grants" data-names="names of folders of this PC" class="picker-list"></ul>
+    <div id="allow-box" data-hints>
+      <h3 data-t="pcFiles.allowHeading"></h3>
+      <p class="note" data-t="pcFiles.allowNote"></p>
+      <div id="allow" class="chips"></div>
+      <div id="asking" class="asking" hidden></div>
+    </div>
+  </section>
+
+  <section id="folders" class="group blocked">
+    <h2 data-t="pcFiles.blockedHeading"></h2>
+    <p class="note" data-t="pcFiles.blockedNote"></p>
+    <ul id="blocked" data-names="names of folders of this PC" class="picker-list"></ul>
+    <div class="buttons">
+      <button id="choose" type="button" data-t="pcFiles.chooseBlock"></button>
+      <button id="suggest" data-hints type="button" data-t="pcFiles.suggest"></button>
+    </div>
+    <div id="suggested-box" data-hints hidden>
+      <h3 data-t="pcFiles.suggestHeading"></h3>
+      <p class="note" data-t="pcFiles.suggestNote"></p>
+      <ul id="suggested" data-untold="names of folders of this PC" class="picker-list"></ul>
+    </div>
+  </section>
+
+  <details id="record-box" data-hints hidden>
+    <summary data-t="pcFiles.recordHeading"></summary>
+    <ul id="record" data-names="names of folders of this PC" class="picker-list"></ul>
+  </details>
+  <details id="range-box" data-hints hidden>
+    <summary data-t="pcFiles.rangeHeading"></summary>
+    <ul id="range" data-names="names of folders of this PC" class="picker-list"></ul>
+  </details>
+  <details id="always-box">
+    <summary data-t="pcFiles.alwaysHeading"></summary>
+    <p class="note" data-t="pcFiles.alwaysNote"></p>
+    <p id="held" data-names="names of folders of this PC" class="note"></p>
+    <p class="note" data-t="pcFiles.limits"></p>
+    <p class="note" data-t="pcFiles.byWord"></p>
+  </details>
+</main>
+<script src="pc-files.js"></script>
+</body>
+</html>

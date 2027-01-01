@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        OAuth grant(사람 × 클라이언트) — 줄이 있으면 살아 있는 grant 다. refresh_jti 는 지금 유효한 refresh token 하나의 id 이고
+        쓸 때마다 조건부 UPDATE 로 돈다 — 이미 돈 id 가 다시 오면 grant 를 지운다. 클라이언트·resource 는 서명된 refresh token 이
+        싣고 다닌다(여기에 없다). client_nm·created_at·last_used_at 은 사람이 자기가 동의한 클라이언트를 보고 거두는 화면이 읽는 그
+        클라이언트의 이름과 동의·마지막 사용 시각이다.
+    -->
+    <changeSet id="v1.0.0-create-quring-mcp-oauth-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_mcp_oauth_grant"/></not>
+        </preConditions>
+        <createTable tableName="quring_mcp_oauth_grant">
+            <column name="grant_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="refresh_jti" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="client_nm" type="${quring.human.varchar}(200)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="last_used_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_mcp_oauth_grant"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-mcp-oauth-grant" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_mcp_oauth_grant"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_mcp_oauth_grant" columnNames="grant_id"
+                       constraintName="pk_quring_mcp_oauth_grant"/>
+    </changeSet>
+    <!-- 사람이 지워지거나 비밀번호를 바꾸면 그 사람의 grant 를 모두 지운다. -->
+    <changeSet id="v1.0.0-idx-quring-mcp-oauth-grant-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_mcp_oauth_grant_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_mcp_oauth_grant_user_id" tableName="quring_mcp_oauth_grant">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

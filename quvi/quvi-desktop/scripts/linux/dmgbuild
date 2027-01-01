@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+// Stands in for dmgbuild while the macOS app is made on Linux: electron-builder runs it (CUSTOM_DMGBUILD_PATH) as
+// `dmgbuild -s <settings.json> <volume name> <file.dmg>`, and the real one needs hdiutil. This makes the same disk image - the app
+// beside a link to /Applications - with the tools Firefox's own macOS builds use on Linux (scripts/linux/mac-tools): an empty HFS+ volume, the
+// files put into it, and the volume packed as a .dmg. What it leaves out is the look of the window: Finder shows its own.
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const [flag, settingsFile, volume, target, ...rest] = process.argv.slice(2);
+if (flag !== "-s" || !settingsFile || !volume || !target || rest.length > 0) {
+  console.error(`scripts/linux/dmgbuild only takes "-s <settings> <volume> <file>", not: ${process.argv.slice(2).join(" ")}`);
+  process.exit(1);
+}
+const tools = path.join(__dirname, "mac-tools/out");
+const run = (tool, ...args) => execFileSync(path.join(tools, tool), args, { stdio: ["ignore", "ignore", "inherit"] });
+
+/** What the files take on the volume: each rounded up to a block, and a block for its record. */
+function room(dir) {
+  let total = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    total += 8192 + (e.isDirectory() ? room(p) : fs.lstatSync(p).size);
+  }
+  return total;
+}
+
+const { contents } = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
+const work = fs.mkdtempSync(path.join(path.dirname(path.resolve(target)), ".dmg-"));
+try {
+  const stage = path.join(work, "stage");
+  fs.mkdirSync(stage);
+  for (const item of contents) {
+    const to = path.join(stage, item.name ?? path.basename(item.path));
+    if (item.type === "link") fs.symlinkSync(item.path, to);
+    // Links stay links, or the frameworks inside the app lose their seal.
+    else fs.cpSync(item.path, to, { recursive: true, verbatimSymlinks: true });
+  }
+  const image = path.join(work, "volume.hfs");
+  fs.writeFileSync(image, "");
+  fs.truncateSync(image, Math.ceil((room(stage) * 1.05) / 2 ** 20 + 16) * 2 ** 20);
+  run("mkfs.hfsplus", "-v", volume, image);
+  run("hfsplus", image, "--symlinks=clone_link", "--special-modes=no", "addall", stage);
+  fs.rmSync(target, { force: true });
+  run("dmg", "--compression=zlib", "build", image, target);
+  if (!fs.existsSync(target) || fs.statSync(target).size === 0) throw new Error("dmg wrote nothing");
+} finally {
+  fs.rmSync(work, { recursive: true, force: true });
+}

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Semantic Layer 모델의 오너 — 그 모델을 계속 맡아 관리하는 사람. 모델은 version 마다 복사되는
+        행이라 version 을 가로질러 같은 모델을 가리키는 좌표 (universe_source_id, table_name) 로 잡는다.
+        한 모델에 오너가 여럿일 수 있고(현업·IT), 오너가 있는 모델이 바뀌는 PR 은 그중 한 명의 승인이
+        있어야 merge 된다.
+
+        (universe_id, universe_source_id, table_name, user_id) 의 유일성은 application 이 진다 — 그 넷의
+        제약 이름이 식별자 상한(63자)을 넘는다. 쓰는 자리가 "모델 하나의 오너를 통째로 갈아 끼우기"
+        하나뿐이라 중복이 설 틈이 없다.
+    -->
+
+    <changeSet id="v2.15.0-seq-quvi-sl-model-owner" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_sl_model_owner"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_sl_model_owner" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-sl-model-owner" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_sl_model_owner"/></not>
+        </preConditions>
+        <createTable tableName="quvi_sl_model_owner">
+            <column name="sl_model_owner_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_sl_model_owner">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_source_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="table_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 현업(BUSINESS)·IT. 판정에는 쓰지 않는다 — 누가 어느 쪽인지 보여 주는 표시다. -->
+            <column name="owner_kind_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_sl_model_owner"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-sl-model-owner" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_sl_model_owner"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_sl_model_owner" columnNames="sl_model_owner_id"
+                       constraintName="pk_quvi_sl_model_owner"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-idx-quvi-sl-model-owner-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_sl_model_owner_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_sl_model_owner_universe_id" tableName="quvi_sl_model_owner">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-sl-model-owner-universe-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_sl_model_owner"
+                                             foreignKeyName="fk_quvi_sl_model_owner_universe_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 범위 해체 시 정리는 app(UniverseDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_sl_model_owner"
+                                 baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe"
+                                 referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_sl_model_owner_universe_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_sl_model_owner" constraintName="fk_quvi_sl_model_owner_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-fk-quvi-sl-model-owner-user-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_sl_model_owner"
+                                             foreignKeyName="fk_quvi_sl_model_owner_user_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 사용자 삭제 시 정리는 app(UserService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_sl_model_owner"
+                                 baseColumnNames="user_id"
+                                 referencedTableName="quvi_user"
+                                 referencedColumnNames="user_id"
+                                 constraintName="fk_quvi_sl_model_owner_user_id"/>
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="quvi_sl_model_owner" constraintName="fk_quvi_sl_model_owner_user_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

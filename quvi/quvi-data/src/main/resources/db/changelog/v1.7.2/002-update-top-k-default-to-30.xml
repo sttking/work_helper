@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Semantic Layer Retrieval top-K default 20 → 30 으로 조정. 기존 row 의 값 (운영자
+        명시 변경 또는 이전 default 20) 은 그대로 두고 신규 row 와 application fallback 만
+        영향. spec I5 — top-K 자체는 eval 결과에 따라 조정 대상.
+    -->
+
+    <changeSet id="v1.7.2-expression-top-k-default-30" author="claude">
+        <dropDefaultValue tableName="quvi_setting" columnName="expression_top_k"/>
+        <addDefaultValue tableName="quvi_setting" columnName="expression_top_k" defaultValueNumeric="30"/>
+    </changeSet>
+
+    <changeSet id="v1.7.2-model-top-k-default-30" author="claude">
+        <dropDefaultValue tableName="quvi_setting" columnName="model_top_k"/>
+        <addDefaultValue tableName="quvi_setting" columnName="model_top_k" defaultValueNumeric="30"/>
+    </changeSet>
+
+</databaseChangeLog>

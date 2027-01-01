@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        promotion_basis 어휘 정리 (ADR 0131).
+
+        ⚠️ correctness-critical: promotion_basis 는 @Enumerated(STRING) 이라 enum 에 없는 문자열을
+        스치면 IllegalArgumentException 이 난다. enum 상수를 고친 이상 배포 DB 의 문자열도 같이
+        가야 한다 — 신규 설치는 멀쩡하고 기존 배포만 깨지는 종류다.
+
+        NOVELTY_* → REVIEW_* : 이 셋은 지금도 승인 경로가 쓴다. 낡은 것은 접두뿐이고, 가리키는
+        것은 판정이 아니라 검수자의 행위(그대로 승인 / SQL 편집 / 재작성 질문)다.
+
+        GOLD_DIG → RETIRED_GOLD_DIGGER : 아무도 새로 쓰지 않지만 옛 행의 출처는 사실이다.
+        NULL 로 내리면 "출처를 모른다"(= 이 축이 생기기 전 행)라고 적는 것이 되어 거짓이 되고,
+        AUTHORED 로 합치면 사람이 저작한 적 없는 행이 저작물로 앉는다. 새 도메인 이름
+        (gold_digging)과 헷갈리지 않게 "폐기된 그것" 임을 이름에 적어 남긴다.
+
+        전부 리터럴 WHERE 라 idempotent (재실행 = no-op).
+    -->
+
+    <changeSet id="v2.11.4-rename-promotion-basis-quvi_test_sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="promotion_basis"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_test_sql SET promotion_basis = 'REVIEW_APPROVED'
+             WHERE promotion_basis = 'NOVELTY_APPROVED'
+        </sql>
+        <sql>
+            UPDATE quvi_test_sql SET promotion_basis = 'REVIEW_SQL_EDITED'
+             WHERE promotion_basis = 'NOVELTY_SQL_EDITED'
+        </sql>
+        <sql>
+            UPDATE quvi_test_sql SET promotion_basis = 'REVIEW_REWRITTEN'
+             WHERE promotion_basis = 'NOVELTY_REWRITTEN'
+        </sql>
+        <sql>
+            UPDATE quvi_test_sql SET promotion_basis = 'RETIRED_GOLD_DIGGER'
+             WHERE promotion_basis = 'GOLD_DIG'
+        </sql>
+        <rollback>
+            <sql>
+                UPDATE quvi_test_sql SET promotion_basis = 'NOVELTY_APPROVED'
+                 WHERE promotion_basis = 'REVIEW_APPROVED'
+            </sql>
+            <sql>
+                UPDATE quvi_test_sql SET promotion_basis = 'NOVELTY_SQL_EDITED'
+                 WHERE promotion_basis = 'REVIEW_SQL_EDITED'
+            </sql>
+            <sql>
+                UPDATE quvi_test_sql SET promotion_basis = 'NOVELTY_REWRITTEN'
+                 WHERE promotion_basis = 'REVIEW_REWRITTEN'
+            </sql>
+            <sql>
+                UPDATE quvi_test_sql SET promotion_basis = 'GOLD_DIG'
+                 WHERE promotion_basis = 'RETIRED_GOLD_DIGGER'
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

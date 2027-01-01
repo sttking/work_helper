@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_universe_config.agent_deep_think 를 걷는다. Deep think 스위치가 없어져 SQL agent 루프는 늘 직접 답까지 돌고, 이 칸을 읽거나
+        쓰는 곳도 없다.
+    -->
+
+    <changeSet id="v3.5.0-drop-column-quvi_universe_config-agent_deep_think" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="agent_deep_think"/>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_config" columnName="agent_deep_think"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

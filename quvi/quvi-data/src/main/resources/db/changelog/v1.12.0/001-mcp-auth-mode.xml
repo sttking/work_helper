@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP 인증 2점 모델 (ADR 0007 §2-(8)): 무인증 | OAuth 2.1. shared-secret 중간 티어 제거.
+        - auth_mode 추가 (NONE | OAUTH). OAuth client engine 은 Phase 2 — 현재 OAUTH 모드는 호출 시 에러.
+        - auth_token(MVP static bearer) DROP — 대체본(McpCredentialProvider seam)이 들어와 dead.
+        per-user 토큰(grant) 저장 테이블 quvi_mcp_user_grant 는 Phase 2에서 추가.
+    -->
+
+    <changeSet id="v1.12.0-mcp-server-add-auth-mode" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_mcp_server" columnName="auth_mode"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_mcp_server">
+            <!-- NONE=무인증, OAUTH=per-user OAuth 2.1(Phase 2). 기존 행은 NONE 으로 backfill. -->
+            <column name="auth_mode" type="VARCHAR(20)" defaultValue="NONE">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.0-mcp-server-drop-auth-token" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_mcp_server" columnName="auth_token"/>
+        </preConditions>
+        <dropColumn tableName="quvi_mcp_server" columnName="auth_token"/>
+    </changeSet>
+
+</databaseChangeLog>

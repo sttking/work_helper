@@ -1,0 +1,86 @@
+/* 코드 표시 — 모노스페이스 값. 짧은 값은 `--inline`, 긴 글은 `--block`(200px 에서 스크롤), 바뀌기 전·뒤는 `--diff-old`·`--diff-new`. */
+.code-preview {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type-micro);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.code-preview--inline {
+  display: inline-block;
+}
+
+.code-preview--block {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 4px 6px;
+  max-height: 200px;
+  overflow: auto;
+  border-radius: var(--radius-chip);
+  background: var(--fill-surface);
+  border: 1px solid var(--border-line);
+}
+
+/* 스크롤을 부모가 갖는 자리(모달 본문 등). 상자마다 200px 로 잘리면 안이 두 번 스크롤되고,
+   바깥 스크롤바를 잡은 사람은 안쪽이 아직 남은 것을 못 본다. */
+.code-preview--fill {
+  max-height: none;
+  overflow: visible;
+}
+
+/* 사람이 아래 모서리를 끌어 높이를 바꾸는 자리. max-height 가 남아 있으면 200px 위로 못 늘린다. */
+.code-preview--resizable {
+  height: 200px;
+  min-height: 80px;
+  max-height: none;
+  resize: vertical;
+}
+
+.code-preview--diff-old,
+.code-preview--diff-new {
+  position: relative;
+  padding-left: 1.5em;
+}
+
+.code-preview--diff-old {
+  background: var(--fill-danger-weak);
+  color: var(--text-danger);
+}
+
+.code-preview--diff-new {
+  background: var(--fill-success-weak);
+  color: var(--text-success);
+}
+
+.code-preview--diff-old::before,
+.code-preview--diff-new::before {
+  position: absolute;
+  left: 0.5em;
+  font-weight: 700;
+  user-select: none;
+}
+
+.code-preview--diff-old::before {
+  content: '-';
+}
+
+.code-preview--diff-new::before {
+  content: '+';
+}
+
+/* 사람이 옮겨 적거나 복사하는 값(일회용 비밀·인증 앱 열쇠·복구 코드) — 본문 크기로 읽히고 한 번 누르면 값 전체가 잡힌다. */
+.code-preview--value {
+  font-size: var(--type-body);
+  user-select: all;
+}
+
+/* 한 줄 머리 안의 값(대상 경로·열 목록) — 꺾지 않고 … 로 자른다. 전문은 `title` 이다. */
+.code-preview--clip {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+}

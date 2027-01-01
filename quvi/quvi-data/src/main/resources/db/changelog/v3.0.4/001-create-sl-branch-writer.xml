@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Semantic Layer branch 에 쓴 사람 — text_store(SL_BRANCH_WRITER) 의 칸에서 기본키가 선점을 가르는 table 로. FK 없이 app 이 정리한다.
+     옛 text_store 행은 옮기지 않고 읽기만 한다(열린 branch 의 쓴 사람이 사라지면 그 사람이 자기 변경을 승인할 수 있게 된다). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.4-create-quvi-sl-branch-writer" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_sl_branch_writer"/></not>
+        </preConditions>
+        <createTable tableName="quvi_sl_branch_writer">
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="first_write_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_sl_branch_writer" columnNames="version_id, user_id"
+                       constraintName="pk_quvi_sl_branch_writer"/>
+    </changeSet>
+
+</databaseChangeLog>

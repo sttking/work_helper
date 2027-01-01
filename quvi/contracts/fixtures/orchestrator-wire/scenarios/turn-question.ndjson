@@ -1,0 +1,22 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"refreshTurnCredentials","id":"r2","token":"qrt1.turn-b"}}
+{"out":{"type":"refreshed","id":"r2","applied":true}}
+{"in":{"op":"say","id":"r3","text":"which universe should I use?"}}
+{"out":{"type":"said","id":"r3","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"which universe should I use?","joined":false}}}
+{"claude":{"type":"assistant","message":{"id":"msg_1","role":"assistant","content":[{"type":"tool_use","id":"toolu_q","name":"AskUserQuestion","input":{"questions":[{"question":"Which universe?","header":"Universe","options":[{"label":"Sales","description":""},{"label":"Ops","description":""}],"multiSelect":false}]}}]},"parent_tool_use_id":null}}
+{"claude":{"ask":{"toolUseID":"toolu_q","input":{"questions":[{"question":"Which universe?","header":"Universe","options":[{"label":"Sales","description":""},{"label":"Ops","description":""}],"multiSelect":false}]}}}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"question","id":"toolu_q","prompt":"Which universe?","options":["Sales","Ops"],"allowFreeText":true,"questions":[{"header":"Universe","question":"Which universe?","options":[{"label":"Sales"},{"label":"Ops"}]}]}}}
+{"in":{"op":"answer","id":"r4","questionId":"toolu_q","selected":["Ops"]}}
+{"out":{"type":"answered","id":"r4"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"question","id":"toolu_q","prompt":"Which universe?","options":["Sales","Ops"],"allowFreeText":true,"questions":[{"header":"Universe","question":"Which universe?","options":[{"label":"Sales"},{"label":"Ops"}]}],"answer":"Ops"}}}
+{"expect":{"permission":{"behavior":"allow","updatedInput":{"answers":{"Which universe?":"Ops"}}}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_q","content":"answered"}]},"parent_tool_use_id":null}}
+{"claude":{"type":"assistant","message":{"id":"msg_2","role":"assistant","content":[{"type":"text","text":"Using Ops."}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"agentMessage","id":"msg_2","text":""}}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"agentMessage","id":"msg_2","text":"Using Ops."}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"Using Ops.","usage":{"input_tokens":120,"output_tokens":30},"modelUsage":{"claude-sonnet-5-5":{"inputTokens":20,"cacheReadInputTokens":90,"cacheCreationInputTokens":10,"outputTokens":30},"claude-haiku-4-5":{"inputTokens":7,"cacheReadInputTokens":0,"cacheCreationInputTokens":0,"outputTokens":2}}}}
+{"out":{"type":"usage","turnId":"t1","inputTokens":120,"outputTokens":30,"totalTokens":150,"models":[{"model":"claude-sonnet-5-5","inputTokens":120,"cachedInputTokens":90,"outputTokens":30},{"model":"claude-haiku-4-5","inputTokens":7,"cachedInputTokens":0,"outputTokens":2}],"fromZero":true}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}

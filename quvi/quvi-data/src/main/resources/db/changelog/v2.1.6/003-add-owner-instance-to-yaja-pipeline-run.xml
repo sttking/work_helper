@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_yaja_pipeline_run.owner_instance — RUNNING row 를 만든 인스턴스 식별자.
+
+        기동 시 failOrphanedRunningRows 가 전역 RUNNING 을 무차별 FAILED 로 마감하면, 다중
+        인스턴스에서 인스턴스 B 기동이 인스턴스 A 의 live RUNNING cycle 을 stomp 한다. owner_instance
+        로 소유를 가려 "내 인스턴스(또는 legacy NULL)의 RUNNING 만" 마감한다. 진짜 죽은 타
+        인스턴스의 좀비는 시간 기반 failStaleRunningRows 가 백스톱으로 회수한다.
+
+        nullable — 이 컬럼 도입 전 기존 row 는 NULL(legacy, 기동 정리 대상에 포함).
+    -->
+
+    <changeSet id="v2.1.6-add-owner-instance-to-yaja-pipeline-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_pipeline_run" columnName="owner_instance"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_pipeline_run">
+            <column name="owner_instance" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

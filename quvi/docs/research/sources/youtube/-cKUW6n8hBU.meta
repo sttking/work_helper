@@ -1,0 +1,7 @@
+{
+  "title": "DSPy: The End of Prompt Engineering - Kevin Madura, AlixPartners",
+  "channel": "AI Engineer",
+  "upload_date": "2026-01-08T12:48:21-08:00",
+  "description": "Applications developed for the enterprise need to be rigorous, testable, and robust. The same is true for applications that use AI, but LLMs can make this challenging. In other words, you need to be able to program with LLMs, not just tweak prompts. In this talk we'll cover why DSPy really is all you need in building applications with LLMs. We'll dive into real-world examples where we have successfully automated manual work using an opinionated DSPy-first approach to structuring applications, covering everything from simple modules to using SoTA optimizers to measurably improve performance.\\n\\nhttps://x.com/kmad/\\n\\n\\n**Summary**\\nKevin Madura, a consultant at AlixPartners, argues that building robust enterprise AI applications requires shifting from brittle \\",
+  "url": "https://www.youtube.com/watch?v=-cKUW6n8hBU"
+}

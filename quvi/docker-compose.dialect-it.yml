@@ -1,0 +1,186 @@
+# Dialect 통합 테스트 — 고객 데이터소스 방언 서버 + Failsafe(@Tag("dialect")) 러너를 한 compose
+# 네트워크에 자체적으로 띄워 내부에서만 연결한다.
+#
+# 왜 필요한가: quvi 는 MariaDB 를 MySQL 드라이버로 붙는데 그 조합은 드라이버 벤더가 공식 지원을
+# 표방하지 않는다. 갈리는 지점이 연결 수립 단계(서버 버전 문자열 관례 · 인증 플러그인 협상)라
+# 유닛으로는 잡히지 않고, 드라이버를 올릴 때마다 다시 물어야 하는 질문이다.
+#
+# LTS 라인을 셋 다 띄우는 이유: 10.x 는 버전 문자열에 "5.5.5-" 접두를 달고 11.x 는 달지 않는다.
+# 한 라인만 두면 그 파싱 분기 하나를 통째로 놓친다.
+#
+# 후보 방언 leg (2026-09): Db2·ClickHouse·CUBRID 는 방언을 새로 세운 뒤 "되쓴 SQL 이 그 서버에서
+# 실제로 도나" 를 묻고, Vertica·Trino·Informix 는 방언이 아직 없어 부모 후보(postgres)로 되쓴 SQL 이
+# 어디까지 도는지를 잰다. ClickHouse·CUBRID 는 운영 경로가 직결(JDBC)이고 나머지 후보는 PROXY
+# 뿐이라(드라이버 미번들), 어느 쪽이든 여기서 재는 것은 연결 설정 재현이 아니라 재생성 SQL·
+# 카탈로그·타입명 실측이다.
+# 각 leg 는 DIALECT_SKIP_<이름>=1 로 뺄 수 있다(script/integration-test.sh).
+# ⚠️ Db2 컨테이너는 privileged 를 요구하고 기동에 3~5 분 걸린다.
+# CUBRID 드라이버는 Central 이 아니라 maven.cubrid.org 에서 온다(quvi-data/pom.xml <repositories>).
+#
+# 러너는 서버를 compose 서비스명(maria-10-6 등)으로 resolve — dit-net 안에서만 잡히므로 메인
+# 스택과 충돌 없다. surefire 는 *IntegrationTest.java 를 제외하므로 평상시 유닛 빌드엔 안 잡히고,
+# 다른 스위트 러너에는 안 잡힌다(@Tag 축이 다르다).
+#
+# ⚠️ name: 으로 메인 docker-compose.yml(기본 프로젝트명 'quvi')과 프로젝트를 분리 — down -v 가
+# dev quvi/web-quvi 컨테이너를 죽이지 않게.
+#
+# 실행: script/integration-test.sh dialect
+name: quvi-dialect-it
+
+x-maria-common: &maria-common
+  environment:
+    MARIADB_ROOT_PASSWORD: probe_root_pw
+    MARIADB_DATABASE: probedb
+    MARIADB_USER: probe
+    MARIADB_PASSWORD: probe_pw
+  healthcheck:
+    test: ["CMD-SHELL", "mariadb-admin ping -uroot -p$$MARIADB_ROOT_PASSWORD --silent"]
+    interval: 3s
+    timeout: 3s
+    retries: 40
+  networks: [dit-net]
+
+services:
+  maria-10-6:
+    image: mariadb:${MARIADB_10_6_TAG:-10.6}
+    <<: *maria-common
+
+  maria-10-11:
+    image: mariadb:${MARIADB_10_11_TAG:-10.11}
+    <<: *maria-common
+
+  maria-11-4:
+    image: mariadb:${MARIADB_11_4_TAG:-11.4}
+    <<: *maria-common
+
+  # information_schema / pg_proc / pg_description 형상을 재는 InformationSchemaIntrospectionSeamIntegrationTest 용.
+  postgres:
+    image: postgres:${POSTGRES_TAG:-16-alpine}
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpw
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d testdb"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [dit-net]
+
+  # 태그는 첫 초록 뒤에 고정한다 — 지금은 어느 태그가 실재하는지 실측 전이라 latest 를 기본으로 둔다.
+  db2:
+    image: icr.io/db2_community/db2:${DB2_TAG:-latest}
+    privileged: true
+    environment:
+      LICENSE: accept
+      DB2INSTANCE: db2inst1
+      DB2INST1_PASSWORD: probe_pw
+      DBNAME: probedb
+      # 로그 아카이브·자동 튜닝은 기동만 늦춘다. 샘플 DB 도 필요 없다.
+      ARCHIVE_LOGS: "false"
+      AUTOCONFIG: "false"
+      TO_CREATE_SAMPLEDB: "false"
+      PERSISTENT_HOME: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "su - db2inst1 -c 'db2 connect to probedb' | grep -q 'Database Connection Information'"]
+      interval: 15s
+      timeout: 30s
+      retries: 40
+      start_period: 120s
+    networks: [dit-net]
+
+  # Community Edition. 기본 DB VMart, dbadmin 무비밀번호가 이미지 기본값이다.
+  vertica:
+    image: vertica/vertica-ce:${VERTICA_TAG:-latest}
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/vertica/bin/vsql -U dbadmin -c 'SELECT 1' >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 40
+      start_period: 120s
+    networks: [dit-net]
+
+  # 기본 이미지에 memory·tpch 카탈로그가 들어 있다 — 러너는 memory.default 에 표를 만든다. 인증 없음.
+  trino:
+    image: trinodb/trino:${TRINO_TAG:-455}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/v1/info | grep -q '\"starting\":false'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [dit-net]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:${CLICKHOUSE_TAG:-24.8}
+    environment:
+      CLICKHOUSE_USER: probe
+      CLICKHOUSE_PASSWORD: probe_pw
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./script/dialect-it/clickhouse-cluster.xml:/etc/clickhouse-server/config.d/cluster_c.xml:ro
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping | grep -q Ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [dit-net]
+
+  # 브로커+서버 한 컨테이너. CUBRID_DB 로 DB 를 만들고 dba 는 무비밀번호가 기본값. 브로커 포트 33000.
+  cubrid:
+    image: cubrid/cubrid:${CUBRID_TAG:-11.3}
+    environment:
+      CUBRID_DB: probedb
+    healthcheck:
+      test: ["CMD-SHELL", "csql -u dba probedb -c 'SELECT 1'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    networks: [dit-net]
+
+  # Developer Edition. 서버명 informix, 계정 informix/in4mix 가 이미지 기본값. 러너가 probedb 를 만든다.
+  # 헬스체크는 포트 수준이다 — dbaccess 경로가 이미지마다 달라 첫 초록 뒤에 올린다.
+  informix:
+    image: icr.io/informix/informix-developer-database:${INFORMIX_TAG:-latest}
+    environment:
+      LICENSE: accept
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/9088'"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 90s
+    networks: [dit-net]
+
+  dialect-integration-test:
+    build:
+      context: .
+      dockerfile: quvi-data/Dockerfile.test
+    # Dockerfile.test 는 CMD 를 두지 않는다 — @Tag("dialect") 만 Failsafe 로 실행.
+    command: ["mvn", "verify", "-DskipUnitTests=true", "-Dgroups=dialect", "-B"]
+    environment:
+      # 비우면 그 leg 가 스스로 SKIP 한다 — 서버 없이 실패로 남기지 않는다.
+      DIALECT_DB2_HOST: ${DIALECT_DB2_HOST-db2}
+      DIALECT_VERTICA_HOST: ${DIALECT_VERTICA_HOST-vertica}
+      DIALECT_TRINO_HOST: ${DIALECT_TRINO_HOST-trino}
+      DIALECT_CLICKHOUSE_HOST: ${DIALECT_CLICKHOUSE_HOST-clickhouse}
+      DIALECT_CUBRID_HOST: ${DIALECT_CUBRID_HOST-cubrid}
+      DIALECT_INFORMIX_HOST: ${DIALECT_INFORMIX_HOST-informix}
+    # 서버 기동은 script/integration-test.sh 가 up --wait 로 먼저 끝낸다(run 은 --no-deps).
+    # 여기 depends_on 은 compose 를 직접 쓰는 사람을 위한 문서다.
+    depends_on:
+      maria-10-6:
+        condition: service_healthy
+      maria-10-11:
+        condition: service_healthy
+      maria-11-4:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [dit-net]
+
+networks:
+  dit-net:

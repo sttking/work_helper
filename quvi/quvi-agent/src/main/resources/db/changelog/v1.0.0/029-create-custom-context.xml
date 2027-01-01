@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        memory·skill 한 건. owner_cd 는 ORGANIZATION·PERSON, owner_key 는 사람 소유면 그 계정 id 이고 조직 소유면 '*' 다.
+        kind_cd 는 MEMORY·SKILL, status_cd 는 ACTIVE·DEACTIVE — 값의 집합은 앱이 쥔다. 이름은 소유자 안에서 대소문자를 가리지 않고
+        유일한데, DB 의 collation 이 배포마다 달라 앱이 판정한다. revision_no 는 바뀔 때마다 하나씩 오르고, 조직 항목의 Approval
+        Request 는 이 값을 조건으로 건 UPDATE 하나로 적용된다(그 사이 바뀐 항목 위에 적용하지 않는다). 본문은 text_store 에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-custom-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_custom_context"/></not>
+        </preConditions>
+        <createTable tableName="quring_custom_context">
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_key" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="${quring.human.varchar}(4000)"/>
+            <column name="status_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revision_no" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_custom_context"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-custom-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_custom_context"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_custom_context" columnNames="item_id"
+                       constraintName="pk_quring_custom_context"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-custom-context-owner-cd-owner-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_custom_context_owner_cd_owner_key"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_custom_context_owner_cd_owner_key"
+                     tableName="quring_custom_context">
+            <column name="owner_cd"/>
+            <column name="owner_key"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

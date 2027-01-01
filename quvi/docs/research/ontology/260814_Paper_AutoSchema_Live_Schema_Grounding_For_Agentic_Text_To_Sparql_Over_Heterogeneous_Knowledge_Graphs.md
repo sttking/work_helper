@@ -1,0 +1,8 @@
+# AutoSchema: Live Schema Grounding for Agentic Text-to-Sparql over Heterogeneous Knowledge Graphs
+
+**Source** arXiv preprint · 2026-08-14 · [original](https://arxiv.org/abs/2608.14228) · Yiming Zhang, Koji Tsuda
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+Life-science knowledge graphs expose large structured collections through SPARQL, but each resource brings its own schema, identifiers, and links. The incumbent approach, TogoMCP, helps agents query them via curated Metadata Interoperability Exchange files, whose creation and maintenance still requires model-assisted drafting, validation, and manual review. The authors study live schema grounding instead, where the agent obtains the schema evidence a question needs directly from the current endpoints, and present AutoSchema, a training-free framework that inspects live schemas, maps entity names in the question to graph identifiers, explores relation paths, and finds possible connections between resources during iterative query construction. Against TogoMCP as the main comparison framework, evaluation covers Resource Focused Biomedical KGQA, Multi Resource Biomedical KGQA, Longitudinal Biomedical Semantic QA over BioASQ Task B, and Chemistry Knowledge Graph Transfer to a previously undocumented RDF graph. AutoSchema improves mean factoid accuracy on the biomedical KGQA tasks, gives consistent gains on the longitudinal BioASQ evaluation, and reduces iteration-budget exhaustion while using fewer tool calls on average in the core evaluation. The transfer study is offered as preliminary evidence that live grounding can support irregular and previously unseen graphs without a curated schema file being written first.

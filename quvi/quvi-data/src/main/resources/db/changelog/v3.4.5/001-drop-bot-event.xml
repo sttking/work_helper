@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_bot_event 를 걷는다. 서버가 질문을 직접 푸는 Eval 실행이 이 표에 진행 사건을 남겼고, 그 실행이 없어진 뒤 쓰는 곳도
+        읽는 곳도 없다. 표와 함께 PK·index(idx_quvi_bot_event_wf)도 사라진다. text_store 의 BOT_EVENT 본문 행은 기동 보정
+        (RetiredTextStoreKindPurge)이 지운다.
+    -->
+
+    <changeSet id="v3.4.5-drop-table-quvi_bot_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_bot_event"/>
+        </preConditions>
+        <dropTable tableName="quvi_bot_event"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v3.4.5-drop-sequence-seq_quvi_bot_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_bot_event"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_bot_event"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

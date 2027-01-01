@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        무인 점검의 두 질문을 축 둘로 가른다: 언제 원본을 읽으러 가나(mode) × 사람 없이 무엇을
+        허용하나(authority).
+
+        왜: enabled 는 boolean 이라 등급을 둘밖에 못 담는데, 무인 도구셋의 바닥에 EditDigest 가 있어
+        "끔" 이 실제로는 "통째 재작성은 안 하지만 소폭 수정은 함" 이었다. "보기만 하고 손대지 마" 를
+        고를 방법이 없었다. authority 3단(notify/edit/author)을 새 컬럼으로 낸다.
+
+        enabled 는 지우지 않는다 — 3단을 실물로 돌려보기 전이라 코드만 revert 하면 되돌아가게 둔다
+        (읽기는 authority 단독, 쓰기는 둘 다). 제거는 별도 changeset.
+    -->
+
+    <!--
+        default 없이 추가한다 — DEFAULT 를 달면 대부분의 DB 가 그 값으로 기존 행을 채워버려서, 아래
+        enabled→authority 매핑이 "이미 채워졌다" 를 보고 통째로 skip 된다(저작 연결이 조용히 강등된다).
+        기본값은 backfill 이 끝난 뒤 붙인다.
+    -->
+    <changeSet id="v2.6.8-add-ek-auto-ingest-authority" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_auto_ingest" columnName="authority"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_auto_ingest">
+            <!-- notify | edit | author -->
+            <column name="authority" type="VARCHAR(16)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 기존 행 매핑: 무인 저작 ON 이었으면 저작까지, 아니면 소폭 수정(=그때 실제로 가졌던 능력). -->
+    <changeSet id="v2.6.8-backfill-ek-auto-ingest-authority" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_ek_auto_ingest WHERE authority IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <update tableName="quvi_ek_auto_ingest">
+            <column name="authority" value="author"/>
+            <where>enabled = 1</where>
+        </update>
+        <update tableName="quvi_ek_auto_ingest">
+            <column name="authority" value="edit"/>
+            <where>enabled = 0</where>
+        </update>
+    </changeSet>
+
+    <!-- 축 분리 전 무인 경로의 바닥(EditDigest 보유) = 기본 등급. -->
+    <changeSet id="v2.6.8-ek-auto-ingest-authority-default" author="claude">
+        <addDefaultValue tableName="quvi_ek_auto_ingest" columnName="authority"
+                         columnDataType="VARCHAR(16)" defaultValue="edit"/>
+    </changeSet>
+
+    <changeSet id="v2.6.8-ek-auto-ingest-authority-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_ek_auto_ingest WHERE authority IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_ek_auto_ingest" columnName="authority"
+                              columnDataType="VARCHAR(16)"/>
+    </changeSet>
+
+    <!--
+        기존 동작 보존 — 축 분리 전에는 주기 재감사 대상 선정이 enabled 를 안 보고 mode 만 봤고,
+        전수 스캔 자체는 "enabled 이면서 sweep 인 연결이 하나라도 있는가" 로 열렸다. 그래서
+        enabled=0 + mode=sweep 인 연결은 남의 설정이 켜져 있을 때만 재감사를 받는 상태였다.
+
+        축을 가르면 그 연결의 mode 가 그대로 자기 trigger 가 되어 배포와 함께 주기 재감사가 켜진다.
+        고른 적 없는 동작이 시작되지 않게 "변경 시" 로 내린다. 주기 재감사가 필요하면 화면에서 다시
+        고르면 된다(이제 권한과 독립이라 고를 수 있다).
+    -->
+    <changeSet id="v2.6.8-ek-auto-ingest-demote-inert-sweep-trigger" author="claude">
+        <!-- 아래 Oracle modifySql 이전 체크섬 — 이미 적용된 PostgreSQL 배포가 이 값을 갖고 있다 -->
+        <validCheckSum>9:9fdc4a820feb133cdfa41732a5b0fc90</validCheckSum>
+        <update tableName="quvi_ek_auto_ingest">
+            <column name="mode" value="on-change"/>
+            <where>enabled = 0 AND mode IN ('sweep', 'both')</where>
+        </update>
+        <!-- Oracle 은 MODE 가 예약어라 따옴표 없이는 파싱이 안 되고(ORA-00936), 컬럼도 "mode" 로 만들어졌다 -->
+        <modifySql dbms="oracle">
+            <replace replace="AND mode IN" with="AND &quot;mode&quot; IN"/>
+        </modifySql>
+    </changeSet>
+
+</databaseChangeLog>

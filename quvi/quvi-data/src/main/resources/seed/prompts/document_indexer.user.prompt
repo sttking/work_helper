@@ -1,0 +1,8 @@
+[Document Query]
+{document_query}
+
+[지금까지 쓴 항목 — 앞 구간을 읽고 쓴 것. 비어 있으면 첫 구간입니다]
+{previous_entry}
+
+[문서 본문 — {document_slice}]
+{document_body}

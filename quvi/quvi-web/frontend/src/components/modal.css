@@ -1,0 +1,388 @@
+/* 모달 — 폼 계열(`.modal`)과 app 계열(`.modal.modal--app`). 긴 본문은 `--scroll`, 단계마다 높이가 다르면 `__container--tall`. */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background-color: var(--fill-scrim);
+  overflow-y: auto;
+  height: 100%;
+  width: 100%;
+  z-index: 50;
+}
+
+.modal--hidden {
+  display: none;
+}
+
+.modal__container {
+  position: relative;
+  top: 5rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-overlay);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  width: 600px;
+  max-width: 90%;
+}
+
+.modal--medium .modal__container {
+  width: 600px;
+}
+
+.modal__header {
+  margin-top: 0.75rem;
+}
+
+.modal__title {
+  margin: 0 0 1rem;
+  font-size: var(--type-title);
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* 본문이 긴 모달 — 컨테이너 높이를 뷰포트에 묶고 body 만 스크롤시킨다.
+   기본 .modal 은 페이지가 스크롤되는 모델이라(top:5rem) 본문이 길면 헤더가 위로 밀려 나가 닫기 버튼이 화면 밖에 선다. */
+.modal--scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: hidden;
+}
+
+.modal--scroll.modal--hidden {
+  display: none;
+}
+
+.modal--scroll > .modal__container {
+  top: 0;
+  padding: 0;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 폰에서 고르는 창 — 화면 아래에서 올라와 폭을 다 쓰고, 줄과 닫기가 엄지로 누르는 크기(44px)다. */
+.modal--sheet {
+  align-items: flex-end;
+}
+
+.modal--sheet > .modal__container {
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  border-width: 1px 0 0;
+  border-radius: 16px 16px 0 0;
+  animation: modal-sheet-in 200ms ease-out;
+}
+
+.modal--sheet .modal__header--bar {
+  padding: 0.25rem 0.25rem 0.25rem 1.25rem;
+}
+
+.modal--sheet .modal__close {
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.modal--sheet .modal__body {
+  padding: 0.5rem 0.5rem max(1rem, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+
+@keyframes modal-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal--sheet > .modal__container { animation: none; }
+}
+
+.modal__header--bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal__header--bar .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: none;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 0.25rem 0.5rem;
+}
+
+.modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal__body {
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+/* footer·field·container 크기 변형은 계열을 안 가린다. 체크박스만 `--app` 에 묶는다 — 안 붙인 모달의 겉모습까지 바꾼다. */
+.modal__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 저장 사유·시험 결과 — 본문 끝이 아니라 바닥 줄 위에 한 줄을 다 쓴다. 바닥 줄은 스크롤하지 않아 늘 보인다. */
+.modal__footer--message {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+.modal__footer--message > [data-test-result] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 바닥 왼쪽 손잡이가 없는 모달 — 사유가 단추와 한 줄에 서서 줄이 서고 걷혀도 창 높이와 [저장] 자리가 그대로다. */
+.modal__footer--message-inline > [data-test-result] {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/* 단추(2rem)보다 높아지지 않게 표식을 줄인다. */
+.modal__footer--message-inline > [data-test-result] > .alert__icon { width: 1.25rem; height: 1.25rem; }
+
+.modal__footer-left {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* 바닥 왼쪽의 상태 글(고른 수) — 버튼 글과 같은 크기라 버튼 옆에서 따로 놀지 않는다. */
+.modal__footer-note {
+  font-size: var(--type-label);
+  align-self: center;
+  color: var(--text-secondary);
+}
+
+/* 바닥 줄 왼쪽의 거절 줄 — 단추와 한 줄에 서서 줄이 서고 걷혀도 단추가 움직이지 않는다. */
+.modal__footer .modal__footer-alert {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.modal__footer-right {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.modal__footer .button svg {
+  width: 21px;
+  height: 21px;
+}
+
+.modal__field {
+  margin-bottom: 0.75rem;
+}
+
+.modal__label {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.modal__field--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__field--checkbox .modal__label {
+  display: inline;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 같은 목록에서 여럿을 순서대로 고르는 자리 — 칸 하나가 단일 select 와 같은 컨트롤이고 칸이 늘 뿐이라, 배치만 둔다. */
+.modal__picklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal__picklist-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__picklist-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__picklist-row > .button {
+  flex: none;
+}
+
+.modal__picklist-add {
+  margin-top: 0.5rem;
+}
+
+.modal--app input[type='checkbox'] {
+  appearance: auto !important;
+  width: 16px !important;
+  height: 16px;
+  accent-color: var(--fill-brand);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* 크기 변형은 `width` 를 올린다 — `max-width` 만 올리면 기본 600px 에 못박혀 아무 일도 하지 않고, base 의 90% 가드까지
+   덮어 좁은 화면에서 모달이 뷰포트 밖으로 나간다. 그래서 90% 가드를 같이 쓴다. */
+.modal__container--lg {
+  width: 640px;
+  max-width: 90%;
+}
+
+.modal__container--xl {
+  width: 800px;
+  max-width: 90%;
+}
+
+/* 여러 칸을 나란히 세우는 모달(목록 · 상세 · 고른 것, 또는 `.modal__columns` 의 폼 · 읽기 두 열). 한 칸짜리 폼에는 쓰지 않는다. */
+.modal__container--wide {
+  width: 1100px;
+  max-width: 94%;
+}
+
+/* 단계마다 내용 높이가 다른 모달 — 높이를 고정해 바닥 단추가 단계를 넘어 같은 자리에 선다. `.modal--scroll` 과 함께 쓴다. */
+.modal__container--tall {
+  height: min(88vh, 760px);
+}
+
+/* 폼 계열은 본문이 남는 높이를 먹지 않아 바닥 줄이 본문 바로 밑에 떠 버린다. */
+.modal__container--tall > .modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.modal__container--diff {
+  width: 1100px;
+  max-width: 90%;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal--app .modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.modal--app .modal__title {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+.modal--app .modal__close {
+  color: var(--text-tertiary);
+  padding: 0 4px;
+}
+
+.modal--app .modal__close:hover {
+  color: var(--text-primary);
+}
+
+.modal--app .modal__body {
+  padding: 1rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 두 열 — 왼쪽 폼, 오른쪽 읽기. 폭은 `__container--wide` 가 준다.
+   스크롤은 modal__body 가 소유한다 — 열이 높이를 정하면 두 겹으로 스크롤된다. */
+.modal__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.modal__aside {
+  min-width: 0;
+  border-left: 1px solid var(--border-line);
+  padding-left: 1.25rem;
+}
+
+/* 머리줄의 보기 토글(읽기 열 열기·닫기) — 제목과 닫기 사이, 닫기 바로 옆. 켜진 동안은 눌린 모양으로 선다. */
+.modal__header-toggle {
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+
+.modal__header-toggle[aria-expanded='true'] {
+  background-color: var(--fill-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+}
+
+.modal__columns--even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.modal__columns--solo { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 60rem) {
+  .modal__columns { grid-template-columns: minmax(0, 1fr); }
+  .modal__aside { border-left: 0; padding-left: 0; border-top: 1px solid var(--border-line); padding-top: 1rem; }
+}
+
+/* 머리 줄을 잡고 끌어 창 옮기기(Modal.tsx). 한 번 옮긴 창은 막을 걷고 누름을 뒤로 흘려, 뒤 화면을 넘기고 고르며 쓸 수 있게 한다. */
+.modal__header--grip {
+  cursor: move;
+}
+
+.modal--floating {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.modal--floating > .modal__container {
+  position: fixed;
+  margin: 0;
+  pointer-events: auto;
+}
+
+body.modal-dragging {
+  user-select: none;
+  cursor: move;
+}

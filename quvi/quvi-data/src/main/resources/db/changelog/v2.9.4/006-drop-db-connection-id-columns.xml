@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        ⚠️ 되돌릴 수 없는 지점 (ADR 0087 D7). 여기까지 오면 옛 anchor 는 사라진다 —
+        rollback 은 컬럼을 되살릴 뿐 값을 되살리지 못하므로 아예 두지 않는다(empty).
+        되돌려야 한다면 백업 복원이 유일한 길이다.
+
+        quvi_ek_file_source.db_connection_id 는 대상이 아니다 — 그건 anchor 가 아니라 가시성
+        스코프(null = 전역)이고, 파일 소스 자신이 아직 4층에 편입되지 않았다.
+
+        preConditions: 이 절단은 v2.9.0/004~005 가 세운 universe_id 가 채워진 뒤라야 안전하다.
+        컬럼이 없으면(그 changeset 을 안 탄 배포) MARK_RAN 으로 넘어가 절단을 미룬다.
+    -->
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_layer_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_layer_version" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_layer_version" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_layer_version" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_code_mapping" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_code_mapping" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_code_mapping" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_setting" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_setting" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_sql_novelty" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_sql_novelty" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_sql_novelty" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_test_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_test_run" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_test_run" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_test_run" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_commit" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_commit" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_commit" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_digest" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_digest" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_digest" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_digest_edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_digest_edit" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_digest_edit" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_digest_edit" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_generation" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_generation" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_generation" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_review" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_review" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_review" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_knowledge_unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_knowledge_unit" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_knowledge_unit" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_knowledge_unit" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_origin" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_origin" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_blob_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_blob_event" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_blob_event" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_blob_event" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_ek_structured_table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_ek_structured_table" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_ek_structured_table" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_structured_table" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-drop-db-connection-id-quvi_test_sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_test_sql" columnName="db_connection_id"/>
+                <columnExists tableName="quvi_test_sql" columnName="universe_id"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_test_sql" columnName="db_connection_id"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

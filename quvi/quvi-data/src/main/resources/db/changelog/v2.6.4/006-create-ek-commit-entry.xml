@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        commit checkpoint 의 항목 (ADR 0064 D5). quvi_ek_commit_digest 를 대체한다.
+
+        두 가지가 바뀐다.
+        (1) 담는 대상이 digest 만이 아니다 — 구조화 테이블·origin 이 같은 축에 들어온다(kind 컬럼).
+            셀 편집이 새 parquet = 새 해시라 digest 본문 편집과 같은 버전 축에 놓인다.
+        (2) 본문을 복사하지 않는다 — content_hash 만 든다. 옛 구현은 커밋마다 모든 digest body 를
+            text_store(EK_COMMIT_DIGEST_BODY)로 전량 복사했는데, 안 바뀐 digest 는 같은 해시라
+            복사가 저절로 사라진다(델타 로직 없이 얻는 append-delta).
+
+        메타데이터를 meta_json 한 컬럼으로 뭉치지 않고 기존 컬럼 모양을 유지한 이유 둘:
+          · entity_csv·alias_csv·description 이 각각 라이브 테이블과 같은 4000 상한이라, 뭉치면
+            셋의 합이 상한을 넘길 수 있다(= 커밋이 실패한다).
+          · diff 화면이 필드 단위 FieldChange 를 렌더한다 — 뭉치면 그 렌더러를 다시 짜야 한다.
+        meta_json 은 kind 별로 다른 소수의 값(예 table 의 row_count)만 담는다. digest 가 아닌 kind 에서
+        digest 모양 컬럼들은 null 이다.
+
+        content_hash 인덱스는 GC 의 도달성 판정용 — 옛 해시를 붙잡는 최대 참조원이 이 테이블이다.
+        append-only(불변 행). FK 는 NO ACTION + context="with-fk", 부모 commit 은 선형 이력이라 삭제하지 않는다.
+    -->
+
+    <changeSet id="v2.6.4-seq-ek-commit-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_commit_entry"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_commit_entry" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-alter-seq-ek-commit-entry-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_entry"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_commit_entry INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.6.4-create-ek-commit-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_commit_entry"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_commit_entry">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_commit_entry">
+                <constraints nullable="false"/>
+            </column>
+            <column name="commit_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- DIGEST | TABLE | ORIGIN -->
+            <column name="kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- kind 별 논리 id (digest_id / structured_table.id / origin_id) -->
+            <column name="logical_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 본문 blob 의 sha256. 본문이 없는 항목(reference-only origin)은 null -->
+            <column name="content_hash" type="VARCHAR(64)"/>
+            <!-- 이하 digest 항목의 메타 스냅샷 (다른 kind 에서는 null) -->
+            <column name="digest_kind" type="VARCHAR(16)"/>
+            <column name="category" type="VARCHAR(200)"/>
+            <!-- ⚠️ 구분자는 개행이다 (쉼표 아님) — 옛 entity_csv 와 같은 표현 -->
+            <column name="entity_csv" type="VARCHAR(4000)"/>
+            <column name="alias_csv" type="VARCHAR(4000)"/>
+            <column name="description" type="VARCHAR(4000)"/>
+            <!-- kind 별 소수 값 (table: rowCount 등) -->
+            <column name="meta_json" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.6.4-pk-ek-commit-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_commit_entry"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_commit_entry" columnNames="id"
+                       constraintName="pk_quvi_ek_commit_entry"/>
+    </changeSet>
+
+    <changeSet id="v2.6.4-idx-ek-commit-entry-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_commit_entry_commit"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_commit_entry" indexName="idx_ek_commit_entry_commit">
+            <column name="commit_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.6.4-idx-ek-commit-entry-hash" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_commit_entry_hash"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_commit_entry" indexName="idx_ek_commit_entry_hash">
+            <column name="content_hash"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.6.4-fk-ek-commit-entry-commit" author="claude" context="with-fk">
+        <addForeignKeyConstraint baseTableName="quvi_ek_commit_entry"
+                                 baseColumnNames="commit_id"
+                                 referencedTableName="quvi_ek_commit"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_ek_commit_entry_commit"/>
+    </changeSet>
+
+    <!--
+        entry_count 는 digest_count 를 대신한다(담는 대상이 넓어졌으므로 이름도 바뀐다).
+        seq 는 커밋 시점의 quvi_ek_generation.seq — 화면이 "현재 seq − 마지막 커밋 seq" 로 미커밋 변경
+        건수를 셀 수 있게 한다. 세대가 스칼라였을 땐 셀 방법 자체가 없었다.
+        옛 행에는 값이 없으므로 둘 다 nullable.
+    -->
+    <changeSet id="v2.6.4-add-ek-commit-entry-count-and-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_commit" columnName="entry_count"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_commit">
+            <column name="entry_count" type="INT"/>
+            <column name="seq" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

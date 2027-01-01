@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Universe 설정 「병합 후 가중치 자동 적용」이 걷혀(#9189) Retrieval 가중치 Proposal 은 merge 뒤 늘 스스로 적용된다 — 그 값을
+     담던 컬럼을 뺀다. 컬럼을 더한 v3.0.1 changeset 은 배포됐으므로 그대로 두고 여기서 뺀다. rollback 은 컬럼만 되살리고 값은
+     되살리지 않는다(NULL = 제품 기본값이었다). 옛 text_store(RETRIEVAL_AUTO_APPLY) 칸은 기동 보정이 지운다
+     (RetiredTextStoreKindPurge). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.40-drop-quvi_universe_config-retrieval_auto_apply" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_universe_config"/>
+                <columnExists tableName="quvi_universe_config" columnName="retrieval_auto_apply"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_config" columnName="retrieval_auto_apply"/>
+        <rollback>
+            <addColumn tableName="quvi_universe_config">
+                <column name="retrieval_auto_apply" type="INT"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

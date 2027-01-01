@@ -1,0 +1,14 @@
+# When Stale Constraints Go Unchecked: Budgeted Verification Failures in Inherited Agent Memory
+
+**Source** arXiv preprint · 2026-08-26 · [original](https://arxiv.org/abs/2608.25553) · Kazuki Nakayashiki (single author; affiliation not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** KEEP
+- **Source access**: arXiv abstract page and listing metadata only (no PDF read). 21 pages, 3 figures, 7 tables; manuscript, LaTeX source, all **5,400 episode files**, frozen specifications, timestamp proofs and scripts are archived at Zenodo (doi:10.5281/zenodo.22117197). Per-model tables and the figures are not visible here.
+
+## Abstract
+
+An agent that inherits a **consolidated memory** may inherit a constraint that was true when written and has since been **withdrawn by a newer authoritative record**. Under a scarce verification budget, does the agent recover the withdrawal — and if not, is the resulting **stale-consistent decision** avoidable without spending more? The paper models supersession explicitly: **provenance is immutable; what changes is which record is current**. It assigns by design the memory's form, the world's state and the verification policy at a **fixed budget of two records** — either the agent's own allocation, or the same budget with one slot re-assigned to the critical provenance path, or to a random record. With a constraint stated, agents inspected its provenance path in **about one episode in five**; when that constraint had been superseded, native allocation produced stale-consistent decisions in **77.3%, 74.7% and 74.7%** of episodes across a primary run, a fresh-wording replication and a held-out domain. Re-assigning **one slot** to the critical path raised current-record-consistent decisions by **+74.0, +72.7 and +61.3 points**, positive in six of six models in each run, and left an already near-ceiling rate unchanged when the record agreed with the memory. The authors close: *memory systems may need freshness or supersession signals separate from relevance.*
+
+## Progression
+- **prev** [Whose Facts Win? LLM Source Preferences under Knowledge Conflicts](260107_Paper_Whose_Facts_Win_LLM_Source_Preferences_Under_Knowledge_Conflicts.md) · 260107 — moves the source-authority question from preference measurement to budgeted read-time recovery of withdrawals
+- **rival** [Reconcile Once, Write Anytime: A Trust-Tiered Librarian and a Multi-Agent Writer for Drift-Free, Point-in-Time Research](260813_Paper_Reconcile_Once_Write_Anytime_A_Trust_Tiered_Librarian_And_A_Multi_Agent_Writer.md) · 260813 — write-side trust tiering vs. read-side budgeted verification
+- **peer** [EMBER: Efficient Memory via Budgeted Evidence Retention for Long-Horizon Agents](260604_Paper_EMBER_Efficient_Memory_Budgeted_Evidence_Retention_Long_Horizon_Agents.md) · 260604

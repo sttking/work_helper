@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "role": "AUDITOR",
+      "attribute": "groups",
+      "value": "auditors"
+    }
+  ],
+  "idpSignIn": true
+}

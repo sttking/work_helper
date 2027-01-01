@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_pipeline_node: user_prompt_name / system_prompt_name / response_format_name
+      → context_name 단일 컬럼으로 통합.
+      quvi_prompt: quvi_bot_user/quvi_bot_system → quvi_bot, context_summary_system → context_summary.
+    -->
+
+    <!-- ===== Phase 1: quvi_prompt name 통일 ===== -->
+
+    <!-- description NULL인 중복 후보 제거 (unique constraint 충돌 방지) -->
+    <changeSet id="v1.1.0-context-01-delete-null-desc-prompts" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END
+                FROM quvi_prompt
+                WHERE prompt_name IN ('quvi_bot_user', 'quvi_bot_system', 'context_summary_system')
+                  AND description IS NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_prompt
+            WHERE prompt_name IN ('quvi_bot_user', 'quvi_bot_system', 'context_summary_system')
+              AND description IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- quvi_bot_user / quvi_bot_system → quvi_bot -->
+    <changeSet id="v1.1.0-context-02-unify-quvi-bot" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END
+                FROM quvi_prompt WHERE prompt_name IN ('quvi_bot_user', 'quvi_bot_system')
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_prompt SET prompt_name = 'quvi_bot'
+            WHERE prompt_name IN ('quvi_bot_user', 'quvi_bot_system')
+        </sql>
+    </changeSet>
+
+    <!-- context_summary_system → context_summary -->
+    <changeSet id="v1.1.0-context-03-unify-context-summary" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END
+                FROM quvi_prompt WHERE prompt_name = 'context_summary_system'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_prompt SET prompt_name = 'context_summary'
+            WHERE prompt_name = 'context_summary_system'
+        </sql>
+    </changeSet>
+
+    <!-- ===== Phase 2: context_name 컬럼 추가 + 데이터 마이그레이션 ===== -->
+
+    <changeSet id="v1.1.0-context-04-add-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_pipeline_node" columnName="context_name"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_pipeline_node">
+            <column name="context_name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 기존 name 컬럼에서 데이터 이관 (COALESCE로 우선순위 적용) -->
+    <changeSet id="v1.1.0-context-05-populate-from-existing" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_pipeline_node" columnName="context_name"/>
+                <columnExists tableName="quvi_pipeline_node" columnName="user_prompt_name"/>
+            </and>
+        </preConditions>
+        <sql>
+            UPDATE quvi_pipeline_node
+            SET context_name = COALESCE(user_prompt_name, system_prompt_name, response_format_name)
+            WHERE context_name IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 이관된 context_name에서 통일 안 된 이름 정리 -->
+    <changeSet id="v1.1.0-context-06-unify-context-names" author="claude">
+        <sql>
+            UPDATE quvi_pipeline_node SET context_name = 'quvi_bot'
+            WHERE context_name IN ('quvi_bot_user', 'quvi_bot_system')
+        </sql>
+        <sql>
+            UPDATE quvi_pipeline_node SET context_name = 'context_summary'
+            WHERE context_name = 'context_summary_system'
+        </sql>
+    </changeSet>
+
+    <!-- 아직 NULL인 행: node_type 기반 기본값 채움 (DEACTIVE 포함) -->
+    <changeSet id="v1.1.0-context-07-fill-remaining-nulls" author="claude">
+        <sql>
+            UPDATE quvi_pipeline_node SET context_name = CASE node_type
+                WHEN 'MODEL_SELECTOR' THEN 'model_selector'
+                WHEN 'EXTRACT_METRICS' THEN 'extract_metrics'
+                WHEN 'EXTRACT_FILTER' THEN 'extract_filter'
+                WHEN 'EXTRACT_JOINS' THEN 'extract_joins'
+                WHEN 'MANIPULATION' THEN 'manipulation'
+                WHEN 'DATE_FILTER' THEN 'date_filter'
+                WHEN 'OTHER_FILTER' THEN 'other_filter'
+                WHEN 'NL2SMQ' THEN 'nl2smq'
+                WHEN 'SMQ_THINK' THEN 'smq_think'
+                WHEN 'QUVI_BOT' THEN 'quvi_bot'
+                WHEN 'RESPONDENT' THEN 'respondent'
+                WHEN 'SAFEGUARD' THEN 'safe_guard'
+                WHEN 'ANALYZE_FAILURE' THEN 'analyze_failure'
+                WHEN 'CONTEXT_SUMMARY' THEN 'context_summary'
+                WHEN 'LABEL' THEN 'label'
+                ELSE LOWER(node_type)
+            END
+            WHERE context_name IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ===== Phase 3: user_prompt_description 보장 ===== -->
+
+    <!-- 프롬프트 테이블에서 description 조회하여 채움 -->
+    <changeSet id="v1.1.0-context-08-fill-user-prompt-desc" author="claude">
+        <validCheckSum>9:e197f214f0b791b1d0d888d2718dc321</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node SET user_prompt_description = (
+                SELECT MAX(p.description) FROM quvi_prompt p
+                WHERE p.prompt_name = quvi_pipeline_node.context_name AND p.status = 'ACTIVE'
+                  AND p.created_at = (
+                      SELECT MAX(p2.created_at) FROM quvi_prompt p2
+                      WHERE p2.prompt_name = quvi_pipeline_node.context_name AND p2.status = 'ACTIVE'
+                  )
+            )
+            WHERE quvi_pipeline_node.user_prompt_description IS NULL
+              AND quvi_pipeline_node.context_name IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <!-- 매칭 불가 행 (DEACTIVE 등) 빈 문자열로 채움 -->
+    <changeSet id="v1.1.0-context-09-fill-desc-fallback" author="claude">
+        <sql>
+            UPDATE quvi_pipeline_node SET user_prompt_description = ''
+            WHERE user_prompt_description IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ===== Phase 4: NOT NULL 제약 ===== -->
+
+    <changeSet id="v1.1.0-context-10-not-null-context-name" author="claude">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <sqlCheck expectedResult="YES">
+                SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE UPPER(TABLE_NAME) = 'QUVI_PIPELINE_NODE' AND UPPER(COLUMN_NAME) = 'CONTEXT_NAME'
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_pipeline_node"
+            columnName="context_name" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v1.1.0-context-11-not-null-user-prompt-desc" author="claude">
+        <preConditions onFail="MARK_RAN" onError="MARK_RAN">
+            <sqlCheck expectedResult="YES">
+                SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE UPPER(TABLE_NAME) = 'QUVI_PIPELINE_NODE' AND UPPER(COLUMN_NAME) = 'USER_PROMPT_DESCRIPTION'
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_pipeline_node"
+            columnName="user_prompt_description" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <!-- ===== Phase 5: 이전 컬럼 제거 ===== -->
+
+    <changeSet id="v1.1.0-context-12-drop-user-prompt-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="user_prompt_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="user_prompt_name"/>
+    </changeSet>
+
+    <changeSet id="v1.1.0-context-13-drop-system-prompt-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="system_prompt_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="system_prompt_name"/>
+    </changeSet>
+
+    <changeSet id="v1.1.0-context-14-drop-response-format-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_pipeline_node" columnName="response_format_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_pipeline_node" columnName="response_format_name"/>
+    </changeSet>
+
+</databaseChangeLog>

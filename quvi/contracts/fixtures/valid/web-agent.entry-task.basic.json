@@ -1,0 +1,8 @@
+{
+  "type": "task",
+  "id": "i6",
+  "title": "scan",
+  "state": "run",
+  "parentId": "i3",
+  "lastTool": "ListTables"
+}

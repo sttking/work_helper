@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        문서 문장 — 비정형 원천을 정하는 SELECT 하나 (ADR 0146).
+
+        Universe 직속이고 버전 컬럼이 없다. 문장은 의미 계층을 참조하지 않고 고객 DB 의 물리 이름을
+        직접 쓰므로 merge 에 묶을 근거가 없다 — 코드 매핑 수집 문장과 같은 자리다.
+
+        문장 본문은 여기 없다 — quvi_text_store(DOCUMENT_QUERY, sql). 여러 행을 묶는 문장은 4000 자를
+        쉽게 넘는다.
+
+        key_columns · has_updated_at · has_doc_seq 는 등록 시점에 확인한 출력 계약의 스냅숏이다. 원천
+        identity 의 모양(key_columns)을 문장 실행 없이 대조하고, 토큰·본문 질의를 실행 없이 조립하는 데
+        쓴다. BOOLEAN 이 아닌 INT — Oracle 에 BOOLEAN 이 없다(BooleanIntegerConverter).
+
+        operator_user_id 에 FK 를 걸지 않는다 — 담당자가 무효가 되는 것이 정상 상태이고 그때 읽기가
+        멈추는 것이 설계된 동작이다(ADR 0144).
+    -->
+
+    <changeSet id="v2.12.5-seq-quvi-document-query" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_document_query"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_document_query" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.12.5-create-quvi-document-query" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_document_query"/></not>
+        </preConditions>
+        <createTable tableName="quvi_document_query">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_document_query">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 소스를 여럿 든 Universe 에서 문장이 어느 연결로 나가는가. 유도하지 않고 지목한다. -->
+            <column name="universe_source_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="operator_user_id" type="VARCHAR(100)"/>
+            <column name="key_columns" type="VARCHAR(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="has_updated_at" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="has_doc_seq" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_run_status" type="VARCHAR(20)"/>
+            <column name="last_run_message" type="VARCHAR(4000)"/>
+            <column name="last_run_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_document_query"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.12.5-pk-quvi-document-query" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_document_query"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_document_query" columnNames="id"
+                       constraintName="pk_quvi_document_query"/>
+    </changeSet>
+
+    <!-- origin 이름이 문장 이름에서 나오므로 한 Universe 안에서 겹치면 목록에서 가를 수 없다. -->
+    <changeSet id="v2.12.5-uq-quvi-document-query-universe-id-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_document_query_universe_id_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_document_query" columnNames="universe_id, name"
+                             constraintName="uq_quvi_document_query_universe_id_name"/>
+    </changeSet>
+
+    <changeSet id="v2.12.5-idx-quvi-document-query-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_document_query_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_document_query_universe_id" tableName="quvi_document_query">
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.12.5-fk-quvi-document-query-universe-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_document_query_universe_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 범위 해체 시 정리는 app(UniverseDeletionService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_document_query"
+                                 baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe"
+                                 referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_document_query_universe_id"/>
+    </changeSet>
+
+</databaseChangeLog>

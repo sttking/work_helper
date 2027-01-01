@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 열린 version 들의 tool 이름 조회(version_id 로 고르고 status 로 거르고 tool_name 만 읽는다)가 index 만 훑게 한다. version_id
+     index 만으로는 status·tool_name 을 보려고 행마다 table 을 읽는데, version 마다의 tool 행 사본이 description·parameters
+     본문째 쌓여 있어 그 읽기가 DB cache 가 식은 첫 조회를 수십 초로 늘린다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.1.5-idx-quvi-tool-main-version-id-status-tool-name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_tool_main_version_id_status_tool_name"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_tool_main_version_id_status_tool_name" tableName="quvi_tool_main">
+            <column name="version_id"/>
+            <column name="status"/>
+            <column name="tool_name"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

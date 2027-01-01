@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         테스트 결과를 semantic layer 버전 생명주기에 결합한다.
+         - quvi_test_run.version_id: 이 배치가 실행된 LayerVersion.version_id (논리 참조).
+           버전별 "케이스별 최신 결과" 조회와, 버전 merge(carry)/delete(cascade) 시
+           결과 정리의 키. agent-test 페이지·getTestStatus 도구가 현재 버전 기준으로 조회.
+         - quvi_test_run_result.workflow_id: 각 테스트의 NL2SQL workflow 핸들 (논리 FK, 미강제).
+           이미 끝난 run 의 실패를 재실행 없이 getWorkflowTrace 로 드릴다운하기 위함.
+         FK 제약은 두지 않음 — workflow/version 삭제 cascade 와의 충돌 회피
+         (v1.7.4 quvi_nl2sql_result, v1.10.3 quvi_sql_novelty 와 동일 패턴).
+         둘 다 nullable additive — 기존 row 는 NULL 로 남는다.
+         ============================================================ -->
+
+    <changeSet id="v1.12.1-add-quvi_test_run-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="version_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.1-add-quvi_test_run_result-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="workflow_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="workflow_id" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

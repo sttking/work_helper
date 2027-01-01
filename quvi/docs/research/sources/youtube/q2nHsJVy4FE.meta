@@ -1,0 +1,7 @@
+{
+  "title": "Compilers in the Age of LLMs — Yusuf Olokoba, Muna",
+  "channel": "AI Engineer",
+  "upload_date": "2025-11-24T12:16:38-08:00",
+  "description": "Python is where ideas start—but it isn't where portable, low-latency software ends. In this talk, I'll show how we use LLMs inside a constrained, verifiable compiler pipeline to turn plain Python functions into self-contained native binaries that run anywhere (cloud, desktop, mobile \\u0026 web); and how our customers use this technology to run open-source AI models locally and in the cloud with the familiar OpenAI client experience.\\n\\nYusuf Olokoba is the founder of Muna, specializing in code generation for AI inference workloads. He previously co-founded a real estate technology startup, backed by First Round Capital and Bessemer, which was later acquired. He holds patents in computer vision and augmented reality, powering augmented reality experiences used by millions of users. Yusuf holds a B.A. in computer science from Dartmouth College and is an alumnus of South Park Commons.\\n\\n---\\nSocials:\\n- LinkedIn: https://www.linkedin.com/in/olokobayusuf/\\n- X (Twitter): https://x.com/olokobayusuf\\n- GitHub: https://github.com/olokobayusuf\\n- Company: Muna (https://muna.ai)",
+  "url": "https://www.youtube.com/watch?v=q2nHsJVy4FE"
+}

@@ -1,0 +1,7 @@
+{
+  "title": "How agent o11y differs from traditional o11y — Phil Hetzel, Braintrust",
+  "channel": "AI Engineer",
+  "upload_date": "2026-05-28T16:00:06-07:00",
+  "description": "Traditional observability answers one question: is the system up? Phil Hetzel from Braintrust argues that question is not the right one for agents. An individual agent trace can exceed a gigabyte. A single span can hit 20 megabytes. The data is semistructured, packed with unstructured text, and still arrives in real time. None of the systems built for uptime monitoring were designed to ingest, index, and actually use that.\\n\\nBraintrust built a custom database from scratch for this problem: a write ahead log for instant visibility, analytical indexes for fast filtering, and a forked version of Tantivy (a Rust based full text search library similar to Apache Lucene) so an engineer can query every trace that mentioned a specific word. The other difference is who does this work: clinicians, lawyers, and wealth advisers now open traces directly to grade whether an agent responded correctly, and their written justifications become the training signal for automated scoring functions. The human annotations surface the failure modes. The scoring functions scale them.\\n\\nSpeaker info:\\n- https://www.linkedin.com/in/philliphetzel/",
+  "url": "https://www.youtube.com/watch?v=XBaznoTRDFI"
+}

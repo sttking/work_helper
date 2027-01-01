@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "id": 7, "groupName": "Release notes", "message": "Answers now show the SQL folded by default.", "startsAt": "2026-12-10T01:00:00Z" },
+    { "id": 3, "message": "Charts can be copied as images.", "startsAt": "2026-11-20T01:00:00Z" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "seq": 6,
+  "type": "node.completed",
+  "workflowId": "t1",
+  "node": {
+    "type": "toolCall",
+    "id": "tc1",
+    "name": "ListTables",
+    "server": "data",
+    "target": "tables",
+    "state": "ok",
+    "startedAt": 1790000001000,
+    "endedAt": 1790000002000,
+    "chars": 42
+  }
+}

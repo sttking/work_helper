@@ -1,0 +1,1090 @@
+/* 답의 데이터 — web_quvi 채팅의 messages.css(.message-result·.answer-reading), db.css(.db-grid·「조회 정보」·.qb·.ev·.db-view-error),
+   context-menu.css(.ctx-menu) 에서 옮겼다. 수치는 그대로, 색·모서리·글꼴만 토큰으로(SHL-I4). */
+
+/* ---------- 이렇게 이해했어요 (AnswerReading.tsx) ----------
+   조회 기준의 요약 칩이고, 눌러서 바꿔 다시 묻는다. 펼침은 칩 줄 바로 아래에 열려 답을 덮지 않고 밀어낸다. */
+.answer-reading {
+  margin-bottom: 0.625rem;
+}
+
+.answer-reading__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+/* 줄이 좁아도 제목은 줄지 않는다 — 줄면 글자 단위로 꺾여 마지막 글자만 다음 줄로 떨어진다. */
+.answer-reading__title {
+  flex: none;
+  font-size: var(--type-label);
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.answer-reading__hint {
+  min-width: 0;
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+}
+
+/* 폰 폭에서는 안내 문장이 제목 아래 제 줄로 내려선다 — '조회 기준 전체' 버튼은 제목 줄에 남는다. */
+@media (max-width: 767px) {
+  .answer-reading__hint {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.answer-reading__partial {
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-warning-weak);
+  font-size: var(--type-micro);
+  line-height: 1.125rem;
+  color: var(--text-warning);
+}
+
+.answer-reading__mark {
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-brand-weak);
+  font-size: var(--type-micro);
+  line-height: 1.125rem;
+  color: var(--text-secondary);
+  cursor: help;
+}
+
+.answer-reading__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--type-label);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.answer-reading__all:hover,
+.answer-reading__all:focus-visible {
+  color: var(--text-brand);
+  outline: none;
+}
+
+.answer-reading__all svg {
+  width: 12px;
+  height: 12px;
+}
+
+.answer-reading__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer-reading__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.answer-reading__group + .answer-reading__group {
+  margin-left: 0.5rem;
+}
+
+.answer-reading__group-key {
+  font-size: var(--type-label);
+  line-height: var(--type-leading-ui);
+  color: var(--text-tertiary);
+}
+
+/* web_quvi 가 단추 끝에 끼우던 아이콘 markup 의 자리 — 크기는 위의 `… svg` 가 정한다. */
+.reading-glyph {
+  display: inline-flex;
+}
+
+.reading-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  font: inherit;
+  font-size: var(--type-label);
+  line-height: var(--type-leading-ui);
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 150ms;
+}
+
+.reading-chip:hover,
+.reading-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--border-brand) 55%, var(--border-line));
+  outline: none;
+}
+
+.reading-chip.is-open {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--fill-brand-weak);
+}
+
+/* 긴 조건 글은 자르지 않고 줄바꿈한다 — 잘리면 무엇을 고르는지 모르는 채 누르게 된다. */
+.reading-chip__val {
+  min-width: 0;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.reading-chip--add {
+  border-style: dashed;
+  color: var(--text-tertiary);
+}
+
+.reading-chip--add svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* 열 곳이 없는 「외 n개」·합친 쿼리 칩 — 누를 데가 없으니 눌리는 칩처럼 반응하지 않는다. */
+.reading-chip--rest,
+.reading-chip--rest:hover {
+  border-color: var(--border-line);
+  cursor: default;
+}
+
+.reading-pop {
+  margin-top: 0.5rem;
+  padding: 0.625rem 0.75rem 0.5rem;
+  border: 1px solid var(--border-brand-weak);
+  border-radius: var(--radius-card);
+  background-color: var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--type-label);
+  line-height: var(--type-leading-ui);
+}
+
+.reading-pop__name {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.reading-pop__key {
+  margin-right: 0.375rem;
+  font-size: var(--type-label);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.reading-pop__desc {
+  margin-top: 0.125rem;
+  color: var(--text-primary);
+}
+
+.reading-pop__sec {
+  margin-top: 0.625rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-line);
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.reading-pop__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.375rem;
+}
+
+.reading-pop__opt,
+.reading-pop__own {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.3125rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.reading-pop__opt:hover,
+.reading-pop__opt:focus-visible,
+.reading-pop__own:hover,
+.reading-pop__own:focus-visible {
+  background-color: var(--fill-brand-weak);
+  outline: none;
+}
+
+.reading-pop__opt b {
+  flex: none;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.reading-pop__opt span {
+  color: var(--text-tertiary);
+}
+
+.reading-pop__own {
+  align-items: center;
+  margin-top: 0.25rem;
+  color: var(--text-tertiary);
+}
+
+.reading-pop__own svg {
+  width: 12px;
+  height: 12px;
+}
+
+.reading-pop__foot {
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid var(--border-line);
+  font-size: var(--type-micro);
+  color: var(--text-tertiary);
+}
+
+/* ---------- 답변 카드 안의 결과 표 (MessageResult.tsx) ---------- */
+.message-result-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+.message-result {
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  /* 표 폭은 열 폭의 합이다 — 열이 적으면 카드도 거기서 끝나야 오른쪽이 빈 배경으로 남지 않는다.
+     넓은 표는 max-width 에서 멈추고 .message-result-body 가 가로 스크롤한다. min-width 는 로딩·빈 결과 문구용. */
+  width: fit-content;
+  max-width: 100%;
+  min-width: 12rem;
+}
+
+/* 스크롤 컨테이너 = 표의 부모. 그리드가 보이는 행만 그리고 sticky 헤더를 여기 붙인다(DbGrid.tsx). */
+.message-result-body {
+  max-height: 20rem;
+  overflow: auto;
+  background-color: var(--fill-surface);
+}
+
+.message-result-empty {
+  padding: 0.75rem 1rem;
+  font-size: var(--type-body);
+  color: var(--text-tertiary);
+}
+
+.message-result-foot {
+  padding: 0.375rem 0.75rem;
+  border-top: 1px solid var(--border-line);
+  background-color: var(--fill-surface-alt);
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.message-result-foot:has(> .message-result-count:empty) {
+  display: none;
+}
+
+/* 표 아래 [더 보기] — web_quvi 카드에는 없던 줄이다(전수는 그쪽 결과 탭이 들었다). */
+.message-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* 실행이 거부된 자리 — 표가 뜨던 그 자리다(DB 도구에서 실패는 결과의 한 종류다). */
+.db-view-error {
+  padding: 1rem;
+}
+
+.db-view-error-title {
+  margin-bottom: 0.375rem;
+  color: var(--text-danger);
+  font-size: var(--type-heading);
+  font-weight: 600;
+}
+
+/* 엔진이 준 원문 — 줄바꿈·들여쓰기가 위치 정보다(어느 토큰에서 깨졌는지). 그래서 pre-wrap 이고,
+   긴 식별자가 가로 스크롤을 만들지 않게 단어 중간에서도 끊는다. */
+.db-view-error-message {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ---------- Data grid (DbGrid.tsx) ----------
+   border-collapse 를 collapse 가 아니라 separate 로 둔다 — collapse 에서는 sticky 셀의
+   border 가 스크롤 시 같이 따라오지 않고 남는다. 대신 border-spacing 을 0 으로 죽인다. */
+.db-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--type-body);
+  white-space: nowrap;
+  /* 칸 폭은 <col> 이 정하고 보이는 행만 DOM 에 있다. */
+  table-layout: fixed;
+}
+
+/* 헤더는 세로 스크롤에, 행번호 칸은 가로 스크롤에 각각 고정된다. 교차점(thead 의 행번호 칸)은
+   둘 다 걸리므로 z-index 를 한 단 더 올려야 데이터 셀에 가려지지 않는다. */
+.db-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--text-tertiary);
+  font-size: var(--type-label);
+  font-weight: 500;
+  background-color: var(--fill-surface-alt);
+  border-bottom: 1px solid var(--border-line);
+  border-right: 1px solid var(--border-line);
+}
+
+.db-grid thead th.db-grid-rownum {
+  z-index: 31;
+}
+
+/* 폭을 줄인 헤더가 글자로 옆 칸을 덮지 않게 자른다. sticky 라 손잡이의 기준점도 된다. */
+.db-grid thead th:not(.db-grid-rownum) {
+  overflow: hidden;
+}
+
+/* 그리지 않은 행들의 높이만 채우는 행, 그리지 않은 열들을 건너뛰는 칸 — 칸 모양(여백·테두리·hover 색)을 갖지 않는다. */
+.db-grid tbody td.db-grid-gap,
+.db-grid tbody tr.db-grid-spacer > td {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* 헤더 오른쪽 경계의 폭 조절 손잡이 — 경계선 위에 얇게 서고 hover 때만 색이 든다. */
+.db-grid-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.db-grid-resizer:hover {
+  background-color: var(--fill-brand);
+  opacity: 0.5;
+}
+
+/* 폭을 끄는 동안의 세로 안내선. 표는 놓을 때 한 번만 바뀐다. */
+.db-grid-resize-guide {
+  position: fixed;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--fill-brand);
+  pointer-events: none;
+  z-index: 2000;
+  will-change: transform;
+}
+
+.db-grid-head-name {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.db-grid-head-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.db-grid-head-type {
+  margin-top: 0.125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--type-micro);
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.db-grid th.is-numeric,
+.db-grid td.is-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.db-grid tbody td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  border-right: 1px solid var(--border-line);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.db-grid tbody tr:hover td {
+  background-color: var(--fill-surface-alt);
+}
+
+.db-grid td.is-null {
+  color: var(--text-tertiary);
+}
+
+/* 행 번호 — 가로 스크롤에 고정 */
+.db-grid .db-grid-rownum {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 3.5rem;
+  min-width: 3.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  background-color: var(--fill-surface-alt);
+}
+
+.db-grid tbody tr:hover td.db-grid-rownum {
+  background-color: var(--fill-surface-alt);
+}
+
+/* ---------- 우클릭 메뉴 (CtxMenu.tsx) ---------- */
+.ctx-menu {
+  position: fixed;
+  z-index: 10000;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+  animation: ctx-fade-in 80ms ease-out;
+}
+
+@keyframes ctx-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ctx-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ctx-menu-item:hover {
+  background: var(--fill-surface-alt);
+}
+
+.ctx-menu-icon {
+  display: flex;
+  align-items: center;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+/* ---------- 「조회 정보」 (DbInfoFold.tsx) ----------
+   적용된 권한·조회 기준·SQL 을 접이식 하나에 탭으로 묶는다. 머리 줄은 .qb-summary 와 같은 모양이고, 안의 칸(.qb)은 탭으로
+   골라진 하나만 서며 제 요약 줄은 탭 이름이 대신하므로 감춘다. */
+.db-info-fold {
+  align-self: stretch;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  font-size: var(--type-caption);
+  color: var(--text-primary);
+}
+
+.db-info-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.db-info-fold-head:hover {
+  background-color: var(--fill-surface-alt);
+}
+
+.db-info-fold-head:focus-visible {
+  outline: 2px solid var(--border-brand-weak);
+  outline-offset: -2px;
+}
+
+.db-info-fold.is-open .qb-caret {
+  transform: rotate(90deg);
+}
+
+.db-info-fold-tabs {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.db-info-fold-tab {
+  padding: 0.3125rem 0.625rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.db-info-fold-tab.on {
+  border-bottom-color: var(--border-brand);
+  color: var(--text-brand);
+}
+
+.db-info-fold .qb {
+  border-bottom: 0;
+}
+
+.db-info-fold .qb.is-pane-off {
+  display: none;
+}
+
+.db-info-fold .qb-summary {
+  display: none;
+}
+
+/* ---------- 조회 기준 (QueryBreakdown.tsx) ---------- */
+.qb {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-line);
+  background-color: var(--fill-surface);
+  font-size: var(--type-label);
+  color: var(--text-primary);
+}
+
+.qb-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.qb-summary::-webkit-details-marker {
+  display: none;
+}
+
+.qb-summary:hover {
+  background-color: var(--fill-surface-alt);
+}
+
+.qb-summary:focus-visible {
+  outline: 2px solid var(--border-brand-weak);
+  outline-offset: -2px;
+}
+
+.qb-caret {
+  display: inline-flex;
+  color: var(--text-tertiary);
+  transition: transform 0.15s ease;
+}
+
+.qb-details[open] .qb-caret {
+  transform: rotate(90deg);
+}
+
+.qb-title {
+  font-weight: 600;
+}
+
+.qb-digest {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+/* 접혀 있어도 보여야 하는 딱지 — 요약 줄이 좁아져도 이것만은 잘리지 않는다. */
+.qb-partial-badge {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-warning-weak);
+  color: var(--text-warning);
+  font-weight: 500;
+}
+
+.qb-body {
+  max-height: min(40vh, 22rem);
+  overflow: auto;
+  padding: 0.25rem 0.75rem 0.75rem 1.75rem;
+}
+
+.qb-body .qb-partial-note { margin-bottom: 0.625rem; }
+
+.qb-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+  margin: 0;
+}
+
+.qb-key {
+  padding-top: 0.1875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.qb-key[title] {
+  text-decoration: underline dotted var(--text-tertiary);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.qb-value {
+  margin: 0;
+  min-width: 0;
+}
+
+.qb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.qb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+
+/* 긴 식이 지표 이름을 줄이지 않고 다음 줄로 내려간다. */
+.qb-group--raw {
+  flex-wrap: wrap;
+}
+
+.qb-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qb-chip[title] {
+  cursor: help;
+}
+
+.qb-chip--column {
+  border-color: transparent;
+  background-color: var(--fill-category-indigo);
+}
+
+.qb-chip--raw {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.qb-conds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qb-cond {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.qb-pred {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.qb-val {
+  padding: 0.0625rem 0.375rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--fill-surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.qb-val--expr,
+.qb-val--pattern {
+  font-family: var(--font-mono);
+}
+
+.qb-val--expr {
+  border: 1px dashed var(--border-line);
+  background-color: transparent;
+}
+
+.qb-val--empty {
+  color: var(--text-tertiary);
+}
+
+.qb-op,
+.qb-sep,
+.qb-dir {
+  color: var(--text-secondary);
+}
+
+.qb-sep {
+  margin: 0 -0.0625rem;
+}
+
+.qb-raw {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface-alt);
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.qb-refs {
+  color: var(--text-secondary);
+}
+
+.qb-refs::before {
+  content: attr(data-label) ' ';
+  color: var(--text-tertiary);
+}
+
+.qb-tag {
+  display: inline-block;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-brand-weak);
+  color: var(--text-secondary);
+  font-size: var(--type-micro);
+  line-height: 1.125rem;
+  white-space: nowrap;
+}
+
+.qb-tag[title] {
+  cursor: help;
+}
+
+.qb-tag--mono {
+  font-family: var(--font-mono);
+}
+
+.qb-tag--clip {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qb-tag--scope {
+  background-color: var(--fill-warning-weak);
+  color: var(--text-warning);
+}
+
+.qb-plain {
+  display: inline-block;
+  padding-top: 0.1875rem;
+}
+
+.qb-muted {
+  display: inline-block;
+  padding-top: 0.1875rem;
+  color: var(--text-tertiary);
+}
+
+.qb-setop {
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--border-line);
+}
+
+.qb-setop-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.qb-branch {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+}
+
+.qb-branch-title {
+  margin-bottom: 0.375rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* 데이터 에이전트가 쓴 문장 — 답 글의 SQL 상자와 같은 강조(github-dark)라 그 바탕을 그대로 둔다. */
+.qb-sql {
+  margin: 0;
+  border-radius: var(--radius-control);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qb-sql > code.hljs {
+  display: block;
+  padding: 0.75rem;
+}
+
+/* ---------- 적용된 권한 (AppliedAccess.tsx) ---------- */
+.ev-funnel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-secondary);
+}
+
+.ev-dot {
+  color: var(--text-tertiary);
+}
+
+.ev-lead {
+  margin: 0 0 0.5rem;
+  color: var(--text-secondary);
+}
+
+.ev-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content) minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  align-items: center;
+}
+
+.ev-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+/* 채운 점 = 사용. 색만으로 가르지 않는다(모양이 같이 바뀐다). */
+.ev-st i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--border-brand);
+  border-radius: var(--radius-round);
+}
+
+.ev-st--used {
+  color: var(--text-brand);
+  font-weight: 600;
+}
+
+.ev-st--used i {
+  background-color: var(--fill-brand);
+}
+
+.ev-name {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.0625rem 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ev-why {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 설명은 운영자가 쓴 문장이라 길 수 있어 한 줄로 자르지 않고 접어 흘린다 — 잘리면 "어떤 권한 기준인가" 가 뒤쪽부터 사라진다. */
+.access-why {
+  color: var(--text-primary);
+  white-space: normal;
+}
+
+/* ---------- 값을 채운 문장 (DataResponseCard.tsx) ----------
+   web_quvi 채팅 messages.css 의 .data-response-card — QUVI 가 결과의 행에서 숫자를 채웠다. 글 위에 서고, 값에 올리면 그 식이,
+   문장 끝 ⓘ 에 올리면 출처 안내가 보인다. 수치는 그대로, 색·모서리·글꼴만 토큰으로(SHL-I4). */
+.data-response-card {
+  margin-bottom: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-card);
+  background-color: var(--fill-surface-alt);
+}
+
+/* 글은 답 글과 같은 markdown 으로 그린다(.message-markdown) — card 안이라 아래 여백만 뺀다. */
+.data-response-card__text.message-markdown {
+  margin-bottom: 0;
+}
+
+/* 조회 값이라는 표시는 옅은 바탕과 문장 끝 ⓘ 가 진다 — 굵기까지 얹으면 숫자만 주변 글자보다 커 보인다. */
+.data-response-card__value {
+  padding: 0 0.1875rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--fill-hover);
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+.data-response-card__info {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.25rem;
+}
+
+.data-response-card__info-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-round);
+  color: var(--text-tertiary);
+  font: italic 700 10px/1 var(--font-body);
+  opacity: 0.55;
+  cursor: help;
+  transform: translateY(-1px);
+  transition: opacity 0.12s;
+}
+
+.data-response-card__info-btn:hover,
+.data-response-card__info-btn:focus-visible,
+.data-response-card__info.is-open .data-response-card__info-btn {
+  opacity: 1;
+}
+
+.data-response-card__info-btn:focus-visible {
+  outline: 2px solid var(--text-tertiary);
+  outline-offset: 2px;
+}
+
+.data-response-card__info-tip {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 260px;
+  padding: 0.4375rem 0.625rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-inverse);
+  color: var(--text-inverse);
+  font-size: var(--type-caption);
+  line-height: var(--type-leading-body);
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s;
+}
+
+.data-response-card__info-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top-color: var(--fill-inverse);
+}
+
+.data-response-card__info-tip b {
+  font-weight: 500;
+}
+
+.data-response-card__info-rows {
+  display: block;
+  opacity: 0.75;
+}
+
+.data-response-card__info:hover .data-response-card__info-tip,
+.data-response-card__info:focus-within .data-response-card__info-tip,
+.data-response-card__info.is-open .data-response-card__info-tip {
+  opacity: 1;
+  visibility: visible;
+}

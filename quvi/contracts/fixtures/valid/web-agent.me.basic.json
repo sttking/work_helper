@@ -1,0 +1,8 @@
+{
+  "id": "user1",
+  "name": "User One",
+  "roles": [
+    "ACCESS_ADMIN",
+    "SYSTEM_ADMIN"
+  ]
+}

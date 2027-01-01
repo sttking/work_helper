@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Issue — Universe 안에서 누가 언제까지 무엇을 고치는지 남긴 작업 한 건. version 축 밖이다:
+        Semantic Layer data 가 아니라 그것을 고치는 일의 기록이라 branch 와 함께 fork·merge 되지 않는다.
+
+        본문은 column 이 아니라 quvi_text_store(ISSUE, body) 에 산다 — 긴 text 규약.
+        assignee_id·created_by 에 FK 를 두지 않는다 — 사람이 지워져도 그 사람이 맡았던 기록은 남아야 한다.
+        due_date 는 시각이 아니라 날짜다 — 기한은 KST 달력의 하루이고, 시각으로 두면 서버 시계의 시간대가 날짜를 하루 민다.
+    -->
+
+    <changeSet id="v2.16.5-seq-quvi-issue" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_issue"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_issue" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-create-quvi-issue" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_issue"/></not>
+        </preConditions>
+        <createTable tableName="quvi_issue">
+            <column name="issue_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_issue">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind_cd" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="close_reason_cd" type="VARCHAR(20)"/>
+            <column name="assignee_id" type="VARCHAR(100)"/>
+            <column name="due_date" type="DATE"/>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="closed_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_issue"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.16.5-pk-quvi-issue" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_issue"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_issue" columnNames="issue_id"
+                       constraintName="pk_quvi_issue"/>
+    </changeSet>
+
+    <changeSet id="v2.16.5-idx-quvi-issue-universe-id-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_issue_universe_id_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_issue_universe_id_state_cd" tableName="quvi_issue">
+            <column name="universe_id"/>
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.5-idx-quvi-issue-assignee-id-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_issue_assignee_id_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_issue_assignee_id_state_cd" tableName="quvi_issue">
+            <column name="assignee_id"/>
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

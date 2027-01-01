@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람에게 남는 유일한 설정 — 언어모델 조정 — ADR 0109 D5·D6.
+
+        설정 33개 중 사람의 정체가 값을 정하는 것은 하나도 없었고, 앞선 단계에서 전부 범위나 배포로
+        갔다. 그래도 "이 사람만 다른 모델을 쓴다"는 요구는 남는다. 그 하나를 여기 둔다 — 비어 있는
+        것이 정상이고, 채워지면 범위가 정한 것 위에 <b>항목 단위로</b> 덮인다.
+
+        고를 수 있는 모델은 운영자가 연 목록 안이다(allowed_llm_models). 목록이 비어 있으면 아무도
+        모델을 못 바꾼다 — 검증되지 않은 endpoint 로 조용히 새는 것을 막는 기본값이다.
+    -->
+
+    <changeSet id="v2.10.4-add-llm-override-quvi_user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_user" columnName="llm_override"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_user">
+            <column name="llm_override" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_user" columnName="llm_override"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.4-add-allowed-llm-models-quvi_universe_config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="allowed_llm_models"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="allowed_llm_models" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="allowed_llm_models"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

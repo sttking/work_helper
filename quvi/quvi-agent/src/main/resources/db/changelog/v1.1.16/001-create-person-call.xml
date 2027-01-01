@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        에이전트가 그 사람(user_id)을 부른 것 하나 — 말은 대화(session_id)의 기록에 있다. call_status 는 open · off(답한 화면이 울릴 수
+        없었다) · watching(보고 있어 울리지 않았다) · rang 이고 값은 앱이 정한다.
+    -->
+    <changeSet id="v1.1.16-create-quring-person-call" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_person_call"/></not>
+        </preConditions>
+        <createTable tableName="quring_person_call">
+            <column name="call_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="settled_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_person_call"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.16-pk-quring-person-call" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_person_call"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_person_call" columnNames="call_id" constraintName="pk_quring_person_call"/>
+    </changeSet>
+    <changeSet id="v1.1.16-idx-quring-person-call-user-id-created-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_person_call_user_id_created_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_person_call" indexName="idx_quring_person_call_user_id_created_at">
+            <column name="user_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

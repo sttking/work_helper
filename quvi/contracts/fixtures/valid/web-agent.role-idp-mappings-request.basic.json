@@ -1,0 +1,9 @@
+{
+  "mappings": [
+    {
+      "role": "AUDITOR",
+      "attribute": "groups",
+      "value": "auditors"
+    }
+  ]
+}

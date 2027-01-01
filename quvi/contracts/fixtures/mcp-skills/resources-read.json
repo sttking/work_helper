@@ -1,0 +1,1 @@
+{"contents":[{"uri":"skill://monthly-close/SKILL.md","mimeType":"text/markdown","text":"---\nname: monthly-close\ndescription: \"How to read the monthly close\"\n---\n\n# Monthly close\n\nUse the closing date.\n\nSecond paragraph.\n"}],"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"quvi-data","version":"dev"}},"ttlMs":60000,"cacheScope":"private"}

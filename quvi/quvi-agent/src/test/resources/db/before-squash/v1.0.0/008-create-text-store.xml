@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/008-create-text-store.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        긴 글 조각 — 한 글을 UTF-8 4000바이트 이하로 잘라 seq 순으로 둔다. 글만 둔다(이진은 base64 로도 두지 않는다). 주인 줄이
+        지워질 때 앱이 같이 지운다. MSSQL 의 VARCHAR 는 DB collation 의 코드 페이지로 저장해 UTF-8 collation 이 아닌 DB 에서 한글이
+        '?' 로 바뀌므로 MSSQL 에서만 NVARCHAR 로 둔다(UTF-8 바이트 수는 UTF-16 단위 수보다 작지 않아 4000바이트 조각이 들어간다) —
+        다른 DBMS 의 NVARCHAR 는 같은 것이 아니다(MySQL 은 utf8mb3, Oracle NVARCHAR2(4000) 은 4000바이트).
+    -->
+    <changeSet id="v1.0.0-create-quring-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_text_store"/></not>
+        </preConditions>
+        <createTable tableName="quring_text_store">
+            <column name="entity_type" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field_name" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seq" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="${quring.human.varchar}(4000)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_text_store"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_text_store"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_text_store" columnNames="entity_type,entity_id,field_name,seq"
+                       constraintName="pk_quring_text_store"/>
+    </changeSet>
+</databaseChangeLog>

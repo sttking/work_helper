@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        브라우저 채널의 대화 기록·VoC·사용자 선호가 정본 저장소로 들어온다. 종전엔 브라우저 진입
+        계층이 자기 DB 에 자기 원장(chat_quvi_databasechangelog)으로 들고 있었다.
+
+        인수(adopt)가 아니라 신설이다. 원장이 갈려 있어 인수하려면 존재 가드로 넘어가야 하는데,
+        그 가드는 거기 무엇이 있든 받아들이므로 갈린 형상이 그대로 굳는다. 실제로 갈려 있다 —
+        옛 rename 이 테이블·시퀀스·컬럼은 바꿨지만 제약·인덱스 이름은 안 바꿔서, 신규 설치와
+        업그레이드 설치의 PK·인덱스 이름이 다르다. 새 이름으로 새로 만들면 그 차이가 사라진다.
+
+        옛 테이블은 지우지 않는다 — 복사지 이동이 아니라서 되돌릴 수 있는 게 이 방식의 이득이다.
+
+        죽은 컬럼은 물려받지 않는다. 옛 chat_message.message / chat_voc.{utterance_contents,
+        content,answer} 는 본문이 text_store 로 옮겨간 뒤 라이브 형상 재현 목적으로만 남은
+        빈 컬럼이다(엔티티에서 이미 매핑하지 않는다).
+    -->
+
+    <!--
+        ⚠ 이 파일에서 rename 이 create 보다 먼저다. 순서가 바뀌면 조용히 깨진다:
+        create 가 먼저 돌면 새 시퀀스가 생겨 rename 의 not-exists 가드가 실패 → MARK_RAN →
+        옛 값이 안 넘어오고 새 시퀀스는 1 부터 시작한다. 복사해온 행의 id 가 그보다 크므로
+        다음 발화에서 id 충돌이다.
+
+        시퀀스만 개명으로 값을 물려받는 이유: id 를 보존해 복사하므로 새 시퀀스가 max(id) 위에서
+        시작해야 하는데 createSequence 의 startValue 는 리터럴이라 계산이 안 된다.
+
+        rename 세 개에 dbms="!h2,!mssql" 가 붙은 것은 H2·MSSQL 이 renameSequence 를 지원하지 않아 changelog
+        전체가 **검증 단계에서** 거부되기 때문이다 — preCondition 은 그 뒤에 평가되므로 가드로는
+        못 피한다. H2 는 테스트 전용이고 MSSQL 은 옛 chat_* 시퀀스가 있던 DB 로 깔린 적이 없어, 둘 다
+        어차피 MARK_RAN 이 될 자리라 이 제외는 의미를 바꾸지 않는다.
+    -->
+
+    <changeSet id="v2.10.0-rename-seq-chat-message" author="claude" dbms="!h2,!mssql">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sequenceExists sequenceName="seq_chat_message"/>
+                <not><sequenceExists sequenceName="seq_quvi_chat_message"/></not>
+            </and>
+        </preConditions>
+        <renameSequence oldSequenceName="seq_chat_message" newSequenceName="seq_quvi_chat_message"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-rename-seq-chat-user-setting" author="claude" dbms="!h2,!mssql">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sequenceExists sequenceName="seq_chat_user_setting"/>
+                <not><sequenceExists sequenceName="seq_quvi_chat_user_setting"/></not>
+            </and>
+        </preConditions>
+        <renameSequence oldSequenceName="seq_chat_user_setting" newSequenceName="seq_quvi_chat_user_setting"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-rename-seq-chat-voc" author="claude" dbms="!h2,!mssql">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sequenceExists sequenceName="seq_chat_voc"/>
+                <not><sequenceExists sequenceName="seq_quvi_chat_voc"/></not>
+            </and>
+        </preConditions>
+        <renameSequence oldSequenceName="seq_chat_voc" newSequenceName="seq_quvi_chat_voc"/>
+    </changeSet>
+
+    <!-- ↓ 신규 설치용. 위 rename 이 돌았으면 not-exists 가드가 걸려 no-op 이다. -->
+
+    <changeSet id="v2.10.0-seq-quvi-chat-message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_chat_message"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_chat_message" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-seq-quvi-chat-user-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_chat_user_setting"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_chat_user_setting" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-seq-quvi-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_chat_voc"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_chat_voc" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- ================================ 테이블 ================================ -->
+
+    <changeSet id="v2.10.0-create-quvi-chat-message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_chat_message"/></not>
+        </preConditions>
+        <createTable tableName="quvi_chat_message">
+            <column name="message_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_chat_message">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 세션의 주인은 quvi_session 이다. FK 는 두지 않는다(참조무결성은 app 소유). -->
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- USER | AGENT -->
+            <column name="role" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.10.0-pk-quvi-chat-message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_chat_message"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_chat_message" columnNames="message_id"
+                       constraintName="pk_quvi_chat_message"/>
+    </changeSet>
+
+    <!-- 한 세션의 대화를 시간순 한 페이지씩 읽는 게 유일한 접근 형태다. -->
+    <changeSet id="v2.10.0-idx-quvi-chat-message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_chat_message_session_id_created_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_chat_message_session_id_created_at" tableName="quvi_chat_message">
+            <column name="session_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.10.0-create-quvi-chat-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_chat_text_store"/></not>
+        </preConditions>
+        <createTable tableName="quvi_chat_text_store">
+            <column name="entity_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entity_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="field_name" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seq" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="VARCHAR(4000)"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.10.0-pk-quvi-chat-text-store" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_chat_text_store"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_chat_text_store"
+                       columnNames="entity_type,entity_id,field_name,seq"
+                       constraintName="pk_quvi_chat_text_store"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-create-quvi-chat-user-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_chat_user_setting"/></not>
+        </preConditions>
+        <createTable tableName="quvi_chat_user_setting">
+            <column name="setting_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_chat_user_setting">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="setting_key" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="setting_value" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.10.0-pk-quvi-chat-user-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_chat_user_setting"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_chat_user_setting" columnNames="setting_id"
+                       constraintName="pk_quvi_chat_user_setting"/>
+    </changeSet>
+
+    <!-- 한 사용자에게 같은 키가 둘일 수 없다 — 갱신 경로가 이 유일성에 기댄다. -->
+    <changeSet id="v2.10.0-uq-quvi-chat-user-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_chat_user_setting"
+                    constraintName="uq_quvi_chat_user_setting_user_id_setting_key"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_chat_user_setting"
+                             columnNames="user_id,setting_key"
+                             constraintName="uq_quvi_chat_user_setting_user_id_setting_key"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-create-quvi-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_chat_voc"/></not>
+        </preConditions>
+        <createTable tableName="quvi_chat_voc">
+            <column name="voc_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_chat_voc">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)"/>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="workflow_id" type="VARCHAR(255)"/>
+            <column name="session_id" type="VARCHAR(255)"/>
+            <column name="registered_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="answered_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.10.0-pk-quvi-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_chat_voc"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_chat_voc" columnNames="voc_id"
+                       constraintName="pk_quvi_chat_voc"/>
+    </changeSet>
+
+    <changeSet id="v2.10.0-idx-quvi-chat-voc" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_chat_voc_user_id_registered_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_chat_voc_user_id_registered_at" tableName="quvi_chat_voc">
+            <column name="user_id"/>
+            <column name="registered_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

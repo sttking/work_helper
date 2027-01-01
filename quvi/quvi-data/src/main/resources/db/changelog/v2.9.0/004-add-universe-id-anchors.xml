@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        버전 anchor 를 Universe 로 옮기는 첫 절반 — 컬럼만 세운다. db_connection_id 는 그대로 남고
+        이 릴리스 동안 두 컬럼이 함께 쓰인다. 절단(옛 컬럼 drop)은 별도 changeset 이라, 여기까지는
+        되돌릴 수 있다(ADR 0087 D7 의 불가역 표면을 한 절단면으로 모으는 장치).
+
+        P0 의 1:1 사상 덕에 이건 설계 변경이 아니라 ID 재사상이다 — 각 행의 연결이 든 유일한
+        Universe 를 가리키게 될 뿐이다.
+
+        quvi_test_sql 은 뺀다: 유일성 키가 (연결, 질문)인데 한 Universe 에 이종 dialect 가 묶이면
+        "한 질문 = N 정답"이 표현 불가가 된다. 술어 완화가 정해진 뒤 별도 changeset 으로 옮긴다.
+    -->
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_layer_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_code_mapping" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_code_mapping">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_setting" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_novelty" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_novelty">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_test_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_test_run" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_commit" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_commit">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_digest" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_digest">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_digest_edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_digest_edit" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_digest_edit">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_generation" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_generation">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_review" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_review">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_knowledge_unit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_knowledge_unit" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_knowledge_unit">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_origin" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_origin">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_blob_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_blob_event" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_blob_event">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.0-add-universe-id-quvi_ek_structured_table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_structured_table" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_structured_table">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

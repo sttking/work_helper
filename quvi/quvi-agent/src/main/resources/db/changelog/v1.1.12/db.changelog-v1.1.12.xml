@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 한 DB 를 함께 쓰는 두 인스턴스 가운데 새 턴을 여는 하나와, 인스턴스마다 서로 부르는 주소. -->
+    <include file="db/changelog/v1.1.12/001-active-instance.xml"/>
+</databaseChangeLog>

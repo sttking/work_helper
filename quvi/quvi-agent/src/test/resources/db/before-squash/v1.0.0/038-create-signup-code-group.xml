@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/038-create-signup-code-group.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Signup Code(quvi-data 의 quvi_signup_code)가 싣는 quring group 한 줄 — 그 코드로 선 계정은 이 Group 의 직접 구성원이 된다. quvi 의
+        표는 고치지 않으므로 여기 따로 둔다.
+    -->
+    <changeSet id="v1.0.0-create-quring-signup-code-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_signup_code_group"/></not>
+        </preConditions>
+        <createTable tableName="quring_signup_code_group">
+            <column name="signup_code_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="group_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_signup_code_group"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-signup-code-group" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_signup_code_group"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_signup_code_group" columnNames="signup_code_id,group_id"
+                       constraintName="pk_quring_signup_code_group"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-signup-code-group-group-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_signup_code_group_group_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_signup_code_group_group_id"
+                     tableName="quring_signup_code_group">
+            <column name="group_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

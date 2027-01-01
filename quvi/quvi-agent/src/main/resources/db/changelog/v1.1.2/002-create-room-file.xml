@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        방의 말에 붙은 파일 — 바이트는 작업 공간의 저장소에 있고 여기는 어느 방·어느 말의 것인지만 둔다. workflow_id 가 비면 올렸으나 아직
+        보내지 않은 것이라 올린 사람만 쓰고, 하루가 지나면 지운다.
+    -->
+    <changeSet id="v1.1.2-create-quring-room-file" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_room_file"/></not>
+        </preConditions>
+        <createTable tableName="quring_room_file">
+            <column name="file_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)"/>
+            <column name="file_seq" type="INTEGER"/>
+            <column name="uploaded_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="file_nm" type="${quring.human.varchar}(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="size_bytes" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_room_file"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.2-pk-quring-room-file" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_room_file"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_room_file" columnNames="file_id" constraintName="pk_quring_room_file"/>
+    </changeSet>
+    <changeSet id="v1.1.2-idx-quring-room-file-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_room_file_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_room_file_workflow_id" tableName="quring_room_file">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

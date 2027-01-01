@@ -1,0 +1,57 @@
+{
+  "items": [
+    {
+      "id": "6c1f2a9e-4d6b-4f7e-9a51-2b8e0d3c7f10",
+      "at": 1767225780000,
+      "by": "user1",
+      "action": "PRESET_CHANGED",
+      "kind": "EDIT",
+      "target": "preset:p-3f9a2c7d1e5b4a6c8d0e2f41:org",
+      "allowed": true,
+      "reason": "update"
+    },
+    {
+      "id": "0b7d5e3a-1c9f-4a2b-8e6d-4f1a3c5e7b92",
+      "at": 1767225720000,
+      "by": "user2",
+      "action": "LOGIN_REFUSED",
+      "kind": "LOGIN",
+      "target": "second-factor",
+      "allowed": false,
+      "reason": "auth.invalidSecondFactor"
+    },
+    {
+      "id": "9e2c4a6b-8d0f-4b1a-a3c5-e7f9b1d3f5a7",
+      "at": 1767225660000,
+      "by": "user1",
+      "action": "CONFIRMATION_APPROVED",
+      "kind": "WRITE",
+      "target": "ExecuteSql",
+      "allowed": true,
+      "reason": "OK",
+      "sessionId": "s-41",
+      "workflowId": "wf-7",
+      "confirmationId": "cf-12",
+      "argBytes": 214,
+      "resultBytes": 88
+    },
+    {
+      "id": "3a5c7e9b-1d3f-4a5b-9c7d-e1f3a5b7c9d2",
+      "at": 1767225600000,
+      "by": "user1",
+      "action": "TOOL_RESULT",
+      "kind": "OTHER",
+      "target": "AskData",
+      "allowed": true,
+      "reason": "OK",
+      "sessionId": "s-41",
+      "workflowId": "wf-7",
+      "resultBytes": 512,
+      "tokenId": "5f0e8a1c-2b4d-4e6f-8a0c-1e3b5d7f9a2c",
+      "callId": "8d2b4f6a-0c1e-4a3b-9d5f-7b9d1f3a5c7e"
+    }
+  ],
+  "page": 0,
+  "size": 50,
+  "more": true
+}

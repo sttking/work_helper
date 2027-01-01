@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Session 마다 하나인 샌드박스 컨테이너의 한 줄 — 만든 인스턴스와 마지막으로 쓰인 때. 컨테이너가 있는지는 docker 가 말하고,
+        이 표는 누구의 것인지와 유휴·만료의 판정(쓰임의 시각, 멈춘 때)을 인스턴스들이 같이 본다. state 의 값 집합은 앱이 쥔다.
+    -->
+    <changeSet id="v1.0.0-create-quring-sandbox" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_sandbox"/></not>
+        </preConditions>
+        <createTable tableName="quring_sandbox">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="instance_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="container_name" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="image" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="state" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_used_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="stopped_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_sandbox"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-sandbox" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_sandbox"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_sandbox" columnNames="session_id"
+                       constraintName="pk_quring_sandbox"/>
+    </changeSet>
+    <!-- 정리가 상태와 시각으로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-sandbox-state-last-used-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_sandbox_state_last_used_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_sandbox_state_last_used_at" tableName="quring_sandbox">
+            <column name="state"/>
+            <column name="last_used_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        기존 pipeline 데이터를 quvi_node_config로 마이그레이션.
+        CustomTaskChange로 처리 — sequence nextval 문법이 DB vendor 간 차이가 있어
+        Liquibase SQL changeset 대신 Java 마이그레이션 사용.
+        003-drop에서 기존 테이블을 drop하므로 이 changeset이 먼저 실행되어야 함.
+    -->
+    <changeSet id="v1.9.2-migrate-pipeline-to-node-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_pipeline_node"/>
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.PipelineToNodeConfigMigration"/>
+    </changeSet>
+
+</databaseChangeLog>

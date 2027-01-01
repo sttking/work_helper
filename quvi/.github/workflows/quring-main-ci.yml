@@ -1,0 +1,27 @@
+name: quring main CI call
+on:
+  workflow_run:
+    workflows: ["Build & Deploy to GHCR", "Build & Deploy quring-agent to GHCR", "Build & Deploy quring-web to GHCR", "Repo checks", "Install test", "quring-web e2e"]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  call:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || '["self-hosted"]') }}   # see pr-check.yml detect-changes
+    steps:
+      - name: fire the quring trigger
+        env:
+          ID: ${{ vars.QURING_MAIN_CI_TRIGGER }}
+          KEY: ${{ secrets.QURING_MAIN_CI_KEY }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          WF: ${{ github.event.workflow_run.name }}
+          URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          body=$(printf '{"repo":"%s","sha":"%s","workflow":"%s","run":"%s"}' "$REPO" "$SHA" "$WF" "$URL")
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://quring.daquv.com/api/triggers/$ID/fire" \
+            -H "X-Trigger-Key: $KEY" -H 'Content-Type: application/json' -d "$body")
+          echo "quring answered $code"
+          # 202 = fired, 429 = fired less than 60 s ago (same commit, another workflow) - both are fine
+          [ "$code" = 202 ] || [ "$code" = 429 ]

@@ -1,0 +1,8 @@
+# STQA: A Benchmark for Stock-Focused Tabular Question Answering over Historical and Forecasted Data
+
+**Source** Findings of EMNLP 2026 · 2026-09-05 · [original](https://arxiv.org/abs/2609.06117) · Baoxu An, Wenmian Yang, Zhensheng Wang, Weijia Jia (Beijing Normal University)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Stock analysis questions often need several steps at once: query historical tables, run a forecaster, then reason over what it predicts. Existing benchmarks test these as separate tasks. STQA puts them in one natural-language benchmark with three task types: historical query reasoning (QR), numerical forecasting (NF), and forecast-based reasoning (FR), such as "will the highest close next month exceed a threshold". It is built on the FNSPID dataset and covers 4,417 stocks with six daily fields. Seventy-two expert templates (42 QR / 16 NF / 14 FR) yield 31,400 question–answer pairs with intent and slot annotations. The authors also release SQFRS, which they present as a transparent baseline rather than an algorithmic contribution. SQFRS parses each question into intent and slots, routes it to a predefined workflow that calls SQL retrieval and time-series forecasting tools, and generates an answer grounded only in the tool outputs. Removing the fixed workflow and letting the agent call tools on its own lowers accuracy by about 8.8 points on QR and 12.3 on FR. The best backbone (Gemma 4-31B) reaches 72.4% on QR but 62.4% on FR. Oracle ablations locate the bottleneck. Ground-truth parsing or routing barely helps, while ground-truth forecasts lift FR by 18.7 points. Even with every intermediate step given as ground truth, FR peaks at 86.1%, so both forecast quality and reasoning under uncertainty limit it.

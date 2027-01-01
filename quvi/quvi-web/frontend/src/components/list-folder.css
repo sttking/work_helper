@@ -1,0 +1,350 @@
+/* 목록 폴더 — 표의 행을 폴더로 묶고(머리 줄 `__head`·넣을 수 있는 행 `__row`·빈 폴더의 자리 `__placeholder`) 끌어 넣는다. */
+
+.admin-table .list-folder__head > th {
+  padding: 0;
+  background-color: var(--fill-surface);
+  border-bottom: 1px solid var(--border-line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.admin-table .list-folder__head:hover > th {
+  background-color: var(--fill-surface-alt);
+}
+
+.list-folder__head-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.5rem;
+  padding: 0 0.5rem 0 0.25rem;
+}
+
+.list-folder__toggle {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-folder__toggle:focus-visible {
+  outline: 2px solid var(--border-brand-weak);
+  outline-offset: -2px;
+}
+
+.list-folder__chevron {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--text-tertiary);
+  transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.list-folder__toggle[aria-expanded='true'] .list-folder__chevron {
+  transform: rotate(90deg);
+}
+
+.list-folder__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--text-brand);
+}
+
+/* 펼친 폴더는 열린 모양, 접힌 폴더는 닫힌 모양 — 둘 다 그려 두고 하나만 보인다. */
+.list-folder__icon--open { display: none; }
+.list-folder__toggle[aria-expanded='true'] .list-folder__icon--open { display: inline; }
+.list-folder__toggle[aria-expanded='true'] .list-folder__icon--closed { display: none; }
+
+.list-folder__icon--none {
+  color: var(--text-tertiary);
+}
+
+.list-folder__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-folder__count {
+  flex: none;
+  min-width: 1.25rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.list-folder__count--bump {
+  animation: list-folder-bump 0.36s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 폴더 머리의 ⋯ — 손을 올리거나 그 줄에 focus 가 있을 때만 선다. 늘 서 있으면 줄마다 같은 단추가 늘어서 보인다. */
+.list-folder__more {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.list-folder__head:hover .list-folder__more,
+.list-folder__head:focus-within .list-folder__more,
+.list-folder__more:has(.menu__trigger[aria-expanded='true']) {
+  opacity: 1;
+}
+
+.list-folder__more .menu__trigger {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--text-secondary);
+}
+
+/* 폴더에 넣을 수 있는 행 — 폴더가 있을 때만 이 모양이다. 첫 칸이 손잡이 자리를 비워 폴더 머리 아래로 한 단 들어간다. */
+.list-folder__row > :first-child {
+  position: relative;
+  padding-left: 2.25rem;
+}
+
+.list-folder__row {
+  transition: opacity 0.15s ease;
+}
+
+/* 폴더가 있으면 첫 열의 머리도 행과 같은 만큼 들어간다 — 칸 머리와 값이 한 줄에 선다. */
+.list-folder-table > thead th:first-child:not([data-sort]),
+.list-folder-table > thead th:first-child .admin-table__sort {
+  padding-left: 2.25rem;
+}
+
+/* 조건 줄의 [새 폴더] — 글 앞에 폴더 아이콘. */
+.list-folder__new {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.list-folder__new svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.list-folder__row[draggable='true'] {
+  cursor: grab;
+}
+
+.list-folder__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-tertiary);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.list-folder__grip svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.list-folder__row:hover .list-folder__grip,
+.list-folder__row:focus-within .list-folder__grip,
+.list-folder__grip[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.list-folder__grip:hover,
+.list-folder__grip[aria-expanded='true'] {
+  background-color: var(--fill-surface-alt);
+  color: var(--text-primary);
+}
+
+.list-folder__grip:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--border-brand-weak);
+}
+
+/* 손잡이의 폴더 목록 — menu 부품을 그대로 쓰고 왼쪽에 맞춘다(손잡이가 첫 칸 왼쪽 끝에 있다).
+   transform 으로 가운데를 잡지 않는다 — transform 은 띄운 목록(position: fixed)의 기준을 이 상자로 바꿔 목록이 엉뚱한 자리에 선다. */
+.list-folder__menu {
+  position: absolute;
+  top: calc(50% - 0.75rem);
+  left: 0.5rem;
+}
+
+.list-folder__menu .menu__trigger::before {
+  content: none;
+}
+
+.list-folder__menu .menu__list {
+  min-width: 12rem;
+}
+
+/* 칸 안에 두면 넘치는 글을 자르는 칸에 함께 잘린다 — 화면 위에 띄운다(자리는 손잡이 옆으로 잡는다). */
+.menu__list.list-folder__floating {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+}
+
+/* 접힌 폴더의 행 — 그려 둔 채 감춘다. 행을 빼면 표가 열 폭을 다시 재 열이 흔들린다(collapse 는 폭을 남긴다). */
+.list-folder--collapsed {
+  visibility: collapse;
+}
+
+.list-folder__menu-title {
+  padding: 0.25rem 0.6rem 0.375rem;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+}
+
+.list-folder__menu .menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-folder__menu .menu__item svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-brand);
+}
+
+.list-folder__placeholder > td {
+  padding: 0.625rem 0.75rem 0.625rem 2.25rem;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+}
+
+.list-folder__placeholder-box {
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border-line);
+  border-radius: var(--radius-control);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+/* ── 끌기 ─────────────────────────────────────────────────────────────── */
+
+.list-folder__row--dragging {
+  opacity: 0.4;
+}
+
+/* 놓을 묶음 — 머리와 그 안의 행이 함께 물든다. 머리 왼쪽 띠가 "여기로 들어간다" 를 말한다. */
+.admin-table .list-folder__head.list-folder__head--drop > th {
+  background-color: var(--fill-brand-weak);
+  box-shadow: inset 3px 0 0 var(--border-brand);
+}
+
+.admin-table .list-folder__head--drop .list-folder__count {
+  background-color: var(--fill-brand);
+  color: var(--text-on-brand);
+}
+
+.list-folder__row--drop > td,
+.list-folder__placeholder--drop > td {
+  background-color: var(--fill-brand-weak);
+}
+
+.list-folder__placeholder--drop .list-folder__placeholder-box {
+  border-color: var(--border-brand);
+  color: var(--text-brand);
+}
+
+/* 끄는 동안 손을 따라오는 표 — 행 전체 대신 이름 한 줄로 보인다. */
+.list-folder__ghost {
+  position: fixed;
+  top: -1000px;
+  left: -1000px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 18rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-brand-weak);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.list-folder__ghost span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.list-folder__ghost svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--text-brand);
+}
+
+/* ── 움직임 ───────────────────────────────────────────────────────────── */
+
+.list-folder__row--enter,
+.list-folder__placeholder--enter {
+  animation: list-folder-enter 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.list-folder__row--leave,
+.list-folder__placeholder--leave {
+  animation: list-folder-leave 0.14s ease-in both;
+}
+
+.list-folder__row--moved > td {
+  animation: list-folder-flash 1.2s ease-out;
+}
+
+@keyframes list-folder-enter {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes list-folder-leave {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes list-folder-flash {
+  from { background-color: var(--fill-brand-weak); }
+  to { background-color: transparent; }
+}
+
+@keyframes list-folder-bump {
+  40% { transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list-folder__row--enter,
+  .list-folder__placeholder--enter,
+  .list-folder__row--leave,
+  .list-folder__placeholder--leave,
+  .list-folder__row--moved > td,
+  .list-folder__count--bump {
+    animation: none;
+  }
+
+  .list-folder__chevron {
+    transition: none;
+  }
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_layer_version 의 db_connection_id 는 NOT NULL 이지만 FK constraint 가 빠져
+        있었다. dbConnection 삭제 시 RDB cascade 로 정리되지 않아 layer_version 과 그에
+        매여 있던 SL 트리(model/expression/element/...) 가 orphan 으로 남는 정합성 버그.
+        다른 db_connection_id 컬럼들은 모두 ON DELETE CASCADE 로 정합되어 있으므로
+        layer_version 도 동일 정책으로 맞춘다.
+
+        Orphan row 가 이미 있으면 ALTER 가 그대로 실패 — Liquibase 가 app boot 를 차단해
+        DBA 가 cleanup 결정하도록 한다 (사용자 정책: fail-fast).
+    -->
+    <changeSet context="with-fk" id="v1.7.3-001-add-layer-version-db-connection-fk" author="claude">
+        <validCheckSum>9:6620dfe495d4cd92a1625f41f471bdd3</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_layer_version_db_connection"/></not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_layer_version" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_layer_version_db_connection"/>
+    </changeSet>
+
+</databaseChangeLog>

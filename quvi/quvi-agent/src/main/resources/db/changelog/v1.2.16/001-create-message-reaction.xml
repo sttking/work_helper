@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        메시지 공감 반응 — 메시지 방(MSG-I12)과 에이전트 대화의 말에 사람이 단 이모지 반응.
+        메시지가 회수되거나 삭제되면 함께 지워진다. emoji 는 그림 문자가 아니라 이름이다.
+    -->
+    <changeSet id="v1.2.16-create-quring-message-reaction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_message_reaction"/></not>
+        </preConditions>
+        <createTable tableName="quring_message_reaction">
+            <column name="reaction_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="entry_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="emoji" type="${quring.human.varchar}(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_message_reaction"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.16-pk-quring-message-reaction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_message_reaction"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_message_reaction" columnNames="reaction_id" constraintName="pk_quring_message_reaction"/>
+    </changeSet>
+    <changeSet id="v1.2.16-uq-quring-message-reaction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_message_reaction_session_id_entry_id_user_id_emoji"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_message_reaction_session_id_entry_id_user_id_emoji" tableName="quring_message_reaction" unique="true">
+            <column name="session_id"/>
+            <column name="entry_id"/>
+            <column name="user_id"/>
+            <column name="emoji"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.2.16-idx-quring-message-reaction-workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_message_reaction_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_message_reaction_workflow_id" tableName="quring_message_reaction">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

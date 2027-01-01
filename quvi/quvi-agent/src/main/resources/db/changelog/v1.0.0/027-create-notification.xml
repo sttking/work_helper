@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        한 사람에게 온 알림 한 건 — 종류와 가리키는 곳(대화·턴·기다리는 질문/쓰기 확인의 id)과 일으킨 참가자만 든다. 말·답·데이터는
+        싣지 않는다. seq 는 받는 사람마다 1 부터 느는 번호로, 스트림이 어디까지 냈는지를 센다. kind 의 값 집합은 앱이 쥔다.
+        지운 알림도 줄은 남는다(deleted_at) — 번호를 쥐기 위해서다. 보관 기간이 지난 줄은 앱이 지운다.
+    -->
+    <changeSet id="v1.0.0-create-quring-notification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_notification"/></not>
+        </preConditions>
+        <createTable tableName="quring_notification">
+            <column name="notification_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recipient_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seq" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(255)"/>
+            <column name="target_id" type="VARCHAR(255)"/>
+            <column name="author_id" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="read_at" type="TIMESTAMP"/>
+            <column name="deleted_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_notification"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-notification" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_notification"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_notification" columnNames="notification_id"
+                       constraintName="pk_quring_notification"/>
+    </changeSet>
+    <!-- 같은 사람에게 두 인스턴스가 같은 번호를 쓰면 한 쪽만 남는다 — 진 쪽은 다음 번호로 다시 쓴다. 목록·스트림도 이 순서로 읽는다. -->
+    <changeSet id="v1.0.0-uq-quring-notification-recipient-id-seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <!-- H2 만 열로 찾고 그 밖은 이름으로 찾는다 — H2 는 UNIQUE 제약이 만든 index 를 제약 이름으로 내주지 않아 다시 도는 체인이 같은 제약을 또 만들고, Oracle 은 열로 index 를 찾는 조회가 끝나지 않는다. -->
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_notification" columnNames="recipient_id,seq"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_notification_recipient_id_seq"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_notification" columnNames="recipient_id,seq"
+                             constraintName="uq_quring_notification_recipient_id_seq"/>
+    </changeSet>
+    <!-- 보관 기간 정리가 나이로 고른다. -->
+    <changeSet id="v1.0.0-idx-quring-notification-created-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_notification_created_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_notification" indexName="idx_quring_notification_created_at">
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      semantic model 식별 기준을 name → table_name으로 변경.
+      name은 표시용으로 비어 있을 수 있음 (@VersionIgnored), table_name이 실제 모델 식별자.
+    -->
+
+    <changeSet id="v1.6.0-drop-uq_semantic_model_version_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_semantic_model" constraintName="uq_semantic_model_version_name"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_semantic_model"
+                             constraintName="uq_semantic_model_version_name"/>
+    </changeSet>
+
+    <changeSet id="v1.6.0-add-uq_semantic_model_version_table_name" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_semantic_model" constraintName="uq_semantic_model_version_table_name"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_model"
+                            columnNames="version_id, table_name"
+                            constraintName="uq_semantic_model_version_table_name"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,13 @@
+# TSSDA: An Autonomous Agent for Constructing a Time-Series Text-to-SQL Benchmark
+
+**Source** arXiv preprint · 2026-11-01 · [original](https://arxiv.org/abs/2611.02132) · Zhihan Zheng, Shaoxu Song (**Tsinghua University**), Haitao Yuan (NTU Singapore), Minxiao Chen (BUPT)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Time-series databases lack high-quality text-to-SQL benchmarks and large training corpora, and existing automated SQL generation is not autonomous enough: the combinations of temporal syntax and functions are hard to cover, new data gets harder to diversify as the corpus grows, and schema and data heterogeneity block reuse of temporal query structures. TSSDA is a Time-Series SQL (TSSQL) Generation Data Agent framework. It models TSSQL syntax and semantics to build a data generation space; a Data Agent with a planning and decision module and a query generation module explores that space, with online adaptation for continuous self-improvement; and a temporal-aware memory reuses experience across heterogeneous data instances. The authors construct the TERN (Time-sERies text-to-SQL beNchmark) benchmark with it. Evaluations on TERN show the limits of existing methods on text-to-TSSQL, and experiments show TSSDA substantially improves coverage, diversity and complexity of the generated data.
+
+## Progression
+- **prev** [TACO: A Benchmark for Open-Domain Text-to-SQL with Ambiguous and Cross-Database Queries](260612_Paper_TACO_Benchmark_Open_Domain_Text_To_SQL_Ambiguous_Cross_Database_Queries.md) · 260612 — TACO built its benchmark by template instantiation over relational DBs; TSSDA's data agent explores a modelled time-series SQL space instead
+- **prev** [OmniSQL: Synthesizing High-quality Text-to-SQL Data at Scale](250304_OmniSQL_Synthesizing_Text_to_SQL_Data_At_Scale.md) · 250304 — OmniSQL's instruction-guided synthesis is the relational approach TSSDA calls not autonomous enough for time-series SQL
+- **prev** [RingSQL: Generating Synthetic Data with Schema-Independent Templates for Text-to-SQL Reasoning Models](260109_RingSQL_Schema_Independent_Templates.md) · 260109 — RingSQL reuses query-level structural templates; TSSDA argues sampling and synchronization differences break that reuse for time-series data and adds a temporal-aware memory
+- **next** [FlinkEval: A Synthetic Corpus for Evaluating Natural Language Interfaces to Streaming SQL](261112_Paper_FlinkEval_A_Synthetic_Corpus_For_Evaluating_Natural_Language_Interfaces_To_Streaming_SQL.md) · 261112 — TERN targets time-series database syntax and data characteristics; FlinkEval targets a streaming engine's operational semantics, every gold query execution-checked on a live Flink cluster

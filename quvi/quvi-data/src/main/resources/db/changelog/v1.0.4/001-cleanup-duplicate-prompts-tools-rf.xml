@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Prompt/Tool/ResponseFormat에서 중복 row 정리.
+        같은 (version_id, 이름, [description], status) 조합이 여러 개 있으면 max(pk)만 남기고 나머지 삭제.
+        이후 v1.0.4-002에서 unique constraint 추가 가능해짐.
+    -->
+
+    <!-- 1. 중복 quvi_prompt 정리 — (version_id, prompt_name, description, status)당 max(prompt_id)만 유지 -->
+    <changeSet id="v1.0.4-cleanup-duplicate-prompts" author="claude">
+        <sql>
+            DELETE FROM quvi_prompt
+            WHERE prompt_id IN (
+                SELECT prompt_id FROM (
+                    SELECT prompt_id,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY version_id, prompt_name, description, status
+                               ORDER BY prompt_id DESC
+                           ) AS rn
+                    FROM quvi_prompt
+                ) t WHERE t.rn > 1
+            )
+        </sql>
+    </changeSet>
+
+    <!-- 2. 고아 quvi_text_store (PROMPT) cleanup — 삭제된 prompt에 해당하는 text_store 제거 -->
+    <changeSet id="v1.0.4-cleanup-orphan-text-store-prompt" author="claude">
+        <sql>
+            DELETE FROM quvi_text_store
+            WHERE entity_type = 'PROMPT'
+            AND entity_id NOT IN (
+                SELECT CAST(prompt_id AS VARCHAR(50)) FROM quvi_prompt
+            )
+        </sql>
+    </changeSet>
+
+    <!-- 3. 중복 quvi_tool 정리 — (version_id, tool_name, status)당 max(id)만 유지 -->
+    <changeSet id="v1.0.4-cleanup-duplicate-tools" author="claude">
+        <sql>
+            DELETE FROM quvi_tool
+            WHERE id IN (
+                SELECT id FROM (
+                    SELECT id,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY version_id, tool_name, status
+                               ORDER BY id DESC
+                           ) AS rn
+                    FROM quvi_tool
+                ) t WHERE t.rn > 1
+            )
+        </sql>
+    </changeSet>
+
+    <!-- 4. 중복 quvi_response_format 정리 — (version_id, format_name, status)당 max(id)만 유지 -->
+    <changeSet id="v1.0.4-cleanup-duplicate-response-formats" author="claude">
+        <sql>
+            DELETE FROM quvi_response_format
+            WHERE id IN (
+                SELECT id FROM (
+                    SELECT id,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY version_id, format_name, status
+                               ORDER BY id DESC
+                           ) AS rn
+                    FROM quvi_response_format
+                ) t WHERE t.rn > 1
+            )
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

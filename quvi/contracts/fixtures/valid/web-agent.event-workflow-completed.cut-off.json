@@ -1,0 +1,11 @@
+{
+  "seq": 9,
+  "type": "workflow.completed",
+  "workflowId": "t1",
+  "status": "interrupted",
+  "error": {
+    "code": "workflow.owner_lost",
+    "message": "The turn was cut off: owner_lost",
+    "retryable": true
+  }
+}

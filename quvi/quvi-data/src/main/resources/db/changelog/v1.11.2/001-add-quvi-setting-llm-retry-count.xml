@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.llm_retry_count (INT).
+
+      LLM 서버가 429(rate limit / RESOURCE_EXHAUSTED)로 응답했을 때
+      tool-calling agent 의 LLM 호출을 30초 고정 간격으로 재시도할 횟수.
+      0(기본): 재시도 안 함(현행 동작). N: 총 N+1회 시도 후 실패하면
+      예외 메시지가 errorAnswer -> finalAnswer 로 전달된다.
+    -->
+    <changeSet id="v1.11.2-add-quvi_setting-llm_retry_count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="llm_retry_count"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="llm_retry_count" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

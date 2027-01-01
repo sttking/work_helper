@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        접기 전 agent 체인의 얼린 사본 — 세 번째 접기(v1.0.0~v1.0.11 → v1.0.0)의 앞. 접은 v1.0.0 이 같은 스키마를 짓는지(지운 표만 뺀다)와,
+        이 체인이 깔린 DB 가 agent 의 기록을 지우고 접은 체인으로 넘어오는지를 견주는 시험만 읽는다. 각 파일의 logicalFilePath 가 배포에 남은
+        기록의 경로(db/changelog/…)다. 고치지 않는다.
+    -->
+    <include file="db/before-squash/v1.0.0/db.changelog-v1.0.0.xml"/>
+    <include file="db/before-squash/v1.0.1/db.changelog-v1.0.1.xml"/>
+    <include file="db/before-squash/v1.0.2/db.changelog-v1.0.2.xml"/>
+    <include file="db/before-squash/v1.0.3/db.changelog-v1.0.3.xml"/>
+    <include file="db/before-squash/v1.0.4/db.changelog-v1.0.4.xml"/>
+    <include file="db/before-squash/v1.0.5/db.changelog-v1.0.5.xml"/>
+    <include file="db/before-squash/v1.0.6/db.changelog-v1.0.6.xml"/>
+    <include file="db/before-squash/v1.0.7/db.changelog-v1.0.7.xml"/>
+    <include file="db/before-squash/v1.0.8/db.changelog-v1.0.8.xml"/>
+    <include file="db/before-squash/v1.0.9/db.changelog-v1.0.9.xml"/>
+    <include file="db/before-squash/v1.0.10/db.changelog-v1.0.10.xml"/>
+    <include file="db/before-squash/v1.0.11/db.changelog-v1.0.11.xml"/>
+</databaseChangeLog>

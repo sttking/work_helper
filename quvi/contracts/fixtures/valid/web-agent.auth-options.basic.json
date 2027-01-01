@@ -1,0 +1,5 @@
+{
+  "passwordLogin": true,
+  "signup": false,
+  "idpName": "Acme SSO"
+}

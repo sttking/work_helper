@@ -1,0 +1,132 @@
+/* 메뉴 — button 하나 아래로 펼쳐지는 항목 목록. 자리가 좁은 곳의 드문 조작을 묶는다(행 끝 칸에는 이것 하나).
+   목록은 trigger 의 오른쪽 끝에 맞춰 선다 — 조건 줄의 button 들이 오른쪽 끝에 모여 있어 왼쪽에 맞추면 화면 밖으로 나간다. */
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+/* trigger 의 펼침 표시 — 글자만 있으면 누르면 바로 무언가가 일어나는 button 으로 읽힌다.
+   ::before 에 그리고 order 로 글자 뒤에 세운다 — ::after 는 data-tooltip 의 말풍선 자리라, 거기 그리면 꺾쇠가 말풍선의
+   absolute·투명을 받아 사라진다. */
+.menu__trigger::before {
+  content: '';
+  order: 1;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.4rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* ⋯ 만 그린 trigger(`button--square` 와 함께) — 점 셋이 펼침을 말하므로 꺾쇠를 달지 않는다. */
+.menu__trigger--icon::before {
+  content: none;
+}
+
+/* 연 동안은 trigger 의 tooltip 을 띄우지 않는다 — 아래로 펼친 목록의 머리를 덮는다. [data-tooltip] 은 tooltip.css 의 :hover 를 이기려고 붙인다. */
+.menu__trigger[data-tooltip][aria-expanded='true']::after {
+  visibility: hidden;
+}
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  /* 아래 표의 sticky 머리(20)보다 위에 — dropdown 단계(10)는 그 아래라 머리에 가린다. */
+  z-index: 30;
+  min-width: 10rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem;
+  background-color: var(--fill-surface);
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-popover);
+}
+
+/* 맨 위 층에 띄운다 — trigger 를 둘러싼 스크롤 상자와 흐림(mask)이 목록을 자르지 못한다. 자리는 onTop.ts 가 잰다.
+   popover 를 모르는 브라우저에서는 위의 absolute 그대로 선다. */
+.menu__list[popover] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: visible;
+}
+
+.menu__item {
+  flex-shrink: 0;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus-visible,
+.menu__item--active,
+.menu__item[aria-selected='true'] {
+  background-color: var(--fill-hover);
+  outline: none;
+}
+
+/* 값 하나를 고르는 메뉴에서 지금 값 — 끝에 체크. */
+.menu__item[aria-checked='true'] {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.menu__item[aria-checked='true']::after {
+  content: '';
+  width: 0.35rem;
+  height: 0.6rem;
+  margin-left: auto;
+  border-right: 2px solid var(--border-brand);
+  border-bottom: 2px solid var(--border-brand);
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* 항목 이름 아래 한 줄 설명 — 이름만으로는 갈리지 않는 길을 가른다. 여러 줄 설명은 여기 두지 않는다. */
+.menu__desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--type-caption);
+}
+
+.menu__divider {
+  margin: 0.25rem 0;
+  border-top: 1px solid var(--border-line);
+}
+
+/* trigger 가 줄의 왼쪽에 있으면 오른쪽 맞춤 목록이 trigger 왼쪽으로 밀려 나간다. */
+.menu__list--start {
+  right: auto;
+  left: 0;
+}
+
+/* 위로 편다. */
+.menu__list--up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+/* 되돌릴 수 없는 항목 — 목록 맨 아래에 두고 색으로 가른다. */
+.menu__item--danger {
+  color: var(--text-danger);
+}
+
+/* 못 고르는 항목은 빼지 않고 잠근다 — 왜 못 고르는지는 그 항목의 data-tooltip 이 말한다. */
+.menu__item:disabled,
+.menu__item:disabled:hover {
+  background: none;
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}

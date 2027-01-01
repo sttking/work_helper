@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Test Run → Eval Run (#10905). quvi_test_run → quvi_eval_run, quvi_test_run_result → quvi_eval_run_result,
+        quvi_test_run_result_tool_call(_step) → quvi_eval_run_result_tool_call(_step) 와 그 위의 컬럼·PK·인덱스·FK 이름을
+        갚는다. 앞 file(001)이 Eval Case 쪽을 개명했으므로 여기서 quvi_eval_case 를 가리키는 FK 를 단다.
+
+        시퀀스(seq_quvi_test_run·seq_quvi_test_run_result)는 그대로 둔다(DL-N4). FK 는 개명 앞에서 떼고 뒤에서 단다 —
+        둘 다 context="with-fk". PK 는 이름만 바꾸고(MySQL 은 대상이 아니다, MSSQL 은 sp_rename — DL-A3), 인덱스는 drop+create 다.
+        sql_test_id → eval_case_id 와 test_profile → eval_profile 은 NULL 을 허용하는 칸이라 MySQL 의 NOT NULL 재걸기가 없다.
+    -->
+
+    <!-- FK 떼기 -->
+
+    <changeSet id="v3.4.2-drop-fk-test_run_result_run_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_test_run_result" foreignKeyName="fk_test_run_result_run_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result" constraintName="fk_test_run_result_run_id"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-drop-fk-run_result_tool_call_result_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_test_run_result_tool_call" foreignKeyName="fk_run_result_tool_call_result_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result_tool_call" constraintName="fk_run_result_tool_call_result_id"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-drop-fk-quvi_test_run_result_tool_call_step_result_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_test_run_result_tool_call_step" foreignKeyName="fk_quvi_test_run_result_tool_call_step_result_id"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_test_run_result_tool_call_step" constraintName="fk_quvi_test_run_result_tool_call_step_result_id"/>
+    </changeSet>
+
+    <!-- quvi_test_run → quvi_eval_run -->
+
+    <changeSet id="v3.4.2-rename-table-quvi_eval_run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_test_run"/>
+            <not><tableExists tableName="quvi_eval_run"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_test_run" newTableName="quvi_eval_run"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run" tableName="quvi_eval_run"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_eval_run RENAME CONSTRAINT pk_quvi_test_run TO pk_quvi_eval_run</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run" tableName="quvi_eval_run"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_test_run', 'pk_quvi_eval_run', 'OBJECT'</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-index-idx_quvi_eval_run_started_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_eval_run" indexName="idx_quvi_test_run_started_at"/>
+        </preConditions>
+        <dropIndex tableName="quvi_eval_run" indexName="idx_quvi_test_run_started_at"/>
+        <createIndex tableName="quvi_eval_run" indexName="idx_quvi_eval_run_started_at">
+            <column name="started_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_test_run_result → quvi_eval_run_result -->
+
+    <changeSet id="v3.4.2-rename-table-quvi_eval_run_result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_test_run_result"/>
+            <not><tableExists tableName="quvi_eval_run_result"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_test_run_result" newTableName="quvi_eval_run_result"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_eval_run_result-eval_case_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_eval_run_result" columnName="sql_test_id"/>
+        </preConditions>
+        <renameColumn tableName="quvi_eval_run_result" oldColumnName="sql_test_id" newColumnName="eval_case_id" columnDataType="INT"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-column-quvi_eval_run_result-eval_profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_eval_run_result" columnName="test_profile"/>
+        </preConditions>
+        <renameColumn tableName="quvi_eval_run_result" oldColumnName="test_profile" newColumnName="eval_profile" columnDataType="VARCHAR(30)"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result" tableName="quvi_eval_run_result"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_eval_run_result RENAME CONSTRAINT pk_quvi_test_run_result TO pk_quvi_eval_run_result</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result" tableName="quvi_eval_run_result"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_test_run_result', 'pk_quvi_eval_run_result', 'OBJECT'</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-index-idx_quvi_eval_run_result_run_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_eval_run_result" indexName="idx_quvi_test_run_result_run_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_eval_run_result" indexName="idx_quvi_test_run_result_run_id"/>
+        <createIndex tableName="quvi_eval_run_result" indexName="idx_quvi_eval_run_result_run_id">
+            <column name="run_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-index-idx_quvi_eval_run_result_eval_case_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists tableName="quvi_eval_run_result" indexName="idx_quvi_test_run_res_sql_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_eval_run_result" indexName="idx_quvi_test_run_res_sql_id"/>
+        <createIndex tableName="quvi_eval_run_result" indexName="idx_quvi_eval_run_result_eval_case_id">
+            <column name="eval_case_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- quvi_test_run_result_tool_call → quvi_eval_run_result_tool_call -->
+
+    <changeSet id="v3.4.2-rename-table-quvi_eval_run_result_tool_call" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_test_run_result_tool_call"/>
+            <not><tableExists tableName="quvi_eval_run_result_tool_call"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_test_run_result_tool_call" newTableName="quvi_eval_run_result_tool_call"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result_tool_call" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result_tool_call" tableName="quvi_eval_run_result_tool_call"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_eval_run_result_tool_call RENAME CONSTRAINT pk_quvi_test_run_result_tool_call TO pk_quvi_eval_run_result_tool_call</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result_tool_call-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result_tool_call" tableName="quvi_eval_run_result_tool_call"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_test_run_result_tool_call', 'pk_quvi_eval_run_result_tool_call', 'OBJECT'</sql>
+    </changeSet>
+
+    <!-- quvi_test_run_result_tool_call_step → quvi_eval_run_result_tool_call_step -->
+
+    <changeSet id="v3.4.2-rename-table-quvi_eval_run_result_tool_call_step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_test_run_result_tool_call_step"/>
+            <not><tableExists tableName="quvi_eval_run_result_tool_call_step"/></not>
+        </preConditions>
+        <renameTable oldTableName="quvi_test_run_result_tool_call_step" newTableName="quvi_eval_run_result_tool_call_step"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result_tool_call_step" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result_tool_call_step" tableName="quvi_eval_run_result_tool_call_step"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_eval_run_result_tool_call_step RENAME CONSTRAINT pk_quvi_test_run_result_tool_call_step TO pk_quvi_eval_run_result_tool_call_step</sql>
+    </changeSet>
+
+    <changeSet id="v3.4.2-rename-pk-pk_quvi_eval_run_result_tool_call_step-mssql" author="claude" dbms="mssql">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_test_run_result_tool_call_step" tableName="quvi_eval_run_result_tool_call_step"/>
+        </preConditions>
+        <sql>EXEC sp_rename 'pk_quvi_test_run_result_tool_call_step', 'pk_quvi_eval_run_result_tool_call_step', 'OBJECT'</sql>
+    </changeSet>
+
+    <!-- FK 달기 -->
+
+    <changeSet id="v3.4.2-add-fk-fk_quvi_eval_run_result_run_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_eval_run_result" foreignKeyName="fk_quvi_eval_run_result_run_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 부모 삭제 때 자식 정리는 app 이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_eval_run_result" baseColumnNames="run_id"
+                                 referencedTableName="quvi_eval_run" referencedColumnNames="id"
+                                 constraintName="fk_quvi_eval_run_result_run_id"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-add-fk-fk_quvi_eval_run_result_eval_case_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_eval_run_result" foreignKeyName="fk_quvi_eval_run_result_eval_case_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 부모 삭제 때 자식 정리는 app 이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_eval_run_result" baseColumnNames="eval_case_id"
+                                 referencedTableName="quvi_eval_case" referencedColumnNames="id"
+                                 constraintName="fk_quvi_eval_run_result_eval_case_id"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-add-fk-fk_quvi_eval_run_result_tool_call_result_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_eval_run_result_tool_call" foreignKeyName="fk_quvi_eval_run_result_tool_call_result_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 부모 삭제 때 자식 정리는 app 이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_eval_run_result_tool_call" baseColumnNames="result_id"
+                                 referencedTableName="quvi_eval_run_result" referencedColumnNames="id"
+                                 constraintName="fk_quvi_eval_run_result_tool_call_result_id"/>
+    </changeSet>
+
+    <changeSet id="v3.4.2-add-fk-fk_quvi_eval_run_result_tool_call_step_result_id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_eval_run_result_tool_call_step" foreignKeyName="fk_quvi_eval_run_result_tool_call_step_result_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 부모 삭제 때 자식 정리는 app 이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_eval_run_result_tool_call_step" baseColumnNames="result_id"
+                                 referencedTableName="quvi_eval_run_result" referencedColumnNames="id"
+                                 constraintName="fk_quvi_eval_run_result_tool_call_step_result_id"/>
+    </changeSet>
+
+</databaseChangeLog>

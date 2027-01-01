@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        agent-test Process 축 → 궤적(Trajectory) 축 이름 이행.
+
+        축 자체가 흡수된 것이라 저장된 이름도 같이 옮긴다 — 코드·화면만 바꾸면 DB 를 열어 본 사람이
+        없어진 축의 이름을 계속 보게 된다.
+
+        text_store 는 field_name 이 <b>행 안의 값</b>이라 DDL 이 아니라 UPDATE 로 옮긴다. 안 옮기면
+        과거 run 의 실패 사유가 옛 키로 남아 조용히 빈칸이 된다.
+    -->
+
+    <changeSet id="v2.9.1-rename-test-run-result-process-passed" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_run_result" columnName="process_passed"/>
+        </preConditions>
+        <renameColumn tableName="quvi_test_run_result"
+                      oldColumnName="process_passed"
+                      newColumnName="trajectory_passed"
+                      columnDataType="BOOLEAN"/>
+    </changeSet>
+
+    <changeSet id="v2.9.1-migrate-text-store-field-name-process-fail-reason" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="field_name" value="trajectory_fail_reason"/>
+            <where>entity_type = 'TEST_RUN_RESULT' AND field_name = 'process_fail_reason'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

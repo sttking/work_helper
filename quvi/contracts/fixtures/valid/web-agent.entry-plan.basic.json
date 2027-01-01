@@ -1,0 +1,9 @@
+{
+  "type": "plan",
+  "id": "plan-workflow-1a2b3c4d",
+  "todos": [
+    { "content": "Read sales for January to June", "status": "completed" },
+    { "content": "Write the table page", "status": "in_progress" },
+    { "content": "Open it in the Canvas", "status": "pending" }
+  ]
+}

@@ -1,0 +1,24 @@
+# ZAS-SQL: Distilling Rules from Failures for Zero-Shot Text-to-SQL
+
+**Source** arXiv preprint · 2026-06-06 · [original](https://arxiv.org/abs/2606.08245) · Hongzhou Zheng, Yixin Gou, Wenjia Zhang (affiliation not stated)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+Few-shot ICL-based text-to-SQL is powerful, but its dependence on demonstrations constrains cross-domain generalization and consumes context window, while existing zero-shot methods lack effective generation constraints and fall short of few-shot.
+**Where [MAGIC (240618)](240618_MAGIC_Generating_Self_Correction_Guideline_For_In_Context_Text_to_SQL.md) automatically generated self-correction guidelines from failure cases and used them for *post-hoc correction*, ZAS-SQL is a fully zero-shot framework that injects generation rules distilled from failures into the prompt *before generation*, achieving Spider Dev 87.2% / Test 88.6%.**
+Starting from the observation that zero-shot LLM failures are not random but exhibit systematic, recurring patterns, the authors extract core generation rules from failure cases via a Map-Reduce-based rule distillation pipeline, and raise generation quality with three complementary modules — a knowledge-augmented schema representation that supplements the missing semantics of the DDL, rule-driven structured reasoning that suppresses structural deviation, and Execution-Guided Early Stopping (EGES) for low-cost self-correction. On the domain-specific dataset UrbanPlan it reaches 81.3%, confirming the cross-domain generalization of rule distillation, and even a 4B model surpasses the zero-shot baselines of major closed-source models.
+
+## Progression
+- **prev** [C3: Zero-shot Text-to-SQL with ChatGPT](230714_C3_Zero_Shot_Text_to_SQL_With_ChatGPT.md) · 230714 — Both the origin of the zero-shot text-to-SQL lineage and a direct comparison baseline
+- **prev** [PET-SQL: A Prompt-Enhanced Two-Round Refinement of Text-to-SQL with Cross-consistency](240313_PET_SQL_Prompt_Enhanced_Two_Round_Refinement_Text_to_SQL.md) · 240313 — Positions zero-shot 87.2% against the few-shot SOTA of 87.6%
+- **prev** [MCS-SQL: Leveraging Multiple Prompts and Multiple-Choice Selection For Text-to-SQL](240513_MCS_SQL_Multiple_Prompts_Multiple_Choice_Selection.md) · 240513 — EGES's dynamic early stopping vs fixed-N sampling (100 candidates), compared at Spider 89.5/89.6
+- **prev** [RSL-SQL: Robust Schema Linking in Text-to-SQL Generation](241031_RSL_SQL_Robust_Schema_Linking_Text_to_SQL.md) · 241031 — Coordinates against 2024's few-shot 87.9% — the value of a zero-shot regime on a saturated benchmark
+- **prev** [DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction](230421_DIN_SQL_Decomposed_In_Context_Learning_Text_to_SQL.md) · 230421 — Key Results few-shot baseline (Spider 85.3%) — a new prose edge from linkification
+- **prev** [Text-to-SQL Empowered by Large Language Models: A Benchmark Evaluation (DAIL-SQL)](230829_DAIL_SQL_Text_to_SQL_Empowered_By_LLMs_Benchmark.md) · 230829 — Key Results few-shot baseline (Spider 86.6%) — a new prose edge from linkification
+- **next** [From Test-Time Scaling to Reusable Memory: Measuring Crystallization in Text-to-SQL](260807_Paper_From_Test_Time_Scaling_To_Reusable_Memory_Measuring_Crystallization_In_Text_To_SQL.md) · 260807
+- **next** [MIRA: Evidence-Verified Repair Memory for Text-to-SQL Correction](260807_Paper_MIRA_Evidence_Verified_Repair_Memory_For_Text_To_SQL_Correction.md) · 260807 — MIRA gates concrete per-item repair memory on database evidence where ZAS-SQL injects static failure-distilled rules with no admission check (NL-3 failure-knowledge branch)
+- **next** [Self-Refining Prompt Induction for Streaming Text-to-SQL](261031_Paper_Self_Refining_Prompt_Induction_For_Streaming_Text_to_SQL.md) · 261031 — ZAS-SQL distills failures into static rules injected before generation; SRPI induces them iteratively against judges, with a regression guard and a compressor, for a streaming dialect
+- **rival** [Alpha-SQL: Zero-Shot Text-to-SQL using Monte Carlo Tree Search](250224_Alpha_SQL_Zero_Shot_Text_to_SQL_Using_MCTS.md) · 250224 — The same zero-shot regime, different mechanisms — MCTS test-time search vs static rules + EGES
+- **peer** [MAGIC: Generating Self-Correction Guideline for In-Context Text-to-SQL](240618_MAGIC_Generating_Self_Correction_Guideline_For_In_Context_Text_to_SQL.md) · 240618 · [Arming Data Agents with Tribal Knowledge](260213_Arming_Data_Agents_With_Tribal_Knowledge.md) · 260213 · [TAHOE: Text-to-SQL with Automated Hint Optimization from Experience](260610_Paper_TAHOE_Text_To_SQL_With_Automated_Hint_Optimization_From_Experience.md) · 260610
+- **see also** [Memo-SQL: Structured Decomposition and Experience-Driven Self-Correction for Training-Free NL2SQL](260115_Memo_SQL_Structured_Decomposition_And_Experience_Driven_Self_Correction.md) · 260115

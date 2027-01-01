@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_label_gate_config — 게이트 θ/k 운영자 override (단일 행)
+        (docs/spec/column_label_gate.md §6.4).
+
+        Gate scorecard 의 Apply 가 성적표 권고(θ'/k')를 이 행에 upsert 하고, Revert 가 삭제한다.
+        행이 있으면 그 θ/k 가 LabelGateProperties 기본값을 덮는다 — 운영자가 confirm 후 라이브
+        게이트에 반영하는 in-loop 적용(무인 자동 아님, §I2·§I8). 판정 로직 불변: 게이트는 유효
+        θ/k(override??기본값)를 읽을 뿐이고, 가중치·contextDedupJaccard·enabled 은 여전히 config 소유.
+        멱등(sequenceExists / tableExists NOT preCondition), vendor-neutral.
+    -->
+
+    <changeSet id="v2.6.2-create-seq-label-gate-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_label_gate_config"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_label_gate_config" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.6.2-create-label-gate-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_label_gate_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_label_gate_config">
+            <column name="config_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <!-- θ override -->
+            <column name="threshold" type="DECIMAL(9,4)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- k override -->
+            <column name="consensus_k" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(64)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

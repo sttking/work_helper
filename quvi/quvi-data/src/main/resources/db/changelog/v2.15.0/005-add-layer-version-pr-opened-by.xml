@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PR 을 연 사람. branch 를 만든 사람(created_by)과 다를 수 있고, 둘 다 그 PR 의 제안자다 —
+        제안자는 자기 PR 을 승인하지 못한다. PR 을 취소하면 비고, 다시 열면 다시 선다.
+    -->
+    <changeSet id="v2.15.0-add-layer-version-pr-opened-by" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_layer_version" columnName="pr_opened_by"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_layer_version">
+            <column name="pr_opened_by" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_layer_version" columnName="pr_opened_by"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// Stands in for wine while electron-builder makes the Windows installer on Linux (`npm run dist:win:linux` puts it on PATH).
+// electron-builder wants wine for one thing: running the half-made installer, which then writes the uninstaller beside itself.
+// Its own reader takes the same bytes out of the file without running it. electron-builder uses that only on macOS, and the wine
+// it can fetch for Linux has no 32-bit half, which NSIS needs.
+const path = require("node:path");
+
+const [installer, ...rest] = process.argv.slice(2);
+if (!installer?.endsWith(".exe") || rest.length > 0) {
+  console.error(`scripts/linux/wine only takes the uninstaller out of an installer, not: ${process.argv.slice(2).join(" ")}`);
+  process.exit(1);
+}
+// By file and not by package name: it is internal to electron-builder, whose version package.json pins.
+const { UninstallerReader } = require(path.join(__dirname, "../../node_modules/app-builder-lib/out/targets/nsis/nsisUtil.js"));
+// The name NsisTarget.computeScriptAndSignUninstaller looks for.
+UninstallerReader.exec(installer, path.join(path.dirname(installer), `${path.basename(installer, "exe")}__uninstaller.exe`)).catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

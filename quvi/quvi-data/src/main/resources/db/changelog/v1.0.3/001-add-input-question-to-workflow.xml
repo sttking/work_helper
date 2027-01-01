@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- quvi_workflow 테이블에 input_question 컬럼 추가 -->
+    <changeSet id="v1.0.3-add-input-question-to-workflow" author="claude">
+        <addColumn tableName="quvi_workflow">
+            <column name="input_question" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

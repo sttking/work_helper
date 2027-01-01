@@ -1,0 +1,57 @@
+/* A window's title bar (main/frame.ts), in the console's ground so that it reads as the top of the screen under it. The page
+   fills the window; the console or one of the app's pages covers all of it but the bar. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--fill-ground); user-select: none; }
+/* The strip along the top edge is the window's own, to size it by. */
+#bar {
+  -webkit-app-region: drag;
+  position: relative;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#name {
+  max-width: calc(100% - 300px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 var(--type-caption)/1 var(--font-body);
+  opacity: 0.72;
+}
+body.behind #name { opacity: 0.45; }
+/* [업데이트]: beside the window's own buttons, wherever the system draws them and however wide they are. */
+#update {
+  -webkit-app-region: no-drag;
+  position: absolute;
+  top: 6px;
+  right: calc(100% - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100%) + 8px);
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--fill-brand);
+  color: var(--text-on-brand);
+  font: 600 var(--type-caption)/1 var(--font-body);
+  white-space: nowrap;
+}
+#update[hidden] { display: none; }
+#update:hover { filter: brightness(1.1); }
+#update:active { filter: brightness(0.94); }
+#update[aria-disabled="true"] { opacity: 0.7; filter: none; }
+#update:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+#said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The name stays in the middle and clear of the button on either side; in a narrow window it stands at the start instead. */
+body.updating #name { max-width: calc(100% - 540px); }
+@media (max-width: 720px) {
+  body.updating #bar { justify-content: flex-start; }
+  body.updating #name { margin-left: calc(env(titlebar-area-x, 0px) + 12px); max-width: calc(env(titlebar-area-width, 100%) - 150px); }
+}
+@media (max-width: 460px) {
+  #update { padding: 0 7px; }
+  #update-label { display: none; }
+  body.updating #name { max-width: calc(env(titlebar-area-width, 100%) - 66px); }
+}
+@media (forced-colors: active) { #update { border: 1px solid ButtonText; } }

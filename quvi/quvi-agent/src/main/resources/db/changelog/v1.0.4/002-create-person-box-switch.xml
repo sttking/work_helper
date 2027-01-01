@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        한 사람의 사내 박스 스위치(quvi#11558, RD-I30) — 박스 관리자가 한 번이라도 바꾼 사람만 줄이 있다. 줄이 없으면 켜진 것이다: 스위치는 멈추는
+        길이지 허락이 아니다. 사람은 그 계정의 id 로 잇고, FK 를 두지 않는다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.4-create-quring-person-box-switch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_person_box_switch"/></not>
+        </preConditions>
+        <createTable tableName="quring_person_box_switch">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_person_box_switch"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.4-pk-quring-person-box-switch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_person_box_switch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_person_box_switch" columnNames="user_id"
+                       constraintName="pk_quring_person_box_switch"/>
+    </changeSet>
+</databaseChangeLog>

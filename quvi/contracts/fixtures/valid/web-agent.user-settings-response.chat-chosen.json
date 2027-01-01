@@ -1,0 +1,4 @@
+{
+  "settings": { "chatSide": "right", "effort": "high" },
+  "applied": { "language": "en", "theme": "light", "timeDisplay": "absolute", "clock": "24h", "chatSide": "right", "resultPlace": "workspace", "followUps": "on", "effort": "high" }
+}

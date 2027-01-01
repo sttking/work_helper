@@ -1,0 +1,320 @@
+/* What the agent did — the one-line trace in the conversation, a call's row in the work log, and the steps the plan box draws. */
+
+/* 도구를 쓴 자취 — 옅은 말풍선 한 줄. */
+.tool-trace {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-card);
+  background-color: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+  line-height: var(--type-leading-ui);
+}
+
+.tool-trace__spinner {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.tool-trace__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 작업 카드 위의 자취는 늘 한 줄이다 — 글이 바뀌며 줄 수가 달라지면 아래의 카드가 움직인다. */
+.tool-trace-line .tool-trace { flex-wrap: nowrap; }
+.tool-trace-line .tool-trace__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-trace-line .tool-trace__open { flex: none; }
+
+.tool-trace__hint,
+.tool-trace__time {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-trace__failed {
+  color: var(--text-danger);
+}
+
+.tool-trace__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem 0.25rem;
+  border: none;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--type-caption);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.tool-trace__open svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.tool-trace__open:hover,
+.tool-trace__open[aria-pressed='true'] {
+  color: var(--text-brand);
+}
+
+.node-container {
+  margin-bottom: -0.5rem;
+}
+
+/* One step: its mark, its words, and a thin line down to the next mark that touches neither. */
+.node-item {
+  --node-mark: 1.125rem;
+
+  position: relative;
+  padding: 0.125rem 0 0.625rem 1.75rem;
+  animation: node-fade-in 0.3s ease-out;
+}
+
+.node-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--node-mark) / 2 - 0.5px);
+  top: calc(0.125rem + 0.09375rem + var(--node-mark) + 0.1875rem);
+  bottom: 0.0625rem;
+  width: 1px;
+  background-color: var(--border-line);
+}
+
+/* Centred on the first line of the words (1.5 × --type-body). */
+.node-mark {
+  position: absolute;
+  left: 0;
+  top: calc(0.125rem + 0.09375rem);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--node-mark);
+  height: var(--node-mark);
+  border-radius: var(--radius-round);
+}
+
+.node-mark > .icon {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  stroke-width: 3;
+}
+
+.node-summary-text {
+  font-size: var(--type-body);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.accordion-label {
+  font-weight: 600;
+}
+
+.accordion-time {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes node-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   Tool calls — one row per call inside a node card
+   ========================================== */
+
+.tool-list {
+  margin-top: 0.375rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.tool-call-row,
+.tool-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--type-label);
+  line-height: 1.6;
+}
+
+/* a call with data-agent steps opens and folds on a press of its line */
+.tool-call-row--toggle {
+  cursor: pointer;
+}
+
+.tool-call-row--toggle:hover .tool-call-name {
+  text-decoration: underline;
+}
+
+/* 끝난 호출의 판정 — 동그라미 안의 체크·엑스. 도는 중이면 점이 돈다. */
+.tool-call-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--radius-round);
+  background-color: var(--fill-surface-alt);
+  color: var(--text-secondary);
+}
+
+.tool-call-mark svg {
+  width: 0.6875rem;
+  height: 0.6875rem;
+}
+
+.tool-call--fail > .tool-call-row .tool-call-mark {
+  background: none;
+  color: var(--text-danger);
+}
+
+/* status dot — running spins, ok is green, fail is red. */
+.tool-call-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--border-line);
+  align-self: center;
+}
+
+.tool-call--running > .tool-call-row .tool-call-dot,
+.tool-step--running .tool-call-dot {
+  border-color: var(--border-brand);
+  border-top-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+
+.tool-call--ok > .tool-call-row .tool-call-dot,
+.tool-step--ok .tool-call-dot {
+  border-color: var(--fill-success);
+  background-color: var(--fill-success);
+}
+
+.tool-call--fail > .tool-call-row .tool-call-dot,
+.tool-step--fail .tool-call-dot {
+  border-color: var(--fill-danger);
+  background-color: var(--fill-danger);
+}
+
+.tool-call-name {
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tool-call-arg {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.tool-call-dur {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-call-error {
+  margin: 0.125rem 0 0.25rem 1rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-control);
+  background-color: var(--fill-danger-weak);
+  color: var(--text-danger);
+  font-size: var(--type-caption);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* AskData — the data agent's steps nested under its row */
+/* 도구가 결과를 그리는 화면(ui://)을 밝힌 호출 — 대화 안에 틀 하나. 안은 그 도구의 화면이 그린다. */
+.tool-call-screen {
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background-color: var(--fill-ground);
+}
+
+.tool-call-frame {
+  display: block;
+}
+
+.tool-call-screen--attached {
+  border: 0;
+  border-radius: 0;
+}
+
+.tool-screen-line {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--type-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-screen-failed {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+}
+
+.tool-screen-failed p {
+  margin: 0;
+}
+
+.tool-screen-failed summary {
+  margin-top: 0.25rem;
+  cursor: pointer;
+}
+
+.tool-screen-result {
+  max-height: 20rem;
+  margin: 0.5rem 0 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tool-call-steps {
+  margin: 0.125rem 0 0.25rem 1.625rem;
+}
+
+.tool-step-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

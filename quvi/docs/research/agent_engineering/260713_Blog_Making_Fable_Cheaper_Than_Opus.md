@@ -1,0 +1,28 @@
+# Making Fable Cheaper Than Opus
+
+**Source** Cognition · 2026-07-13 · [original](https://cognition.com/blog/making-fable-cheaper-than-opus) · Joon Hee Lee (Cognition)
+**Difficulty** L3 · **Verdict** CORE
+
+## Summary
+
+- Fable 5 costs roughly twice as much per token as Opus 4.8, yet leading a lead+sidekick architecture it comes out both cheaper per run and higher scoring — tier price ranks the two backwards.
+- The cause is management style, not price: Fable delegates early with specification-level briefs, while Opus delegates late and then keeps pulling files back to correct its sidekick.
+- End-to-end agent cost is therefore set by how long the expensive model stays in the loop, which makes lead trajectory length the thing to instrument rather than per-token rate.
+
+## Progression
+This post attaches to two threads in the collection that had not previously been crossed.
+
+The first is inference's **cost-control / routing** thread. [「RouteLLM: Learning to Route LLMs with Preference Data」](240626_RouteLLM_Learning_To_Route_LLMs_Preference_Data.md) established the canonical strong/weak router — learn from preference data which queries can be served by the cheap model, and cut cost 50%+ at matched quality — but treated routing as a *per-query* classification with a stateless model. [「Session-Aware Agentic Routing: Continuity-Aware Model Selection for Long-Horizon LLM Agents」](260602_Blog_Session_Aware_Agentic_Routing_Continuity_Aware_Model_Selection.md) moved that decision from the query to the *session*, arguing that in multi-turn agent loops the router must respect continuity (prefix cache, tool-loop coherence) rather than re-deciding per call. [「Micro-Agent: Beat Frontier Models with Collaboration inside Model API」](260629_Blog_Micro_Agent_Beat_Frontier_Models_With_Collaboration_Inside_Model_API.md) then pushed multi-model collaboration *inside* the API boundary via confidence-based escalation. All three optimize **which model receives a given unit of work**. This post changes the variable: both configurations here use the *same* lead+sidekick topology and the *same* delegation count (~3/run), so routing is held constant and only the lead's **management style** varies — and that alone moves cost 9% and score 11%.
+
+The second is the **coding-agent token-economics** spot. 「The Coding Assistant Breakdown: More Tokens Please」 priced coding assistants by harness I/O ratio (Codex ~80:1, Claude Code ~100:1), locating cost in the *harness's* token amplification. 「Sourcegraph MCP server and a cheaper model beat a Mythos-class model alone (260616)」 showed a cheaper model plus good retrieval beating a frontier model alone on cost-per-quality-point, locating the lever in *retrieval augmentation*. This post's claim-level delta is that neither tier price nor harness I/O ratio nor retrieval explains the inversion — a **more-expensive-per-token lead is cheaper end-to-end because early, constraint-dense briefs collapse its own trajectory**. Cost is a function of how long the expensive model stays in the loop, and brief quality is what determines that.
+
+As a same-org installment it also continues Cognition's own stance arc: [「Don't Build Multi-Agents」](250616_blog_read_vs_write_multi_agent_split_debate.md) argued against multi-agent decomposition on context-fragmentation grounds, [「Multi-Agents: What's Actually Working」](260422_blog_cognition_multi_agents_whats_actually_working.md) walked that back to a specific working pattern (manager-child delegation, code review), and this post supplies the **quantification** that the walk-back lacked — first-party per-run cost/score/token decomposition of exactly that manager-child pattern.
+
+- **prev** [RouteLLM: Learning to Route LLMs with Preference Data](240626_RouteLLM_Learning_To_Route_LLMs_Preference_Data.md) · 240626 — RouteLLM routes per-query by tier price; this holds routing constant and varies management style instead
+- **prev** [Session-Aware Agentic Routing: Continuity-Aware Model Selection for Long-Horizon LLM Agents](260602_Blog_Session_Aware_Agentic_Routing_Continuity_Aware_Model_Selection.md) · 260602 — session-level routing continuity; this locates cost in lead trajectory length rather than model selection
+- **prev** [Multi-Agents: What's Actually Working](260422_blog_cognition_multi_agents_whats_actually_working.md) · 260422 — same-org: supplies the first-party per-run cost/score quantification the manager-child walk-back lacked
+- **prev** [Getting more from each token: How Copilot improves context handling and model routing](260617_Blog_Getting_More_From_Each_Token_How_Copilot_Improves_Context_Handling_And_Model_Routing.md) · 260617 — context handling and model routing as the cost lever; this locates cost in lead trajectory length instead
+- **prev** [Read vs Write: The Multi-Agent Split Debate (4-post arc, 2025-06)](250616_blog_read_vs_write_multi_agent_split_debate.md) · 250616 — same-org stance arc origin: Don't Build Multi-Agents -> 260422 walk-back -> this quantification (via 250612, merged)
+- **next** [Introducing Cursor Router](260722_Blog_Introducing_Cursor_Router.md) · 260722
+- **next** [Introducing the Databricks AI Index: The state of enterprise AI tokenomics](261116_Blog_Introducing_The_Databricks_AI_Index_The_State_Of_Enterprise_AI_Tokenomics.md) · 261116 — the per-token versus end-to-end cost counterexample from one agent's sessions, repeated on a benchmark: a cheap-token model that needs 140 turns per task ends among the most expensive
+- **peer** [Micro-Agent: Beat Frontier Models with Collaboration inside Model API](260629_Blog_Micro_Agent_Beat_Frontier_Models_With_Collaboration_Inside_Model_API.md) · 260629

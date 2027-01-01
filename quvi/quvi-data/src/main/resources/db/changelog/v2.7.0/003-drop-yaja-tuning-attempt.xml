@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <!--
+      튜닝 시도 trace 폐기 (ADR 0079).
+
+      이 테이블은 쓰는 코드가 한 번도 없었다 — 유일한 생산자가 될 tune_blocked 단계가 no-op 이라
+      영구히 비어 있었다. 읽기·삭제·화면은 다 갖춰진 채 생산자만 없는 상태였다.
+
+      "Phase 2 를 위해 미리 둔다"가 성립하지 않아서 걷는다: outcome 값 도메인
+      (SAFE_EQUIVALENT | SAFE_NOT_EQUIVALENT | STILL_SLOW | TRANSFORM_FAILED)이
+      "SQL 을 재작성해 실행하고 등가를 이분법으로 판정한다"는 파이프라인 하나를 스키마에 굳혔다.
+      인덱스·세션 파라미터·쿼리 분할·semantic layer 수정 같은 제안형 튜닝은 이 모양에 담기지 않고,
+      확률적/기호적 등가 판정은 저 4값에 들어가지 않는다. 방식을 비교하려는 연구가 가장 필요로 할
+      provenance(모델·프롬프트 버전) 열도 없다. 방식이 정해진 뒤 그에 맞는 형상을 만드는 편이 싸다.
+    -->
+
+    <changeSet id="v2.7.0-drop-fk-yaja-tuning-attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_yaja_tuning_attempt_sql"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_yaja_tuning_attempt"
+                                  constraintName="fk_yaja_tuning_attempt_sql"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-table-yaja-tuning-attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_tuning_attempt"/>
+        </preConditions>
+        <dropTable tableName="quvi_yaja_tuning_attempt"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-sequence-yaja-tuning-attempt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_tuning_attempt"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_tuning_attempt"/>
+    </changeSet>
+
+    <!-- 튜닝본 SQL 본문. 행이 애초에 없었으므로 실제 삭제 건수는 0 이겠지만, 정리를 코드가 아니라
+         changeset 이 책임지도록 남긴다(엔티티가 사라져 앱에서 지울 방법이 없어진다). -->
+    <changeSet id="v2.7.0-delete-yaja-tuning-attempt-text-store" author="claude">
+        <delete tableName="quvi_text_store">
+            <where>entity_type = 'YAJA_TUNING_ATTEMPT'</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>

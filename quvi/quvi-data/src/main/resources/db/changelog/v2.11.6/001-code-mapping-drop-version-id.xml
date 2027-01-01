@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_code_mapping.version_id 폐기 — 코드 사전을 Universe 직속 데이터로 되돌린다.
+
+        code mapping 은 실제로는 버전 관리를 받은 적이 없다: branch fork 가 복사하지 않고,
+        diff/merge 대상도 아니며, branch 로 조회해도 main 것을 읽었다. 그런데 컬럼이 남아 있어서
+        main commit 이 전진할 때마다 행이 통째로 복사됐고, revert 가 그 옛 사본을 되살리며 그
+        뒤에 등록한 매핑을 경고 없이 지웠다. 읽는 축이 없는 컬럼이 유실 경로만 만들고 있었다.
+
+        정리 순서가 중요하다:
+          (1) 활성 main 이 아닌 커밋의 사본 제거 — 자식(code_value) 먼저.
+          (2) (universe_id, column_hint) 중복은 id 작은 것만 남긴다. (1) 이후에도 남을 수
+              있다 — mapping 을 다른 Universe 로 옮기는 수정은 version_id 를 안 바꿨으므로
+              "옛 Universe 의 main version_id 를 든 채 새 Universe 에 붙은 행"이 만들어진다.
+              삭제 대상 표를 서브쿼리에서 다시 읽는 형태는 MySQL(1093)이 막으므로, 모든 벤더가
+              받는 파생 테이블 한 겹으로 감싼 형태 하나만 쓴다.
+          (3) version_id 를 물고 있는 복합 unique 를 먼저 떼야 Oracle 의 DROP COLUMN 이
+              ORA-12991 로 막히지 않는다.
+          (4) 새 자연키 unique.
+          (5) 컬럼 drop.
+
+        rollback 은 두지 않는다 — (1)(2) 에서 지운 행을 되살릴 수 없어 컬럼만 되돌리는 건
+        복구가 아니라 거짓 복구다.
+
+        ⚠️ 앱과 함께 배포해야 한다: quvi 는 ddl-auto=validate 라 컬럼을 매핑한 구 이미지는
+        이 drop 이후 기동에 실패한다.
+    -->
+
+    <!-- ============================================================ -->
+    <!-- (1) 활성 main 커밋에 속하지 않는 사본 제거                      -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.11.6-code-mapping-purge-stale-values" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <columnExists tableName="quvi_code_mapping" columnName="version_id"/>
+                <tableExists tableName="quvi_code_value"/>
+            </and>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_code_value
+            WHERE code_mapping_id IN (
+                SELECT cm.id FROM quvi_code_mapping cm
+                WHERE cm.version_id IS NULL
+                   OR cm.version_id NOT IN (
+                        SELECT lv.version_id FROM quvi_layer_version lv
+                        WHERE lv.branch_name = 'main' AND lv.status = 'ACTIVE'
+                   )
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.6-code-mapping-purge-stale-mappings" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="version_id"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_code_mapping
+            WHERE version_id IS NULL
+               OR version_id NOT IN (
+                    SELECT lv.version_id FROM quvi_layer_version lv
+                    WHERE lv.branch_name = 'main' AND lv.status = 'ACTIVE'
+               )
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- (2) (universe_id, column_hint) 중복 접기 — id 작은 것만        -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.11.6-code-mapping-dedup-values" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_code_value"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_code_value
+            WHERE code_mapping_id NOT IN (
+                SELECT keep_id FROM (
+                    SELECT MIN(id) AS keep_id FROM quvi_code_mapping
+                    GROUP BY universe_id, column_hint
+                ) keepers
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.6-code-mapping-dedup-mappings" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_code_mapping"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_code_mapping
+            WHERE id NOT IN (
+                SELECT keep_id FROM (
+                    SELECT MIN(id) AS keep_id FROM quvi_code_mapping
+                    GROUP BY universe_id, column_hint
+                ) keepers
+            )
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- (3) version_id 를 물고 있는 제약 제거                          -->
+    <!--     v2.9.4 가 만든 복합 unique 하나뿐이다 (version_id 에 FK·   -->
+    <!--     단독 index 를 건 적은 없다). 나머지는 DROP COLUMN 이       -->
+    <!--     벤더 규칙대로 함께 떨군다.                                 -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.11.6-code-mapping-drop-uq-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_code_mapping"
+                                    constraintName="uq_quvi_code_mapping_version_id_universe_id_column_hint"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_code_mapping"
+                              constraintName="uq_quvi_code_mapping_version_id_universe_id_column_hint"/>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- (4) 새 자연키 unique                                          -->
+    <!-- ============================================================ -->
+
+    <changeSet id="v2.11.6-code-mapping-add-uq-universe-column-hint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <uniqueConstraintExists tableName="quvi_code_mapping"
+                                        constraintName="uq_quvi_code_mapping_universe_id_column_hint"/>
+            </not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_code_mapping"
+                             columnNames="universe_id, column_hint"
+                             constraintName="uq_quvi_code_mapping_universe_id_column_hint"/>
+    </changeSet>
+
+    <!-- ============================================================ -->
+    <!-- (5) 컬럼 제거 — rollback 없음                                  -->
+    <!-- ============================================================ -->
+
+    <!-- 컬럼보다 FK 를 먼저 지운다 — PG·Oracle 은 컬럼과 함께 FK 를 지우지만 MSSQL 은 DROP COLUMN 을 거부한다.
+         FK 를 끈 배포(no-fk)와 이미 컬럼을 지운 배포에는 FK 가 없어 MARK_RAN 이 된다. 컬럼 drop 바로 앞이어야 해서
+         새 version 디렉터리가 아니라 이 자리에 둔다. -->
+    <changeSet id="v2.11.6-code-mapping-drop-fk_code_mapping_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_code_mapping" foreignKeyName="fk_code_mapping_version"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_code_mapping" constraintName="fk_code_mapping_version"/>
+    </changeSet>
+
+    <changeSet id="v2.11.6-code-mapping-drop-version-id" author="claude">
+        <validCheckSum>9:87fefba691c7291d20e121b620ce3594</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_code_mapping" columnName="version_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_code_mapping" indexName="idx_code_mapping_version"/>
+        <dropColumn tableName="quvi_code_mapping" columnName="version_id"/>
+    </changeSet>
+
+</databaseChangeLog>

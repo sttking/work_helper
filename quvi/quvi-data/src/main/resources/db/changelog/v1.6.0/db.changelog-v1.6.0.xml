@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/v1.6.0/001-drop-workflow-mode.xml"/>
+    <include file="db/changelog/v1.6.0/002-drop-smq-artifacts.xml"/>
+    <include file="db/changelog/v1.6.0/003-rename-smq-think-to-sql-agent.xml"/>
+    <include file="db/changelog/v1.6.0/004-fix-enum-name-migrations.xml"/>
+    <include file="db/changelog/v1.6.0/005-drop-max-safeguard-retry.xml"/>
+    <include file="db/changelog/v1.6.0/006-add-quvi-setting-agent-deep-think.xml"/>
+    <include file="db/changelog/v1.6.0/007-simplify-semantic-join.xml"/>
+    <include file="db/changelog/v1.6.0/008-replace-semantic-model-unique-key.xml"/>
+
+</databaseChangeLog>

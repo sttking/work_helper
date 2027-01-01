@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        공유 object store(BlobStore) 연결 설정 (ADR 0063). 배포당 한 행(id=1) — BlobStore 는
+        배포-싱글턴이라(ADR 0047) name·스코프가 없다. 시퀀스도 두지 않는다.
+
+        행이 없으면 quvi.blob-store.*(env) 부트스트랩 기본값으로 떨어진다 — env 는 floor 지 정본이
+        아니다. 그래서 이 changeset 은 seed 행을 넣지 않는다(무설정 기동 = env 경로 유지).
+
+        여기 사는 것은 '연결'(어디에 어떻게 붙나)뿐이다. weed serving 값(QUVI_WEED_S3_CONFIG·
+        이미지 태그·볼륨)은 compose 생애주기라 env 에 남는다.
+
+        s3_secret_key 는 app-level at-rest 암호화(DbSecretConverter, ADR 0024) — 컬럼은 암호문을
+        담는 VARCHAR. s3_path_style 은 BooleanIntegerConverter(0/1).
+    -->
+
+    <changeSet id="v2.6.3-create-blob-store-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_blob_store_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_blob_store_config">
+            <!-- 고정 단일 행 id=1 -->
+            <column name="id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- s3 | fs -->
+            <column name="backend" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- s3 접속 파라미터 (backend=s3 일 때 유효) -->
+            <column name="s3_endpoint" type="VARCHAR(512)"/>
+            <column name="s3_region" type="VARCHAR(64)"/>
+            <column name="s3_bucket" type="VARCHAR(255)"/>
+            <column name="s3_prefix" type="VARCHAR(255)"/>
+            <!-- BooleanIntegerConverter — 0/1. null=기본 true(자가호스팅 s3 호환) -->
+            <column name="s3_path_style" type="INT"/>
+            <column name="s3_access_key" type="VARCHAR(512)"/>
+            <!-- at-rest 암호화된 secret (DbSecretConverter) — 평문 절대 미저장 -->
+            <column name="s3_secret_key" type="VARCHAR(2048)"/>
+            <!-- fs 루트 (backend=fs 일 때 유효). HA 는 반드시 공유 마운트 -->
+            <column name="fs_base_dir" type="VARCHAR(1024)"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.6.3-pk-blob-store-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_blob_store_config"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_blob_store_config"
+                       columnNames="id"
+                       constraintName="pk_quvi_blob_store_config"/>
+    </changeSet>
+
+</databaseChangeLog>

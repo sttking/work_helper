@@ -1,0 +1,6 @@
+## Table description
+tables 는 쓸 수 있는 테이블, joins 는 그 사이에 쓸 수 있는 JOIN 절입니다.
+{table_list}
+
+# User Input
+{user_input}

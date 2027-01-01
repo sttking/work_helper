@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test Run 이 돈 Effort Preset — Test Run 행 하나에 딸린 짧은 값이고 "같은 단계의 직전 run" 을 쿼리로 거르는 키라 실행 조건
+     스냅샷 JSON(text_store)이 아니라 그 행의 컬럼이다(DL-I20). 허용 값은 application 이 진다 — CHECK 를 걸지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.8-add-quvi_test_run-effort_preset" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="effort_preset"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="effort_preset" type="VARCHAR(16)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="effort_preset"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

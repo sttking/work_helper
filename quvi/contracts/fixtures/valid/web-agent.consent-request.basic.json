@@ -1,0 +1,5 @@
+{
+  "clientName": "Desk client",
+  "redirectUri": "http://127.0.0.1:7777/cb",
+  "resource": "https://quvi.example.com/mcp/data"
+}

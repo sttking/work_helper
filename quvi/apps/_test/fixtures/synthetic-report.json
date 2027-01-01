@@ -1,0 +1,68 @@
+{
+  "_doc": "A synthetic report: a kit chart, declared parameters (a DATE among them), a write its document embeds and auto refresh on a cron. `report` is the data surface's ReadMyReport answer to its owner; `ownerEndpoints` are the owner's Data Endpoints before the move as ListDataEndpoints gives them - the write the document embeds. quring-agent's SyntheticReportMoveTest moves it and checks that the bundle it becomes equals synthetic-report-app.json; apps/_test/synthetic-report-app.test.mjs runs that bundle. After a deliberate change, rewrite synthetic-report-app.json with: mvn -pl quvi-agent test -Dtest=SyntheticReportMoveTest -Dsynthetic.report.regenerate=true",
+  "report": {
+    "bundle": {
+      "bundleVersion": 1,
+      "report": {
+        "title": "Branch sales",
+        "bookmarkPlaceholder": "__BM_0__",
+        "textFields": {
+          "templateSource": "{\"index.html\": \"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"UTF-8\\\">\\n<title>Branch sales</title>\\n<script>window.quvi=Object.assign(window.quvi||{},{endpoints:{\\\"endpoint-0000000000e1\\\":{\\\"endpointId\\\":\\\"endpoint-0000000000e1\\\",\\\"columns\\\":[],\\\"rows\\\":[],\\\"rowCount\\\":0,\\\"truncated\\\":false,\\\"executedAt\\\":null}},datasets:{},endpoint:function(id,o){var self=this,e=self.endpoints[id],k=self.datasets[id];var ps=o&&o.params||{},q=Object.keys(ps).sort().map(function(n){return encodeURIComponent(n)+'='+encodeURIComponent(String(ps[n]));}).join('&');var snap=function(){return e?Promise.resolve(e):Promise.reject(new Error('no endpoint '+id));};if(k===undefined)return q?Promise.reject(new Error('endpoint '+id+' takes values only in a report or a Canvas draft')):snap();var p=self._live||(self._live={}),c=id+'?'+q;if(p[c])return p[c];return p[c]=fetch('/api/datasets/'+k+(q?'?'+q:'')).then(function(r){if(!r.ok)return r.json().then(function(b){return b&&b.error;},function(){return null;}).then(function(m){throw new Error(m||('HTTP '+r.status));});return r.json();}).then(function(b){var rows=Array.isArray(b.data)?b.data:[];var cols=e&&e.columns&&e.columns.length?e.columns:(rows.length?Object.keys(rows[0]).map(function(n){return {name:n};}):[]);var v={endpointId:id,columns:cols,rows:rows,rowCount:rows.length,truncated:false,executedAt:null};if(!q)self.endpoints[id]=v;return v;}).catch(function(x){delete p[c];if(q)throw x;return snap();});},write:function(id,ps){var self=this,b=window.__qvBridge;if(!b)return Promise.reject(new Error('quvi.write runs only in a report or a Canvas draft'));if(!self._w){self._w={n:0,p:{}};b.on(function(d){if(!d||d.type!=='report-call-write-response')return;var f=self._w.p[d.requestId];if(!f)return;delete self._w.p[d.requestId];if(d.ok)f[0](d.body);else f[1](new Error(d.error||'not run'));});}var r='w'+(++self._w.n)+'-'+Date.now();return new Promise(function(res,rej){self._w.p[r]=[res,rej];b.send({type:'report-call-write',endpointId:String(id),params:ps||{},requestId:r});});}});window.quvi.queries=window.quvi.endpoints;window.quvi.query=window.quvi.endpoint;</script>\\n</head>\\n<body>\\n<h1>Branch sales</h1>\\n<section id=\\\"trend-block\\\">\\n<label for=\\\"since\\\">Since</label> <input id=\\\"since\\\" type=\\\"date\\\" value=\\\"2026-01-01\\\">\\n<button id=\\\"apply\\\" onclick=\\\"applySince()\\\">Apply</button>\\n<div id=\\\"trend\\\"></div>\\n</section>\\n<section id=\\\"branch-block\\\"><div id=\\\"branches\\\"></div></section>\\n<section id=\\\"note-block\\\">\\n<textarea id=\\\"note\\\"></textarea>\\n<button id=\\\"save\\\" onclick=\\\"saveNote()\\\">Save note</button>\\n<p id=\\\"status\\\"></p>\\n</section>\\n</body>\\n</html>\\n\", \"styles.css\": \"body{font-family:sans-serif;margin:16px}\\n\", \"ui/main.js\": \"(function () {\\n    function read(query) {\\n        return fetch('/api/datasets/dataset_0' + (query || '')).then(function (r) { return r.json(); });\\n    }\\n    function drawTrend(body) {\\n        quvi.chart.bar(document.getElementById('trend'), { rows: body.data, x: 'm', y: 'amt' });\\n    }\\n    read().then(drawTrend);\\n    fetch('/api/datasets/dataset_1').then(function (r) { return r.json(); }).then(function (body) {\\n        quvi.chart.bar(document.getElementById('branches'), { rows: body.data, x: 'branch', y: 'amt', horizontal: true });\\n    });\\n    window.applySince = function () {\\n        return read('?since=' + encodeURIComponent(document.getElementById('since').value)).then(drawTrend);\\n    };\\n    window.saveNote = function () {\\n        return quvi.write('endpoint-0000000000e1', { note: document.getElementById('note').value }).then(function (out) {\\n            document.getElementById('status').textContent = out.message;\\n        });\\n    };\\n})();\\n\"}",
+          "datasetsJson": "[{\"bookmarkId\":\"__BM_0__\",\"userQuestion\":\"Sales by month since a day\",\"label\":\"Monthly sales\"},{\"bookmarkId\":\"__BM_1__\",\"userQuestion\":\"Top branches by sales\"}]"
+        }
+      },
+      "bookmarks": [
+        {
+          "placeholder": "__BM_0__",
+          "originalQuestion": "Sales by month since a day",
+          "formatFieldsJson": "[{\"fieldName\":\"since\",\"type\":\"DATE\",\"originalValue\":\"2026-01-01\"},{\"fieldName\":\"today\",\"type\":\"SERVER_RELATIVE\",\"originalValue\":\"\"}]",
+          "sqlTemplate": "SELECT m, amt FROM sales WHERE sold_on >= '{{since}}' AND sold_on <= '{{today}}'",
+          "originalSql": "SELECT m, amt FROM sales WHERE sold_on >= '2026-01-01'"
+        },
+        {
+          "placeholder": "__BM_1__",
+          "originalQuestion": "Top branches by sales",
+          "formatFieldsJson": "[{\"fieldName\":\"top\",\"type\":\"INTEGER\",\"originalValue\":\"5\"}]",
+          "sqlTemplate": "SELECT branch, amt FROM branch_sales ORDER BY amt DESC FETCH FIRST {{top}} ROWS ONLY",
+          "originalSql": "SELECT branch, amt FROM branch_sales ORDER BY amt DESC FETCH FIRST 5 ROWS ONLY"
+        }
+      ]
+    },
+    "shareScope": null,
+    "shareUserIds": [],
+    "folder": null,
+    "dashboard": false,
+    "autoRefresh": {
+      "cron": "0 0 8 * * MON-FRI",
+      "intervalSec": 3600,
+      "watched": false,
+      "window": null
+    },
+    "versions": []
+  },
+  "ownerEndpoints": [
+    {
+      "endpointId": "endpoint-0000000000e1",
+      "question": "Save a note on the branch sales report",
+      "sql": "UPDATE report_notes SET body = '{{note}}' WHERE note_id = 1",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "declarations": [
+        {
+          "name": "note",
+          "type": "STRING",
+          "default": ""
+        }
+      ],
+      "write": {
+        "approvedBy": "op"
+      }
+    }
+  ]
+}

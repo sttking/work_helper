@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        야간 execute 가 적재한 EXPLAIN plan_rows 의 원천(oracle PLAN_TABLE | calcite logical plan)을
+        normalized 컬럼으로 보존. admin_quvi Execution Results UI 가 plan 유무·source 를
+        text_store 의 explain_plan_json 을 파싱하지 않고 노출할 수 있도록 함.
+
+        backfill 없음 — 기존 row 는 어느 collector 였는지 history 가 없어 null('unknown') 로 둠.
+    -->
+    <changeSet id="v2.0.2-add-plan-source-to-yaja-execution-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_execution_result" columnName="plan_source"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_execution_result">
+            <column name="plan_source" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

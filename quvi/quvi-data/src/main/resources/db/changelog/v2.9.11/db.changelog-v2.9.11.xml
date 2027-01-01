@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        순서가 계약이다: 컬럼 추가 → 전역 유일성 걷기 → 데이터 이동(+원본 절단) → 버전 축 유일성 →
+        오버레이 표 제거 → NOT NULL. 003 이 002 뒤여야 같은 이름을 버전 수만큼 넣을 수 있고,
+        006 이 003 뒤여야 오버레이 값을 잃지 않으며, 007 이 003 뒤여야 NULL 이 남지 않는다.
+    -->
+    <include file="db/changelog/v2.9.11/001-add-version-id-to-context-tables.xml"/>
+    <include file="db/changelog/v2.9.11/002-drop-context-global-uniqueness.xml"/>
+    <include file="db/changelog/v2.9.11/003-move-context-onto-version-axis.xml"/>
+    <include file="db/changelog/v2.9.11/004-rekey-context-uniqueness.xml"/>
+    <include file="db/changelog/v2.9.11/005-backfill-label-gate-config-universe.xml"/>
+    <include file="db/changelog/v2.9.11/006-drop-context-branch-tables.xml"/>
+    <include file="db/changelog/v2.9.11/007-require-context-version-id.xml"/>
+</databaseChangeLog>

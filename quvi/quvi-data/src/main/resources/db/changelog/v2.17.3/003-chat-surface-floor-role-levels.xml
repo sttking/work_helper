@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Chat 화면 하한선의 저장 값을 등급 이름에서 역할 단계 이름으로 바꾼다(MASTER → SYSTEM_ADMIN, ADMIN →
+        UNIVERSE_ADMIN, CUSTOMER → EVERYONE). 값은 JSON 한 칸 안에 있어 문자열 치환이 아니라 CustomTaskChange 가
+        읽고 다시 쓴다 — 치환은 key 와 value 를 가리지 못한다.
+    -->
+
+    <changeSet id="v2.17.3-chat-surface-floor-role-levels" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_config" columnName="chat_surface_floors"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.ChatSurfaceFloorRoleMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

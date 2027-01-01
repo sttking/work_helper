@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        실행된 궤적 — 도구별 *횟수*(quvi_test_run_result_tool_call)로는 표현할 수 없는 것 둘을 남긴다:
+        호출의 순서와, 같은 도구를 두 번 부른 사건.
+
+        기존 counts 표는 PK 가 (result_id, tool_name) 이라 두 호출이 한 행으로 접힌다. 그 표를 고치는
+        대신 표를 하나 더 두는 이유는, 순번을 넣으려면 PK 를 바꿔야 하고 그러면 과거 run 의 읽기 경로
+        전체가 흔들리기 때문이다. 당분간은 이중 쓰기이고, counts 를 이 표에서 파생시킬지는 궤적 판정이
+        붙은 뒤에 따로 판단한다.
+
+        surrogate id 를 두지 않는다: UNIQUE 이름이 63자(PostgreSQL 상한)에 여유 0 으로 붙고 시퀀스가
+        하나 더 생기는데, 얻는 것은 text_store 키가 짧아지는 것뿐이다. entity_id 는 이미 문자열이라
+        "{resultId}:{turnIndex}:{seq}" 합성 키를 그대로 쓴다.
+
+        호출 인자는 여기 없다 — text_store(TEST_RUN_RESULT_TOOL_CALL_STEP, ..., "arguments") 에 산다.
+        도구 응답과 reasoning 은 아예 남기지 않는다(판정 입력이 아니고 크기가 압도적이다).
+    -->
+
+    <changeSet id="v2.9.5-create-test-run-result-tool-call-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_test_run_result_tool_call_step"/></not>
+        </preConditions>
+        <createTable tableName="quvi_test_run_result_tool_call_step">
+            <column name="result_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 멀티턴 케이스의 턴 번호. 단일 턴이면 0. -->
+            <column name="turn_index" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 그 턴 안에서의 0-based 호출 순번. -->
+            <column name="seq" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 모델이 쓴 원문 표기 그대로. 이름을 못 읽은 호출도 순번을 지키려고 행은 남기므로 nullable. -->
+            <column name="tool_name" type="VARCHAR(200)"/>
+            <!--
+                시도됐으나 정책이 막아 실행되지 않은 호출. 이 열이 없으면 "차단이 작동한 것"과
+                "그 경로를 애초에 건드리지 않은 것"이 같은 모양(행 부재)이라 금지 기대를 검증할 수 없다.
+            -->
+            <column name="refused" type="BOOLEAN" defaultValueBoolean="false"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.9.5-pk-test-run-result-tool-call-step" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_test_run_result_tool_call_step"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_test_run_result_tool_call_step"
+                       columnNames="result_id, turn_index, seq"
+                       constraintName="pk_quvi_test_run_result_tool_call_step"/>
+    </changeSet>
+
+    <changeSet id="v2.9.5-fk-test-run-result-tool-call-step" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists
+                    foreignKeyName="fk_quvi_test_run_result_tool_call_step_result_id"/></not>
+        </preConditions>
+        <!-- onDelete 없음(NO ACTION) — 부모 삭제 시 자식 정리는 app(TestRunService)이 명시로 한다. -->
+        <addForeignKeyConstraint baseTableName="quvi_test_run_result_tool_call_step"
+                                 baseColumnNames="result_id"
+                                 referencedTableName="quvi_test_run_result"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_quvi_test_run_result_tool_call_step_result_id"/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        MCP Server 가 사건을 내는 트리거(source_kind MCP)의 설정 — 등록된 서버의 이름(source_server), 구독할 자원(resource_uri), 저장한 호출(call_tool·
+        call_arguments 는 JSON 글)과 그 간격(poll_minutes), 읽은 것에서 item 과 커서를 꺼내는 JSON Pointer. event_key_path·target_key_path 는 모든
+        종류의 것이다. cursor_value 는 마지막으로 다룬 item 의 커서 값(JSON 글), read_* 는 마지막 읽기와 그 실패다. 모두 앱이 한도를 재는 짧은
+        값이라 트리거 줄의 열이다(DL-I20). MCP 의 다음 읽기 때는 next_fire_at 에 있다.
+    -->
+    <changeSet id="v1.0.8-add-quring-trigger-mcp-source" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_trigger" columnName="source_server"/></not>
+        </preConditions>
+        <addColumn tableName="quring_trigger">
+            <column name="source_server" type="VARCHAR(64)"/>
+            <column name="resource_uri" type="VARCHAR(1000)"/>
+            <column name="call_tool" type="VARCHAR(200)"/>
+            <column name="call_arguments" type="${quring.human.varchar}(2000)"/>
+            <column name="poll_minutes" type="INTEGER"/>
+            <column name="items_path" type="${quring.human.varchar}(200)"/>
+            <column name="cursor_path" type="${quring.human.varchar}(200)"/>
+            <column name="cursor_argument" type="${quring.human.varchar}(200)"/>
+            <column name="event_key_path" type="${quring.human.varchar}(200)"/>
+            <column name="target_key_path" type="${quring.human.varchar}(200)"/>
+            <column name="cursor_value" type="${quring.human.varchar}(1000)"/>
+            <column name="last_read_at" type="TIMESTAMP"/>
+            <column name="read_error" type="${quring.human.varchar}(1000)"/>
+            <column name="read_error_at" type="TIMESTAMP"/>
+            <column name="read_failure_count" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

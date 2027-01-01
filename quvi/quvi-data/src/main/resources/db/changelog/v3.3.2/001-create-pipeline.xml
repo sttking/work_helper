@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pipeline — 원천 하나에서 받아 대상 DB Source 에 정해진 시각마다(또는 앞 Pipeline 의 성공 뒤에) Stream 여럿을 싣는 정의와 그 실행,
+     그리고 QUVI 가 대상에 만든 것의 목록.
+     정의 본문(원천·Stream)은 목록을 담는 문서라 text_store(PIPELINE)에, 실행이 받은 원본은 text_store(PIPELINE_RAW)에, 격리한
+     레코드의 원문은 text_store(PIPELINE_QUARANTINE)에 산다. 실행 안에서 Stream 하나가 한 일은 quvi_pipeline_run_stream, 싣지 않고
+     곁에 둔 레코드는 quvi_pipeline_quarantine, Stream 마다의 cursor 는 quvi_pipeline_cursor 다.
+     어느 부모와도 FK 가 없다 — Pipeline·실행을 지우는 쪽이 자식과 원본을 함께 지우고, 만든 것의 목록(quvi_pipeline_object)은
+     Pipeline 을 지워도 남는다(그 테이블이 대상 DB 에 남아 있으므로). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline">
+            <column name="pipeline_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="name" type="VARCHAR(200)"><constraints nullable="false"/></column>
+            <column name="source_kind_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="target_db_source_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="target_schema" type="VARCHAR(128)"/>
+            <column name="schedule_cron" type="VARCHAR(100)"/>
+            <column name="enabled" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="source_key" type="VARCHAR(2000)"/>
+            <column name="saved_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="saved_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="enabled_at" type="TIMESTAMP"/>
+            <column name="last_fire_at" type="TIMESTAMP"/>
+            <column name="running_run_id" type="BIGINT"/>
+            <column name="running_owner_instance_id" type="VARCHAR(255)"/>
+            <column name="running_owner_boot_id" type="VARCHAR(36)"/>
+            <column name="running_since" type="TIMESTAMP"/>
+            <column name="skipped_count" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="revision" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="definition_revision" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="operator_user_id" type="VARCHAR(100)"/>
+            <column name="upstream_pipeline_id" type="BIGINT"/>
+            <column name="notify_universe_id" type="BIGINT"/>
+            <column name="notify_recipient" type="VARCHAR(200)"/>
+            <column name="notify_on_failure" type="INT"/>
+            <column name="notify_after_failures" type="INT"/>
+            <column name="notify_on_stale" type="INT"/>
+            <column name="freshness_minutes" type="INT"/>
+            <column name="stale_notified_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline" columnNames="pipeline_id" constraintName="pk_quvi_pipeline"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_run"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_run" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline-run" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_run"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_run">
+            <column name="pipeline_run_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="trigger_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="replay_of_run_id" type="BIGINT"/>
+            <column name="state_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="run_date" type="DATE"><constraints nullable="false"/></column>
+            <column name="started_by" type="VARCHAR(100)"/>
+            <column name="started_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="rows_fetched" type="BIGINT"/>
+            <column name="rows_loaded" type="BIGINT"/>
+            <column name="rows_quarantined" type="BIGINT"/>
+            <column name="raw_kept" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="failure_reason" type="VARCHAR(2000)"/>
+            <column name="error_id" type="VARCHAR(64)"/>
+            <column name="upstream_run_id" type="BIGINT"/>
+            <column name="target_stream" type="VARCHAR(128)"/>
+            <column name="period_from" type="DATE"/>
+            <column name="period_to" type="DATE"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline_run" columnNames="pipeline_run_id" constraintName="pk_quvi_pipeline_run"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline_run"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-run-pipeline-id-started-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_run_pipeline_id_started_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_run_pipeline_id_started_at" tableName="quvi_pipeline_run">
+            <column name="pipeline_id"/>
+            <column name="started_at"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-run-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_run_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_run_state_cd" tableName="quvi_pipeline_run">
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline-object" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_object"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_object" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline-object" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_object"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_object">
+            <column name="pipeline_object_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_id" type="BIGINT"/>
+            <column name="pipeline_name" type="VARCHAR(200)"><constraints nullable="false"/></column>
+            <column name="db_source_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="kind_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="schema_name" type="VARCHAR(128)"/>
+            <column name="object_name" type="VARCHAR(128)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="stream_table" type="VARCHAR(128)"/>
+            <column name="set_aside_at" type="TIMESTAMP"/>
+            <column name="present" type="INT"/>
+            <column name="row_count" type="BIGINT"/>
+            <column name="checked_at" type="TIMESTAMP"/>
+            <column name="last_load_at" type="TIMESTAMP"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline_object" columnNames="pipeline_object_id"
+                       constraintName="pk_quvi_pipeline_object"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline_object"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-object-db-source-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_object_db_source_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_object_db_source_id" tableName="quvi_pipeline_object">
+            <column name="db_source_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-object-pipeline-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_object_pipeline_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_object_pipeline_id" tableName="quvi_pipeline_object">
+            <column name="pipeline_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline-run-stream" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_run_stream"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_run_stream" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline-run-stream" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_run_stream"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_run_stream">
+            <column name="pipeline_run_stream_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_run_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="stream_table" type="VARCHAR(128)"><constraints nullable="false"/></column>
+            <column name="state_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="started_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="ended_at" type="TIMESTAMP"/>
+            <column name="raw_pages" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="raw_complete" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="rows_fetched" type="BIGINT"/>
+            <column name="rows_loaded" type="BIGINT"/>
+            <column name="rows_quarantined" type="BIGINT"/>
+            <column name="cursor_value" type="VARCHAR(4000)"/>
+            <column name="failure_reason" type="VARCHAR(2000)"/>
+            <column name="error_id" type="VARCHAR(64)"/>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline_run_stream" columnNames="pipeline_run_stream_id"
+                       constraintName="pk_quvi_pipeline_run_stream"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline_run_stream"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-run-stream-pipeline-run-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_run_stream_pipeline_run_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_run_stream_pipeline_run_id" tableName="quvi_pipeline_run_stream">
+            <column name="pipeline_run_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-run-stream-pipeline-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_run_stream_pipeline_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_run_stream_pipeline_id" tableName="quvi_pipeline_run_stream">
+            <column name="pipeline_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline-quarantine" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_quarantine"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_quarantine" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline-quarantine" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_quarantine"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_quarantine">
+            <column name="pipeline_quarantine_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_run_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="stream_table" type="VARCHAR(128)"><constraints nullable="false"/></column>
+            <column name="page_no" type="INT"><constraints nullable="false"/></column>
+            <column name="record_no" type="INT"><constraints nullable="false"/></column>
+            <column name="column_name" type="VARCHAR(128)"/>
+            <column name="reason" type="VARCHAR(1000)"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline_quarantine" columnNames="pipeline_quarantine_id"
+                       constraintName="pk_quvi_pipeline_quarantine"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline_quarantine"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-idx-quvi-pipeline-quarantine-pipeline-run-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_pipeline_quarantine_pipeline_run_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_pipeline_quarantine_pipeline_run_id" tableName="quvi_pipeline_quarantine">
+            <column name="pipeline_run_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-seq-quvi-pipeline-cursor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_cursor"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_cursor" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.3.2-create-quvi-pipeline-cursor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_pipeline_cursor"/></not>
+        </preConditions>
+        <createTable tableName="quvi_pipeline_cursor">
+            <column name="pipeline_cursor_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="pipeline_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="stream_table" type="VARCHAR(128)"><constraints nullable="false"/></column>
+            <column name="cursor_value" type="VARCHAR(4000)"/>
+            <column name="pipeline_run_id" type="BIGINT"/>
+            <column name="updated_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_pipeline_cursor" columnNames="pipeline_cursor_id"
+                       constraintName="pk_quvi_pipeline_cursor"/>
+        <rollback>
+            <dropTable tableName="quvi_pipeline_cursor"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.3.2-uq-quvi-pipeline-cursor-pipeline-id-stream-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_pipeline_cursor"
+                                         constraintName="uq_quvi_pipeline_cursor_pipeline_id_stream_table"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_pipeline_cursor" columnNames="pipeline_id, stream_table"
+                             constraintName="uq_quvi_pipeline_cursor_pipeline_id_stream_table"/>
+    </changeSet>
+</databaseChangeLog>

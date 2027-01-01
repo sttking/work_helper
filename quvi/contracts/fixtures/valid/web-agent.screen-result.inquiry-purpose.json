@@ -1,0 +1,27 @@
+{
+  "result": {
+    "enabled": true,
+    "timing": "AT_LOGIN",
+    "countOutputs": true,
+    "allowChange": false,
+    "options": [
+      {
+        "code": "ANALYSIS",
+        "name": "Analysis",
+        "reason": "OPTIONAL"
+      },
+      {
+        "code": "MARKETING",
+        "name": "Marketing",
+        "reason": "REQUIRED"
+      }
+    ],
+    "current": {
+      "code": "ANALYSIS",
+      "name": "Analysis",
+      "reason": "Month-end close",
+      "chosenAt": "2026-12-16T09:00:00",
+      "oneShot": false
+    }
+  }
+}

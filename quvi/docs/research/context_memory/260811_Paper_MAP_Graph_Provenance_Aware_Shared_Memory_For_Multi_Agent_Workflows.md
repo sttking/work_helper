@@ -1,0 +1,11 @@
+# MAP-Graph: Provenance-Aware Shared Memory for Multi-Agent Workflows
+
+**Source** arXiv preprint · 2026-08-11 · [original](https://arxiv.org/abs/2608.10509) · Yiqi Wang, Zihao Yan, Jiaqi Zhang, Zhangkai Wu, Mingkai Zheng, Zequn Sun, Yanming Zhu, Taotao Cai (affiliations not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read). The typed graph schema, the multiplicative path-trust formula, the risk-sensitive gate's thresholds, the three domains, and the synthetic-task generator are reconstructed from the abstract and are **unverified**.
+
+## Abstract
+
+Shared memory lets language-model agents reuse information across long workflows, but **relevant evidence may not be admissible** for a particular agent or action. Because **restrictions propagate through derivations**, summaries can **conceal private, poisoned, untrusted, or revoked sources**, enabling unauthorized reads or unsafe actions. Existing approaches offer semantic retrieval, scoped access, or lineage tracking, but do **not clearly separate hard authorization from graded trust**, nor **adapt evidence requirements to action risk**. **MAP-Graph** is a provenance-aware memory layer representing **agents, sources, memories, claims, and actions in a typed execution graph**. It traces ancestry, **excludes permission-ineligible records**, reranks eligible memories by **semantic similarity × multiplicative path trust**, and applies a **risk-sensitive gate before action execution** while retaining affected lineage for audit. On a controlled benchmark of **2,700 synthetic tasks per method across three domains**, MAP-Graph reaches **94.96% overall task success**, **72.70% exact decision accuracy**, and **90.22% in the clean setting**, where success requires a correct **ALLOW** rather than a safe intervention. Ablations isolate permission filtering, path trust, and action gating; transfer tests with two additional backbones preserve the exact-decision and access-control advantages. The authors conclude that provenance works as **an operational control signal rather than only post-hoc audit metadata** — within the evaluated setting.
+
+## Progression

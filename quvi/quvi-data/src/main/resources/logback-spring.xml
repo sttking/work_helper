@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- trace 상관관계 ID 를 모든 로그 라인에 스탬핑: [sessionId/workflowId]. 동시 실행 workflow 의
+         로그를 grep 으로 분리하기 위함 (`docs/spec/trace.md`). sessionId 는 chat 진입에만 존재하므로
+         없으면 빈 문자열 → direct/bot 은 [/workflowId].
+         workflowId 가 없는 라인(CRUD·auth·메타데이터·스케줄러·기동 등 비-agent 트래픽)은
+         `no-agent` 마커로 분류 → `grep -v no-agent` = agent workflow 로그만, `grep no-agent` = 잡 트래픽만.
+         두 번째 괄호는 HTTP 요청 ID(requestId) — 오류 응답의 오류 ID 와 같은 값이라 admin·CRUD 트래픽도 이 ID 로 찾는다.
+         요청 밖(스케줄러·기동·소켓 thread)에서는 비어 있다. -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{sessionId:-}/%X{workflowId:-no-agent}] [%X{requestId:-}] %logger{36} - %msg%n"/>
+    <!-- console-appender.xml 이 참조하는 CONSOLE_LOG_PATTERN 을 include 전에 정의해 override -->
+    <property name="CONSOLE_LOG_PATTERN" value="${LOG_PATTERN}"/>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+    <!-- 자기 로그를 in-process ring 에 보관 → getLog(source=quvi) 가 읽음. 멀티호스트에서 파일/볼륨 불필요. -->
+    <appender name="RING_BUFFER" class="com.daquv.quvi.util.RingBufferLogAppender">
+        <sourceName>quvi</sourceName>
+        <pattern>${LOG_PATTERN}</pattern>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="RING_BUFFER"/>
+    </root>
+
+    <!-- Spring Framework 로깅 레벨 -->
+    <logger name="org.springframework.web" level="INFO"/>
+    <logger name="com.daquv" level="INFO"/>
+</configuration>

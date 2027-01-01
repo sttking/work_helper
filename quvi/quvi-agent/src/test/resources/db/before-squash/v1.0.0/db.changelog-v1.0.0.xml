@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/db.changelog-v1.0.0.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        agent 체인의 처음 정의 — 표 이름·층·열 이름은 quvi 의 trace(Session → Workflow → Node → Generation)를 따른다. 메시지 표는
+        두지 않는다: 한 턴의 사람의 말과 에이전트의 답은 그 Workflow 행의 글이고 화면은 Workflow·Node 에서 다시 짓는다.
+        모든 표에 공통: 시각은 UTC 벽시계로 저장한다(앱이 jdbc time_zone 을 UTC 로 고정). FK 와 값 집합 CHECK 를 두지 않는다 —
+        무결성과 값 집합은 앱이 쥔다.
+        방언 보정은 열의 형 하나로 녹인다(dbms 로 가른 changeset 이 없다):
+        quring.timestamp.fraction — 순서를 시각에 맡기는 칸. MySQL 의 TIMESTAMP 는 소수 초가 없는 DATETIME 이라 DATETIME(6) 이다.
+        quring.human.varchar — 사람이 쓴 글·사람에게 보일 이름을 담는 칸. MSSQL 만 NVARCHAR 다(VARCHAR 는 DB collation 의 코드
+        페이지로 저장해 UTF-8 collation 이 아닌 DB 에서 한글이 '?' 가 된다). 키·종류·상태 칸은 앱이 짓는 ASCII 라 VARCHAR 다.
+        트랩: 접은 체인이 깔린 DB 가 있다 — 있는 changeset 의 내용을 고치면 그 DB 에서 checksum 이 어긋난다(고칠 일은 새 version 의
+        changeset 으로, 이 뒤에 들어오는 changeset 은 v1.0.1 부터다). 전제(MARK_RAN)는 checksum 에 들지 않는다. 접기 전 체인(v1.0.0 +
+        v1.0.11~v1.0.19)이 깔린 DB 는 session·workflow·app·mcp_server 정의가 바뀌어 기록을 둔 채로는 넘어오지 못한다 — agent 의 기록
+        (quring_databasechangelog 의 db/changelog/ 줄)을 지우고 띄우면 모든 changeset 이 MARK_RAN 으로 기록만 남는다(표·데이터는
+        그대로). UNIQUE 의 전제는 H2 만 표·열로 index 를 찾고 그 밖은 이름으로 찾는다 — H2 는 UNIQUE 제약이 만든 index 를 제약 이름으로
+        내주지 않아 이름으로 찾으면 같은 제약을 또 만들다 멈추고, Oracle 은 열로 index 를 찾는 조회가 느리다.
+    -->
+    <property name="quring.timestamp.fraction" value="DATETIME(6)" dbms="mysql,mariadb"/>
+    <property name="quring.timestamp.fraction" value="TIMESTAMP"/>
+    <property name="quring.human.varchar" value="NVARCHAR" dbms="mssql"/>
+    <property name="quring.human.varchar" value="VARCHAR"/>
+    <include file="db/before-squash/v1.0.0/001-require-quvi-tables.xml"/>
+    <include file="db/before-squash/v1.0.0/002-create-session.xml"/>
+    <include file="db/before-squash/v1.0.0/003-create-session-member.xml"/>
+    <include file="db/before-squash/v1.0.0/004-create-workflow.xml"/>
+    <include file="db/before-squash/v1.0.0/005-create-node.xml"/>
+    <include file="db/before-squash/v1.0.0/006-create-generation.xml"/>
+    <include file="db/before-squash/v1.0.0/007-create-event.xml"/>
+    <include file="db/before-squash/v1.0.0/008-create-text-store.xml"/>
+    <include file="db/before-squash/v1.0.0/009-create-workflow-token.xml"/>
+    <include file="db/before-squash/v1.0.0/010-create-audit-log.xml"/>
+    <include file="db/before-squash/v1.0.0/011-create-app.xml"/>
+    <include file="db/before-squash/v1.0.0/012-create-app-bundle.xml"/>
+    <include file="db/before-squash/v1.0.0/013-create-instance.xml"/>
+    <include file="db/before-squash/v1.0.0/014-create-lease.xml"/>
+    <include file="db/before-squash/v1.0.0/015-create-instance-message.xml"/>
+    <include file="db/before-squash/v1.0.0/016-create-confirmation.xml"/>
+    <include file="db/before-squash/v1.0.0/019-create-sandbox.xml"/>
+    <include file="db/before-squash/v1.0.0/020-create-oauth-code-use.xml"/>
+    <include file="db/before-squash/v1.0.0/021-create-mcp-oauth-grant.xml"/>
+    <include file="db/before-squash/v1.0.0/022-create-user-idp-identity.xml"/>
+    <include file="db/before-squash/v1.0.0/023-create-signing-key.xml"/>
+    <include file="db/before-squash/v1.0.0/024-create-deployment-secret.xml"/>
+    <include file="db/before-squash/v1.0.0/025-create-custom-role-permission.xml"/>
+    <include file="db/before-squash/v1.0.0/026-create-custom-role-idp-mapping.xml"/>
+    <include file="db/before-squash/v1.0.0/027-create-custom-role-revision.xml"/>
+    <include file="db/before-squash/v1.0.0/028-create-custom-role-idp-hold.xml"/>
+    <include file="db/before-squash/v1.0.0/029-create-notification.xml"/>
+    <include file="db/before-squash/v1.0.0/030-create-deployment-setting.xml"/>
+    <include file="db/before-squash/v1.0.0/031-create-custom-context.xml"/>
+    <include file="db/before-squash/v1.0.0/032-create-custom-context-change.xml"/>
+    <include file="db/before-squash/v1.0.0/033-create-app-confirmation-use.xml"/>
+    <include file="db/before-squash/v1.0.0/034-create-llm-provider.xml"/>
+    <include file="db/before-squash/v1.0.0/035-create-llm-model.xml"/>
+    <include file="db/before-squash/v1.0.0/036-create-group.xml"/>
+    <include file="db/before-squash/v1.0.0/037-create-user-attribute.xml"/>
+    <include file="db/before-squash/v1.0.0/038-create-signup-code-group.xml"/>
+    <include file="db/before-squash/v1.0.0/043-create-idp-attribute-mapping.xml"/>
+    <include file="db/before-squash/v1.0.0/044-create-scim-user.xml"/>
+    <include file="db/before-squash/v1.0.0/045-create-market.xml"/>
+    <include file="db/before-squash/v1.0.0/046-create-mcp-server.xml"/>
+    <include file="db/before-squash/v1.0.0/047-create-trigger.xml"/>
+    <include file="db/before-squash/v1.0.0/048-create-trigger-fire.xml"/>
+    <include file="db/before-squash/v1.0.0/049-create-mcp-client-grant.xml"/>
+    <include file="db/before-squash/v1.0.0/050-create-app-star.xml"/>
+    <include file="db/before-squash/v1.0.0/051-create-app-share-target.xml"/>
+    <include file="db/before-squash/v1.0.0/052-create-mcp-server-scope.xml"/>
+    <include file="db/before-squash/v1.0.0/053-create-app-mark.xml"/>
+    <include file="db/before-squash/v1.0.0/054-require-quvi-login-terms.xml"/>
+</databaseChangeLog>

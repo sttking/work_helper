@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 대화를 연 channel 의 표지 — 대화 행 하나에 딸린 짧은 값이고 없으면 기본값(사람이 chat 에서 연 대화)이라 text_store 가
+     아니라 그 행의 컬럼이다(DL-I20). NULL 이 아닌 대화는 chat 목록에 서지 않는다. 허용 값은 application 이 진다 — CHECK 를 걸지
+     않는다. 옛 text_store(SESSION, channel) 칸은 기동 보정이 옮긴다(SessionChannelColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.30-add-quvi_session-channel" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_session"/>
+                <not><columnExists tableName="quvi_session" columnName="channel"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="channel" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_session" columnName="channel"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

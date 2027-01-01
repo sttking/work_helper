@@ -1,0 +1,50 @@
+# 모듈 경계 검사(script/check_boundaries.py)의 입력 — 배포 단위 ↔ 패키지 대응과 규칙의 매개변수.
+#
+# 패키지는 quvi-data/src/main/java/com/daquv/quvi 아래의 상대 경로(점 표기)다. 항목은 둘 중 하나:
+#   - 패키지 접두 (`service.sl` 은 service.sl 과 그 하위 전부)
+#   - 파일 경로 (`controller/ConfirmCardController.java`, `*` 가능) — 패키지 하나를 가르지 못할 때만 쓴다
+# 여러 항목이 맞으면 파일 경로가 이기고, 그다음은 더 긴 패키지 접두가 이긴다. 어느 항목에도 안 닿는
+# 패키지는 `default_module` 이다 — data 는 "agent·llm·LLM 사용처를 뺀 나머지"라서 항목 없이 기본값이 된다.
+#
+# 출발은 daquv-core/q-play#2157 §9(모듈은 배포 단위 셋뿐, 공유 모듈 0개) 와 quvi#10354 의 설계 개정 댓글.
+# 이 파일은 "지금 코드를 배포 단위로 바라보는 렌즈"일 뿐 코드를 옮기지 않는다 — 설계가 바뀌면 여기를
+# 고치고 기준선을 다시 굳힌다.
+
+source_root: quvi-data/src/main/java/com/daquv/quvi
+
+# 패키지 그래프의 노드 크기: 이 첫 단계 패키지는 두 번째 단계까지 쪼갠다(나머지는 첫 단계).
+# 모듈 항목이 더 깊은 접두를 가르면(`agent.tool`) 그 접두가 노드가 된다.
+node_split: [agent, service]
+
+default_module: quvi-data
+
+modules:
+  # quvi-data 배포 단위. 항목 없이 default 로 센다 — 에이전트 쪽 이름표가 붙었던 패키지(`agent.common`·`agent.factory`·
+  # `agent.nl2sql`·`agent.event`·`service.agent`·`service.workflow`·`service.nl2sql`·`service.workspace`·
+  # `service.prospector`·`service.branchcontext`·`service.schemalinking`·`chat`·해당 컨트롤러)는 지금 `/mcp/data` 문과
+  # web_quvi 가 부르는 컨트롤러·도구가 쓰는 바닥이라 quvi-data 다(#11426 조사, #11429).
+  quvi-data: []
+  # 에이전트 배포 단위. quvi-data 에 가져갈 코드가 남아 있지 않다 — 질의 루프(`llm`·`agent.orchestrator`·
+  # `service.orchestrator`·`service.llmcall`·`service.sidequestion`·`service.conversationtrigger`)는 이미 quring-agent 로 갔다.
+  # 나중에 quvi-data 에 agent 로 갈 코드가 새로 정해지면 그 패키지를 여기에 적는다.
+  quring-agent: []
+  # web 배포 단위. 스캔 대상(quvi-data/src/main/java)에 코드가 없다 — web_quvi 는 별도 프로젝트이고 이 코어를 import 하지 않는다.
+  # 전환 중 이 코어에 web 쪽 패키지가 생기면 여기에 적는다.
+  quring-web: []
+
+# 어디로 갈지 사람의 결정을 기다리는 패키지 — 모듈은 default(data)로 세되, 위반 목록에서 따로 표시한다.
+# 정해지면 위 modules 로 옮기고 이 목록에서 뺀다. 지금은 없다(Decision Head 의 Training Set·가중치 표·관리 도구가 모두 quvi-data).
+pending: []
+
+rules:
+  # R1 data 쪽 패키지는 agent 쪽(`agent..`·`llm..` 중 agent 로 센 것)을 import 하지 않는다 — 걷어낼 때
+  # 풀려야 하는 위반 목록이 곧 "data 안의 LLM·agent 사용처 인벤토리"다.
+  R1:
+    from: [quvi-data]
+    forbidden: [quring-agent]
+  # R2 배포 단위 사이에 순환이 없다 — 배포 단위끼리는 컴파일 의존이 0 이어야 한다(만나는 곳은 HTTP·MCP·스키마뿐).
+  # R1 이 data→agent 한 방향을 막으므로 R2 는 나머지 방향 전부(agent→data 와 web 이 낀 쌍)를 막는다.
+  # 공유 모듈은 두지 않는다 — 둘 이상의 배포 단위가 쓰는 코드는 모듈이 아니라 복제·표준 라이브러리·스키마로 푼다.
+  # data 안의 패키지 순환은 한 배포 단위 안의 일이라 이 규칙의 대상이 아니다(보고서에 숫자만).
+  R2:
+    forbidden_pairs: [quring-agent>quvi-data, quring-web>quvi-data, quring-web>quring-agent, quvi-data>quring-web, quring-agent>quring-web]

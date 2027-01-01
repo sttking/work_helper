@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <include file="db/changelog/v3.0.1/001-retire-text-store-kinds.xml"/>
+    <include file="db/changelog/v3.0.1/010-owned-columns.xml"/>
+    <include file="db/changelog/v3.0.1/020-user-soft-delete.xml"/>
+    <include file="db/changelog/v3.0.1/030-multi-instance.xml"/>
+</databaseChangeLog>

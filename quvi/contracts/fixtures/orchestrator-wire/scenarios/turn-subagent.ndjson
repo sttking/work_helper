@@ -1,0 +1,20 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"scan every table"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"scan every table","joined":false}}}
+{"claude":{"type":"assistant","message":{"id":"msg_1","role":"assistant","content":[{"type":"tool_use","id":"toolu_a","name":"Agent","input":{"description":"scan tables","prompt":"scan every table"}}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_a","name":"Agent","arguments":{"description":"scan tables","prompt":"scan every table"},"state":"running","startedAt":1790000000000}}}
+{"claude":{"type":"system","subtype":"task_started","task_id":"task_1","tool_use_id":"toolu_a","description":"scan tables"}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"task","id":"task_1","title":"scan tables","state":"run","parentId":"toolu_a"}}}
+{"claude":{"type":"assistant","message":{"id":"msg_s1","role":"assistant","content":[{"type":"tool_use","id":"toolu_s1","name":"mcp__relay__ListTables","input":{}}]},"parent_tool_use_id":"toolu_a"}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"toolCall","id":"toolu_s1","name":"ListTables","arguments":{},"state":"running","startedAt":1790000000002,"parentId":"task_1"}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_s1","content":"a,b"}]},"parent_tool_use_id":"toolu_a"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_s1","name":"ListTables","arguments":{},"state":"completed","result":"a,b","startedAt":1790000000002,"endedAt":1790000000003,"parentId":"task_1"}}}
+{"claude":{"type":"system","subtype":"task_notification","task_id":"task_1","tool_use_id":"toolu_a","status":"completed","summary":"found two"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"task","id":"task_1","title":"scan tables","state":"ok","parentId":"toolu_a"}}}
+{"claude":{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_a","content":"found two"}]},"parent_tool_use_id":null}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"toolCall","id":"toolu_a","name":"Agent","arguments":{"description":"scan tables","prompt":"scan every table"},"state":"completed","result":"found two","startedAt":1790000000000,"endedAt":1790000000004}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"Two tables."}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}

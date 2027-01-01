@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_workflow_workflow_status_check 가 'canceled' 를 허용하도록 갱신.
+
+      배경: WorkflowStatus enum 에 'canceled' 가 추가됐지만(supervisor cancel-and-replace,
+      conversation.md I7) v1.0.0 의 CHECK 제약은 ('active','completed','error','waiting') 4개만
+      허용한 채였다. fresh DB 로 올린 배포에서는 이 제약이 실제로 활성화되어, cancel-and-replace 가
+      'canceled' UPDATE 를 칠 때 check constraint violation(23514) 으로 chat 요청이 통째로 실패한다.
+
+      배포처별 schema divergence 대응(멱등):
+        - 제약 존재(fresh deploy, 4-value) → DROP 후 5-value 로 재생성
+        - 제약 부재(구 deploy — v1.0.0 ADD 가 failOnError=false 로 swallow 됨) → DROP skip, ADD 만
+      구 deploy 에 이미 쓰인 'canceled' row 는 새 제약의 허용 집합에 포함되므로 데이터 마이그레이션 불필요.
+
+      패턴: v1.6.1/001-element-type-rename-internal-to-included.xml (CHECK drop→recreate) 동일.
+      preconditions sqlCheck 은 dbms 속성을 지원하지 않으므로 info-schema 계열과 oracle 을 분리.
+    -->
+
+    <!-- ===== 1) Drop stale CHECK (canceled 미포함) ===== -->
+
+    <changeSet id="v2.1.3-001-drop-workflow_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_workflow_workflow_status_check not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_workflow DROP CONSTRAINT quvi_workflow_workflow_status_check
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.1.3-001-drop-workflow_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_workflow_workflow_status_check not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_workflow DROP CONSTRAINT quvi_workflow_workflow_status_check
+        </sql>
+    </changeSet>
+
+    <!-- ===== 2) Add CHECK with 'canceled' 포함 ===== -->
+
+    <changeSet id="v2.1.3-001-add-workflow_status_check-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_workflow_workflow_status_check already present; skipping add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND UPPER(table_name) = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_workflow
+            ADD CONSTRAINT quvi_workflow_workflow_status_check
+            CHECK (workflow_status IN ('active', 'completed', 'error', 'waiting', 'canceled'))
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.1.3-001-add-workflow_status_check-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="quvi_workflow_workflow_status_check already present; skipping add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'QUVI_WORKFLOW_WORKFLOW_STATUS_CHECK'
+                  AND TABLE_NAME = 'QUVI_WORKFLOW'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_workflow
+            ADD CONSTRAINT quvi_workflow_workflow_status_check
+            CHECK (workflow_status IN ('active', 'completed', 'error', 'waiting', 'canceled'))
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

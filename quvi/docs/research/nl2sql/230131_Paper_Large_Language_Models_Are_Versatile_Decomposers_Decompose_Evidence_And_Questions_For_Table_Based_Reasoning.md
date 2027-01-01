@@ -1,0 +1,12 @@
+# Large Language Models are Versatile Decomposers: Decompose Evidence and Questions for Table-based Reasoning
+
+**Source** SIGIR 2023 · 2023-01-31 · [original](https://arxiv.org/abs/2301.13808) · Yunhu Ye (USTC; Shenzhen Institute of Advanced Technology, CAS), Binyuan Hui (DAMO Academy, Alibaba Group), Min Yang (Shenzhen Institute of Advanced Technology, CAS), Binhua Li, Fei Huang, Yongbin Li (DAMO Academy, Alibaba Group)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Table-based reasoning is a task that must reason jointly over a free-form NL question and a (semi-)structured table, and prior methods (i) drop sharply in performance on "huge" tables and (ii) are weak on complex questions where the needed information is scattered across many cells. DATER (Decompose evidence And questions for Table-basEd Reasoning) uses the LLM as a **versatile decomposer** to decompose both — it reduces a huge table to **sub-evidence (a small table)** that keeps only the question-relevant row/column indices, and splits a complex question into step-by-step **sub-questions**. The key contribution is the **"parsing-execution-filling"** strategy that prevents chain-of-thought's numerical hallucination — it masks the numerical span of a sub-question as a cloze → parses it into SQL → **executes** it on the table → **back-fills** the computed value into the placeholder — thereby separating *logic* from *numerical computation*. It surpasses strong baselines on TabFact, WikiTableQuestion, and FetaQA, and **for the first time ever exceeds human performance on TabFact**.
+
+## Progression
+- **prev** [Compositional Semantic Parsing on Semi-Structured Tables](150800_WikiTableQuestions_Compositional_Semantic_Parsing_Semi_Structured_Tables.md) · 150803 — benchmark DATER evaluates on (origin)
+- **peer** [Table Meets LLM: Can Large Language Models Understand Structured Table Data? A Benchmark and Empirical Study](230522_Table_Meets_LLM_Can_Large_Language_Models_Understand_Structured_Table_Data.md) · 230522 · [DIN-SQL: Decomposed In-Context Learning of Text-to-SQL with Self-Correction](230421_DIN_SQL_Decomposed_In_Context_Learning_Text_to_SQL.md) · 230421 · [H-STAR: LLM-driven Hybrid SQL-Text Adaptive Reasoning on Tables](240629_Paper_H_STAR_LLM_Driven_Hybrid_SQL_Text_Adaptive_Reasoning_On_Tables.md) · 240629 · [Weaver: Interweaving SQL and LLM for Table Reasoning](250525_Paper_Weaver_Interweaving_SQL_And_LLM_For_Table_Reasoning.md) · 250525

@@ -1,0 +1,357 @@
+# quvi_text_store 의 종류·칸마다 놓인 자리 — TextStorePlacementTest 가 코드와 대조한다.
+# 형식: KIND<TAB>field<TAB>row<TAB>note. 종류는 TextStoreEntityType 순서. field 는 글자 그대로의 칸 이름, prefix* 는 앞이 같은 칸 모두,
+# ?ClassName 은 그 class 가 식으로 만드는 이름이 그 종류의 다른 줄들이라는 선언이다. 지우기 호출(칸을 받지 않는 것 포함)은 적지 않는다.
+# row: long = 한 컬럼(4000B)을 넘거나 한없이 자라는 글이라 여기 산다 · moved = 새 자리로 옮겼고 기동 보정만 옛 칸을 읽는다
+#      · retired = 종류나 칸을 걷었고 기동 보정·해체만 남은 칸을 읽거나 지운다.
+# note: long 이면 크기 근거 — 무엇에 비례해 자라는지, 상한이 4000B 를 넘는지, 상한을 두면 지금 되는 일이 막히는지.
+#       moved·retired 면 새 자리(없으면 남은 칸을 지우는 class). 짧은 값·경쟁·만료 값은 long 으로 적지 않는다.
+PROMPT_MAIN	content	long	prompt 본문 — 길이 상한이 없고 표준 seed 만으로도 4000B 를 넘는다
+GRAPH_COLUMN	description	long	column 설명 — DB comment 원문을 그대로 받아 상한이 없다(상한을 두면 지금 가져오는 긴 comment 가 막힌다)
+GRAPH_TABLE	sourceComments	long	table·column comment 원문 묶음 — column 수에 비례해 자란다
+GRAPH_TABLE	unverified	moved	→ quvi_semantic_table.unverified
+EXPRESSION	expr	long	Expression 본문 — 설명이 주석으로 함께 들어 상한이 없다
+EXPRESSION	referenceable	moved	→ quvi_semantic_expression.referenceable
+JOIN	expr	long	Join 본문 — 설명이 주석으로 함께 들어 상한이 없다
+EVAL_CASE	?EvalCrudService	long	칸 이름 목록(TEXT_FIELDS)을 한꺼번에 읽는다 — 아래 칸들
+EVAL_CASE	?EvalCaseVersionService	long	칸 이름 목록(TEXT_FIELDS)을 한꺼번에 읽고 쓴다 — 아래 칸들
+EVAL_CASE	?EvalCasePortabilityService	long	칸 이름 목록(TEXT_FIELDS)을 한꺼번에 쓴다 — 아래 칸들
+EVAL_CASE	?EvalCaseReferenceService	long	goldSql·followUpTurns 를 한꺼번에 읽는다
+EVAL_CASE	?SlValidationService	long	goldSql·inputQuestion 을 한꺼번에 읽는다
+EVAL_CASE	?GoldCaseLoader	long	goldSql·inputQuestion 을 한꺼번에 읽는다
+EVAL_CASE	?ExpressionEvalCaseLabelLoader	long	goldSql·inputQuestion 을 한꺼번에 읽는다
+EVAL_CASE	?ReadEvalStatusHandler	long	inputQuestion·goldSql·altGoldSqls 를 인자로 받아 읽는다
+EVAL_CASE	?SuggestDeleteEvalCaseHandler	long	inputQuestion·goldSql 을 인자로 받아 읽는다
+EVAL_CASE	inputQuestion	long	Eval Case 질문 — 질문 입력에 길이 상한이 없다
+EVAL_CASE	goldSql	long	Gold SQL 본문 — 길이 상한이 없다
+EVAL_CASE	altGoldSqls	long	대체 Gold SQL 과 저작 이유 목록 — 개수와 SQL 길이에 상한이 없다
+EVAL_CASE	description	long	Eval Case 설명 글 — 길이 상한이 없다
+EVAL_CASE	followUpTurns	long	이어 묻기 turn 목록 — turn 수에 비례해 자란다
+EVAL_CASE	turn0Trajectory	long	turn 0 기대 Trajectory 목록 — 걸음 수와 인자 길이에 비례해 자란다
+EVAL_CASE	sourceUtterance	long	승급 근거가 된 원 발화 — 질문 입력처럼 상한이 없다
+EVAL_CASE	testProfile	moved	→ quvi_eval_case.eval_profile
+EVAL_CASE	starterDraw	moved	→ quvi_eval_case.starter_draw
+EVAL_CASE	turn0OutcomeType	moved	→ quvi_eval_case.turn0_outcome_type
+EVAL_CASE	turn0GoldSourceId	moved	→ quvi_eval_case.turn0_gold_source_id
+SQL_BOOKMARK	?SavedSqlBindingService	long	sqlTemplate·originalSql·originalQuestion 을 한꺼번에 읽는다
+SQL_BOOKMARK	?SavedSqlService	long	sqlTemplate·originalSql·originalQuestion 을 한꺼번에 읽는다
+SQL_BOOKMARK	sqlTemplate	long	Saved SQL 본문 — 길이 상한이 없다
+SQL_BOOKMARK	originalSql	long	원 SQL 본문 — 길이 상한이 없다
+SQL_BOOKMARK	originalQuestion	long	원 질문 — 질문 입력에 길이 상한이 없다
+SQL_BOOKMARK	formatFields	long	파라미터 선언 목록 — 코드 상한(10개 × 값 500개 × 100자)이 4000B 를 훨씬 넘는다
+SQL_BOOKMARK	coordinateChecked	moved	→ quvi_sql_bookmark.coordinate_checked
+SQL_BOOKMARK	madeByReportId	moved	→ quvi_sql_bookmark.made_by_report_id
+SQL_BOOKMARK	parameterOrigin	moved	→ quvi_sql_bookmark.parameter_origin
+EVAL_RUN	evalProfiles	long	run 이 쓴 Eval Profile 이름 목록 — Profile 수에 상한이 없다(상한을 두면 지금 되는 많은 Profile 의 run 이 막힌다)
+EVAL_RUN	eval_settings	long	실행 조건 — 모델 이름·Eval Profile 이름 목록을 담아 Profile 수에 비례해 자란다(컬럼에 두면 긴 모델 이름·많은 Profile 의 run 이 4000B 를 넘어 실행 조건이 남지 않는다)
+EVAL_RUN	eval_cases	long	Eval Run 이 연 대상 케이스 목록(id·번호·쪽) — 케이스 수에 비례해 자란다(수천 케이스의 run 은 한 컬럼을 넘는다)
+EVAL_RUN	settingsOrigin	moved	→ quvi_eval_run.started_on_*
+EVAL_RUN	settingsVersion	moved	→ quvi_eval_run.settings_version_id
+EVAL_RUN_RESULT	?EvalRunService	long	칸 이름을 인자로 받아 쓰고 목록으로 읽는다 — 아래 칸들
+EVAL_RUN_RESULT	input_question	long	질문 — 길이 상한이 없다
+EVAL_RUN_RESULT	gold_sql	long	Gold SQL 본문 — 길이 상한이 없다
+EVAL_RUN_RESULT	pred_sql	long	옛 run 의 실행문 본문 — 길이 상한이 없다
+EVAL_RUN_RESULT	pred_authored_sql	long	agent 가 쓴 SQL 원문 — 길이 상한이 없다
+EVAL_RUN_RESULT	gold_unshaped_sql	long	셰이핑 전 실행문 — SQL 이라 상한이 없다
+EVAL_RUN_RESULT	pred_unshaped_sql	long	셰이핑 전 실행문 — SQL 이라 상한이 없다
+EVAL_RUN_RESULT	gold_result	long	Gold 결과 행 — 행·열 수에 비례해 자란다
+EVAL_RUN_RESULT	pred_result	long	예측 결과 행 — 행·열 수에 비례해 자란다
+EVAL_RUN_RESULT	gold_result_tail	long	잘린 Gold 결과의 꼬리 행 — 행·열 수에 비례해 자란다
+EVAL_RUN_RESULT	pred_result_tail	long	잘린 예측 결과의 꼬리 행 — 행·열 수에 비례해 자란다
+EVAL_RUN_RESULT	result_fail_reason	long	결과 판정 실패 사유 — turn 마다 이어 붙어 turn 수에 비례해 자란다
+EVAL_RUN_RESULT	time_fail_reason	long	시간 판정 실패 사유 — turn 마다 이어 붙는다(상한을 두면 지금 남는 긴 멀티턴 사유가 잘린다)
+EVAL_RUN_RESULT	trajectory_fail_reason	long	Trajectory 판정 실패 사유 — turn 마다 이어 붙어 turn 수에 비례해 자란다
+EVAL_RUN_RESULT	verdict_detail	long	판정 상세의 at-rest 암호문 — 컬럼 폭의 평문을 봉하면 4000B 를 넘고 잘린 암호문은 못 연다
+EVAL_RUN_RESULT	error_message	long	오류 문구의 at-rest 암호문 — 컬럼 폭의 평문을 봉하면 4000B 를 넘고 잘린 암호문은 못 연다
+EVAL_RUN_RESULT	normalizations	long	비교 전 정규화 기록 목록 — 열 수에 비례해 자란다
+EVAL_RUN_RESULT	compared_columns	long	비교한 열 목록 — 결과 열 수에 비례해 자란다
+EVAL_RUN_RESULT	final_answer	long	답변 본문 — 길이 상한이 없다
+EVAL_RUN_RESULT	gold_rewrites	long	Gold 치환 내역 목록 — 치환 수와 SQL 조각 길이에 비례해 자란다
+EVAL_RUN_RESULT	pred_rewrites	long	예측 SQL 변형 내역 목록 — 변형 수와 SQL 조각 길이에 비례해 자란다
+EVAL_RUN_RESULT	turnResults	long	멀티턴 turn 별 요약 목록(미리보기 행 포함) — turn 수에 비례해 자란다
+EVAL_RUN_RESULT	matched_gold_reason	long	통과시킨 대체 Gold 의 저작 이유 — 저작 글에 길이 상한이 없다(상한을 두면 지금 저장되는 긴 이유가 막힌다)
+EVAL_RUN_RESULT	maskDisplay	long	열람자별 Masking 재료 암호문 — 원본 값을 담아 결과 행·열 수에 비례해 자란다
+EVAL_RUN_RESULT	test_profile	moved	→ quvi_eval_run_result.eval_profile
+EVAL_RUN_RESULT	maskDisplayRequired	moved	→ quvi_eval_run_result.masking_material_required
+EVAL_RUN_RESULT	matched_gold	moved	→ quvi_eval_run_result.matched_gold_variant(번호), 이유는 matched_gold_reason
+EVAL_RUN_RESULT_TOOL_CALL_STEP	?EvalRunService	long	arguments 를 한꺼번에 읽는다
+EVAL_RUN_RESULT_TOOL_CALL_STEP	arguments	long	Trajectory 한 걸음의 호출 인자 — SQL·글 인자를 그대로 담아 상한이 없다
+EVAL_PROFILE	?EvalProfileService	long	칸 이름 = Profile 이름
+EVAL_PROFILE	*	long	Request Attribute 한 벌 — 코드 상한(50개 × 값 200개 × 1000자)이 4000B 를 훨씬 넘는다
+MASK_POLICY_FALLBACK	name	retired	→ quvi_universe_source.mask_policy_fallback_name
+MASKING_EXCEPTION	body	retired	→ quvi_universe_config.masking_exception(컬럼보다 긴 옛 칸은 남고 해체가 지운다)
+DECISION_EXAMPLE	input	long	판정 입력(봉인) — 질문·후보 목록을 담아 후보 수에 비례해 자란다
+DECISION_EXAMPLE	served	moved	→ quvi_decision_example.served_*
+DECISION_RUN	result	long	Training Run 평가 결과 — 예제 수에 비례해 자란다
+DECISION_RUN	semanticFingerprint	moved	→ quvi_decision_training_run.semantic_fingerprint
+LINEAR_PROBE_EXAMPLE	messages	long	Probe Template 의 messages 배열 — 메시지 수와 길이에 상한이 없다
+LINEAR_PROBE_RUN	probe	long	학습한 가중치 배열 — 모델 hidden 차원에 비례해 4000B 를 훨씬 넘는다
+LINEAR_PROBE_RUN	result	moved	→ quvi_linear_probe_run.evaluation
+GENERATION	?WorkflowTraceReader	long	systemPrompt·messages·tools·responseFormat·output·prompt·failure 를 한꺼번에 읽는다
+GENERATION	systemPrompt	long	LLM 호출의 system prompt — prompt 본문이라 상한이 없다
+GENERATION	messages	long	LLM 호출의 messages — 대화 길이에 비례해 자란다
+GENERATION	tools	long	LLM 호출에 실은 tool 정의 목록 — tool 수에 비례해 자란다
+GENERATION	output	long	LLM 응답 원문 — 길이 상한이 없다
+GENERATION	prompt	long	옛 호출의 prompt 본문 — 길이 상한이 없다
+GENERATION	failure	long	실패한 호출의 응답 원문 — 길이 상한이 없다
+GENERATION	toolChoice	moved	→ quvi_generation.tool_choice
+GENERATION	responseFormat	long	LLM 호출에 실은 response format(이름·JSON schema) — schema 길이에 상한이 없다(상한을 두면 긴 schema 를 버려야 한다)
+NODE	nodeStateJson	long	node 상태 본문 — node 가 담는 결과에 비례해 자란다
+WORKFLOW	?DecisionTurnInputs	long	decisionInput:<node> 를 식으로 만든다
+WORKFLOW	?WorkflowTraceReader	long	칸 이름을 인자로 받아 읽는다 — sqlAttempts·inputQuestion
+WORKFLOW	?TurnRecords	long	turn 기록 칸 이름(<종류>:<기록 시각>)을 식으로 만든다 — turnAssembly:*·retrieval:*·finalState:* 칸들
+WORKFLOW	turnAssembly:*	long	조립 기록 — 조립된 node 수와 실린 custom context 이름 수에 비례해 자란다
+WORKFLOW	retrieval:*	long	Semantic Layer 검색 기록 — 검색 호출 수와 실린 후보 수에 비례해 자란다
+WORKFLOW	finalState:*	long	turn 끝 state 체크포인트(봉인) — 대화·도구 기록 길이에 비례해 자란다
+WORKFLOW	inputQuestion	long	질문 — 질문 입력에 길이 상한이 없다
+WORKFLOW	conversation	long	이어 가기의 원본 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	orchestratorConversation	long	Orchestrator 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	orchestratorAskData	long	AskData 답 목록 — 호출 수와 답 길이에 비례해 자란다
+WORKFLOW	tableSelectorConversation	long	Schema Linking 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	labelConversation	long	label 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	sqlAgentConversation	long	SQL 에이전트 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	schemaLinkingHeadConversation	long	Decision Node 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	expressionLinkingConversation	long	Decision Node 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	analysisIntentConversation	long	Decision Node 대화 — 대화 길이에 비례해 자란다
+WORKFLOW	decisionInput:*	long	Decision Node 판정 입력 — 상한 200000자
+WORKFLOW	rewriteProposal*	long	재작성 제안 본문 — 문장·후보 수에 비례해 자란다(선점은 quvi_rewrite_proposal_claim)
+WORKFLOW	finalAnswer	long	답변 본문 — 길이 상한이 없다
+WORKFLOW	finalAnswerMasked	long	가린 답변 본문 — 길이 상한이 없다
+WORKFLOW	decidedColumnLabels	long	정한 column label 목록 — 결과 열 수에 비례해 자란다(상한을 두면 넓은 SELECT 가 막힌다)
+WORKFLOW	maskValues	long	가린 값 목록(봉인) — 결과 값 수에 비례해 자란다
+WORKFLOW	reQuestionLog	long	되물음 기록 — turn 안의 되물음 수에 비례해 자란다
+WORKFLOW	joinedSteerLog	long	끼어든 말 기록 — turn 안의 끼어든 말 수에 비례해 자란다
+WORKFLOW	analysisEvidence	long	분석 근거 기록 — 근거 수에 비례해 자란다
+WORKFLOW	analysisReview	long	분석 답변 리뷰 — 지점·후보 목록과 글이라 상한이 없다
+WORKFLOW	askDataResponse	long	AskData 응답 본문(운영자용) — 결과 행을 담아 상한이 없다
+WORKFLOW	askDataResponseUsers	long	AskData 응답 본문(일반 사용자용) — 결과 행을 담아 상한이 없다
+WORKFLOW	sqlAttempts	long	SQL 시도 목록 — 시도 수와 SQL 길이에 비례해 자란다
+WORKFLOW	prospectorRead	long	Prospector 읽기 기록 — 제안·감사·이상 목록을 담는다(상한을 두면 지금 남는 큰 읽기 기록이 막힌다)
+WORKFLOW	resumeCount	moved	→ quvi_workflow.resume_count
+WORKFLOW	resumedAt	moved	→ quvi_workflow.resumed_at
+WORKFLOW	userStopped	moved	→ quvi_workflow.user_stopped
+WORKFLOW	retractedAt	moved	→ quvi_workflow.retracted_at
+WORKFLOW	retractedKeepsQuestion	moved	→ quvi_workflow.retracted_keeps_question
+WORKFLOW	answerIssueId	moved	→ quvi_workflow.answer_issue_id
+WORKFLOW	answerBranchVersionId	moved	→ quvi_workflow.answer_branch_version_id
+WORKFLOW	answerWroteToBranch	moved	→ quvi_workflow.answer_wrote_to_branch
+WORKFLOW	analysisIntent	moved	→ quvi_workflow.analysis_intent
+WORKFLOW	starterRating	moved	→ quvi_workflow.starter_rating
+WORKFLOW	entry	moved	→ quvi_workflow.started_by_ask_data
+WORKFLOW	reportMade	moved	→ quvi_workflow.made_report_id
+WORKFLOW	reportDataRef	moved	→ quvi_workflow.subject_report_id
+WORKFLOW	decidedColumnLabelsIndex	moved	→ quvi_workflow.decided_labels_index
+WORKFLOW	failure	moved	→ quvi_workflow.failure_*
+WORKFLOW	askDataRecord	moved	→ quvi_workflow.ask_data_*
+WORKFLOW	signals	moved	→ quvi_workflow.signals
+WORKFLOW	profile	long	구간별 소요시간 — node 이름·계측 구간 수에 비례해 자란다(상한을 두면 넘친 구간을 접어야 한다)
+WORKFLOW	spawnedBy	moved	→ quvi_workflow.parent_workflow_id
+WORKFLOW	done	moved	옛 기동 보정 끝 표시 → quvi_startup_correction
+WORKFLOW	supportOf	moved	→ quvi_support_call_link
+WORKFLOW	supportCall:*	moved	옛 Support Call 색인 → quvi_support_call_link
+WORKFLOW	analysisEvidenceKeys	moved	→ quvi_analysis_evidence_tag
+SESSION	sessionQuestion	long	대화 첫 질문 — 질문 입력에 길이 상한이 없다
+SESSION	triggerTurn	long	맡아 둔 Trigger turn 의 화면용 응답 전체 — 상한이 없다(남기지 않았다는 표시는 quvi_session.trigger_turn_held)
+SESSION	channel	moved	→ quvi_session.channel
+SESSION	conversationTrigger	moved	→ quvi_session.conversation_trigger_id
+QUVIBOT_SESSION	messages	long	모델 문맥 대화(tool 결과 포함) — 대화 길이에 비례해 자란다
+QUVIBOT_SESSION	transcript:*	long	화면 기록 조각 — 조각 하나 상한 64000자
+QUVIBOT_SESSION	transcript	long	조각으로 나누기 전의 통짜 화면 기록 — session 길이에 비례해 자란다(열 때 조각으로 나누고 지운다)
+QUVIBOT_SESSION	executedSql	long	실행한 SQL 전문 목록 — turn 마다 누적된다
+QUVIBOT_SESSION	plan	long	작업 계획 — 코드 상한(20단계 × 200자)이 4000B 를 넘는다
+QUVIBOT_SESSION	loadedSkills	long	로드한 skill 이름 목록 — custom skill 수에 상한이 없다(상한을 두면 지금 되는 skill 로드가 막힌다)
+QUVIBOT_SESSION	customContext	long	고른 custom memory·skill 이름 목록 — 선택 수에 상한이 없다(상한을 두면 지금 되는 선택이 막힌다)
+QUVIBOT_SESSION	activeBranch	moved	→ quvi_quvibot_session_state.version_id · quvi_quvibot_branch_pointer · quvi_mcp_branch_pointer
+QUVIBOT_SESSION	activeBranchAt	moved	→ quvi_quvibot_branch_pointer.touched_at
+QUVIBOT_SESSION	agentBranch	moved	→ quvi_quvibot_session_state.agent_branch
+QUVIBOT_SESSION	startedBy	moved	→ quvi_quvibot_session_state.started_by
+QUVIBOT_SESSION	testRunCount	moved	→ quvi_quvibot_session_state.eval_run_count
+QUVIBOT_SESSION	transcriptSegments	moved	→ quvi_quvibot_session_state.transcript_segments
+QUVIBOT_SESSION	planTurn	moved	→ quvi_session.plan_turn
+QUVIBOT_SESSION_INDEX	index	long	사람마다 session 목록 — 사람이 연 session 수에 비례해 자란다
+CUSTOM_REPORT	?ReportCrudService	long	칸 이름 목록(TEXT_FIELDS)을 한꺼번에 읽고 쓴다 — 아래 칸들
+CUSTOM_REPORT	?ReportExportImportService	long	칸 이름 목록(TEXT_FIELDS)을 한꺼번에 읽는다
+CUSTOM_REPORT	?ReportVersionService	long	칸 이름 목록(FIELDS)을 한꺼번에 읽는다
+CUSTOM_REPORT	userQuestion	long	보고서 질문 — 질문 입력에 길이 상한이 없다
+CUSTOM_REPORT	sqlQuery	long	보고서 SQL — 길이 상한이 없다
+CUSTOM_REPORT	columnMetadata	long	컬럼 메타 JSON — 결과 열 수에 비례해 자란다
+CUSTOM_REPORT	formatFieldsJson	long	파라미터 선언 목록 — Saved SQL formatFields 와 같은 상한이 4000B 를 넘는다
+CUSTOM_REPORT	templateSource	long	보고서 본문(html·css·js 묶음) — 길이 상한이 없다
+CUSTOM_REPORT	datasetsJson	long	dataset 정의 목록 — dataset 수와 SQL 길이에 비례해 자란다
+CUSTOM_REPORT	refreshPolicy	moved	→ quvi_report_auto_refresh
+CUSTOM_REPORT	savedByAgent	moved	→ quvi_custom_report.agent_saved·agent_trigger_id
+CUSTOM_REPORT	sharedWith	moved	→ quvi_report_share_target
+CUSTOM_REPORT_DATA	ds:*	long	스냅샷 dataset 의 meta·cols·row:<n> — 결과 행·열 수에 비례해 자란다
+CUSTOM_REPORT_DATA	_written	moved	→ quvi_custom_report.snapshot_written_at
+CUSTOM_REPORT_DATA	_notices	moved	→ quvi_custom_report.access_notices
+CUSTOM_REPORT_DATA_DRAFT	ds:*	long	초안 dataset 의 meta·cols·row:<n> — 결과 행·열 수에 비례해 자란다
+CUSTOM_REPORT_DATA_DRAFT	_view	long	초안 문서 본문 — 길이 상한이 없다
+CUSTOM_REPORT_DATA_DRAFT	_owner	moved	→ quvi_report_draft
+CUSTOM_REPORT_DATA_DRAFT	_written	moved	→ quvi_report_draft
+CUSTOM_REPORT_DATA_VIEWER	ds:*	long	보는 사람 권한으로 다시 읽은 dataset 의 meta·cols·row:<n> — 결과 행·열 수에 비례해 자란다
+CUSTOM_REPORT_DATA_VIEWER	_src	moved	→ quvi_report_viewer_slot.src_stamp
+CUSTOM_REPORT_DATA_VIEWER	_written	moved	→ quvi_report_viewer_slot.written_at
+CUSTOM_REPORT_DATA_VIEWER	_notices	moved	→ quvi_report_viewer_slot.access_notices
+CUSTOM_REPORT_DATA_VALUES	ds:*	long	값을 넣어 다시 읽은 dataset 의 meta·cols·row:<n> — 결과 행·열 수에 비례해 자란다
+CUSTOM_REPORT_DATA_VALUES	_src	moved	→ quvi_report_value_slot.src_stamp
+CUSTOM_REPORT_DATA_VALUES	_written	retired	옛 쓰기 시각 — 새 자리 없이 ReportSlotTablesMigration 이 지운다
+CUSTOM_REPORT_DATA_ROWS	?ReportDataStorageService	long	row:<n> 이름을 식으로 만든다
+CUSTOM_REPORT_DATA_ROWS	row:*	long	힙 한도를 넘은 dataset 의 행 묶음 — 결과 행 수에 비례해 자란다
+CUSTOM_REPORT_DATA_ROWS	mark	moved	→ quvi_report_rows_mark
+REPORT_MCP_QUERY	question	long	Data Endpoint 질문 — 질문 입력에 길이 상한이 없다
+REPORT_MCP_QUERY	snapshot	long	주인이 마지막으로 받은 CallDataEndpoint 결과 JSON — 행을 1000개(MAX_ROWS)까지 담아 한 컬럼을 넘는다
+REPORT_MCP_QUERY	owner	moved	→ quvi_sql_bookmark.user_id
+REPORT_MCP_QUERY	queries	moved	옛 owner:<userId> 색인 → quvi_sql_bookmark.user_id 로 찾는다
+REPORT_MCP_QUERY	sql	moved	→ SQL_BOOKMARK sqlTemplate
+REPORT_MCP_QUERY	universeSourceId	moved	→ quvi_sql_bookmark.universe_source_id
+REPORT_MCP_QUERY	createdAt	moved	→ quvi_sql_bookmark.created_at
+REPORT_MCP_QUERY	updatedAt	moved	→ quvi_sql_bookmark.updated_at
+REPORT_MCP_QUERY	bookmarkId	moved	→ quvi_sql_bookmark.endpoint_id 의 행
+REPORT_MCP_QUERY	toolName	moved	→ quvi_sql_bookmark.tool_name
+REPORT_MCP_QUERY	toolTitle	moved	→ quvi_sql_bookmark.tool_title
+REPORT_MCP_QUERY	toolDescription	moved	→ quvi_sql_bookmark.tool_description
+REPORT_MCP_QUERY	writeState	moved	→ quvi_sql_bookmark.write_state
+REPORT_MCP_QUERY	writeStateSince	moved	→ quvi_sql_bookmark.write_state_since
+REPORT_MCP_QUERY	approvedBy	moved	→ quvi_sql_bookmark.write_approved_by
+REPORT_MCP_QUERY	approvedAt	moved	→ quvi_sql_bookmark.write_approved_at
+NL2SQL_RESULT	?Nl2sqlResultStorageService	long	exec:<i>:<칸> 과 열람자별 답변 칸 이름을 식으로 만든다
+NL2SQL_RESULT	finalAnswer	long	답변 본문 — 길이 상한이 없다
+NL2SQL_RESULT	finalAnswerDisplay	long	화면용 답변 본문 — 길이 상한이 없다
+NL2SQL_RESULT	finalAnswerDisplayUsers	long	일반 사용자용 답변 본문 — 길이 상한이 없다
+NL2SQL_RESULT	finalAnswerDisplayOperators	long	운영자용 답변 본문 — 길이 상한이 없다
+NL2SQL_RESULT	toolHistory	long	tool 호출 기록 — 코드 상한 32000자가 4000B 를 넘는다
+NL2SQL_RESULT	exec:index	long	항목 색인 — 항목 수에 비례해 자란다(maxIterations 에 상한이 없다)
+NL2SQL_RESULT	exec:*	long	항목의 sql·unshapedSql·generatedSql·columns·columnMetadata·lineage·reach·meta·maskPlan* — SQL 길이·결과 열 수에 비례해 자란다(maskPlan* 은 열의 부분집합이라 상한을 두면 넓은 결과가 막힌다)
+NL2SQL_RESULT	sealed	moved	→ quvi_nl2sql_result.sealed
+NL2SQL_RESULT	sealedUsers	moved	→ quvi_nl2sql_result.sealed_for_users
+NL2SQL_RESULT	sealedOperators	moved	→ quvi_nl2sql_result.sealed_for_operators
+QUERY_GUARD_RUN	error_message	long	실행 오류 글 — DB 가 돌려준 거부 원문이라 상한이 없다(자르면 지금 보이는 원문 전체가 사라진다)
+QUERY_GUARD_RUN	metrics_json	long	실행 지표 — DB Source 마다 한 줄씩 늘어 DB Source 수에 비례해 자란다
+YAJA_SQL	sql_text	long	물리 SQL 본문 — 길이 상한이 없다
+YAJA_SQL	shown_sql	long	보일 SQL 본문 — 길이 상한이 없다
+AGENT_CUSTOM_CONTEXT	body	long	custom context 본문 — 길이 상한이 없다
+AGENT_CUSTOM_CONTEXT	nodes	moved	→ quvi_agent_custom_context.nodes
+AGENT_CUSTOM_CONTEXT	pipelineTypes	moved	→ quvi_agent_custom_context.agent_types(개인) · CONTEXT_SCOPE_VERSION(Universe 소유)
+CUSTOM_CONTEXT_COMMIT	log	long	커밋 목록 — 커밋 수에 비례해 자란다. 쓰는 곳은 quring 이다
+CUSTOM_CONTEXT_COMMIT	snap:*	long	커밋 시점의 custom context 전체 JSON — 본문 길이에 상한이 없다
+CUSTOM_REPORT_VERSION	log	long	Report Version 목록 — 판 수에 비례해 자란다
+CUSTOM_REPORT_VERSION	body	long	그 시점 보고서 정의의 칸 본문(entityId = 보고서:본문 sha256) — 보고서 본문을 담아 상한이 없다
+CONTEXT_SCOPE	?ContextScopeService	retired	옛 칸 이름(prompts·formats·customContexts·customContextNodes)을 종류에서 만든다
+CONTEXT_SCOPE	prompts	retired	→ CONTEXT_SCOPE_VERSION prompts(version 마다)
+CONTEXT_SCOPE	formats	retired	→ CONTEXT_SCOPE_VERSION formats(version 마다)
+CONTEXT_SCOPE	customContexts	retired	→ CONTEXT_SCOPE_VERSION customContexts(version 마다)
+CONTEXT_SCOPE	customContextNodes	retired	→ CONTEXT_SCOPE_VERSION customContextNodes(version 마다)
+CONTEXT_SCOPE	customContextNodesFilled	retired	옛 기동 보정 끝 표시 → quvi_startup_correction
+CONTEXT_SCOPE	seedBootStamp	retired	→ quvi_universe.seed_boot_stamp
+CONTEXT_SCOPE_VERSION	?ContextScopeService	long	칸 이름 = ContextScopeKind.field()(prompts·formats·customContexts·customContextNodes)
+CONTEXT_SCOPE_VERSION	prompts	long	prompt 이름마다 node 목록 — 이름 수에 비례해 자란다(행 컬럼으로 나누면 지금의 version 복사·merge 가 바뀐다)
+CONTEXT_SCOPE_VERSION	formats	long	response format 이름마다 node 목록 — 이름 수에 비례해 자란다(행 컬럼으로 나누면 지금의 version 복사·merge 가 바뀐다)
+CONTEXT_SCOPE_VERSION	customContexts	long	custom context 이름마다 node 목록 — 이름 수에 비례해 자란다(행 컬럼으로 나누면 지금의 version 복사·merge 가 바뀐다)
+CONTEXT_SCOPE_VERSION	customContextNodes	long	custom context 이름마다 실릴 node — 이름 수에 비례해 자란다(행 컬럼으로 나누면 지금의 version 복사·merge 가 바뀐다)
+DOCUMENT_QUERY	sql	long	Document Query SQL 본문 — 길이 상한이 없다
+ANNOUNCEMENT	items	long	배포 공지 목록 — 공지 1000자 × 지난 공지 50건 이상이라 4000B 를 넘는다
+ANNOUNCEMENT	groups	long	공지 그룹 목록 — 그룹 수에 비례해 자란다
+ANNOUNCEMENT	body	moved	목록이 되기 전의 공지 한 건 → items 의 한 건(AnnouncementItemsMigration 이 옮기고 지운다)
+TABLE_REMARK	body	long	테이블 비고 표 — 테이블 수에 비례해 자란다
+REPORT_FOLDER	body	long	폴더와 배정 목록 — 보고서 수에 비례해 자란다
+LIST_FOLDER	?ListFolderService	long	칸 이름 = FolderedList.field()
+LIST_FOLDER	*	long	목록마다 폴더와 배정 목록(documentQuery·codeMapping·user·apiKey·dbSource·mcpServer·savedSql) — 항목 수에 비례해 자란다
+ATTRIBUTE_MAPPING	body	retired	→ quvi_universe_config.attribute_mapping(배포 행)
+UNIVERSE_ASSIGNMENT	condition	retired	→ quvi_universe_config.assignment_condition
+BRANCH_AUTO_CLOSE	body	retired	→ quvi_universe_config.branch_auto_close_days
+BRANCH_AUTO_CLOSE	lastSweptAt	retired	→ quvi_universe_config.branch_last_swept_at(옛 칸은 아무도 읽지 않는다)
+DB_CONNECTION	executeAs	retired	→ quvi_db_connections.execute_as_*
+LLM_TOKEN_CALIBRATION	body	long	모델별 토큰 보정 표 — 본 모델 수에 비례해 자라고 지우는 길이 없다
+MCP_SERVER_VERSION	log	long	MCP Server Version 목록 — 요청마다 server.json 을 담아 쌓인다
+MCP_SERVER_VERSION	secrets	long	Webhook 비밀 헤더 값 — 헤더 이름별 암호문 묶음이라 헤더 수와 값 길이에 비례해 자란다(4000B 합계 상한을 두면 지금 되는 저장이 막힌다)
+SUGGESTION	?SuggestionStore	long	칸 이름 = Suggestion.Source 이름(+ _OPEN)
+SUGGESTION	SQL_AGENT	long	출처별 후보 목록 — 후보마다 SQL·설명·발화 원문을 담아 상한이 없다
+SUGGESTION	MCP	long	출처별 후보 목록 — 후보마다 SQL·설명·발화 원문을 담아 상한이 없다
+SUGGESTION	PROSPECTOR	long	출처별 후보 목록 — 후보마다 SQL·설명·발화 원문을 담아 상한이 없다
+SUGGESTION	QUVI_BOT	long	출처별 후보 목록 — 후보마다 SQL·설명·발화 원문을 담아 상한이 없다
+SUGGESTION	SQL_AGENT_OPEN	long	판정 전 후보 사본 — 후보 목록과 같은 크기 성질
+SUGGESTION	MCP_OPEN	long	판정 전 후보 사본 — 후보 목록과 같은 크기 성질
+SUGGESTION	PROSPECTOR_OPEN	long	판정 전 후보 사본 — 후보 목록과 같은 크기 성질
+SUGGESTION	QUVI_BOT_OPEN	long	판정 전 후보 사본 — 후보 목록과 같은 크기 성질
+SUGGESTION	QUEUE_STAMP	moved	→ quvi_universe_config.suggestion_queue_stamp · quvi_suggestion_turn
+SUGGESTION	SQL_AGENT_APPLYING_*	retired	옛 반영 중 표시 — 반영 중인지는 quvi_lease 가 가르고, 남은 칸은 기동 보정 SuggestionApplyingMarkPurge 만 지운다
+SUGGESTION	MCP_APPLYING_*	retired	옛 반영 중 표시 — 반영 중인지는 quvi_lease 가 가르고, 남은 칸은 기동 보정 SuggestionApplyingMarkPurge 만 지운다
+SUGGESTION	PROSPECTOR_APPLYING_*	retired	옛 반영 중 표시 — 반영 중인지는 quvi_lease 가 가르고, 남은 칸은 기동 보정 SuggestionApplyingMarkPurge 만 지운다
+SUGGESTION	QUVI_BOT_APPLYING_*	retired	옛 반영 중 표시 — 반영 중인지는 quvi_lease 가 가르고, 남은 칸은 기동 보정 SuggestionApplyingMarkPurge 만 지운다
+EXPR_GOLD_USE	used	long	LLM 이 판단한 Gold SQL 이 계산한 Expression 이름 목록 — 후보 수에 비례해 자란다(상한을 두면 넘는 판단을 저장하지 못해 같은 입력을 다시 묻는다)
+PROSPECTOR	default	retired	→ quvi_universe_config.prospector_enabled·prospector_settings
+PROSPECTOR	cursor	retired	→ quvi_universe_config.prospector_cursor_at
+PROSPECTOR	watermark	retired	→ quvi_prospector_watermark
+PROSPECTOR	overlay	retired	→ quvi_user.prospector_overlay
+SURVEY	branch	retired	→ quvi_answer_branch_pointer
+TOOL_POLICY	body	long	Tool Policy 문서 — tool 수에 비례해 자란다
+GUARDRAIL	body	long	Guardrail 규칙 문서(패턴 목록)와 judge-head 의 가중치 배열 — 규칙 수·모델 차원에 비례해 자란다
+VERSION_SETTING	body	retired	→ quvi_layer_version.settings(컬럼보다 긴 옛 칸은 남고 version 삭제가 지운다)
+VERSION_TOOL_TUNING	body	long	tool 설명·응답 문구 덮어쓰기 — tool 수와 설명 길이에 비례해 자란다
+SL_BRANCH_WRITER	body	retired	→ quvi_sl_branch_writer
+CODE_COLLECTION_LOG	log	long	최근 수집 기록 — 코드 상한(20건 × 500B 문구)이 4000B 를 넘는다
+RESOURCES_VERSION	body	long	사슬 한 건의 본문 — 항목 정의를 담아 상한이 없다(옛 i-* 포인터는 quvi_version_item_latest)
+USERS_VERSION	body	long	사슬 한 건의 본문 — 항목 정의를 담아 상한이 없다(옛 i-* 포인터는 quvi_version_item_latest)
+INSTANCE_MESSAGE	?InstanceMessages	long	칸 이름 = message id
+INSTANCE_MESSAGE	*	long	행의 칸(4000B)을 넘는 Instance Message 본문만 — 그보다 짧은 본문과 행·만료는 quvi_instance_message
+MCP_OAUTH_KEY	signingKey	retired	→ quvi_deployment_secret
+RECOVERY_CODE_KEY	key	retired	→ quvi_deployment_secret
+RECOVERY_CODE_KEY	legacyKeys	retired	→ quvi_deployment_secret
+MCP_OAUTH_GRANT	grant	long	권한 하나의 본문 — 동의할 때의 권한 속성 목록을 담아 상한이 없다(살아 있음·refresh id 는 quvi_mcp_oauth_grant)
+USER_LINK_ENTRY	allowed	retired	→ quvi_user.link_entry_allowed
+DELETED_USER_ID	deletedAt	retired	→ quvi_user.deleted_at
+ISSUE	body	long	Issue 본문 — 길이 상한이 없다
+ISSUE	question	long	질문 Issue 본문 — 근거 SQL·행을 담아 상한이 없다
+ISSUE	voc	long	신고 기록 — 사용자 발화를 담아 상한이 없다
+ISSUE_EVENT	body	long	댓글 본문 — 길이 상한이 없다
+ISSUE_EVENT	sent	long	보낸 Notification 그대로 — 제목·글·표 행을 담아 상한이 없다
+CONVERSATION_TRIGGER	triggers	long	Trigger 정의(이름·시각·질문) 목록 — Universe 의 Trigger 수에 비례해 자란다(실행 상태·API 발화 기록은 quvi_conversation_trigger_run·quvi_conversation_trigger_fire)
+CONVERSATION_TRIGGER	records	long	받은 사람이 남긴 기록 목록 — 상한 300건이 4000B 를 넘는다
+CONVERSATION_TRIGGER	lastErrorReason	long	Trigger 마지막 실패 사유 — 실행 오류 원문을 담아 길이 상한이 없다
+CONVERSATION_TRIGGER	limits	moved	→ quvi_universe_config.trigger_api_max_per_hour·trigger_api_min_interval_seconds·trigger_min_cron_interval_minutes
+CONVERSATION_TRIGGER	offUntil	moved	배포의 꺼짐 기록(entityId deployment) → quvi_universe_config.trigger_off_marked·trigger_off_until(배포 행)
+MCP_EVENT	conditions	long	MCP Event 조건 목록 — 조건 수에 비례해 자란다
+MCP_EVENT_SUB	body	long	구독 설정과 확인·알림 상태 — 조건·대상 목록을 담아 상한이 없다(있음·기한·받아 간 때는 quvi_mcp_event_subscription)
+NOTIFICATION	?NotificationLedger	long	recent 를 인자로 받아 쓴다
+NOTIFICATION	settings	long	받는 곳·조건 목록 — 받는 곳 수에 비례해 자란다
+NOTIFICATION	recent	long	최근 알림 목록 — 상한 200건이 4000B 를 넘는다
+NOTIFICATION	ledger	moved	→ quvi_notification_daily_sent · quvi_notification_sent_mark · quvi_notification_held_count
+NOTIFICATION_MAIL	relay	retired	→ quvi_universe_config.notification_mail_relay(배포 행)
+NOTIFICATION_MAIL	allowedDomains	retired	→ quvi_universe_config.notification_mail_allowed_domains(배포 행)
+LLM_CALL_POLICY	body	retired	→ quvi_universe_config.llm_call_policy(배포 행)
+ANOMALY_WATCH	rules	long	탐지 규칙 설정과 제외 계정 목록 — 제외 계정 수에 비례해 자란다
+ANOMALY_WATCH	auditCursor	moved	→ quvi_universe_config.detection_cursor_at
+ANOMALY_WATCH	floor	moved	→ quvi_universe_config.anomaly_floor(배포 행)
+SL_DRIFT_WATCH	?DriftWatchStore	long	state 를 인자로 받아 읽는다
+SL_DRIFT_WATCH	state	long	DB Source 마다 마지막 읽기와 Drift 목록 — DB Source·Drift 수에 비례해 자란다
+SL_DRIFT_WATCH	settings	moved	→ quvi_universe_config.drift_watch_enabled·drift_watch_disabled_sources·drift_watch_turned_on_at
+SL_DRIFT_WATCH	ignored	retired	칸째 걷은 무시 목록 — 새 자리 없이 RetiredDriftIgnorePurge 만 지운다
+STARTER_QUESTION_DRAW	?UtteranceDrawStore	long	utterance* 칸 이름을 인자로 받아 읽고 쓴다
+STARTER_QUESTION_DRAW	utteranceCandidates	long	발화 후보 목록 — 후보 수에 비례해 자란다
+STARTER_QUESTION_DRAW	utteranceExamples	long	예시 목록 — 예시 수에 비례해 자란다
+STARTER_QUESTION_DRAW	utteranceReport	long	마지막 수확 기록 — 문장별 결과 목록을 담아 문장 수에 비례해 자란다
+STARTER_QUESTION_DRAW	utteranceExcluded	long	제외한 사람·문장 목록 — 제외 수에 비례해 자란다
+STARTER_QUESTION_DRAW	utteranceLedger	long	판정 장부 — 판정 수에 비례해 자란다
+STARTER_QUESTION_DRAW	body	moved	→ quvi_universe_config.starter_question_draw_count
+STARTER_QUESTION_DRAW	utteranceSlots	moved	→ quvi_universe_config.utterance_draw_simple·utterance_draw_compound·utterance_draw_operator_user_id
+STARTER_QUESTION_DRAW	utteranceSchedule	moved	→ quvi_universe_config.utterance_harvest_schedule
+STARTER_QUESTION_DRAW	utteranceWatermark	moved	→ quvi_universe_config.utterance_harvest_watermark_at
+STARTER_QUESTION_DRAW	utteranceAttempt	moved	→ quvi_universe_config.utterance_harvest_attempt_at
+SIGNUP_ORIGIN	signupCodeId	retired	→ quvi_user.signup_code_id
+CHAT_SCREEN_TEXT	*	retired	"자리.화면 언어" 칸들 → quvi_universe_config.chat_*(컬럼보다 긴 옛 칸은 남고 해체가 지운다)
+WEB_SEARCH	backend	retired	→ quvi_universe_config.web_search_backend
+WEB_SEARCH	model	retired	→ quvi_universe_config.web_search_model
+WEB_SEARCH	mcpTool	retired	→ quvi_universe_config.web_search_mcp_tool
+MIGRATION	*	retired	옛 기동 보정 끝 표시(done·storedText) → quvi_startup_correction
+ALLOWED_LLM_MODELS	body	long	고를 수 있는 모델과 userIds 목록 — Universe 의 계정 수에 비례해 자란다
+APPROVAL_REQUEST	reason	long	신청 사유 — 상한 2000자가 한글이면 4000B 를 넘는다
+APPROVAL_REQUEST	decisionNote	long	결정 메모 — 상한 2000자가 한글이면 4000B 를 넘는다
+PIPELINE	definition	long	Pipeline 정의(원천·Stream·매핑) — Stream 과 매핑 칸 수에 비례해 자라 4000B 를 넘는다
+PIPELINE_RAW	?PipelineDefinitionStore	long	실행이 받은 원본을 쪽마다 p00001… 칸에 둔다 — 쪽 하나가 받은 응답 본문 그대로라 상한이 없다
+PIPELINE_RAW	p*	long	받은 원본 한 쪽 — 응답 본문 그대로라 상한이 없다
+PIPELINE_RAW	s*	long	끝까지 받은 조각의 표시 — 쪽 번호 목록이라 쪽이 많은 조각은 한 컬럼(4000B)을 넘고, 조각 수만큼 칸이 늘며 같은 실행의 원본과 함께 지운다
+PIPELINE_RAW	columns	long	결과가 칸마다 준 type 의 JSON — 원천 결과의 칸 수에 비례해 자라고 상한이 없다(넓은 표면 4000B 를 넘는다), 같은 실행의 원본과 함께 지운다
+PIPELINE_QUARANTINE	?PipelineDefinitionStore	long	격리한 레코드 원문을 q{id} 칸에 둔다 — 레코드 하나 그대로라 상한이 없다
+PIPELINE_QUARANTINE	q*	long	격리한 레코드 원문 하나 — 원천이 준 레코드 그대로라 상한이 없다
+PIPELINE_SHAPE	changes	long	실행이 본 새 field·넓힌 칸 — 원천이 field 를 더할 때마다 자란다
+PIPELINE_FILE	?PipelineFileStore	long	본문을 조각 번호가 든 b00001… 칸에 둔다 — 한 조각은 쓰는 쪽이 정한 글자 수지만 조각 수는 올린 파일의 크기를 따른다
+PIPELINE_FILE	b*	long	올린 파일 본문의 조각 — 첫 조각의 첫 줄은 파일의 사실이고 나머지는 올린 파일을 UTF-8 글로 읽은 본문이라 상한이 없다(deployment 가 올릴 수 있는 크기를 정한다)

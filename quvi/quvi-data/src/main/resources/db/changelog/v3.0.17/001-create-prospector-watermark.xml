@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Prospector 가 사람의 turn 을 어디까지 읽었나 — text_store(PROSPECTOR, "{universeId}:{userId}", "watermark") 칸에서
+     Universe·사람마다의 행으로. Prospector 가 돌 때마다 쓰고 해체가 Universe 로 세어 지우므로 typed 시각 하나를 둔다.
+     FK 없이 Universe 해체와 계정 삭제가 지운다. 옛 칸은 기동 보정이 옮기고 지운다(ProspectorWatermarkTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.17-create-quvi-prospector-watermark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_prospector_watermark"/></not>
+        </preConditions>
+        <createTable tableName="quvi_prospector_watermark">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="read_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_prospector_watermark" columnNames="universe_id, user_id"
+                       constraintName="pk_quvi_prospector_watermark"/>
+    </changeSet>
+
+</databaseChangeLog>

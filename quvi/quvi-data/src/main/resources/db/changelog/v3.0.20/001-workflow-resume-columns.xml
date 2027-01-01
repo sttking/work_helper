@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 중단된 workflow 를 이어 간 횟수와 마지막으로 이어 간 시각 — 중단된 workflow 점검이 살아 있는지 가르는 시각과 이어 가기 상한으로
+     읽는 turn 행의 작은 값이라 text_store 가 아니라 그 행의 컬럼이다(DL-I20). 이어 간 적이 없으면 둘 다 NULL 이다. 옛
+     text_store(WORKFLOW, resumeCount·resumedAt) 칸은 기동 보정이 옮긴다(WorkflowResumeColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.20-add-quvi_workflow-resume_count" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="resume_count"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="resume_count" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="resume_count"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.20-add-quvi_workflow-resumed_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="resumed_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="resumed_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="resumed_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

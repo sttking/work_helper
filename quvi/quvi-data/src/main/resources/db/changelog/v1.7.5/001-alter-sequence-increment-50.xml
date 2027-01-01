@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      SlVersionDataCopyService.copyVersionData 의 대량 saveAll round-trip 최적화를 위해
+      v1.7.4 에서 14개 엔티티의 @SequenceGenerator allocationSize 를 1 → 50 으로 상향.
+      DB 시퀀스 increment 도 50 으로 맞추지 않으면 Hibernate 6 가 부팅 시
+      `The increment size ... [50] in the entity mapping while the associated database
+      sequence increment size is [1]` MappingException 으로 SessionFactory 생성 실패.
+
+      Liquibase <alterSequence incrementBy> 는 H2(PG-compat) 검증에서 거부되므로
+      ANSI 호환 <sql> 로 작성 — PostgreSQL/Oracle/H2 모두 ALTER SEQUENCE ... INCREMENT BY 를 지원.
+    -->
+
+    <changeSet id="v1.7.5-alter-seq-quvi-analysis-axis-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_axis"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_axis INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-analysis-context-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_context"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_context INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-analysis-ctx-anchor-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_ctx_anchor"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_ctx_anchor INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-analysis-context-measure-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analysis_context_measure"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analysis_context_measure INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-analytic-ref-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_analytic_ref"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_analytic_ref INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-code-mapping-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_code_mapping"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_code_mapping INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-code-value-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_code_value"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_code_value INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-prompt-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-response-format-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-semantic-element-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_element"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_element INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-semantic-expression-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_expression"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_expression INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-semantic-join-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_join"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_join INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-semantic-model-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_semantic_model"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_semantic_model INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.7.5-alter-seq-quvi-tool-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool INCREMENT BY 50</sql>
+    </changeSet>
+
+</databaseChangeLog>

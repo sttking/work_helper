@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        UniverseAccess — principal 이 그 Universe 에 닿느냐 아니냐. 이진이다.
+
+        role 컬럼을 두지 않는다: 두는 순간 auth_and_roles.md I1 의 단일 권한 경계가 grant 행렬로
+        무너진다(ADR 0087 D2). 신원 축은 직교로 남는다 — "무슨 조작을 할 수 있나"(master/admin/
+        customer)는 I1 그대로이고, 여기서 정하는 것은 "어느 데이터에 닿나"뿐이다.
+
+        principal_id 는 User.user_id 다. 오늘 principal 은 사용자뿐이고, API key 는 대행 사용자의
+        접근 집합을 그대로 상속하므로 별도 축이 없다.
+    -->
+
+    <changeSet id="v2.9.3-seq-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_universe_access"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_universe_access" startValue="1" incrementBy="50"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-create-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_universe_access"/></not>
+        </preConditions>
+        <createTable tableName="quvi_universe_access">
+            <column name="universe_access_id" type="BIGINT"
+                    defaultValueSequenceNext="seq_quvi_universe_access">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="principal_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.9.3-pk-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_universe_access"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_universe_access" columnNames="universe_access_id"
+                       constraintName="pk_quvi_universe_access"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-uq-universe-access" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_universe_access"
+                                         constraintName="uq_quvi_universe_access_universe_id_principal_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_universe_access"
+                             columnNames="universe_id, principal_id"
+                             constraintName="uq_quvi_universe_access_universe_id_principal_id"/>
+    </changeSet>
+
+    <changeSet id="v2.9.3-fk-universe-access" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyName="fk_quvi_universe_access_universe_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_universe_access" baseColumnNames="universe_id"
+                                 referencedTableName="quvi_universe" referencedColumnNames="universe_id"
+                                 constraintName="fk_quvi_universe_access_universe_id"/>
+    </changeSet>
+
+</databaseChangeLog>

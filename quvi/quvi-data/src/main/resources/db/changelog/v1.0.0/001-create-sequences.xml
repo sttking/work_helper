@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.0-seq-quvi_bot_test_id_seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="quvi_bot_test_id_seq"/></not>
+        </preConditions>
+        <createSequence sequenceName="quvi_bot_test_id_seq" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-quvi_sql_bookmark_bookmark_id_seq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="quvi_sql_bookmark_bookmark_id_seq"/></not>
+        </preConditions>
+        <createSequence sequenceName="quvi_sql_bookmark_bookmark_id_seq" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analysis_axis"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analysis_axis" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analysis_context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analysis_context"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analysis_context" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analysis_context_measure"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analysis_context_measure" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analysis_ctx_anchor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analysis_ctx_anchor"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analysis_ctx_anchor" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analysis_ctx_rm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analysis_ctx_rm"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analysis_ctx_rm" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analytic_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analytic_edge"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analytic_edge" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analytic_edge_param" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analytic_edge_param"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analytic_edge_param" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_analytic_ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_analytic_ref"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_analytic_ref" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_api_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_api_key"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_api_key" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_bot_event" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_bot_event"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_bot_event" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_code_mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_code_mapping"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_code_mapping" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_code_value" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_code_value"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_code_value" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_column_label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_column_label"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_column_label" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_db_connections" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_db_connections"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_db_connections" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_fix_smq_rule" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_fix_smq_rule"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_fix_smq_rule" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_layer_version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_layer_version"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_layer_version" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_log"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_log" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_pipeline" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_pipeline_edge" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_edge"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_edge" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_pipeline_node" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_node"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_node" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_pipeline_node_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_pipeline_node_tool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_pipeline_node_tool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_predict_time_metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_predict_time_metadata"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_predict_time_metadata" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_prompt"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_prompt" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_response_format"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_response_format" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_semantic_element"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_semantic_element" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_semantic_expression"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_semantic_expression" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_semantic_join"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_semantic_join" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_semantic_model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_semantic_model"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_semantic_model" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_semantic_model_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_semantic_model_column"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_semantic_model_column" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_setting"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_setting" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_sql_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_sql_bookmark"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_sql_bookmark" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_test_smq" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_test_smq"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_test_smq" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_test_sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_test_sql"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_test_sql" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v1.0.0-seq-seq_quvi_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_tool"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_tool" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+</databaseChangeLog>

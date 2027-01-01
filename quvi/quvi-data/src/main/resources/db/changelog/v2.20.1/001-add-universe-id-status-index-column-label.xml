@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        결과 헤더 라벨 조회(ColumnLabelRepository 의 LOWER(column_name) IN ... AND universe_id AND status)는 답을
+        낼 때마다 돈다. 결과 헤더 표기는 DBMS 가 정해 대소문자가 갈리므로 column_name 을 LOWER() 로 감싸는데, 그러면
+        column_name 선두 index(idx_column_label_name · idx_quvi_column_label_column_name_universe_id)를 타지 못하고
+        idx_column_label_status 만 남아 배포 전체 Universe 의 ACTIVE 라벨을 다 읽는다. universe_id 선두 index 로
+        한 Universe 의 그 상태 행으로 좁힌다. 함수 index 는 DBMS 마다 문법이 갈려 두지 않는다.
+    -->
+
+    <changeSet id="v2.20.1-add-index-quvi_column_label-universe_id-status" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_column_label" indexName="idx_quvi_column_label_universe_id_status"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_column_label" indexName="idx_quvi_column_label_universe_id_status">
+            <column name="universe_id"/>
+            <column name="status"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

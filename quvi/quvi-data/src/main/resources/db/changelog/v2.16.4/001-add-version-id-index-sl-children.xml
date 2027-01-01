@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        version 을 복사·삭제·조회하는 경로는 이 table 들을 version_id 하나로 좁힌다(SlVersionDataCopyService 의
+        INSERT ... SELECT ... WHERE version_id = ?). 그런데 PK 는 (id, version_id), 다른 index 는 부모 column 이
+        선두라 version_id 만으로는 어느 index 도 타지 못해 table 전체를 읽는다. 지난 main 의 행은 지워지지 않고
+        쌓이므로 그 비용은 version 이 늘수록 커진다 — merge·branch 생성·revert 가 element 복사 한 문장에
+        1.6~6.4초를 썼다(2026-10-20 테스트서버 SLOW QUERY).
+
+        같은 경로의 나머지 SL table(model·expression·join·analysis_context·analytic_ref)은 version_id 선두
+        index 가 이미 있어 여기 더하지 않는다 — 같은 column 조합 index 를 또 만들면 Oracle 이 거부한다.
+    -->
+
+    <changeSet id="v2.16.4-add-index-quvi_semantic_element-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_semantic_element" indexName="idx_quvi_semantic_element_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_semantic_element" indexName="idx_quvi_semantic_element_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.4-add-index-quvi_semantic_rls-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_semantic_rls" indexName="idx_quvi_semantic_rls_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_semantic_rls" indexName="idx_quvi_semantic_rls_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.4-add-index-quvi_analysis_context_measure-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_analysis_context_measure" indexName="idx_quvi_analysis_context_measure_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_measure" indexName="idx_quvi_analysis_context_measure_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.4-add-index-quvi_analysis_context_anchor-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_analysis_context_anchor" indexName="idx_quvi_analysis_context_anchor_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_anchor" indexName="idx_quvi_analysis_context_anchor_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.16.4-add-index-quvi_analysis_axis-version_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_analysis_axis" indexName="idx_quvi_analysis_axis_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_axis" indexName="idx_quvi_analysis_axis_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

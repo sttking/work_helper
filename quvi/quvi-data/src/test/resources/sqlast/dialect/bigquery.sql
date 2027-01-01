@@ -1,0 +1,29 @@
+-- Google BigQuery
+--
+-- 표시 없음  읽히고, 다시 써서 다시 읽어도 같은 트리다.
+-- `!`        아직 못 읽는다. 게이트가 거절하므로 정직한 실패다. 읽히기 시작하면 표시를 지운다.
+-- `?`        읽히지만 상류와 다르게 읽는다. 아무 신호가 없으므로 이쪽이 더 나쁘다.
+--
+-- 한 줄 = 한 질의. 세미콜론 없음.
+
+SELECT * FROM `proj.dataset.table`
+SELECT a FROM t WHERE b IS NOT NULL QUALIFY ROW_NUMBER() OVER (PARTITION BY a ORDER BY b) = 1
+SELECT * FROM UNNEST([1, 2, 3]) AS x
+SELECT * FROM UNNEST(arr) AS x WITH OFFSET AS i
+SELECT STRUCT(1 AS a, 'x' AS b) AS s
+SELECT CAST(a AS ARRAY<INT64>) FROM t
+SELECT SAFE_CAST(a AS INT64) FROM t
+SELECT arr[OFFSET(0)], arr[ORDINAL(1)] FROM t
+SELECT DATE_ADD(d, INTERVAL 1 DAY) FROM t
+SELECT FORMAT_DATE('%Y-%m', d) FROM t
+SELECT EXTRACT(DATE FROM ts) FROM t
+SELECT r'raw\string' AS s
+SELECT id FROM t1 EXCEPT DISTINCT SELECT id FROM t2
+SELECT id FROM t1 INTERSECT DISTINCT SELECT id FROM t2
+SELECT * FROM t TABLESAMPLE SYSTEM (10 PERCENT)
+SELECT a FROM t GROUP BY 1 ORDER BY 1
+SELECT s.a.b FROM t AS s
+SELECT COUNTIF(a > 1) FROM t
+SELECT ARRAY_AGG(a ORDER BY b LIMIT 3) FROM t
+SELECT * FROM t WHERE _TABLE_SUFFIX BETWEEN '20260101' AND '20260201'
+SELECT id FROM t WHERE nm COLLATE 'und:ci' = 'a' ORDER BY nm COLLATE 'und:ci' DESC

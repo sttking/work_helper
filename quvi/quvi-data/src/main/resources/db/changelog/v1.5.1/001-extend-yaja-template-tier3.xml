@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Extend quvi_yaja_template for the 3-tier manual model.
+      tier        : 'TIER1' | 'TIER2' | 'TIER3' (현재 모든 신규 = TIER3, enum 미러 안 함)
+      origin      : 'enum_t1' | 'enum_t2' | 'llm_gap' | 'llm_timeout' | 'user' | 'legacy'
+      manual_key  : enum.name() (미러 시) 또는 LLM/사용자 생성 ID
+      template_format : 'fstring' | 'concrete'
+      description_text: 사람이 읽는 설명 (한글 가능)
+      signature_hint  : 5축 raw 힌트, 실제 signature_key 와 별개
+      Long text는 quvi_text_store (entity_type='yaja_template', field_name='roles_json').
+    -->
+
+    <changeSet id="v1.5.1-yaja_template-add-tier" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="tier"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="tier" type="VARCHAR(10)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-add-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="origin"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="origin" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-add-manual_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="manual_key"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="manual_key" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-add-template_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="template_format"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="template_format" type="VARCHAR(20)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-add-description_text" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="description_text"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="description_text" type="VARCHAR(1000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-add-signature_hint" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_template" columnName="signature_hint"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_template">
+            <column name="signature_hint" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-idx-conn-manual" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_yaja_template" indexName="idx_yaja_tpl_conn_manual"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_yaja_template" indexName="idx_yaja_tpl_conn_manual">
+            <column name="db_connection_id"/>
+            <column name="manual_key"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-idx-tier-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_yaja_template" indexName="idx_yaja_tpl_tier_origin"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_yaja_template" indexName="idx_yaja_tpl_tier_origin">
+            <column name="tier"/>
+            <column name="origin"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v1.5.1-yaja_template-backfill-legacy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_yaja_template
+                WHERE tier IS NULL OR origin IS NULL OR template_format IS NULL
+            </sqlCheck>
+        </preConditions>
+        <update tableName="quvi_yaja_template">
+            <column name="tier" value="TIER3"/>
+            <column name="origin" value="legacy"/>
+            <column name="template_format" value="concrete"/>
+            <where>tier IS NULL</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

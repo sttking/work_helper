@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        판정의 단위를 turn 에서 실행된 문장으로 내린다 (ADR 0127).
+
+        지금까지 한 turn 은 판정 한 줄이었다. 그런데 turn 이 실행하는 것은 문장 하나가 아니라
+        시퀀스이고(적재 → 조인 → 조립), 판정은 시퀀스 전체를 보는데 승인이 등록하는 것은 마지막
+        문장 하나였다. NOVEL 을 만든 근거가 등록물에 없다.
+
+        문장을 키에 넣으면 판정 대상과 등록 대상이 같아진다. gold 는 여전히 단문이라 채점기·
+        분석기·셰이핑의 기존 가정이 하나도 안 깨진다.
+
+        stmt_index 는 그 turn 이 실행한 시퀀스에서의 자리다 — 0 부터, 마지막이 조립 문장.
+        <b>이 컬럼이 생기기 전의 행은 0 이다</b>: 옛 판정이 등록한 것이 조립 문장이었으므로
+        사실과 맞는다(문장이 여럿이던 turn 은 앞 문장의 판정이 아예 없는 것이고, 없는 것을
+        지어내지 않는다).
+
+        PK 교체다 — workflow_id 하나로는 이제 행을 짚지 못한다. FK 신설 없음.
+    -->
+
+    <changeSet id="v2.11.1-add-stmt-index-to-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_novelty" columnName="stmt_index"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_novelty">
+            <column name="stmt_index" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_novelty" columnName="stmt_index"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.1-backfill-stmt-index-quvi_sql_novelty" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_sql_novelty" columnName="stmt_index"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_sql_novelty SET stmt_index = 0 WHERE stmt_index IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.1-not-null-stmt-index-quvi_sql_novelty" author="claude">
+        <addNotNullConstraint tableName="quvi_sql_novelty" columnName="stmt_index"
+                              columnDataType="INT" defaultNullValue="0"/>
+    </changeSet>
+
+    <changeSet id="v2.11.1-rekey-quvi_sql_novelty-by-statement" author="claude">
+        <dropPrimaryKey tableName="quvi_sql_novelty"/>
+        <addPrimaryKey tableName="quvi_sql_novelty"
+                       columnNames="workflow_id, stmt_index"
+                       constraintName="pk_quvi_sql_novelty"/>
+        <rollback>
+            <dropPrimaryKey tableName="quvi_sql_novelty" constraintName="pk_quvi_sql_novelty"/>
+            <addPrimaryKey tableName="quvi_sql_novelty" columnNames="workflow_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        LLM 호출 한 번(quvi_generation 을 따른다) — 그 호출의 llmCall Node 아래에 있다. failure_category 는 실패한 호출의 예외 종류
+        이름이고 성공이면 비어 있다. 응답 글은 quring_text_store(entity_type generation, field_name output)에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_generation"/></not>
+        </preConditions>
+        <createTable tableName="quring_generation">
+            <column name="generation_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="node_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="generation_start" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="input_tokens" type="INTEGER"/>
+            <column name="output_tokens" type="INTEGER"/>
+            <column name="total_tokens" type="INTEGER"/>
+            <column name="failure_category" type="VARCHAR(64)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_generation"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_generation"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_generation" columnNames="generation_id"
+                       constraintName="pk_quring_generation"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-generation-node-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_generation_node_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_generation_node_id" tableName="quring_generation">
+            <column name="node_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

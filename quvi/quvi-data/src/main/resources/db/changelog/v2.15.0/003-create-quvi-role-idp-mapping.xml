@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        IdP 가 실어 온 값 → 역할. 한 줄이 "이 속성이 이 값이면 이 역할" 이다. 행이 없으면 IdP 는 역할을
+        주지 않는다 — 연동을 켜는 것이 곧 행을 쓰는 것이다.
+
+        배포 전체 역할(시스템 관리자·권한 관리자)은 여기 앉지 못한다. 그 판정은 application 이 진다
+        (허용 값 집합에 CHECK 를 걸지 않는다).
+    -->
+
+    <changeSet id="v2.15.0-seq-quvi-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_role_idp_mapping"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_role_idp_mapping" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-create-quvi-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_role_idp_mapping"/></not>
+        </preConditions>
+        <createTable tableName="quvi_role_idp_mapping">
+            <column name="role_idp_mapping_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_role_idp_mapping">
+                <constraints nullable="false"/>
+            </column>
+            <column name="role_cd" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- Request Attribute 의 이름 — OIDC claim 이나 앞단 헤더가 실어 온 그 이름이다. -->
+            <column name="attr_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attr_value" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_role_idp_mapping"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.0-pk-quvi-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_role_idp_mapping"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_role_idp_mapping" columnNames="role_idp_mapping_id"
+                       constraintName="pk_quvi_role_idp_mapping"/>
+    </changeSet>
+
+    <changeSet id="v2.15.0-uq-quvi-role-idp-mapping" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="uq_quvi_role_idp_mapping_role_cd_attr_name_attr_value"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_role_idp_mapping" columnNames="role_cd,attr_name,attr_value"
+                             constraintName="uq_quvi_role_idp_mapping_role_cd_attr_name_attr_value"/>
+    </changeSet>
+
+</databaseChangeLog>

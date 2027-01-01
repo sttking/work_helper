@@ -1,0 +1,58 @@
+/* Copied from web_quvi static/chat-css/chat/chat-pane.css — the chat pane, its header row and body. What the pane does beside an
+   open result panel (its width, the width grip, the phone's docked strip) is in workspace/workspace.css, after the rules it
+   overrides. View transitions and the inquiry purpose chip are web_quvi features quring-web does not have. */
+
+.chat-pane {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--fill-surface);
+}
+
+/* ---------- header ----------
+   아무것도 없을 때도 높이를 지킨다 — 작업창 단추가 이 줄에 앉는다. 제목이 서는 대화만 아래에 선이 있다. */
+
+.chat-pane-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  height: var(--pane-head-height);
+  padding: var(--pane-head-top) 1rem 0;
+  flex-shrink: 0;
+}
+
+.chat-pane-header--titled {
+  border-bottom: 1px solid var(--border-line);
+}
+
+/* 이 헤더는 화면 맨 위 줄이라 툴팁 기본값(위로 뜸)이 뷰포트 밖으로 나가 잘린다. 헤더가 통째로 뒤집는다. */
+.chat-pane-header [data-tooltip]::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* ---------- body ---------- */
+
+.chat-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* hidden 은 커서를 보이려는 브라우저가 이 칸을 굴린다 — 그러면 대화와 입력창이 함께 밀려 올라간 채 남는다. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* 좁은 화면 — 한 번에 한 칸이 화면 전체를 쓴다. */
+@media (max-width: 767px) {
+  .chat-pane {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+}

@@ -1,0 +1,9 @@
+# MEM-SQL: Memory-Empowered Text-to-SQL
+
+**Source** arXiv · 2026-11-13 · [original](https://arxiv.org/abs/2611.18338) · Xiaoqi Wang, Wenqi Pei, Shizheng Hou, Yilai Liu, Han Chen, Boyan Li, Yuyu Luo, Hongyang Du (HKU NICE Lab, NUS, HKUST-GZ)
+**Difficulty** L2 · **Verdict** CORE
+**Source access** Abstract and introduction read from the PDF; the method, experiment and appendix sections were not read, so figures beyond the abstract are unverified.
+
+## Abstract
+
+Text-to-SQL benchmarks score each question on its own, although users repeatedly query the same database and earlier verified queries can supply the joins or calculations a new question needs. The paper introduces HARE, a 1,600-request benchmark derived from a fixed pool of 823 verified queries across four datasets, with annotations of which components each request preserves and which edits it requires (whole-query adaptation versus partial reuse). Its method, MEM-SQL, keeps three memory layers: whole-query templates, reusable SQL blocks, and mappings from domain concepts to schema elements. A layer is used only if every requirement assigned to it has a match above that layer's threshold. With On-demand Schema Linking (OSL), the schema is consulted only when no layer qualifies or the generator judges the retrieved evidence insufficient. Across six language models, mean execution accuracy rises from 37.1% (Direct Generation without history) to 50.0%, with 76.6% fewer input tokens and 68.8% lower latency on average. Requests that reuse several verified queries remain a bottleneck (accuracy falls from 56.7% to 29.7%), most sharply when reused components must be placed in a new query structure or combined with a shared join. Applying OSL to three other memory designs consistently cuts generation cost, while its accuracy benefit depends on the memory design.

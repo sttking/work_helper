@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.1-add-reviewed-by-to-column-label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label" columnName="reviewed_by"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label">
+            <column name="reviewed_by" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.1-add-reviewed-at-to-column-label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label" columnName="reviewed_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label">
+            <column name="reviewed_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

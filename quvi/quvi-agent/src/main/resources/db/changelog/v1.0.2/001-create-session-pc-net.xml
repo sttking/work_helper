@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PC 경유 네트워크를 켠 대화 — 줄이 있으면 켠 것이다. 켜면 그 대화의 샌드박스가 닿는, 공인 주소가 아닌 곳으로의 연결이 만든 사람의
+        데스크톱 앱을 거쳐 그 PC 에서 열린다. 앱이 참조 무결성을 쥔다 — FK 를 두지 않는다(대화를 지우는 길이 이 줄도 지운다).
+        시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.2-create-quring-session-pc-net" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_session_pc_net"/></not>
+        </preConditions>
+        <createTable tableName="quring_session_pc_net">
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="turned_on_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_session_pc_net"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.2-pk-quring-session-pc-net" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_session_pc_net"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_session_pc_net" columnNames="session_id"
+                       constraintName="pk_quring_session_pc_net"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,10 @@
+# Tool-Making and Self-Evolving LLM Agents in Low-Latency Systems
+
+**Source** arXiv preprint · 2026-07-09 · [original](https://arxiv.org/abs/2607.08010) · Kalle Kujanpää, Ning Liu, Shahnawaz Alam, Yeshwanth Reddy Sura, Tianyu Yang, Kristina Klinkner, Shervin Malmasi — **Amazon, Fulfillment Technologies & Robotics**
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Production LLM agents **waste latency and reliability regenerating code for the same procedural steps on every request**. This work replaces the inference-time coding loop with an **agentic tool-making pipeline that compiles repeated SOP steps into validated, versioned tools before deployment**. The tool-maker **grounds synthesis in the live environment**: it collects execution traces, observes backend schemas and values, generates candidate tools, and **repairs them against labeled cases**. At runtime the production agent **calls these tools directly and falls back to code generation only when needed**. Deployed in a **Fulfillment Center alarm-triage system** where an agent diagnoses alarms against a **44-node SOP over heterogeneous metric backends**: tool calls **reduce p50 latency by 42%** in production, and on **1,500 historical alarms reduce end-to-end error rate by up to 53% by suppressing run-to-run variance in repeated steps**. Because tools return **compact structured verdicts**, they also enable a **simpler direct-call architecture, reducing p50 latency a further 62%** in a controlled ablation. **Versioned tools improve auditability and expose specification gaps and upstream data drift.** **In the collection this extends 「MCP Workflow Engine (260313)」's reason-once-then-execute-deterministically split: the compiled artifact becomes a *validated, versioned tool* synthesized from live traces and repaired against labeled cases, with production latency and reliability — not task accuracy — as the objective.**
+
+## Progression
+- **peer** [Library Drift: Diagnosing and Fixing a Silent Failure Mode in Self-Evolving LLM Skill Libraries](260520_Paper_Library_Drift_Diagnosing_Fixing_Silent_Failure_Mode_Self_Evolving_LLM_Skill_Libraries.md) · 260520

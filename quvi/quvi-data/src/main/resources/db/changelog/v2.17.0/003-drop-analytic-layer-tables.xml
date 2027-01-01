@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Analytic Layer 의 표 다섯과 그 시퀀스를 걷는다. 내용은 001 이 Semantic Context Skill 로 옮겼다.
+        quvi_analytic_ref 는 Analysis Context 의 자식(묶는 기준·재는 값·축)만 가리키던 간접 표라 함께 간다 — 다른 표가
+        그것을 FK 로도 id 로도 물지 않는다.
+
+        <b>데이터를 지운다 — 되돌릴 수 없다.</b> 그래서 001 뒤에 둔다. text_store 고아는 없다 — 다섯 표 모두 본문을
+        text_store 에 둔 적이 없다.
+
+        순서: 자식(축·묶는 기준·재는 값) → Analysis Context → 간접 표 → 시퀀스. 인덱스는 표와 함께 사라진다.
+    -->
+
+    <changeSet id="v2.17.0-drop-quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analysis_axis"/></preConditions>
+        <dropTable tableName="quvi_analysis_axis"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-quvi_analysis_context_anchor" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analysis_context_anchor"/></preConditions>
+        <dropTable tableName="quvi_analysis_context_anchor"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analysis_context_measure"/></preConditions>
+        <dropTable tableName="quvi_analysis_context_measure"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-quvi_analysis_context" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analysis_context"/></preConditions>
+        <dropTable tableName="quvi_analysis_context"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-quvi_analytic_ref" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_analytic_ref"/></preConditions>
+        <dropTable tableName="quvi_analytic_ref"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-seq_quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_analysis_axis"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_analysis_axis"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-seq_quvi_analysis_ctx_anchor" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_analysis_ctx_anchor"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_analysis_ctx_anchor"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-seq_quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_analysis_context_measure"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_analysis_context_measure"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-seq_quvi_analysis_context" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_analysis_context"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_analysis_context"/>
+    </changeSet>
+
+    <changeSet id="v2.17.0-drop-seq_quvi_analytic_ref" author="claude">
+        <preConditions onFail="MARK_RAN"><sequenceExists sequenceName="seq_quvi_analytic_ref"/></preConditions>
+        <dropSequence sequenceName="seq_quvi_analytic_ref"/>
+    </changeSet>
+
+</databaseChangeLog>

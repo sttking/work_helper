@@ -1,0 +1,18 @@
+{"inRaw":"not json"}
+{"out":{"type":"error","code":"bad_json","message":"the line is not JSON"}}
+{"in":{"op":"fly","id":"r1"}}
+{"out":{"type":"error","id":"r1","code":"unknown_op","message":"unknown op fly"}}
+{"in":{"op":"say","id":"r2"}}
+{"out":{"type":"error","id":"r2","code":"bad_request","message":"text is required"}}
+{"in":{"op":"say","id":"r3","text":"hello"}}
+{"out":{"type":"error","id":"r3","code":"no_session","message":"open the session first"}}
+{"in":{"op":"open","id":"r4","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"}}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r4","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r5","text":"go","futureField":1}}
+{"out":{"type":"said","id":"r5","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"go","joined":false}}}
+{"in":{"op":"answer","id":"r6","questionId":"nobody-asked"}}
+{"out":{"type":"error","id":"r6","code":"unknown_question","message":"no such question is waiting"}}
+{"in":{"op":"open","id":"r7","conversationId":"conv-2","relay":{"url":"http://127.0.0.1:8020/mcp-relay"}}}
+{"out":{"type":"error","id":"r7","code":"session_mismatch","message":"this sidecar holds another conversation"}}

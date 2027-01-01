@@ -1,0 +1,8 @@
+[앞선 turn]
+{prior_conversation}
+
+[지금 발화]
+{current_utterance}
+
+[이 문장까지의 의도 — 비어 있을 수 있다]
+{statement_intent}

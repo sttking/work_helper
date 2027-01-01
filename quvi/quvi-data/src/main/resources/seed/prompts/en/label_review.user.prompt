@@ -1,0 +1,12 @@
+## Columns
+{columns}
+
+## User Question
+{user_question}
+
+## SQL
+{sql}
+
+## Semantic Layer References
+The meaning of the Semantic Layer columns and Expressions the SQL refers to:
+{semantic_references}

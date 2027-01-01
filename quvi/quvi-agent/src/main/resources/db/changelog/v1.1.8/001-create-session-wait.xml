@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        대화(session_id)가 그 사람(user_id)으로 기다리는 것 하나 — 등록된 MCP Server(source_server)의 읽는 도구(call_tool·call_arguments)가
+        낸 것의 value_path 값이 wanted_values(JSON 배열) 가운데 하나가 되기를 기다린다. wait_status 는 waiting(읽는 중) · ready(전할 것이
+        있다) · told(told_workflow_id 가 전했다) · dropped(전할 대화가 없어졌다) · cancelled, outcome 은 met · expired · unreadable 이고 값은
+        앱이 정한다. failing_since 는 잇따라 읽지 못하기 시작한 때다.
+    -->
+    <changeSet id="v1.1.8-create-quring-session-wait" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_session_wait"/></not>
+        </preConditions>
+        <createTable tableName="quring_session_wait">
+            <column name="wait_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="waits_for" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_server" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_tool" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_arguments" type="${quring.human.varchar}(2000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="value_path" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="wanted_values" type="${quring.human.varchar}(1000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_read_value" type="${quring.human.varchar}(200)"/>
+            <column name="poll_minutes" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="next_read_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="deadline_at" type="TIMESTAMP"/>
+            <column name="failing_since" type="TIMESTAMP"/>
+            <column name="read_error" type="${quring.human.varchar}(1000)"/>
+            <column name="wait_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="outcome" type="VARCHAR(16)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ready_at" type="TIMESTAMP"/>
+            <column name="told_at" type="TIMESTAMP"/>
+            <column name="told_workflow_id" type="VARCHAR(64)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_session_wait"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.8-pk-quring-session-wait" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_session_wait"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_session_wait" columnNames="wait_id" constraintName="pk_quring_session_wait"/>
+    </changeSet>
+    <changeSet id="v1.1.8-idx-quring-session-wait-wait-status-next-read-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_wait_wait_status_next_read_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_wait_wait_status_next_read_at" tableName="quring_session_wait">
+            <column name="wait_status"/>
+            <column name="next_read_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.8-idx-quring-session-wait-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_wait_session_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_wait_session_id" tableName="quring_session_wait">
+            <column name="session_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

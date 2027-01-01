@@ -1,0 +1,23 @@
+/* 상세 헤더 — 다른 화면에서 들어온 항목 하나의 화면 맨 위, 뒤로가기·상태·보조 조작 줄. */
+.admin-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-page-header__left,
+.admin-page-header__right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 오른쪽은 button 이 여럿이라 꺾는다 — 폰 폭에서 끝 button 이 화면 밖으로 나간다. 왼쪽은 꺾지 않고 이름을 말줄임으로 줄인다. */
+.admin-page-header__right {
+  margin-left: auto;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

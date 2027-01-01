@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        감사 기록 — 조작 한 건이 한 줄로 쌓인다 (ADR 0166).
+
+        <b>표는 하나다.</b> 통과한 조작과 막힌 조작이 같은 모양으로 같은 자리에 앉는다. 표를
+        나누면 읽는 사람이 두 곳을 봐야 하고, 한 곳만 본 사람은 자기가 무엇을 못 봤는지 모른다.
+        하나여야 "여기 없으면 안 일어난 것" 이 성립하고, 그 성질이 이 표의 값 전부다.
+
+        갱신·삭제가 없어 updated_at 이 없다. UPDATE/DELETE 를 부를 자리를 코드에 두지 않으므로
+        (AuditLogRepository 에 그 연산이 없다) 이 표는 append-only 다.
+
+        actor 에 FK 를 두지 않는다 — 사람이 아닌 행위자("조건 배정")가 같은 칸에 앉고, 사람이
+        지워진 뒤에도 그 사람이 한 일은 남아야 한다.
+
+        request_summary 는 길이 상한에서 잘린다. text_store 로 빼지 않는다 — 본문이 아니라
+        요약이고, 행마다 두 표를 오가면 읽기 화면이 매 줄 조인한다.
+    -->
+
+    <changeSet id="v2.13.3-seq-quvi-audit-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_audit_log"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_audit_log" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.13.3-create-quvi-audit-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_audit_log"/></not>
+        </preConditions>
+        <createTable tableName="quvi_audit_log">
+            <column name="audit_log_id" type="BIGINT" defaultValueSequenceNext="seq_quvi_audit_log">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 기록하는 쪽이 찍는다 — 요청이 실어 온 시각을 믿지 않는다. -->
+            <column name="logged_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 실제로 한 것. 사람이면 식별자, 사람이 아니면 무엇이 했는지. 비우지 않는다. -->
+            <column name="actor" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="verb" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target" type="VARCHAR(500)"/>
+            <!-- 통과했는가. 이 칸이 있어서 막힌 조작이 같은 표에 남는다. -->
+            <column name="allowed" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 통과하지 않았다면 왜. 통과했으면 비어 있다. -->
+            <column name="reason" type="VARCHAR(1000)"/>
+            <!-- 비밀값은 값 대신 표식으로 앉는다. -->
+            <column name="request_summary" type="VARCHAR(2000)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_audit_log"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.13.3-pk-quvi-audit-log" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_audit_log"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_audit_log" columnNames="audit_log_id"
+                       constraintName="pk_quvi_audit_log"/>
+    </changeSet>
+
+    <!-- 읽기 표면이 시간 역순으로만 훑는다. -->
+    <changeSet id="v2.13.3-idx-quvi-audit-log-logged-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_audit_log_logged_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_audit_log_logged_at" tableName="quvi_audit_log">
+            <column name="logged_at"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- "이 사람이 무엇을 했나" 가 두 번째 질문이다. -->
+    <changeSet id="v2.13.3-idx-quvi-audit-log-actor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_audit_log_actor"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_audit_log_actor" tableName="quvi_audit_log">
+            <column name="actor"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

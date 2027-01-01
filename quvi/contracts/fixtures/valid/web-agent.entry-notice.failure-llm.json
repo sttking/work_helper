@@ -1,0 +1,8 @@
+{
+  "type": "notice",
+  "id": "failure-1a2b3c4d",
+  "level": "error",
+  "code": "failure.llm.auth",
+  "text": "LLM (vllm): authentication failed (401)",
+  "source": "vllm"
+}

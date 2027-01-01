@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        DB 화면 진입 시 자동으로 열리는 저장 SQL 표식 — 보고서 쪽 quvi_dashboard_config 와 같은 역할.
+        별도 테이블 대신 행 플래그로 둔 이유: 보고서의 기본값은 "여러 보고서 중 하나를 가리키는 포인터"
+        라 테이블이 자기 자리가 있었지만, 여기는 저장 SQL 목록 자체가 이 테이블이라 포인터를 밖에 두면
+        같은 것을 두 곳에서 관리하게 된다.
+
+        "사용자당 하나"는 app 이 지킨다 — 지정 시 같은 사용자의 다른 행을 먼저 내린다. DB unique
+        제약을 쓰지 않는 이유는 부분 인덱스(WHERE is_default) 문법이 벤더마다 갈리기 때문이다.
+    -->
+
+    <changeSet id="v2.6.5-add-sql-bookmark-is-default" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="is_default"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="is_default" type="BOOLEAN" defaultValueBoolean="false"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

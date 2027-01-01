@@ -1,0 +1,13 @@
+{
+  "arguments": {
+    "table": "orders",
+    "limit": 300,
+    "offset": 300,
+    "sort": { "column": "amount", "direction": "desc" },
+    "filters": [
+      { "column": "region", "values": ["East", "West"], "includeNull": false },
+      { "column": "channel", "values": [], "includeNull": true }
+    ]
+  },
+  "workflowId": "w-1"
+}

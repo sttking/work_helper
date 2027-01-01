@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.respondent_fstring_enabled (INT 0/1).
+
+      RespondentNode 가 LLM 이 쓴 f-string 을 engine(/fstring)에 보내 값을 채울지 여부.
+        - true (default): 기존 동작. engine 이 {Table1['col'][0]} 을 실제 값으로 치환.
+        - false: LLM 텍스트가 곧 finalAnswer (NodataRespondentNode 와 같은 산출 방식).
+
+      끄는 대상은 respondent 프롬프트가 데이터 참조 없는 산문을 뱉도록 맞춰진 배포다.
+      그런 배포에서 engine 은 채울 값이 없는데도 산문 속 리터럴 중괄호(`http://{서버_IP}`,
+      `/deployment-info {고객사}`)를 변수 참조로 읽고 예외를 내며, 그 예외는 필드 단위가 아니라
+      답변 전체를 폴백 한 문장으로 갈아치운다.
+
+      기본값 1 — 이미 배포된 환경의 답이 업그레이드만으로 달라지면 안 된다.
+    -->
+    <changeSet id="v2.7.7-add-quvi_setting-respondent_fstring_enabled" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="respondent_fstring_enabled"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="respondent_fstring_enabled" type="INT" defaultValueNumeric="1"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

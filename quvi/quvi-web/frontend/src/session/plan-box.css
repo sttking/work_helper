@@ -1,0 +1,7 @@
+/* 턴의 할 일 — 단계의 배치는 chat/progress.css 의 것이다. 여기는 목록의 틀과 상태별 모양만 둔다. */
+.cv-plan-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; }
+.cv-plan-list { list-style: none; margin: 0; padding: 0; }
+.cv-plan-list .node-item[data-status='pending'] .node-mark { border: 1.5px dashed var(--border-strong); }
+.cv-plan-list .node-item[data-status='completed'] .node-mark { background-color: var(--fill-brand-weak); color: var(--text-brand); }
+.cv-plan-list .node-item[data-status='completed'] .node-summary-text { color: var(--text-tertiary); }
+.cv-plan-list .node-item[data-status='in_progress'] .node-summary-text { color: var(--text-primary); font-weight: 600; }

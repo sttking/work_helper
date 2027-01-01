@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_workflow.workflow_id · quvi_node.node_id · quvi_node.workflow_id 를 VARCHAR(4000) → VARCHAR(255),
+        quvi_workflow.workflow_status 를 VARCHAR(4000) → VARCHAR(50) 로 줄인다.
+
+        값은 UUID 문자열(36자)과 WorkflowStatus enum 이름이다. 4000 짜리 PK·index 는 MSSQL(900 byte)·MySQL/MariaDB
+        (3072 byte) 의 key 길이 한도를 넘고, MSSQL 은 FK 양쪽 길이가 다르면(quvi_generation.node_id 는 255) FK 를
+        거부한다. 신규 설치는 v1.0.0 에서부터 이 길이로 만든다 — 아래는 기존 배포를 같은 모양으로 맞추는 것이고,
+        신규 설치에서는 같은 길이로 다시 정의하며 PK·FK·index 이름만 규칙 이름으로 바뀐다.
+
+        column 에 걸린 PK·FK·index 를 떼었다 다시 건다 — MSSQL 은 그것들이 걸린 column 의 ALTER 를 거부하고,
+        ALTER COLUMN 이 NOT NULL·기본값도 풀어 버려 다시 건다. NOT NULL 을 다시 거는 changeset 은 Oracle 을 뺀다 —
+        Oracle 은 type 을 바꿔도 NOT NULL 을 두고, 이미 NOT NULL 인 column 에 다시 걸면 ORA-01442 다.
+        다시 거는 이름은 규칙 이름(DL-N1)이다.
+        PG 는 길이를 줄일 때 table 을 다시 쓴다 — 큰 배포는 기동이 그만큼 길어진다.
+    -->
+
+    <changeSet id="v2.18.1-drop-fk-quvi_generation-node_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_generation" foreignKeyName="fk2qnq3hsa10jp74npnyhoxtton"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_generation" constraintName="fk2qnq3hsa10jp74npnyhoxtton"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-drop-fk-quvi_node-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyTableName="quvi_node" foreignKeyName="fk_quvi_node_workflow"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_node" constraintName="fk_quvi_node_workflow"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-shrink-quvi_node-ids" author="claude">
+        <!-- LIKE 의 _ 256 개 = 256자 이상. 길이 함수는 DBMS 마다 이름이 달라(LENGTH·LEN) 쓰지 않는다 -->
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_node 에 node_id 또는 workflow_id 가 255자를 넘는 행이 있다. 그 행을 확인해 정리한 뒤 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_node WHERE node_id LIKE '________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________%' OR workflow_id LIKE '________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________%'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_node" indexName="idx_quvi_node_workflow_id"/>
+        <dropPrimaryKey tableName="quvi_node"/>
+        <modifyDataType tableName="quvi_node" columnName="node_id" newDataType="VARCHAR(255)"/>
+        <modifyDataType tableName="quvi_node" columnName="workflow_id" newDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-not-null-quvi_node-ids" author="claude" dbms="!oracle">
+        <addNotNullConstraint tableName="quvi_node" columnName="node_id" columnDataType="VARCHAR(255)"/>
+        <addNotNullConstraint tableName="quvi_node" columnName="workflow_id" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-pk-quvi_node" author="claude">
+        <addPrimaryKey tableName="quvi_node" columnNames="node_id" constraintName="pk_quvi_node"/>
+        <createIndex tableName="quvi_node" indexName="idx_quvi_node_workflow_id">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.18.1-shrink-quvi_workflow-ids" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_workflow 에 workflow_id 가 255자, workflow_status 가 50자를 넘는 행이 있다. 그 행을 확인해 정리한 뒤 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_workflow WHERE workflow_id LIKE '________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________%' OR workflow_status LIKE '___________________________________________________%'
+            </sqlCheck>
+        </preConditions>
+        <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_status_start"/>
+        <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status"/>
+        <dropPrimaryKey tableName="quvi_workflow"/>
+        <modifyDataType tableName="quvi_workflow" columnName="workflow_id" newDataType="VARCHAR(255)"/>
+        <dropDefaultValue tableName="quvi_workflow" columnName="workflow_status"/>
+        <modifyDataType tableName="quvi_workflow" columnName="workflow_status" newDataType="VARCHAR(50)"/>
+        <addDefaultValue tableName="quvi_workflow" columnName="workflow_status" defaultValue="active"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-not-null-quvi_workflow-workflow_id" author="claude" dbms="!oracle">
+        <addNotNullConstraint tableName="quvi_workflow" columnName="workflow_id" columnDataType="VARCHAR(255)"/>
+    </changeSet>
+
+    <changeSet id="v2.18.1-pk-quvi_workflow" author="claude">
+        <addPrimaryKey tableName="quvi_workflow" columnNames="workflow_id" constraintName="pk_quvi_workflow"/>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_workflow_status_workflow_start">
+            <column name="workflow_status"/>
+            <column name="workflow_start"/>
+        </createIndex>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_owner_instance_workflow_status">
+            <column name="owner_instance"/>
+            <column name="workflow_status"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.18.1-fk-quvi_node-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_node" foreignKeyName="fk_quvi_node_workflow_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_node" baseColumnNames="workflow_id"
+                                 referencedTableName="quvi_workflow" referencedColumnNames="workflow_id"
+                                 constraintName="fk_quvi_node_workflow_id"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.18.1-fk-quvi_generation-node_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_generation" foreignKeyName="fk_quvi_generation_node_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_generation" baseColumnNames="node_id"
+                                 referencedTableName="quvi_node" referencedColumnNames="node_id"
+                                 constraintName="fk_quvi_generation_node_id"/>
+    </changeSet>
+
+</databaseChangeLog>

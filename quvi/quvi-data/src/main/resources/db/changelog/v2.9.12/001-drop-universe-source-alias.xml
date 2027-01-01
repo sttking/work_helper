@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        binding 의 alias 를 걷는다. ADR 0087 D4 는 alias 를 "쌍의 속성"으로 두었지만, 소스를 가르는
+        일은 처음부터 끝까지 universe_source_id 가 해 왔다 — 저장(quvi_semantic_model.universe_source_id),
+        유일성(uq_..._version_id_universe_source_id_table_name), 라우팅(StatementTargetResolver) 셋 다
+        id 를 읽는다. alias 의 자리는 "생성 요청에서 어느 소스인지 말하는 입력 형식" 하나뿐이었고
+        그 입력을 채우는 호출자가 하나도 없었다.
+
+        따라서 이 절단으로 잃는 동작은 없다. 소스가 여럿인 Universe 의 저작은 지목 수단이 없어
+        이 절단 전에도 막혀 있었고, federation 이 설 때 그 표면을 새로 설계한다.
+
+        rollback 이 컬럼을 되살리되 값은 못 되살린다 — alias 는 소스 이름에서 유도된 파생값이라
+        되돌리려면 유도를 다시 돌려야 하고, 그건 운영자가 손으로 바꿨을 수 있는 값을 덮는다.
+        되돌려야 하면 이 릴리스 이전 백업에서 복구한다.
+    -->
+
+    <changeSet id="v2.9.12-drop-uq-quvi_universe_source_universe_id_alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_universe_source"
+                                    constraintName="uq_quvi_universe_source_universe_id_alias"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_universe_source"
+                              constraintName="uq_quvi_universe_source_universe_id_alias"/>
+        <rollback>
+            <addUniqueConstraint tableName="quvi_universe_source"
+                                 columnNames="universe_id, alias"
+                                 constraintName="uq_quvi_universe_source_universe_id_alias"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.12-drop-column-quvi_universe_source_alias" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_universe_source" columnName="alias"/>
+        </preConditions>
+        <dropColumn tableName="quvi_universe_source" columnName="alias"/>
+        <rollback>
+            <addColumn tableName="quvi_universe_source">
+                <column name="alias" type="VARCHAR(100)"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

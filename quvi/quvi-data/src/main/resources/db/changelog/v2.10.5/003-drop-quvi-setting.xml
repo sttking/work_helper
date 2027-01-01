@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        표를 없앤다 — ADR 0109 D1.
+
+        이 표가 들고 있던 것 넷은 각자 제자리로 갔다: 배포 인프라와 범위가 공유하는 값은
+        universe 설정으로(v2.10.2), 노드 배선은 범위로(v2.10.3·이 버전 002), 사람에게 남은
+        조정 하나는 사람 옆으로(v2.10.4), 배정은 사람 옆으로(이 버전 001).
+
+        <b>되돌릴 수 없다.</b> 앞의 changeset 들과 달리 이건 값을 지운다 — 되돌림의 단위는
+        changeset 이 아니라 배포(스냅샷 복구)다. 그래서 옮겨 담지 못한 것이 하나라도 있으면
+        여기서 멈춘다.
+    -->
+
+    <changeSet id="v2.10.5-drop-quvi_setting" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="설정 행이 가리키던 범위를 아무 사용자도 물려받지 않았다. 표를 지우면 그 배정이 사라진다 — quvi_user.universe_id 를 채운 뒤 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_setting s
+                 WHERE s.universe_id IS NOT NULL
+                   AND NOT EXISTS (SELECT 1 FROM quvi_user u WHERE u.universe_id = s.universe_id)
+            </sqlCheck>
+        </preConditions>
+        <dropTable tableName="quvi_setting"/>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="v2.10.5-drop-seq_quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_setting"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_setting"/>
+        <rollback/>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_db_connections.status 컬럼 정규화.
+        기존 NULL/빈 값을 'ACTIVE'로 통일 후 NOT NULL 제약 추가.
+        유효 값: ACTIVE, DEACTIVE.
+    -->
+
+    <!-- 1. 기존 NULL/빈 값 → ACTIVE 백필 -->
+    <changeSet id="v1.9.1-backfill-db-connection-status" author="claude">
+        <update tableName="quvi_db_connections">
+            <column name="status" value="ACTIVE"/>
+            <where>status IS NULL OR status = ''</where>
+        </update>
+    </changeSet>
+
+    <!-- 2. NOT NULL 제약 추가 -->
+    <changeSet id="v1.9.1-db-connection-status-not-null" author="claude">
+        <validCheckSum>9:e785d277560c7f7e1f3336157ae33997</validCheckSum>
+        <addNotNullConstraint
+            tableName="quvi_db_connections"
+            columnName="status"
+            columnDataType="VARCHAR(50)"
+            defaultNullValue="ACTIVE"/>
+    </changeSet>
+
+</databaseChangeLog>

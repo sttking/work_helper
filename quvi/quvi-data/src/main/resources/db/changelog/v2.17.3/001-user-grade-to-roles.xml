@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옛 등급(quvi_user.role)을 걷는다. 역할은 quvi_user_role 에 있고 이 column 은 거기서 유도한 사본이었다 —
+        남은 쓰임은 역할 행이 없는 계정을 그 등급의 묶음으로 세우는 것 하나였다. 그 일을 먼저 끝내고 지운다.
+
+        묶음을 세우는 것이 SQL 이 아니라 CustomTaskChange 인 이유: 행마다 역할 여럿을 세우고, 이미 역할이 있는
+        계정은 건너뛰며, 옛 이전이 세운 Approver 를 Maintainer 로 바꾸는 둘째 단계가 같이 돈다.
+    -->
+
+    <changeSet id="v2.17.3-user-grade-to-role-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_user" columnName="role"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.LegacyGradeRolesMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.3-drop-user-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_user" columnName="role"/>
+        </preConditions>
+        <dropColumn tableName="quvi_user" columnName="role"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        야간 메타데이터 수집과 분포 모델을 은퇴시킨다 (ADR 0079).
+
+        <b>왜 지우는가</b>: 판정이 물리 SQL 하나만 읽게 되면서(ADR 0078) 이 두 테이블을 읽는 코드가
+        남지 않았다. 화면 표시와 벤치 신호가 마지막 소비자였는데, 그 신호를 읽는 모델이 없어 벤치에서
+        켜고 꺼도 점수가 같았다 — 즉 "재는 중"이 아니라 그냥 안 쓰이는 데이터였다. 그런 데이터를
+        위해 매일 밤 고객 DB 에 붙어 통계·행 표본을 뜨는 것이 실제 비용이었다.
+
+        <b>되살릴 때</b>: 볼륨·카디널리티 축이 필요해지면 그 축을 <b>읽는 모델</b>이 먼저 와야 하고,
+        수집 형태(어떤 통계를 어떤 모양으로)는 그 모델이 정한다. 그래서 지금 형태를 보존하는 것이
+        이득이 아니다 — 재도입은 이 스키마 복원이 아니라 새 설계다.
+
+        text_store 의 두 entity_type 행도 같은 이유로 지운다 — 본문(metadata_json·histogram_json)을
+        읽는 코드가 사라져 고아 데이터다.
+    -->
+
+    <changeSet id="v2.7.0-drop-table-yaja-metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_metadata"/>
+        </preConditions>
+        <dropTable tableName="quvi_yaja_metadata"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-sequence-yaja-metadata" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_metadata"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_metadata"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-table-yaja-distribution-model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_yaja_distribution_model"/>
+        </preConditions>
+        <dropTable tableName="quvi_yaja_distribution_model"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-drop-sequence-yaja-distribution-model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_distribution_model"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_distribution_model"/>
+    </changeSet>
+
+    <changeSet id="v2.7.0-delete-yaja-metadata-text-store" author="claude">
+        <delete tableName="quvi_text_store">
+            <where>entity_type = 'YAJA_METADATA'</where>
+        </delete>
+    </changeSet>
+
+    <changeSet id="v2.7.0-delete-yaja-distribution-text-store" author="claude">
+        <delete tableName="quvi_text_store">
+            <where>entity_type = 'YAJA_DISTRIBUTION_MODEL'</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>

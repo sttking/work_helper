@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         암호화 컬럼 정책명 2종. 서로 참조하지 않는다 —
+         - enc_key : 조회 조건에 쓸 때 게이트웨이가 값을 암호화할 정책명 (없으면 평문 컬럼)
+         - dec_key : 결과를 돌려줄 때 게이트웨이가 복호화할 정책명 (없으면 복호화하지 않음)
+         조건에만 쓰고 화면엔 안 보이는 컬럼(주민번호)과 그 반대가 모두 존재한다.
+         둘이 같은 값인 고객사가 있지만 규약상 별개 문자열이라 하나로 합치지 않는다.
+         길이 200 — 정책명이 "테이블.컬럼" 꼴인 배포가 있어 50 은 부족하다.
+         ============================================================ -->
+
+    <changeSet id="v2.4.1-add-quvi_semantic_element-enc_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_element"/>
+                <not><columnExists tableName="quvi_semantic_element" columnName="enc_key"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="enc_key" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.4.1-add-quvi_semantic_element-dec_key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_element"/>
+                <not><columnExists tableName="quvi_semantic_element" columnName="dec_key"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="dec_key" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

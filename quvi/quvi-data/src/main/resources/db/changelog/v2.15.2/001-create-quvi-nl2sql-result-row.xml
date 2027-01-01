@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        NL2SQL 결과의 행. quvi_text_store 에서 나왔다 — turn 마다 쓰고 보관 정책으로 지우는 행이 SL·prompt 본문과
+        같은 테이블·인덱스를 나눠 쓰면, 결과 정리가 정의 편집을 함께 느리게 한다. 행 순서는 field 이름 문자열이
+        아니라 row_no 정수라 page 는 PK 범위로 읽는다.
+
+        한 행의 JSON 이 4000 byte 를 넘으면 seq 로 나뉜다(quvi_text_store 와 같은 byte 단위 절단).
+        부모는 quvi_nl2sql_result(workflow_id) 지만 FK 는 걸지 않는다 — 지우는 쪽은 application 이다.
+    -->
+
+    <changeSet id="v2.15.2-create-quvi-nl2sql-result-row" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_nl2sql_result_row"/></not>
+        </preConditions>
+        <createTable tableName="quvi_nl2sql_result_row">
+            <column name="workflow_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exec_index" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="row_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seq" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="VARCHAR(4000)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quvi_nl2sql_result_row"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.15.2-pk-quvi-nl2sql-result-row" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_nl2sql_result_row"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_nl2sql_result_row" columnNames="workflow_id, exec_index, row_no, seq"
+                       constraintName="pk_quvi_nl2sql_result_row"/>
+    </changeSet>
+
+</databaseChangeLog>

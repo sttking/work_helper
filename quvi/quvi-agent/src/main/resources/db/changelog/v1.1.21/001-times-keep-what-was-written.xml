@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        explicit_defaults_for_timestamp 가 꺼진 서버(MariaDB 10.9 까지의 기본값)는 표의 첫 TIMESTAMP NOT NULL 열에
+        DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP 를 스스로 붙인다. 그러면 그 열을 말하지 않은 UPDATE 가 시각을 지금으로 바꾼다 —
+        제목만 고쳐도 대화의 시작 시각이, 토큰을 더할 때마다 그 묶음의 시각이 바뀐다. 스스로 고치는 것만 걷는다. 이미 바뀐 시각은 되돌리지 못한다.
+        기본값을 적는 까닭: 적지 않으면 그 서버가 ON UPDATE 를 다시 붙인다.
+        dbms 로 가른 까닭: 이렇게 하는 서버가 이 둘뿐이고 MODIFY 도 이 둘의 문장이다. 켜진 서버에서는 전제가 거짓이라 아무 표도 고치지 않는다.
+        트랩: 뒤에 만드는 표는 이 changeset 이 고치지 못한다 — 첫 시각 열이 NOT NULL 이면 ${quring.timestamp.fraction} 으로 적는다.
+    -->
+    <changeSet id="v1.1.21-times-keep-what-was-written" author="claude" dbms="mysql,mariadb">
+        <!-- schema-overlap: 형·NULL·기본값이 그대로이고 서버가 스스로 붙인 ON UPDATE 만 없어진다 — 앞 버전은 그것에 기대지 않는다. -->
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT CASE WHEN COUNT(*) > 0 THEN 1 ELSE 0 END FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name LIKE 'quring%' AND LOWER(extra) LIKE '%on update%'</sqlCheck>
+        </preConditions>
+        <modifyDataType tableName="quring_session" columnName="session_start" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_workflow" columnName="workflow_start" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_node" columnName="node_start" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_generation" columnName="generation_start" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_event" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_workflow_token" columnName="expires_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_audit_log" columnName="logged_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_app" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_app_bundle" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_instance" columnName="started_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_lease" columnName="leased_until" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_instance_message" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_confirmation" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_sandbox" columnName="last_used_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_oauth_code_use" columnName="expires_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_user_idp_identity" columnName="bound_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_deployment_secret" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_custom_role_permission" columnName="granted_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_custom_role_idp_mapping" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_custom_role_revision" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_notification" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_deployment_setting" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_custom_context" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_custom_context_change" columnName="requested_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_app_confirmation_use" columnName="expires_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_llm_provider" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_llm_model" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_group" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_group_member" columnName="added_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_user_attribute" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_idp_attribute_mapping" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_scim_user" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_market_item" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_market_revision" columnName="saved_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_market_pick" columnName="picked_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_market_proposal" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_market_use" columnName="used_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_mcp_server" columnName="registered_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_trigger_fire" columnName="fired_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_mcp_client_auth" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_app_star" columnName="starred_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_trigger_move" columnName="moved_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_report_move" columnName="moved_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_app_report_version" columnName="saved_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_sandbox_profile" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_sandbox_profile_choice" columnName="chosen_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_universe_screen_text" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_session_group" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_mcp_server_credential" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_session_pc_net" columnName="turned_on_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_pc_call" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_session_remote_dir" columnName="attached_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_domain_user" columnName="added_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_box_switch" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_person_box_switch" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_domain_account" columnName="updated_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_domain_host_key" columnName="pinned_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_domain_session" columnName="started_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_trigger_target" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_default_chat" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_session_report" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_room_file" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_session_wait" columnName="next_read_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_active_instance" columnName="changed_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_person_call" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_tool_screen_version" columnName="changed_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_tool_result" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_push_device" columnName="created_at" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_account_usage" columnName="bucket_start" newDataType="TIMESTAMP"/>
+        <modifyDataType tableName="quring_model_usage" columnName="bucket_start" newDataType="TIMESTAMP"/>
+        <rollback>
+        </rollback>
+        <modifySql>
+            <append value=" NOT NULL DEFAULT CURRENT_TIMESTAMP"/>
+        </modifySql>
+    </changeSet>
+</databaseChangeLog>

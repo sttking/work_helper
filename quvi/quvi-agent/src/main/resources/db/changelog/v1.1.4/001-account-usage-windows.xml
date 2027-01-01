@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+
+    <!-- 계정의 사용 창 둘 — 오케스트레이터가 마지막으로 알려 온 값이라 모두 빌 수 있다. -->
+    <changeSet id="v1.1.4-add-quring-claude-account-primary-percent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="primary_percent"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="primary_percent" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="primary_percent"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-primary-reset-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="primary_reset_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="primary_reset_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="primary_reset_at"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-primary-minutes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="primary_minutes"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="primary_minutes" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="primary_minutes"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-primary-read-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="primary_read_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="primary_read_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="primary_read_at"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-secondary-percent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="secondary_percent"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="secondary_percent" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="secondary_percent"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-secondary-reset-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="secondary_reset_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="secondary_reset_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="secondary_reset_at"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-secondary-minutes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="secondary_minutes"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="secondary_minutes" type="INT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="secondary_minutes"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.4-add-quring-claude-account-secondary-read-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_claude_account" columnName="secondary_read_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_claude_account">
+            <column name="secondary_read_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_claude_account" columnName="secondary_read_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

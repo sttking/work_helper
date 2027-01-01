@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        AXIS_SUGGEST 노드가 코드에서 사라졌는데(PipelineNodeType 상수 제거) 이미 만들어진
+        node_config 행은 남아 있었다. NodeConfig.node_type 은 @Enumerated(STRING) 이라 그 행이
+        섞인 setting 의 노드 설정을 읽는 순간 "No enum constant ...AXIS_SUGGEST" 로 터지고,
+        해당 사용자의 파이프라인 조립 전체(nl2sql·agent test)가 죽는다. 앱에는 이 행을 지울
+        경로가 없으므로(노드 타입이 enum 에서 사라져 편집기에 뜨지 않는다) changeset 이 정리한다.
+    -->
+    <changeSet id="v2.7.6-delete-axis-suggest-node-config" author="claude">
+        <delete tableName="quvi_node_config">
+            <where>node_type = 'AXIS_SUGGEST'</where>
+        </delete>
+    </changeSet>
+
+</databaseChangeLog>

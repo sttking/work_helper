@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Support Call 이 어느 turn 을 대상으로 했는지 — text_store(WORKFLOW) 의 호출 쪽 "supportOf" 칸과 대상 쪽 "supportCall:…" 색인
+     칸에서 호출마다의 행으로. 대상 turn 의 상세가 대상으로 호출을 찾으므로 주인 키(호출) 밖에서 읽히는 값이라 자기 table 이다
+     (DL-I20). 대상 쪽 조회는 subject_workflow_id index 가 받는다. relation 의 허용 값은 application 이 진다 — CHECK 를 걸지
+     않는다. FK 없이 turn 을 지우는 쪽이 호출·대상 어느 쪽으로든 함께 지운다. 옛 칸은 기동 보정이 옮기고 지운다
+     (SupportCallLinkTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.34-create-quvi-support-call-link" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_support_call_link"/></not>
+        </preConditions>
+        <createTable tableName="quvi_support_call_link">
+            <column name="call_workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="subject_workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="relation" type="VARCHAR(30)"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_support_call_link" columnNames="call_workflow_id"
+                       constraintName="pk_quvi_support_call_link"/>
+        <rollback>
+            <dropTable tableName="quvi_support_call_link"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.34-idx-quvi-support-call-link-subject-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_support_call_link_subject_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_support_call_link_subject_workflow_id" tableName="quvi_support_call_link">
+            <column name="subject_workflow_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

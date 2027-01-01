@@ -1,0 +1,75 @@
+HELP.md
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+*.log
+*.tar
+airgap-m2/
+*.war
+*.xlsx
+*.lock
+dist/
+old/
+builds/
+containers/
+
+# ── Maven ─────────────────────────────────────────────────
+**/.mvn/wrapper/maven-wrapper.jar
+
+# ── IDE ───────────────────────────────────────────────────
+/.idea/
+.idea
+*.iws
+*.iml
+*.ipr
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# ── Environment / Secrets ────────────────────────────────
+.env
+.env.*
+!.env.example
+**/gemini_service_account.json
+**/quvi_llm_key.json
+script/*.key
+
+# ── Code review (/quvi-review skill 의 작업 공간 — 전부 재생성 가능) ──
+# sub-agent 의 raw 결과·검증 기록·prompt. 공유 기록은 GitHub 실행 이슈(label code-review)다.
+# ADR 의 finding 인용은 git log 로 추적.
+docs/code_review/
+
+# ── Node / 빌드 산출 ──────────────────────────────────────
+node_modules/
+classpath.txt
+
+# ── Python ────────────────────────────────────────────────
+.venv/
+__pycache__/
+
+# 노트 로컬 DuckDB (파생 캐시 — RDB 에서 언제든 재구체화된다, ADR 0064)
+# 테스트가 quvi-data/data/ 아래에 만들고 실행 사이에 남는다.
+quvi-data/data/
+
+# ── Research corpus (docs/research/) — 스크립트가 만드는 로컬 산출 ──
+# .tmp/ 는 경쟁사 repo clone 등 버릴 수 있는 작업 공간, logs/ 는 실행 로그,
+# catalog.json.*.tmp 는 원자적 쓰기의 중간 파일 (.lock 은 위 *.lock 이 덮는다).
+# daily_check/ 는 야간 실행의 상태 — 보고서·발견 산출·후보·승인 대기 초안·판정 기록 — 이고
+# main 에 들어오지 않는다. state branch research-daily-queue 의 worktree 다
+# (docs/research/scripts/pop_daily_queue.py).
+docs/research/.tmp/
+docs/research/scripts/logs/
+docs/research/catalog.json.*.tmp
+docs/research/daily_check/

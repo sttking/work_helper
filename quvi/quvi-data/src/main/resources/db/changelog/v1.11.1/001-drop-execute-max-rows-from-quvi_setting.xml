@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        execute_max_rows 설정 폐기.
+
+        이 설정은 ExecuteSqlHandler.saveSqlExecutionResult 가 SQL 실행 결과를 영속/응답하기
+        직전에 상한(기본 30,000)까지 잘라 나머지 행을 조용히 버리는 데 쓰였다. 이는
+        docs/spec/nl2sql_runtime.md I5 ("NL2SQL 응답 데이터는 truncate 되지 않는다 — 한
+        SqlExecution 의 행은 전부 inline 또는 전부 lazy 둘 중 하나") 위반이라 잘림 로직을 제거했고,
+        설정은 더 이상 어떤 동작에도 연결되지 않아 컬럼까지 폐기한다.
+
+        quvi 와 web_quvi 는 (chat 전용 테이블 제외) 같은 DB·같은 quvi_setting 테이블을 공유하므로
+        컬럼 drop 은 이 changeset 1회로 충분하다.
+    -->
+
+    <changeSet id="v1.11.1-drop-execute-max-rows-from-quvi_setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <columnExists tableName="quvi_setting" columnName="execute_max_rows"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="execute_max_rows"/>
+        <rollback>
+            <addColumn tableName="quvi_setting">
+                <column name="execute_max_rows" type="INT"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

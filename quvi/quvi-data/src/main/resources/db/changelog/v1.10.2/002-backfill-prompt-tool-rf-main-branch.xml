@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Legacy quvi_prompt / quvi_tool / quvi_response_format → 새 main/branch 테이블 backfill.
+
+        ID 보존 정책: legacy 의 prompt_id / id 를 그대로 새 main 또는 branch 의 id 로 INSERT.
+        이유: text_store(entity_type='PROMPT', entity_id=legacy_prompt_id) 의 entity_id remap
+        을 회피. entity_type 만 PROMPT_MAIN / PROMPT_BRANCH 로 분기. main / branch ID 공간이
+        같은 legacy sequence 에서 나왔으므로 충돌하지 않음.
+
+        Branch 의 main_id 는 (name, description) 또는 (name) JOIN 으로 해결. description NULL
+        은 main 에서 '' 로 normalize 되었으므로 branch JOIN 시 COALESCE 로 매칭.
+
+        Orphan branch (legacy version_id != NULL 이지만 매칭되는 main 없음) 는 INNER JOIN 으로
+        silent drop. 정체성 (name, description / name) 이 readOnly 였으므로 정상 흐름에선 발생
+        안 함 — drift 가 있으면 새 테이블에 데이터 누락. 운영자 검증 필요.
+
+        text_store entity_type 의 PROMPT_MAIN / PROMPT_BRANCH 값은 TextStoreEntityType enum 에
+        같은 deploy 에서 추가 (별도 PR 의 entity 코드 변경).
+
+        Sequence: backfill 이 explicit id 로 INSERT 하여 sequence 카운터가 올라가지 않음. 새
+        INSERT 충돌 방지로 startValue 를 10,000,000 으로 alter (legacy MAX id 대비 충분히 큼).
+    -->
+
+    <!-- schema 는 MSSQL 예약어라 raw SQL 에서 인용해야 한다. 인용 문법이 DBMS 마다 달라 property 로 받는다
+         (dbms 가 붙은 정의가 먼저 와야 한다 — property 는 처음 정의한 값이 이긴다). -->
+    <property name="v1.10.2.schema-column" value="[schema]" dbms="mssql"/>
+    <property name="v1.10.2.schema-column" value="schema"/>
+
+    <!-- ============== quvi_prompt_main backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_prompt_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_prompt_main</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_prompt_main (id, prompt_name, description, status, created_at, updated_at)
+            SELECT prompt_id, prompt_name, COALESCE(description, ''), status, created_at, updated_at
+            FROM quvi_prompt
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== quvi_prompt_branch backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_prompt_branch</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_prompt_branch (id, main_id, version_id, created_at, updated_at)
+            SELECT b.prompt_id, pm.id, b.version_id, b.created_at, b.updated_at
+            FROM quvi_prompt b
+            JOIN quvi_prompt_main pm
+              ON pm.prompt_name = b.prompt_name
+             AND pm.description = COALESCE(b.description, '')
+            WHERE b.version_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== quvi_tool_main backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_tool_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tool_main</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_tool_main (id, tool_name, description, parameters, status, created_at, updated_at)
+            SELECT id, tool_name, description, parameters, status, created_at, updated_at
+            FROM quvi_tool
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== quvi_tool_branch backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tool_branch</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_tool_branch (id, main_id, version_id, description, parameters, created_at, updated_at)
+            SELECT b.id, tm.id, b.version_id, b.description, b.parameters, b.created_at, b.updated_at
+            FROM quvi_tool b
+            JOIN quvi_tool_main tm ON tm.tool_name = b.tool_name
+            WHERE b.version_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== Dedup legacy RF version_id=NULL rows before main backfill ============== -->
+    <!--
+        2026-06-10 incident: 한 배포 환경에서 v1.10.2-backfill-quvi_response_format_main 이
+        uk_quvi_response_format_main_name (format_name 단일 UK) 위반으로 실패
+        — (format_name)=(metadata_label) 중복.
+
+        원인: legacy quvi_response_format 의 UK 는 (version_id, format_name, status) (v1.0.4/002).
+        version_id IS NULL 인 row 가 같은 format_name 으로 status 만 달리해 공존 가능 — v1.0.6 의
+        *-deactivate-main-when-null-exists 가 충돌 row 를 DEACTIVE 로 남겨둠(삭제 X). 새 *_main 은
+        format_name 단일 UK 라 backfill 의 WHERE version_id IS NULL 이 ACTIVE + DEACTIVE 두 row 를
+        모두 끌어와 충돌. (중복 없는 환경에선 발생 안 함 — 그래서 다른 서버는 정상.)
+
+        대응: backfill 직전에 format_name 별 canonical 하나(ACTIVE 우선, 동률 시 MIN(id))만 남기고
+        나머지 version_id IS NULL row 삭제. junction(quvi_response_format_pipeline_type) 은 FK
+        ON DELETE CASCADE 라 동반 정리되어 003 main FK 재지정 시 dangling 없음. quvi_pipeline_node
+        의 response_format_id FK 는 ON DELETE SET NULL 이며 해당 테이블은 vestigial(미사용, 004 주석)
+        이라 영향 없음. RF 는 text_store 미사용. 충돌 없는 환경에선 삭제 0건 (no-op).
+    -->
+    <changeSet id="v1.10.2-dedup-legacy-rf-mains-before-backfill" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_response_format_main</sqlCheck>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_response_format
+            WHERE version_id IS NULL
+              AND id NOT IN (
+                  SELECT canonical_id FROM (
+                      SELECT COALESCE(MIN(CASE WHEN status = 'ACTIVE' THEN id END), MIN(id)) AS canonical_id
+                      FROM quvi_response_format
+                      WHERE version_id IS NULL
+                      GROUP BY format_name
+                  ) rf_keep
+              )
+        </sql>
+    </changeSet>
+
+    <!-- ============== quvi_response_format_main backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_response_format_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_response_format_main</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_response_format_main (id, format_name, description, ${v1.10.2.schema-column}, status, created_at, updated_at)
+            SELECT id, format_name, description, ${v1.10.2.schema-column}, status, created_at, updated_at
+            FROM quvi_response_format
+            WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== quvi_response_format_branch backfill ============== -->
+
+    <changeSet id="v1.10.2-backfill-quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_response_format_branch</sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_response_format_branch (id, main_id, version_id, description, ${v1.10.2.schema-column}, created_at, updated_at)
+            SELECT b.id, rm.id, b.version_id, b.description, b.${v1.10.2.schema-column}, b.created_at, b.updated_at
+            FROM quvi_response_format b
+            JOIN quvi_response_format_main rm ON rm.format_name = b.format_name
+            WHERE b.version_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+    <!-- ============== text_store entity_type migration ============== -->
+    <!--
+        Prompt content 만 text_store 사용. entity_id 는 보존했으므로 entity_type 만 분기.
+        TextStoreEntityType enum 에 PROMPT_MAIN / PROMPT_BRANCH 값 추가는 코드 변경에서 동시 deploy.
+        Tool / RF 는 text_store 미사용 — 별도 처리 불필요.
+    -->
+
+    <!-- CAST(id AS VARCHAR(50)): Oracle 은 길이 없는 VARCHAR 를 거부(ORA-00906)하므로 길이 명시 필수
+         (기존 v1.0.4/v1.4.0 컨벤션과 동일). validCheckSum=ANY: 이 changeset 은 PG/dev 에 먼저 적용된 뒤
+         CAST 에 길이를 보강해 checksum 이 바뀌었다 — run-once 마이그레이션이므로 재검증을 느슨하게 둔다. -->
+    <changeSet id="v1.10.2-text-store-prompt-main" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_text_store"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_text_store WHERE entity_type = 'PROMPT_MAIN'</sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_text_store
+            SET entity_type = 'PROMPT_MAIN'
+            WHERE entity_type = 'PROMPT'
+              AND entity_id IN (SELECT CAST(id AS VARCHAR(50)) FROM quvi_prompt_main)
+        </sql>
+    </changeSet>
+
+    <!-- CAST(id AS VARCHAR(50)): main 과 동일 사유 (Oracle 길이 요구 + validCheckSum=ANY). -->
+    <changeSet id="v1.10.2-text-store-prompt-branch" author="claude">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_text_store"/>
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_text_store WHERE entity_type = 'PROMPT_BRANCH'</sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_text_store
+            SET entity_type = 'PROMPT_BRANCH'
+            WHERE entity_type = 'PROMPT'
+              AND entity_id IN (SELECT CAST(id AS VARCHAR(50)) FROM quvi_prompt_branch)
+        </sql>
+    </changeSet>
+
+    <!-- ============== Sequence startValue bump ============== -->
+    <!--
+        backfill 이 explicit id INSERT 라 sequence counter 가 안 올라감. 새 INSERT 충돌 방지를
+        위해 startValue 10,000,000 으로 alter. legacy MAX(prompt_id 등) 대비 충분히 큼.
+        Liquibase <alterSequence startValue=...> 가 dialect 별 RESTART syntax 차이를 abstract.
+    -->
+
+    <!--
+        Liquibase <alterSequence startValue> 는 PG 에서 불완전 SQL 생성 (RESTART WITH 절 누락).
+        raw SQL 로 직접 작성. 단, RESTART 구문이 dialect 별로 다르므로 dbms 분기:
+          - PG/H2:      ALTER SEQUENCE ... RESTART WITH N
+          - Oracle 18c+: ALTER SEQUENCE ... RESTART START WITH N  (RESTART WITH 는 ORA-03048)
+        PG/H2 변형은 이미 PG/dev 에 적용된 run-once 마이그레이션이라, dbms 한정 추가로 인한
+        checksum 변동을 흡수하려 validCheckSum=ANY 를 둔다 (위 CAST 수정과 동일 정책). Oracle 변형은
+        신규 id (-ora) 로 추가하여 기존 배포분의 id 매칭을 깨지 않는다.
+    -->
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_main-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_main RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_main-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_main RESTART START WITH 10000000</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_branch-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_branch RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_branch-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_branch RESTART START WITH 10000000</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_main-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_main RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_main-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_main RESTART START WITH 10000000</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_branch-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_branch RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_branch-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_branch RESTART START WITH 10000000</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_main-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_main RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_main-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_main RESTART START WITH 10000000</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_branch-startval" author="claude" dbms="postgresql,h2">
+        <validCheckSum>ANY</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_branch RESTART WITH 10000000</sql>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_branch-startval-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_branch RESTART START WITH 10000000</sql>
+    </changeSet>
+
+</databaseChangeLog>

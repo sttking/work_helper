@@ -1,0 +1,26 @@
+## agent DB 통합 시험 러너용 Dockerfile — docker-compose.agent-it.yml 이 쓴다
+## (context: monorepo root)
+##
+## quvi-data/Dockerfile.test 는 quvi-data 모듈 전용이라 따로 둔다. 이 이미지는 배포 단위(quvi-agent/Dockerfile)가 아니고 어디에도 올라가지 않는다.
+
+FROM maven:3.10-eclipse-temurin-17
+
+# 1) 의존성 해석 (캐시 레이어) — surefire 의 JUnit provider 는 실행 때 따로 받으므로 같은 버전을 미리 받는다.
+WORKDIR /build/app
+# quvi-agent/Dockerfile 과 같다 — CI 가 runner 의 Maven cache 를 넘기고, 비어 있으면 Maven Central 에서 받는다.
+ARG MAVEN_MIRROR=
+RUN if [ -n "$MAVEN_MIRROR" ]; then printf '%s\n' '<settings><mirrors>' \
+      "<mirror><id>ci-central</id><mirrorOf>central</mirrorOf><url>$MAVEN_MIRROR/central</url></mirror>" \
+      '</mirrors></settings>' > "$MAVEN_HOME/conf/settings.xml"; fi
+COPY quvi-agent/pom.xml .
+RUN mvn dependency:resolve dependency:resolve-plugins -B \
+    && mvn dependency:get -B -q -Dartifact=org.apache.maven.surefire:surefire-junit-platform:$(mvn help:evaluate -B -q -DforceStdout -Dexpression=maven-surefire-plugin.version)
+
+# 2) 소스 — 계약 테스트가 읽는 예제는 pom 기준 ../contracts/fixtures 라 저장소와 같은 상대 위치에 둔다.
+COPY contracts/fixtures /build/contracts/fixtures
+# 공유 _kit/ — pom 이 ../apps/_kit 으로 읽는다.
+COPY apps/_kit /build/apps/_kit
+COPY quvi-agent/src ./src
+
+# **command 는 이 이미지가 정하지 않는다.** compose 가 `-Dgroups=dialect` 로 자기 태그를 고른다 —
+# 기본 CMD 를 두면 태그가 없어졌을 때 "0건을 돌고 PASS" 가 된다.

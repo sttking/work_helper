@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      MODEL_SELECTOR 노드 → TABLE_SELECTOR 리네이밍 (NL2SQL 파이프라인).
+
+      "model" 이 LLM 모델과 혼동을 일으켜 quvibot getWorkflowTrace 디버깅 시 오해를 유발하므로,
+      실제 역할(semantic 테이블 후보 선별)을 정확히 드러내는 table_selector 로 리네임.
+
+      Java enum 식별자(PipelineNodeType.MODEL_SELECTOR / PromptType.MODEL_SELECTOR)는
+      TABLE_SELECTOR 로 바꿨고, enum 이 보유한 nodeName / contextName / promptName 문자열도
+      "modelSelector" / "model_selector" → "tableSelector" / "table_selector" 로 변경.
+      DB 에 저장된 string identifier 들을 같이 마이그레이션해야:
+        - @Enumerated(STRING) 저장값(node_type)이 정상 역직렬화되고,
+        - context_name → prompt/response_format lookup (NodeConfigResolver) 이 유지되며,
+        - getWorkflowTrace 가 과거·신규 workflow 모두 tableSelector 로 매칭된다.
+
+      대상 (선례 v1.6.0/003-rename-smq-think-to-sql-agent.xml 패턴):
+        - quvi_node_config.node_type      "MODEL_SELECTOR"  → "TABLE_SELECTOR"  (enum .name())
+        - quvi_node_config.context_name   "model_selector"  → "table_selector"
+        - quvi_prompt_main.prompt_name    "model_selector"  → "table_selector"
+        - quvi_response_format_main.format_name "model_selector" → "table_selector"
+        - quvi_node.node_name             "modelSelector"   → "tableSelector"   (과거 런타임 로그 통일)
+
+      모든 update 는 대상 값이 없으면 0건 처리되어 idempotent.
+    -->
+
+    <changeSet id="v2.4.0-rename-node-config-type-model_selector" author="claude">
+        <update tableName="quvi_node_config">
+            <column name="node_type" value="TABLE_SELECTOR"/>
+            <where>node_type = 'MODEL_SELECTOR'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.4.0-rename-node-config-context-name-model_selector" author="claude">
+        <update tableName="quvi_node_config">
+            <column name="context_name" value="table_selector"/>
+            <where>context_name = 'model_selector'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.4.0-rename-prompt-name-model_selector" author="claude">
+        <update tableName="quvi_prompt_main">
+            <column name="prompt_name" value="table_selector"/>
+            <where>prompt_name = 'model_selector'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.4.0-rename-response-format-name-model_selector" author="claude">
+        <update tableName="quvi_response_format_main">
+            <column name="format_name" value="table_selector"/>
+            <where>format_name = 'model_selector'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.4.0-rename-node-name-modelSelector" author="claude">
+        <update tableName="quvi_node">
+            <column name="node_name" value="tableSelector"/>
+            <where>node_name = 'modelSelector'</where>
+        </update>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

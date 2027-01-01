@@ -1,0 +1,13 @@
+# Toward Effective and Reliable LLM Agents via Dynamic Ontology
+
+**Source** arXiv preprint · 2026-08-24 · [original](https://arxiv.org/abs/2608.22974) · Xiaohui Zhang, Zequn Sun, Chengyuan Yang, Yuanning Cui, Lingbing Guo, Wei Hu (affiliations not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** CORE
+- **Source access**: arXiv abstract page only (no PDF read). The ontology-construction procedure, the form of the task-adaptation functions, what the judge is and what it scores, the refinement loop's stopping rule, and all quantitative results are reconstructed from the abstract and are **unverified** — the abstract reports its results qualitatively with no figures.
+
+## Abstract
+
+LLM agents rely on knowledge either **encoded in parameters** or **presented as unstructured context**, which leaves important semantic connections implicit and produces incomplete evidence use and brittle multi-step decisions. Ontologies externalize domain concepts and relations as machine-interpretable structure, but building task-usable ontologies traditionally demands substantial domain-expert effort and does not scale — and automatic construction has its own failure: **an ontology that appears semantically plausible may not contain the relational structures needed for actual decision making**. The paper presents **OaK**, an **ontology-as-a-kernel** framework that **dynamically constructs and refines task-oriented ontologies** for LLM agents. Given task requirements and training data, OaK constructs an ontology and its knowledge graph, **generates task-adaptation functions for graph reasoning**, and uses **judge feedback to iteratively refine both** — the ontology *and* the agent. By making relevant concepts and relations explicit, the ontology grounds retrieval and multi-step decision making. Evaluated on **TravelPlanner, CRMArenaPro and ToolQA**, OaK improves standard LLM agents, strengthens evidence grounding, and raises the reliability of multi-step reasoning.
+
+## Progression
+- **rival** [Automatic Ontology Construction Using LLMs as an External Layer of Memory, Verification, and Planning for Hybrid Intelligent Systems](260422_Automatic_Ontology_Construction_LLMs_External_Memory_Verification_Planning.md) · 260422 — judges construction on ontology quality vs. on whether it holds the relations decisions need
+- **peer** [OPINE-World: Programmatic World Modeling with Ontology-error-Prioritized Interactive Exploration](260701_Paper_OPINE_World_Programmatic_World_Modeling_Ontology_Error_Prioritized_Interactive_Exploration.md) · 260701 · [Liquid Interfaces: Dynamic Ontology for Autonomous Systems](260129_Liquid_Interfaces_Dynamic_Ontology_Autonomous_Systems.md) · 260129

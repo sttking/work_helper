@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        origin 의 content-addressed 포인터 (ADR 0064 D2·D4, spec I28).
+
+        raw_hash     업로드 원본. 외부 연결 origin(GoogleSheet/S3/FS)은 본문을 복사하지 않으므로 null 이다
+                     — 그 null 이 곧 reference-only 의 표식이라 화면이 "원본 다운로드" 를 감출 수 있다.
+                     옛 content_checksum 을 흡수한다(같은 sha256 을 두 컬럼에 들 이유가 없다).
+        extract_hash pdf/docx → md 추출본.
+        extract_version 추출기 버전 — stale 판정.
+
+        ⚠️ 추출본에 DB 포인터가 필요해진 것이 이 changeset 의 핵심이다. 지금은 OriginBodyStore 가
+        결정적 key 2개(.../extract, .../extract.meta)로 굴려 DB 포인터 없이도 발견이 됐고 그래서
+        dangling 이 구조적으로 불가능했다. content-addressed 로 옮기면 key 가 내용에서 나오므로
+        포인터가 없으면 추출본을 다시 찾을 방법이 아예 없다.
+
+        stale 판정도 자리를 옮긴다: extract.meta 파일이 담던 (extractor version, source checksum) 중
+        version 은 extract_version 컬럼이, checksum 은 raw_hash 가 맡는다 — 원본이 바뀌면 raw_hash 가
+        바뀌고 extract_hash 는 그 시점 추출본을 가리키던 채로 남으므로, 둘의 정합은 갱신 tx 가 쥔다.
+    -->
+
+    <changeSet id="v2.6.4-add-ek-origin-hashes" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_ek_origin" columnName="raw_hash"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_ek_origin">
+            <column name="raw_hash" type="VARCHAR(64)"/>
+            <column name="extract_hash" type="VARCHAR(64)"/>
+            <column name="extract_version" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,17 @@
+# Building Reliable Data Analytics Agents: Lessons from the KDD Cup
+
+**Source** NVIDIA Developer · 2026-10-08 · [original](https://developer.nvidia.com/blog/building-reliable-data-analytics-agents-lessons-from-the-kdd-cup/) · Eduardo Rocha de Andrade, Jiwei Liu, Maximilian Jeblick, Raja Biswas, Isabel Hulseman (NVIDIA KGMON team)
+**Difficulty** L2 · **Verdict** CORE
+
+## Summary
+- Reliability came from the harness, not the model: with a small fixed LLM, 2nd place at KDD Cup 2026 Data Agents followed from constraining the action space and making every attempt inspectable.
+- CSV and JSON were folded into one SQLite surface reached through schema() and sql(), and a read-only preflight scouting step briefed the agent on joins, units, nulls and row grain before the loop.
+- Prose stays out of the main context via a zero-temperature prose_helper; logged traces let an inspector agent categorize failures, and humans decide which harness changes are kept.
+
+## Progression
+Continues the in-house data-agent lineage inside the production-patterns line. [「Build Your Own AI Data Analyst」(250828)](250828_Blog_Build_Your_Own_AI_Data_Analyst.md) was the stripped-down answer — a general coding agent, an MCP-wrapped warehouse, a README for context; [「Inside OpenAI's In-House Data Agent」(251001)](251001_Inside_Our_In_House_Data_Agent.md) was the opposite pole, grounding in six layers of curated context; [「Omni's Agentic Analytics Harness」(260728)](260728_Blog_Omni_Agentic_Analytics_Harness_Architecture_And_Benchmark.md) restated the line as "the harness, not the model" and enforced it by never letting the agent emit SQL. The KDD Cup harness takes Omni's thesis under a fixed 35B model with no internet and no curated layer: every source folded into one SQLite reached through schema() and sql(), a read-only preflight scouting brief (joins, units, nulls, row grain) computed before the loop rather than probed by the agent, a side-channel prose helper that keeps raw documents out of the main context, and an inspector agent that categorizes failed traces for humans to act on. No scores or ablations; the failure taxonomy is qualitative. [「Evaluating AI Agents Live at the Grounded Reasoning Cup」(260818)](../agent_evaluation/260818_Blog_Evaluating_AI_Agents_Live_At_The_Grounded_Reasoning_Cup.md) is the competition-side evidence for the same harness attribution.
+
+- **prev** [Omni's Agentic Analytics Harness: Architecture and Self-Benchmark](260728_Blog_Omni_Agentic_Analytics_Harness_Architecture_And_Benchmark.md) · 260728 — Omni's harness keeps the agent from emitting SQL at all; the KDD Cup harness lets it write SQL but shrinks the tool surface to schema() and sql() over one SQLite and makes every attempt inspectable
+- **prev** [Build Your Own AI Data Analyst](250828_Blog_Build_Your_Own_AI_Data_Analyst.md) · 250828 — Cognition pointed a general coding agent at an MCP-wrapped warehouse with a README as context; the KDD Cup team folds every source into one SQLite and briefs the agent with a preflight schema scout before the loop
+- **prev** [Inside Our In-House Data Agent](251001_Inside_Our_In_House_Data_Agent.md) · 251001 — OpenAI grounds its data agent in six layers of curated context; the KDD Cup harness, with no curated layer and a fixed 35B model, computes a scouting brief of joins, units, nulls and row grain at run time instead
+- **see also** [Evaluating AI Agents Live at the Grounded Reasoning Cup](../agent_evaluation/260818_Blog_Evaluating_AI_Agents_Live_At_The_Grounded_Reasoning_Cup.md) · 260818

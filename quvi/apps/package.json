@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "The product's app bundles. Only for their tests: `npm test` here runs _test/ with node's own runner (no dependencies). Not shipped — quring-web's pom leaves this file and _test/ out of the jar.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test _test/*.test.mjs"
+  }
+}

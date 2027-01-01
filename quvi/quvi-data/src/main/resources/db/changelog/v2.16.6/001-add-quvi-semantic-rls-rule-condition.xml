@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        열 제한(COLUMN) 규칙이 막을 열만 적고, 그 열을 볼 사람을 Request Attribute 조건으로 고르게 된다.
+        조건은 DENY 의 조건식과 같은 문법이다. 비어 있는 행은 옛 모양(보이는 열을 적은 목록)이라 그대로 돈다 —
+        그래서 nullable 이고 기존 행을 고치지 않는다.
+
+        이름이 condition 이 아닌 이유: MySQL 에서 CONDITION 은 예약어다.
+    -->
+
+    <changeSet id="v2.16.6-add-column-quvi_semantic_rls-rule_condition" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_rls" columnName="rule_condition"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_rls">
+            <column name="rule_condition" type="VARCHAR(4000)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_rls" columnName="rule_condition"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

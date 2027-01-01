@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_custom_report.workflow_id 를 걷는다. 보고서를 만든 턴은 턴 쪽 기록이 들고, 새로 쓰는 경로는 이미 없다.
+        호출 식별자는 데이터 엔티티의 속성이 아니다.
+
+        <b>데이터를 지운다 — 되돌릴 수 없다.</b> 턴 쪽 기록이 생기기 전에 저장된 보고서는 이 칸으로만 만든 턴과
+        이어져 있었다. 이전 없이 걷으므로 그 보고서는 Trace 의 발화 상세에서 "만든 보고서" 줄이 서지 않는다
+        (보고서 화면 자체는 그대로다).
+    -->
+
+    <changeSet id="v2.19.2-drop-custom-report-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_custom_report" columnName="workflow_id"/>
+        </preConditions>
+        <dropColumn tableName="quvi_custom_report" columnName="workflow_id"/>
+    </changeSet>
+
+</databaseChangeLog>

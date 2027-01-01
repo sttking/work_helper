@@ -1,0 +1,101 @@
+/* 폼 골격 — 표가 아닌 화면의 루트. 위 줄(__bar)은 고정하고 본문(__body)만 스크롤시킨다. `admin-list` 의 폼 판이다. */
+
+/* 부모가 높이 고정 flex column 이라 안쪽 상자가 남은 공간까지 줄어든다 — 이게 없으면 저장 버튼이 긴 폼 아래로 밀려 화면 밖에 선다.
+   ⛔ 조건 줄이 필요하면 `admin-filters` 를 쓴다 — `__bar` 는 화면 전체에 걸리는 손잡이(탭·다시 읽기·저장)의 자리다. */
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 조건 줄과 같은 이유로 바탕 판이 없다 — 밑줄 줄이 머리의 끝을 긋는다. 왼쪽 끝이 아래 본문과 같은 선에 선다. */
+.admin-form__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0 0 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.admin-form__bar:has(> .tabs) {
+  padding-bottom: 0;
+}
+
+/* 줄 안의 탭은 자기 아래 선을 내려놓고 줄의 선 위에 고른 탭의 밑줄을 겹친다 — 선이 탭 폭에서 끊기지 않고 줄 끝까지 간다. */
+.admin-form__bar > .tabs {
+  align-self: flex-end;
+  border-bottom: none;
+  margin-bottom: -1px;
+}
+
+/* 지금 무엇을 고치고 있는가(범위 좌표 등) — 손잡이가 아니라 꼬리표.
+   ⛔ nowrap 으로 묶지 않는다 — 꼬리표는 켜짐·꺼짐 같은 상태를 싣는데, 좁은 폭에서 넘친 끝 낱말이 말없이 잘린다. */
+.admin-form__bar-note {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 저장은 언제나 줄의 같은 끝에 있다. */
+.admin-form__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.admin-form__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* 스크롤 끝에 선 마지막 버튼 줄이 상자 가장자리에 붙어 위아래가 잘려 보인다. */
+  padding-bottom: 1rem;
+}
+
+/* 가운데 선 45rem 기둥(Chrome 설정창의 그 모양). 폭을 다 쓰면 왼쪽 라벨과 오른쪽 컨트롤이 멀어져 눈이 그 사이를 건너야 한다.
+   표가 든 탭도 같은 폭이다 — 탭마다 기둥 폭이 바뀌면 화면이 흔들리는 것으로 읽힌다. 열이 안 들어가면 표가 가로로 스크롤한다. */
+.admin-form__panel {
+  width: 100%;
+  max-width: 45rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 유일한 예외 — 45rem 에서 열이 접혀 행마다 높이가 달라지는 표. 폼에는 달지 않는다(라벨·컨트롤 거리 문제가 돌아온다). */
+.admin-form__panel--wide {
+  max-width: none;
+}
+
+/* 둘째 판의 제목은 앞 판의 다음 묶음이다 — body 의 gap 만으로는 앞 판의 버튼 줄에 붙어 읽힌다. */
+.admin-form__panel + .admin-form__panel--wide > .settings-title:first-child {
+  margin-top: 1rem;
+}
+
+/* 한 패널에 제목이 둘 이상 서면 — 제목의 아래 여백만으로는 앞 표에 붙어 그 표의 꼬리로 읽힌다. */
+.admin-form__panel > * + .settings-title {
+  margin-top: 2rem;
+}
+
+/* 패널 안의 버튼 줄 — 읽는 순서의 끝(오른쪽 아래)에 선다. 조건 줄의 `admin-filter-actions` 를 빌리면 그쪽 높이 규칙이 따라온다. */
+.admin-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+/* 시험 결과는 버튼 줄 아래 한 줄을 다 쓴다 — 결과의 길이가 달라져도 버튼이 제자리라 같은 자리를 이어 누를 수 있다. */
+.admin-form__actions > .alert {
+  margin-bottom: 0;
+  flex: 1 0 100%;
+  text-align: left;
+}

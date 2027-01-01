@@ -1,0 +1,24 @@
+{
+  "result": {
+    "releasable": false,
+    "refusal": null,
+    "request": {
+      "id": 5,
+      "action": "MASKING_RELEASE",
+      "state": "PENDING",
+      "displayState": "PENDING",
+      "source": "BUILT_IN",
+      "workflowId": "q-7",
+      "itemIndex": 0,
+      "requestedDays": 7,
+      "reason": "Quarterly audit of customer contacts",
+      "decisionNote": null,
+      "requestedBy": "User One",
+      "createdAt": "2026-12-16T09:00:00",
+      "decidedAt": null,
+      "decidedBy": null,
+      "permitUntil": null,
+      "externalRef": null
+    }
+  }
+}

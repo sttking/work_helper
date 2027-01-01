@@ -1,0 +1,8 @@
+{
+  "text": "summarize these",
+  "clientRequestId": "r3",
+  "attachments": [
+    "sales.csv",
+    "screen.png"
+  ]
+}

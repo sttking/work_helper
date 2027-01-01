@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; media-src 'self' mediastream:">
+<title data-t="camera.title"></title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pc-camera.css">
+</head>
+<body class="camera">
+<main>
+  <p class="camera-on" role="status"><span class="camera-dot"></span><span id="doing" data-t="camera.on"></span></p>
+  <video id="view" muted playsinline></video>
+  <p class="note"><span id="camera"></span> · <span id="conversation"></span></p>
+  <div class="buttons"><span class="spacer"></span><button id="stop" type="button" data-t="camera.stop"></button></div>
+</main>
+<script src="pc-camera.js"></script>
+</body>
+</html>

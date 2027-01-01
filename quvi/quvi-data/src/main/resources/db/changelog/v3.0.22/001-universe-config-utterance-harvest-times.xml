@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 발화 뽑기 수확이 다음에 읽기 시작할 지점과 마지막으로 시작한 시각 — Universe 마다 시각 하나씩이고 같은 키로만 읽는 작은 값이라
+     text_store 가 아니라 Universe 설정 행의 컬럼이다(DL-I20). 비어 있으면 처음부터 읽고, 시작한 적이 없다. 옛 text_store
+     (STARTER_QUESTION_DRAW, utteranceWatermark·utteranceAttempt) 칸은 기동 변환이 옮긴다(UtteranceHarvestTimesMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.22-add-universe-config-utterance-harvest-watermark-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="utterance_harvest_watermark_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_harvest_watermark_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_harvest_watermark_at"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.22-add-universe-config-utterance-harvest-attempt-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="utterance_harvest_attempt_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="utterance_harvest_attempt_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="utterance_harvest_attempt_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

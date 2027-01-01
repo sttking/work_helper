@@ -1,0 +1,5 @@
+{
+  "name": "Publishers",
+  "description": "People who publish apps",
+  "permissions": ["quring.app.publish"]
+}

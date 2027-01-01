@@ -1,0 +1,29 @@
+{
+  "type": "question",
+  "id": "i4",
+  "kind": "ask",
+  "prompt": "[Period] Which date should the totals use?\n1) Ship date (Recommended) — when the goods left\n2) Order date\n\n[Branch] Which branch is it?",
+  "fields": [],
+  "state": "answered",
+  "origin": "model",
+  "questions": [
+    {
+      "header": "Period",
+      "question": "Which date should the totals use?",
+      "options": [
+        {
+          "label": "Ship date (Recommended)",
+          "description": "when the goods left"
+        },
+        {
+          "label": "Order date"
+        }
+      ]
+    },
+    {
+      "header": "Branch",
+      "question": "Which branch is it?"
+    }
+  ],
+  "answer": "Period: Ship date (Recommended)\nBranch: North"
+}

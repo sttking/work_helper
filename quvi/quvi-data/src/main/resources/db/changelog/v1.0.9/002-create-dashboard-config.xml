@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 시퀀스 생성 -->
+    <changeSet id="v1.0.9-create-seq-dashboard-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_dashboard_config"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_dashboard_config" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- quvi_dashboard_config 테이블 생성 -->
+    <changeSet id="v1.0.9-create-dashboard-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_dashboard_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_dashboard_config">
+            <column name="config_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="report_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- report FK (CASCADE DELETE) -->
+    <changeSet context="with-fk" id="v1.0.9-dashboard-config-fk-report" author="claude" failOnError="false">
+        <addForeignKeyConstraint
+            baseTableName="quvi_dashboard_config" baseColumnNames="report_id"
+            referencedTableName="quvi_custom_report" referencedColumnNames="report_id"
+            constraintName="fk_dashboard_config_report" onDelete="CASCADE"/>
+    </changeSet>
+
+    <!-- UNIQUE(user_id, domain_name) -->
+    <changeSet id="v1.0.9-dashboard-config-uq-user-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_dashboard_config" constraintName="uq_dashboard_config_user_domain"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_dashboard_config"
+            columnNames="user_id, domain_name"
+            constraintName="uq_dashboard_config_user_domain"/>
+    </changeSet>
+
+</databaseChangeLog>

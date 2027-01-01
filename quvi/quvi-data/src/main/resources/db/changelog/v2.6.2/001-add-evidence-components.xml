@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_column_label_evidence 에 점수 성분(component) 카운트 6종 추가
+        (docs/spec/column_label_gate.md §6.5 — 가중치 재적합 선결).
+
+        최종 score 만으론 가중치를 바꿔 점수를 역산할 수 없어(각 항 입력 소실), 게이트가 그
+        관측에 매긴 성분(원시 카운트)을 함께 적립한다. 임의의 (θ, 가중치 5종)로 score 재구성:
+          score = w_innocent·(innocent_tokens/scored_tokens) − w_literal·[lit_hits>0]
+                − w_dimension·[dim_hits>0] − w_question·(q_hits/scored_tokens)
+                − w_redflag·[redflag_hits>0]
+
+        전부 nullable — 이 변경 이전 행은 성분이 없다(소급 축적 불가). 도입 이후 생성 행만 성분을
+        갖는 축적형. 판정 로직·기존 컬럼 불변, 순수 additive (게이트 결정에 영향 없음).
+        컬럼별 changeSet + columnExists NOT preCondition 으로 멱등(부분 적용 안전, vendor-neutral).
+    -->
+
+    <changeSet id="v2.6.2-evi-add-scored-tokens" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="scored_tokens"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="scored_tokens" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.2-evi-add-innocent-tokens" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="innocent_tokens"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="innocent_tokens" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.2-evi-add-lit-hits" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="lit_hits"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="lit_hits" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.2-evi-add-dim-hits" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="dim_hits"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="dim_hits" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.2-evi-add-q-hits" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="q_hits"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="q_hits" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.6.2-evi-add-redflag-hits" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_evidence" columnName="redflag_hits"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_evidence">
+            <column name="redflag_hits" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

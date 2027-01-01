@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 밖의 agent 가 도는 run 이 마지막으로 답을 받은 때 — run 행 하나에 딸린 짧은 값이라 그 행의 컬럼이다(DL-I20). 그 run 은
+     Workflow 가 없어 고아 판정이 마지막 활동으로 이것을 읽는다. NULL 은 서버가 도는 run 이다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.4.1-add-quvi_test_run-last_answer_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run"/>
+                <not><columnExists tableName="quvi_test_run" columnName="last_answer_at"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run">
+            <column name="last_answer_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run" columnName="last_answer_at"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

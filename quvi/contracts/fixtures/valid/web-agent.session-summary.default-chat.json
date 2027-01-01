@@ -1,0 +1,10 @@
+{
+  "id": "c9",
+  "title": "Agent",
+  "state": "idle",
+  "updatedAt": 1790000009000,
+  "unread": false,
+  "createdAt": 1789999990000,
+  "pinned": true,
+  "defaultChat": true
+}

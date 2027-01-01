@@ -1,0 +1,37 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"hello"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"hello"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"hello","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'hello'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"hello","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'hello'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"reasoning","id":"r1","summary":[],"content":[]}}}}
+{"out":"notice t1 debug 'internal item: reasoning'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"holographicProjection","id":"x1"}}}}
+{"out":"notice t1 debug 'unknown item type: holographicProjection'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"contextCompaction","id":"cc1"}}}}
+{"out":"item.started t1 compaction cc1"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"contextCompaction","id":"cc1"}}}}
+{"out":"item.completed t1 compaction cc1"}
+{"notify":{"method":"thread/compacted","params":{"threadId":"th-1","turnId":"t1"}}}
+{"notify":{"method":"model/rerouted","params":{"threadId":"th-1","turnId":"t1","fromModel":"gpt-5.5","toModel":"gpt-5.1","reason":"highRiskCyberActivity"}}}
+{"out":"notice t1 warn 'model rerouted from gpt-5.5 to gpt-5.1 (highRiskCyberActivity)'"}
+{"notify":{"method":"mcpServer/startupStatus/updated","params":{"threadId":"th-1","name":"relay","status":"failed","error":"connection refused"}}}
+{"out":"notice t1 warn 'MCP server relay did not start'"}
+{"notify":{"method":"warning","params":{"threadId":"th-1","message":"Model metadata for `x` not found."}}}
+{"out":"notice t1 warn 'Model metadata for `x` not found.'"}
+{"notify":{"method":"thread/status/changed","params":{"threadId":"th-1","status":{"type":"active","activeFlags":[]}}}}
+{"notify":{"method":"item/reasoning/summaryTextDelta","params":{"threadId":"th-1","turnId":"t1","itemId":"r1","delta":"x","summaryIndex":0}}}
+{"notify":{"method":"future/feature","params":{"anything":1}}}
+{"out":"notice t1 debug 'unknown app-server event: future/feature'"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

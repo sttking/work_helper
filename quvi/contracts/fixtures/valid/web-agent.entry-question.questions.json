@@ -1,0 +1,41 @@
+{
+  "type": "question",
+  "id": "i4",
+  "kind": "ask",
+  "prompt": "[Period] Which date should the totals use?\n1) Ship date (Recommended) — when the goods left\n2) Order date\n\n[Measures] Which figures should I show?\n1) Sales\n2) Cost\n(여러 개 선택 가능)\n\n[Branch] Which branch is it?",
+  "fields": [],
+  "state": "open",
+  "origin": "model",
+  "questions": [
+    {
+      "header": "Period",
+      "question": "Which date should the totals use?",
+      "options": [
+        {
+          "label": "Ship date (Recommended)",
+          "description": "when the goods left"
+        },
+        {
+          "label": "Order date"
+        }
+      ]
+    },
+    {
+      "header": "Measures",
+      "question": "Which figures should I show?",
+      "options": [
+        {
+          "label": "Sales"
+        },
+        {
+          "label": "Cost"
+        }
+      ],
+      "multiSelect": true
+    },
+    {
+      "header": "Branch",
+      "question": "Which branch is it?"
+    }
+  ]
+}

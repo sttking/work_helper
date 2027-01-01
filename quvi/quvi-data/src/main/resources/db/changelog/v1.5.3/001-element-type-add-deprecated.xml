@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      ElementType enum에 DEPRECATED 값을 도입하면서 기존 CHECK 제약을 갱신한다.
+      v1.0.0 의 chk_qge_element_type 은 ('VISIBLE','INTERNAL','EXCLUDED') 만 허용하므로,
+      먼저 DROP 후 DEPRECATED 를 포함한 새 CHECK 으로 교체한다.
+
+      v1.0.0 changeset 이 failOnError="false" 였기 때문에 환경에 따라 제약이 없을 수도 있다.
+      이를 모두 안전하게 다루기 위해 preConditions 로 존재 여부를 검사한다.
+      Oracle 은 information_schema 가 없어 USER_CONSTRAINTS 를 사용하므로 dbms 별 분기를 둔다.
+    -->
+
+    <!-- DROP existing constraint (Postgres / MySQL / MariaDB / MSSQL / H2) -->
+    <changeSet id="v1.5.3-001-drop-chk_qge_element_type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <!-- DROP existing constraint (Oracle) -->
+    <changeSet id="v1.5.3-001-drop-chk_qge_element_type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <!-- ADD new constraint with DEPRECATED (Postgres / MySQL / MariaDB / MSSQL / H2) -->
+    <changeSet id="v1.5.3-002-add-chk_qge_element_type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('VISIBLE', 'INTERNAL', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+    <!-- ADD new constraint with DEPRECATED (Oracle) -->
+    <changeSet id="v1.5.3-002-add-chk_qge_element_type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('VISIBLE', 'INTERNAL', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

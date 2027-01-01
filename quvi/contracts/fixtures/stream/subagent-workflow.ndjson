@@ -1,0 +1,15 @@
+{"seq":1,"type":"session.updated","state":"running","title":"subagent"}
+{"seq":2,"type":"workflow.started","workflowId":"t1","trigger":"person","at":1790000000000}
+{"seq":3,"type":"message.completed","workflowId":"t1","message":{"type":"userMessage","id":"u1","text":"compare the two years"}}
+{"seq":4,"type":"node.started","workflowId":"t1","node":{"type":"toolCall","id":"d1","name":"delegate","state":"run","startedAt":1790000000500}}
+{"seq":5,"type":"node.started","workflowId":"t1","node":{"type":"task","id":"tk1","title":"revenue of 2025","state":"run","parentId":"d1"}}
+{"seq":6,"type":"node.started","workflowId":"t1","node":{"type":"toolCall","id":"c1","name":"ListTables","server":"data","target":"tables","state":"run","parentId":"tk1"}}
+{"seq":7,"type":"node.started","workflowId":"t1","node":{"type":"task","id":"tk1","title":"revenue of 2025","state":"run","parentId":"d1","lastTool":"ListTables"}}
+{"seq":8,"type":"node.completed","workflowId":"t1","node":{"type":"toolCall","id":"c1","name":"ListTables","server":"data","target":"tables","state":"ok","chars":42,"parentId":"tk1"}}
+{"seq":9,"type":"node.started","workflowId":"t1","node":{"type":"task","id":"tk2","title":"revenue of 2024","state":"run","parentId":"d1"}}
+{"seq":10,"type":"node.completed","workflowId":"t1","node":{"type":"task","id":"tk1","title":"revenue of 2025","state":"ok","parentId":"d1","lastTool":"ListTables"}}
+{"seq":11,"type":"node.completed","workflowId":"t1","node":{"type":"task","id":"tk2","title":"revenue of 2024","state":"fail","parentId":"d1"}}
+{"seq":12,"type":"node.completed","workflowId":"t1","node":{"type":"toolCall","id":"d1","name":"delegate","state":"ok","chars":120}}
+{"seq":13,"type":"message.completed","workflowId":"t1","message":{"type":"agentMessage","id":"a1","phase":"final","text":"2025 is known, 2024 failed."}}
+{"seq":14,"type":"workflow.completed","workflowId":"t1","status":"completed"}
+{"seq":15,"type":"session.updated","state":"idle"}

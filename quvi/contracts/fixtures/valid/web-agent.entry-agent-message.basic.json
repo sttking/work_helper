@@ -1,0 +1,12 @@
+{
+  "type": "agentMessage",
+  "id": "i2",
+  "text": "hello",
+  "phase": "final",
+  "author": {
+    "kind": "agent",
+    "id": "agent-c-1",
+    "name": "default"
+  },
+  "at": 1790000009000
+}

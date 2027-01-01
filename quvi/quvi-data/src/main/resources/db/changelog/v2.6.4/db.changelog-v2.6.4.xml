@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        EK 저장·버전 재편 (ADR 0064). 한 덩어리로 내려가고 한 덩어리로 되돌아간다 — 옛 컬럼을 남기는
+        부분 후퇴는 작동하지 않는다(그걸 읽던 코드가 이미 없다). 그래서 옛 표면 drop(008)도 같은
+        디렉토리에 있다.
+    -->
+    <include file="db/changelog/v2.6.4/001-create-ek-generation.xml"/>
+    <include file="db/changelog/v2.6.4/002-add-ek-digest-body-hash.xml"/>
+    <include file="db/changelog/v2.6.4/003-add-ek-origin-hashes.xml"/>
+    <include file="db/changelog/v2.6.4/004-add-ek-structured-table-columns.xml"/>
+    <include file="db/changelog/v2.6.4/005-create-ek-structured-table-part.xml"/>
+    <include file="db/changelog/v2.6.4/006-create-ek-commit-entry.xml"/>
+    <include file="db/changelog/v2.6.4/007-create-ek-blob-event.xml"/>
+    <include file="db/changelog/v2.6.4/008-drop-legacy-ek-columns.xml"/>
+    <include file="db/changelog/v2.6.4/009-add-ek-mutate-history-content-hash.xml"/>
+</databaseChangeLog>

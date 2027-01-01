@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- QuviBot 채널의 Branch 포인터 — text_store(QUVIBOT_SESSION, "quvibot:<userId>:<universeId>") 의 activeBranch·activeBranchAt
+     두 칸에서 사람·Universe 마다의 행으로. 포인터는 마지막 활동에서 한 시간 뒤 만료되고 활동마다 시각을 밀므로, 가리키는 Branch 와
+     마지막 활동 시각이 typed 컬럼이고 UPDATE 하나가 둘을 함께 쓴다. FK 없이 계정 삭제가 지운다. 옛 칸은 기동 보정이 옮기고
+     지운다(QuviBotBranchPointerTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.16-create-quvi-quvibot-branch-pointer" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_quvibot_branch_pointer"/></not>
+        </preConditions>
+        <createTable tableName="quvi_quvibot_branch_pointer">
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="touched_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_quvibot_branch_pointer" columnNames="user_id, universe_id"
+                       constraintName="pk_quvi_quvibot_branch_pointer"/>
+    </changeSet>
+
+</databaseChangeLog>

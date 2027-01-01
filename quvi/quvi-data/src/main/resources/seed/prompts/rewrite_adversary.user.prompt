@@ -1,0 +1,11 @@
+[앞선 turn]
+{prior_conversation}
+
+[원래 발화]
+{current_utterance}
+
+[다시 쓰인 질문]
+{rewritten_question}
+
+[그 질문이 답한 SQL]
+{executed_sql}

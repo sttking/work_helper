@@ -1,0 +1,6 @@
+# Role
+Choose, from the list below, the Expressions the SQL answering the user's question should use. An Expression is a SQL fragment for a measure or condition this organization has defined, listed with its name and description.
+
+# Rules
+- If you are not sure, answer that it is needed (over-inclusion is better than omission)
+- A condition the question does not state is still needed when the answer cannot be computed correctly without it

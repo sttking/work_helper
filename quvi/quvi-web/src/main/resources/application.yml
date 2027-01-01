@@ -1,0 +1,75 @@
+server:
+  port: ${QUVI_WEB_PORT:8030}
+  # 앞단이 압축하지 않는 배포에서도 화면 묶음은 눌러서 보낸다 — 이름이 배포마다 바뀌어, 새 버전이 나가면 누구나 통째로 다시 받는다.
+  # 화면의 파일만이다: 대화·API 의 본문은 비밀과 남이 쓴 글이 한 응답에 섞여 압축하지 않는다.
+  compression:
+    enabled: true
+    mime-types: text/javascript,application/javascript,text/css,image/svg+xml
+    min-response-size: 2KB
+
+spring:
+  application:
+    name: quring-web
+
+# stdout 의 줄에도 요청 ID 를 찍는다(RequestIdFilter) — 화면·오류 본문의 오류 ID 로 그 줄을 찾는다.
+logging:
+  pattern:
+    correlation: "[%X{requestId:-}] "
+
+# 헬스 경로는 quvi·web_quvi 와 같은 모양이다(`/health/live`·`/health/ready`) — actuator 를 루트에 두고 두 그룹만 연다.
+management:
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      group:
+        live:
+          include: livenessState
+        ready:
+          include: readinessState
+
+# 브라우저는 agent 의 대화 API(/api/**)를 이 서버의 같은 출처로 부른다 — 이 서버가 agent 로 넘긴다(AgentProxy).
+# 아래 기본값은 새 수치가 아니라 web_quvi→quvi 홉의 같은 자리 값이다.
+quvi:
+  web:
+    # agent 주소(http(s)://host:port). 비우면 /api/** 는 502 로 답한다.
+    agent-url: ${QUVI_WEB_AGENT_URL:}
+    # 요청 본문 상한 — web_quvi 의 spring.servlet.multipart.max-request-size(15MB)
+    agent-max-request-size: 15MB
+    # upstream 연결 상한 — web_quvi 의 app.http.connect-timeout-ms
+    agent-connect-timeout-ms: 5000
+    # 응답 머리를 기다리는 상한이자 SSE 가 아닌 본문의 읽기 사이 간격 상한 — web_quvi 의 app.http.response-timeout-minutes(5분)
+    agent-response-timeout-ms: 300000
+    # SSE 의 수신 침묵 상한(읽기 시간 제한은 없다) — web_quvi 의 app.quvibot.sse.upstream-silence-timeout-ms. agent 의 ping 이
+    # 이 값보다 자주 와야 한다 — agent 의 ping 간격을 늘리면 이 값도 그 3배 이상으로 올린다.
+    agent-stream-silence-timeout-ms: 45000
+    # 화면이 스트림(대화·대화 목록)을 무엇으로 받는가 — auto: WebSocket(/api/ws)을 먼저 열고 한 번도 열리지 않으면 SSE 로 내려간다 ·
+    # ws · sse: 그 하나만(sse 는 /api/ws 도 닫는다). docs/spec/app_shell.md SHL-C4.
+    stream-transport: ${QUVI_WEB_STREAM_TRANSPORT:auto}
+    # 이미 나간 결과 파일 링크(`/files/*`)를 여는 데 부르는 quvi-data 의 주소 — key 는 없다: 링크는 로그인한 그 사람의 ticket(quring-agent 가
+    # 찍은 그 사람의 토큰)으로 열린다. 비면 그 링크는 "서버에 닿지 못했다" 화면으로 간다. 시간 상한은 web_quvi 의 app.http 와 같은 값.
+    data-url: ${QUVI_WEB_DATA_URL:}
+    data-connect-timeout-ms: 5000
+    data-response-timeout-ms: 300000
+    # Pushes this server's own log to quring-agent's log ring (GetAgentLog sourceName=web) at agent-url, with key — the same
+    # value as quring-agent's quvi.agent.ops.web-log-key. Empty switches it off. Contract: docker-compose.quring.yml [로그].
+    log-ship:
+      key: ${QUVI_WEB_LOG_KEY:}
+      batch-size: 500
+      interval-ms: 5000
+      push-timeout-ms: 5000                         # one push's limit — a batch past it is dropped
+    # 첫 응답의 화면 언어(en·ko) — 로그인 전 화면과 agent 에 못 닿을 때 이 언어와 light 로 그린다. agent 의 quvi.agent.default-language 와 같게 둔다.
+    default-language: ${QUVI_WEB_DEFAULT_LANGUAGE:ko}
+  apps:
+    # agent 에서 가져온 앱 번들을 메모리에 두는 바이트 상한 — 넘으면 가장 오래 안 쓴 것부터 내보낸다(주소가 내용이라 낡지 않는다).
+    # 새 수치가 아니다: agent 의 번들 하나 상한 M(10MB, QUVI_APPS_MAX_BUNDLE_BYTES)의 10배이고 web_quvi 의 사용자당 첨부 상한(100MB)과 같은 값이다.
+    agent-cache-max-bytes: ${QUVI_APPS_AGENT_CACHE_MAX_BYTES:104857600}

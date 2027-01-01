@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_db_connections.use_cte 폐기.
+
+        smq(중간 표현) 를 SQL 로 변환하던 시절, 변환기에게 "결과 SQL 을 CTE 형태로 뽑아라"고
+        지시하던 스위치였다. sqlAgent 가 SQL 을 직접 작성하는 지금은 이 값을 읽는 코드가 없다 —
+        연결 설정에서 config(semanticUseCte)까지 실려 가기만 하고 거기서 끊긴다. 즉 운영자가
+        TUI/admin 에서 켜고 꺼도 생성되는 SQL 은 한 비트도 달라지지 않는, 오해만 남은 토글이다.
+
+        외부 /nl2sql 의 request 필드(Nl2sqlRequest.useCte)는 이번엔 지우지 않고 @Deprecated
+        no-op 으로 남긴다 — 구 B2B 호출자가 계속 실어 보내도 무시된다.
+
+        이 컬럼을 매핑하는 앱은 quvi 하나뿐이고(web_quvi 는 quvi_db_connections 를 매핑하지 않는다)
+        quvi 는 hibernate ddl-auto=validate 라, 컬럼을 매핑한 구 이미지는 이 drop 이후 기동에
+        실패한다 — 스키마와 quvi 이미지를 같이 배포해야 한다.
+
+        멱등: columnExists 로 게이트하므로 재실행은 no-op.
+    -->
+
+    <changeSet id="v2.10.14-drop-use-cte-from-db-connections" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_db_connections"/>
+                <columnExists tableName="quvi_db_connections" columnName="use_cte"/>
+            </and>
+        </preConditions>
+        <dropColumn tableName="quvi_db_connections" columnName="use_cte"/>
+        <rollback>
+            <addColumn tableName="quvi_db_connections">
+                <column name="use_cte" type="INT"/>
+            </addColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,4 @@
+{
+  "code": "session.agentLimit",
+  "message": "a session has at most one agent"
+}

@@ -1,0 +1,11 @@
+{
+  "type": "userMessage",
+  "id": "i1",
+  "text": "also this",
+  "joined": true,
+  "author": {
+    "kind": "person",
+    "id": "user1",
+    "name": "Ada"
+  }
+}

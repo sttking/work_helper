@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja 게이트 작동점을 DB 로 내리고(연결별), 차단 근거를 blocked pool 에 남긴다.
+
+        [1] 작동점 3종 → quvi_db_connections (v2.0.0 의 yaja_* 오버라이드 7개와 동일 패턴:
+            전부 nullable, null 이면 YajaSettingsResolver 가 application.yml 기본값으로 fallback).
+
+            왜 연결별인가: pool 이 연결 단위인데 작동점이 전역이면 근거가 맞지 않는다 —
+            유사도 점수 스케일은 그 연결 pool 의 크기·다양성에 의존한다. 종전에는 이 셋이
+            각각 DB(timeout)·yml(임계·성숙)·Java 상수(top-k)로 흩어져 있어 운영자가
+            재기동·재빌드 없이 만질 수 있는 것이 하나도 없었다.
+
+            ⚠️ 유사도 임계는 <b>모델 버전에 묶인 값</b>이다. 유사도 모델 교체 시 점수 스케일이
+            달라져 기존 임계가 조용히 무의미해진다 — 전역 하나였을 때는 한 곳만 recalibrate 하면
+            됐지만 연결별로 내리면 N 개를 모두 다시 잡아야 한다. 놓치면 어떤 연결은 전면 차단,
+            어떤 연결은 전면 통과가 된다. [2] 의 model_version 기록이 그 불일치 감지의 단서다.
+
+        [2] 차단 근거 4종 → quvi_yaja_blocked_pool.
+            종전 blocked pool 은 "막혔다"만 담고 "왜"를 담지 않았다(발생 횟수·처리 상태·시각뿐).
+            운영자가 이 화면에서 하려는 판단은 "이게 정말 막혀야 하나"인데, 점수가 임계에
+            아슬아슬하게 못 미친 것인지 완전히 딴 SQL 인지 구분할 수 없었다.
+
+            block_cause 는 처리 상태(status)와 다른 축이다 — status 는 PENDING/HUMAN_RESOLVED
+            (사람이 처리했나), block_cause 는 SIMILARITY/INFRA (왜 막혔나). 이 둘은 운영자가
+            완전히 다르게 대응한다: 전자는 SQL 을 손보거나 풀에 넣을 일, 후자는 DB 권한·인프라를
+            고칠 일이다. 기존 행은 전부 유사도 차단이므로 default 'SIMILARITY' 로 backfill 된다.
+
+        타입: 점수는 DOUBLE (changelog 선례 12건, Java double 매핑).
+        ⚠️ 에어갭 SQL 생성 시 주의 — Oracle 에서 DOUBLE 은 FLOAT(126) 으로 실체화된다
+        (add-db-changeset 스킬 타입 표는 BINARY_DOUBLE 이라 적혀 있으나 실제 DDL dump 와 다름).
+    -->
+
+    <!-- ── [1] 게이트 작동점 (연결별 오버라이드) ──────────────────────────── -->
+
+    <changeSet id="v2.5.2-add-yaja-similarity-block-threshold" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_similarity_block_threshold"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_similarity_block_threshold" type="DOUBLE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.5.2-add-yaja-min-safe-pool-size" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_min_safe_pool_size"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_min_safe_pool_size" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        BLOCK 시 tool 응답에 실을 최근접 안전 대안 개수(Q-005). 판정이 아니라 <b>응답 노브</b>다 —
+        게이트는 top-1 만 보고 판정하므로 k 는 verdict 에 영향이 없고, 비용은 에이전트 컨텍스트
+        토큰이다. (하한 min_score 는 두지 않는다: 반환되는 이웃의 낮은 점수는 그 이웃 자신의
+        안전성이 아니라 거부된 쿼리와의 거리이며, 이웃은 정의상 이 연결에서 통과하는 형태다.
+        하한을 두면 Q-005 가 주라는 교정 재료를 깎아낸다.)
+    -->
+    <changeSet id="v2.5.2-add-yaja-response-top-k" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_response_top_k"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_db_connections">
+            <column name="yaja_response_top_k" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- ── [2] 차단 근거 (blocked pool) ──────────────────────────────────── -->
+
+    <changeSet id="v2.5.2-add-blocked-pool-block-cause" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_blocked_pool" columnName="block_cause"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_blocked_pool">
+            <column name="block_cause" type="VARCHAR(16)" defaultValue="SIMILARITY">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.5.2-add-blocked-pool-top-score" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_blocked_pool" columnName="top_score"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_blocked_pool">
+            <column name="top_score" type="DOUBLE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.5.2-add-blocked-pool-threshold" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_blocked_pool" columnName="applied_threshold"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_blocked_pool">
+            <column name="applied_threshold" type="DOUBLE"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.5.2-add-blocked-pool-model-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_yaja_blocked_pool" columnName="model_version"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_yaja_blocked_pool">
+            <column name="model_version" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/047-create-trigger.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Conversation Trigger 한 건 — 주인(owner_id) 한 사람의 것. source_kind 는 TURN_ENDED·SCHEDULE·CALL, turn_scope 는 TURN_ENDED 일 때만
+        MINE·UNIVERSE(값의 집합은 앱이 쥔다). cron_expr 는 SCHEDULE 의 여섯 칸 cron(Asia/Seoul), call_key_hash·call_key_last4 는 CALL 의
+        호출 key 의 SHA-256 hex 와 끝 4자. enabled 는 0·1. cursor_at 은 TURN_ENDED 가 읽은 자리, next_fire_at 은 SCHEDULE 의 다음 시각
+        (둘 다 UTC). 첫 말은 quring 의 긴 글 표(trigger·message)에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-trigger" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_trigger"/></not>
+        </preConditions>
+        <createTable tableName="quring_trigger">
+            <column name="trigger_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="universe_id" type="BIGINT"/>
+            <column name="trigger_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source_kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="turn_scope" type="VARCHAR(16)"/>
+            <column name="cron_expr" type="VARCHAR(100)"/>
+            <column name="call_key_hash" type="VARCHAR(64)"/>
+            <column name="call_key_last4" type="VARCHAR(4)"/>
+            <column name="skill_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="enabled_at" type="TIMESTAMP"/>
+            <column name="cursor_at" type="TIMESTAMP"/>
+            <column name="next_fire_at" type="TIMESTAMP"/>
+            <column name="failure_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="disabled_reason" type="${quring.human.varchar}(1000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_trigger"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-trigger" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_trigger"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_trigger" columnNames="trigger_id" constraintName="pk_quring_trigger"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-trigger-owner-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_trigger_owner_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_trigger_owner_id" tableName="quring_trigger">
+            <column name="owner_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

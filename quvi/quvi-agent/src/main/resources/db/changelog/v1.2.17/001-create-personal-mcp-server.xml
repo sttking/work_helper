@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 자기 대화에만 쓰려고 등록한 MCP Server(MSV-I17). server_nm 은 my_ 를 뗀 이름이고, secret_enc 는 키로 붙는 서버의 봉인한
+        키다 — 다른 방식이면 비어 있다.
+    -->
+    <changeSet id="v1.2.17-create-quring-personal-mcp-server" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_personal_mcp_server"/></not>
+        </preConditions>
+        <createTable tableName="quring_personal_mcp_server">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="address" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sign_in" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="secret_enc" type="VARCHAR(4000)"/>
+            <column name="registered_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="${quring.timestamp.fraction}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_personal_mcp_server"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.17-pk-quring-personal-mcp-server" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_personal_mcp_server"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_personal_mcp_server" columnNames="user_id, server_nm"
+                       constraintName="pk_quring_personal_mcp_server"/>
+    </changeSet>
+</databaseChangeLog>

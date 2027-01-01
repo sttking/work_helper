@@ -1,0 +1,99 @@
+/* 스위치 — 켬/끔은 전부 이것. 체크박스를 숨기고 track·thumb 을 그린다. label 로 감싸 JS 없이 스스로 토글된다. */
+
+/* `.toggle-switch` 가 아니라 `.toggle__switch` 인 것은 chat 쪽이 `.toggle-switch` 를 이미 갖고 있어서다 —
+   같은 이름의 규칙 두 벌은 콘솔에도 테스트에도 안 잡힌다. */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 200ms;
+  background-color: var(--fill-surface);
+}
+
+.toggle:hover {
+  background-color: var(--fill-surface-alt);
+}
+
+.toggle__label {
+  font-size: var(--type-caption);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-primary);
+  letter-spacing: 0.025em;
+}
+
+.toggle__switch {
+  position: relative;
+  display: inline-block;
+  width: 2.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+.toggle__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* `display: block` 이 있어야 한다 — `<span>` 은 인라인이라 width/height 가 무시되고 트랙 상자가 0 이 되어 켠 색이 안 보인다. */
+.toggle__track {
+  display: block;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+  transition: background-color 200ms;
+  /* 끈 길은 web_quvi 처럼 테두리 색이다 — 회색 면(--fill-strong)은 점에 맞춘 진한 회색이라 길에 깔면 켠 것처럼 무겁다. */
+  background-color: var(--border-line);
+}
+
+.toggle__thumb {
+  position: absolute;
+  left: 0.125rem;
+  top: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  transition: transform 200ms;
+  box-shadow: var(--shadow-raised);
+  background-color: var(--fill-knob);
+}
+
+/* 모양은 값에서 직접 그린다(형제 선택자) — 화면이 클래스나 transform 을 심으면 프로그램으로 바꾼 `checked` 와 어긋난다. */
+.toggle__input:checked ~ .toggle__track {
+  background-color: var(--fill-brand);
+}
+
+.toggle__input:checked ~ .toggle__thumb {
+  transform: translateX(1rem);
+}
+
+/* input 이 `opacity: 0` 이라 포커스 표시가 어디에도 안 보인다 — 트랙에 링을 그린다. */
+.toggle__input:focus-visible ~ .toggle__track {
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.toggle__input:disabled ~ .toggle__track,
+.toggle__input:disabled ~ .toggle__thumb {
+  opacity: 0.5;
+}
+
+/* 스위치는 label 안에 둔다 — 눌러야 안의 체크박스가 native 로 토글된다. div 로 감싸면 input 이 `pointer-events: none` 이라
+   눌러도 닿지 않는다. */
+label.toggle__switch {
+  cursor: pointer;
+}
+
+/* 폼 안(모달·팝오버·설정)의 작은 스위치 — 바탕 판 없이 이름과 한 덩어리로 선다. */
+.toggle--mini {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.toggle--mini:hover {
+  background: none;
+}

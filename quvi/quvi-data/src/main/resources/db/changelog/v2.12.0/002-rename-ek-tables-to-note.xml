@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_ek_* → quvi_origin / quvi_clip / quvi_note* 개명.
+
+        origin 은 정본이 사는 자리를 말하는 이름이라 그대로 두고, 그 위의 두 층이 이름을 얻는다:
+        origin 에서 사람이 떼어낸 근거 한 조각이 clip, 그 조각들을 종합해 저작한 것이 note.
+        digest 는 origin 의 짝으로 지어진 이름이었는데 그 대응이 clip 으로 넘어가면서 근거를 잃었고,
+        "clip" 은 단위를 말할 뿐 그것이 무엇인지를 말하지 않았다.
+
+        곁딸린 표는 note_ 접두를 받는다 — 편집 이력·검수·커밋·세대·스케줄러 열쇠는 전부 note 축의
+        부속이지 독립 도메인이 아니다.
+
+        멱등성: 각 changeset 은 옛 이름이 아직 있을 때만 실행된다(preConditions + MARK_RAN).
+
+        시퀀스는 liquibase <renameSequence> 가 h2 를 지원하지 않고 h2 에 ALTER SEQUENCE ... RENAME TO
+        구문이 없어 dialect 를 셋으로 가른다 (v2.5.4 와 같은 패턴):
+          - PostgreSQL/MySQL/MSSQL : ALTER SEQUENCE ... RENAME TO  (현재 값 보존)
+          - Oracle                 : RENAME ... TO                 (현재 값 보존)
+          - H2                     : drop + create                 (테스트 전용 fresh DB 라 값 보존 불필요)
+
+        H2 재생성의 incrementBy 는 50 — 이 축의 엔티티가 전부 @SequenceGenerator(allocationSize=50)
+        이라 1 로 만들면 Hibernate 할당 폭과 어긋난다.
+    -->
+
+    <!-- 테이블 rename -->
+
+    <changeSet id="v2.12.0-rename-table-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_origin"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_origin" newTableName="quvi_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-clip" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_knowledge_unit"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_knowledge_unit" newTableName="quvi_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_digest" newTableName="quvi_note"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-clip" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_knowledge_unit"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_digest_knowledge_unit" newTableName="quvi_note_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-edit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_edit"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_digest_edit" newTableName="quvi_note_edit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_review"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_review" newTableName="quvi_note_review"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_commit"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_commit" newTableName="quvi_note_commit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-commit-entry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_commit_entry"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_commit_entry" newTableName="quvi_note_commit_entry"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-generation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_generation"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_generation" newTableName="quvi_note_generation"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-table-note-scheduler-lock" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_scheduler_lock"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_ek_scheduler_lock" newTableName="quvi_note_scheduler_lock"/>
+    </changeSet>
+
+    <!-- 시퀀스 rename (엔티티 @SequenceGenerator 와 짝) -->
+
+    <changeSet id="v2.12.0-rename-seq-origin-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_origin"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_origin RENAME TO seq_quvi_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-origin-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_origin"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_origin TO seq_quvi_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-origin-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_origin"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_origin" columnName="origin_id"/>
+        <dropSequence sequenceName="seq_quvi_ek_origin"/>
+        <createSequence sequenceName="seq_quvi_origin" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_origin" columnName="origin_id" defaultValueSequenceNext="seq_quvi_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-clip-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_knowledge_unit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_knowledge_unit RENAME TO seq_quvi_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-clip-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_knowledge_unit"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_knowledge_unit TO seq_quvi_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-clip-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_knowledge_unit"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_clip" columnName="knowledge_unit_id"/>
+        <dropSequence sequenceName="seq_quvi_ek_knowledge_unit"/>
+        <createSequence sequenceName="seq_quvi_clip" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_clip" columnName="knowledge_unit_id" defaultValueSequenceNext="seq_quvi_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest RENAME TO seq_quvi_note</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_digest TO seq_quvi_note</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note" columnName="digest_id"/>
+        <dropSequence sequenceName="seq_quvi_ek_digest"/>
+        <createSequence sequenceName="seq_quvi_note" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note" columnName="digest_id" defaultValueSequenceNext="seq_quvi_note"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-clip-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_knowledge_unit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest_knowledge_unit RENAME TO seq_quvi_note_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-clip-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_knowledge_unit"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_digest_knowledge_unit TO seq_quvi_note_clip</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-clip-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_knowledge_unit"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note_clip" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_ek_digest_knowledge_unit"/>
+        <createSequence sequenceName="seq_quvi_note_clip" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note_clip" columnName="id" defaultValueSequenceNext="seq_quvi_note_clip"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-edit-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_edit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_digest_edit RENAME TO seq_quvi_note_edit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-edit-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_edit"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_digest_edit TO seq_quvi_note_edit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-edit-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_edit"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note_edit" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_ek_digest_edit"/>
+        <createSequence sequenceName="seq_quvi_note_edit" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note_edit" columnName="id" defaultValueSequenceNext="seq_quvi_note_edit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-review-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_review"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_review RENAME TO seq_quvi_note_review</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-review-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_review"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_review TO seq_quvi_note_review</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-review-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_review"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note_review" columnName="review_id"/>
+        <dropSequence sequenceName="seq_quvi_ek_review"/>
+        <createSequence sequenceName="seq_quvi_note_review" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note_review" columnName="review_id" defaultValueSequenceNext="seq_quvi_note_review"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_commit RENAME TO seq_quvi_note_commit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_commit TO seq_quvi_note_commit</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note_commit" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_ek_commit"/>
+        <createSequence sequenceName="seq_quvi_note_commit" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note_commit" columnName="id" defaultValueSequenceNext="seq_quvi_note_commit"/>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-entry-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_entry"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_commit_entry RENAME TO seq_quvi_note_commit_entry</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-entry-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_entry"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_ek_commit_entry TO seq_quvi_note_commit_entry</sql>
+    </changeSet>
+
+    <changeSet id="v2.12.0-rename-seq-note-commit-entry-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_entry"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_note_commit_entry" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_ek_commit_entry"/>
+        <createSequence sequenceName="seq_quvi_note_commit_entry" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_note_commit_entry" columnName="id" defaultValueSequenceNext="seq_quvi_note_commit_entry"/>
+    </changeSet>
+
+</databaseChangeLog>

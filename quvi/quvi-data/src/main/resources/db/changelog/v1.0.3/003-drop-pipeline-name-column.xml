@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v1.0.3-003-drop-pipeline-name" author="daquv">
+        <comment>quvi_pipeline 테이블에서 불필요한 name 컬럼 제거</comment>
+        <dropColumn tableName="quvi_pipeline" columnName="name"/>
+    </changeSet>
+
+</databaseChangeLog>

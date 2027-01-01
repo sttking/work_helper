@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        방치 branch 자동 닫기의 "마지막 정리 시각" 을 text_store 에서 Universe 설정 행의 컬럼으로 옮긴다.
+        규칙(branch_auto_close_days)과 같은 행에 살고 같은 키로만 읽는다. 비어 있으면 아직 한 번도 훑지 않은 것이다.
+        옛 text_store 칸은 옮기지 않는다 — 다음 정리가 새 컬럼에 시각을 쓴다.
+    -->
+
+    <changeSet id="v3.0.4-add-universe-config-branch-last-swept-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_universe_config" columnName="branch_last_swept_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_universe_config">
+            <column name="branch_last_swept_at" type="TIMESTAMP"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_universe_config" columnName="branch_last_swept_at"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

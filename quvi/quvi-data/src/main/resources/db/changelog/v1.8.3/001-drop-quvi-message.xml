@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- conversation message ownership 을 quvi → web_quvi 로 이전 (docs/spec/conversation.md
+         2026-05-21 changelog 의 I8 재정의). supervisor 는 더 이상 message 를 영속화하지 않으며,
+         web_quvi(chat part)의 chat_message 가 단일 owner. supervisor 가 history 가 필요하면
+         web_quvi 가 chat request 에 conversationHistory 로 동봉 — direct NL2SQL caller 의
+         conversationContext 와 같은 stateless 패턴.
+
+         v1.8.0/003-create-quvi-session-and-message.xml 에서 만든 quvi_message 테이블과 인덱스
+         (idx_quvi_message_session_created_at) 를 drop. 같은 changeset 의 quvi_session 은 유지
+         (quvi 가 session owner 임은 변함 없음). -->
+
+    <changeSet id="v1.8.3-drop-idx-quvi_message-session_id-created_at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <indexExists indexName="idx_quvi_message_session_created_at"/>
+        </preConditions>
+        <dropIndex tableName="quvi_message" indexName="idx_quvi_message_session_created_at"/>
+        <rollback>
+            <createIndex tableName="quvi_message" indexName="idx_quvi_message_session_created_at">
+                <column name="session_id"/>
+                <column name="created_at"/>
+            </createIndex>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.8.3-drop-quvi_message" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_message"/>
+        </preConditions>
+        <dropTable tableName="quvi_message"/>
+        <rollback>
+            <createTable tableName="quvi_message">
+                <column name="message_id" type="BIGINT" autoIncrement="true">
+                    <constraints nullable="false" primaryKey="true"/>
+                </column>
+                <column name="session_id" type="VARCHAR(255)">
+                    <constraints nullable="false"/>
+                </column>
+                <column name="message" type="VARCHAR(4000)"/>
+                <column name="role" type="VARCHAR(20)">
+                    <constraints nullable="false"/>
+                </column>
+                <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                    <constraints nullable="false"/>
+                </column>
+            </createTable>
+            <createIndex tableName="quvi_message" indexName="idx_quvi_message_session_created_at">
+                <column name="session_id"/>
+                <column name="created_at"/>
+            </createIndex>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

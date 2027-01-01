@@ -1,0 +1,1428 @@
+[music]
+Hi and welcome to a special edition of
+Radical Talks. I'm Molly Welch and I'm a
+partner here at Radical. Today we're
+featuring something very cool. It's a
+conversation between two of the most
+influential figures in artificial
+intelligence. Jeff Dean, Google's chief
+scientist and co-lead of Gemini, and
+Jeffrey Hinton, Noel Laurate known as
+the godfather of AI. Together, their
+work has shaped the AI era that we live
+in today.
+This discussion was moderated by radical
+managing partner Jordan Jacobs, and it
+offers an extraordinary window into one
+of the most important and productive
+collaborations of the AI age. Jeff and
+Jeff's story is really the story of
+modern AI, how new algorithms would meet
+the infrastructure that made them work
+and ultimately scale. In this
+discussion, Jeff and Jeff reflect on
+everything from the early breakthroughs
+of deep learning to the challenges and
+opportunities shaping the field today
+and they share a few terrific anecdotes
+from the humble hardware that ran Alexet
+to the early days of the Google brain
+team. The conversation was recorded in
+front of a live audience at the Nurips
+conference in San Diego earlier this
+month. One of the biggest convening
+moments of the year for AI researchers
+from around the world. I'm very excited
+to give you a front row seat to what was
+an incredibly memorable conversation. I
+hope you enjoy it.
+>> Um, I'm Jordan Jacobs. I'm co-founder
+and managing partner at Radical
+Ventures. We are an AI focused VC fund.
+Although I spent more of my life as an
+AI founder, uh, starting a deep learning
+company in 2010 when our joke was we had
+to explain to people how to spell AI
+when we were trying to sell to them. um
+but had the great fortune of being in
+proximity to Jeff and getting to know
+him uh and working with him on the
+creation of the vector institute and
+some other things. So this opportunity I
+think uh was facilitated by Jeff Dean
+and Jeff Hinton being in the same place
+at the same time which is fantastic.
+Thank you to Nurups. So to begin uh
+Jeffrey Hinton for those of you who
+don't know uh is a Nobel Prize winner in
+touring award winner and winner of many
+many other awards uh is you know widely
+called the godfather of AI. Um I've
+never asked you if you like that name.
+>> I should not like it but I love it.
+>> Okay.
+Um okay that's good to know. I will now
+co just call you godfather when I see
+you.
+>> Sure.
+>> Um Jeff is uh I was lucky to be a
+co-founder of the Vector Institute with
+Jeff. And the one thing that people do
+not know is Jeff makes the best carrot
+soup I've ever had in my life.
+>> So there's a whole other career
+available to him later. Um Jeff Dean is
+the chief scientist at Google uh and a
+legendary engineer who's responsible uh
+for many many many things that are
+breakthrough that have kind of led to
+the breakthroughs that we have today in
+AI including uh currently the co-lead of
+the Gemini team which uh for those of
+not familiar and not paying attention
+which I'm sure is no one in this room uh
+has leapt kind of the leader board and
+is now the most performant model out
+there uh and has caused a code read uh
+to another company uh which is
+interesting. So I'm really honored to
+have you both here together. Um and so
+to start off there are some kind of
+longstanding similarities in your
+histories
+backrop was 1986.
+>> Uh no it was 1982.
+Um but we didn't realize how good it was
+until 1985.
+>> Okay. All right. I was off by a few
+years. I was I was watching cartoons
+then.
+>> We didn't publish it till 1986.
+>> Okay, there we go. Um, and interestingly
+and just I guess coincidentally or maybe
+not. What what brought you to your
+undergrad thesis? Maybe you could just
+describe it for a second. In 1990.
+>> Sure. Yeah. So I took a two seme or two
+quarter sequence on parallel algorithms
+and one of the things we studied for
+like maybe a week in one of the uh
+quarters was uh neural networks and um I
+so I was intrigued by them and I decided
+it would be interesting u to work with
+the professor Vipenkumar at University
+of Minnesota. I said, "Can I do an
+honors thesis with you?" And I'd like to
+do parallel algorithms for training
+neural networks. So, uh, I did. Uh, we
+had a 32 processor hyper cube machine in
+the department and I felt like, oh, if
+we could just get 32 times as much
+compute, we can make these amazing
+neural networks.
+>> You must have been the first person to
+realize that scaling up the compute was
+the thing.
+>> I mean, I didn't really even realize it
+myself. Uh I I did some nice not
+particularly great speed up curves
+because I made a huge mistake. I didn't
+increase the size of the model as I was
+trying to uh increase the number of
+processors. I just saw how pathetic it
+became once you took your 10 neuron
+layers and tried to spread them across
+32 processors. Um but it was kind of
+fun. I sort of created two variants. One
+was uh um essentially what we now call
+data parallel and one was called what
+you now call model parallel uh training
+uh but I called them something weird
+like pattern partitioning and
+uh like model pipelining or something.
+So
+>> Jeffrey Hinton when did you realize that
+more compute mattered? So I should have
+realized in the late 80s when two
+different groups um Herb Borlard and
+Nelson Morgan at Ixie in Berkeley um and
+Tony Robinson in Cambridge um put huge
+amounts of effort into using parallel
+computation to make better acoustic
+models for speech and they both got
+acoustic models that are about as good
+as the state-of-the-art
+but were better than what you got if you
+just used a normal processor doing
+neural nets.
+And we should have realized at that
+point that if you just made them bigger,
+they work better. But the just making
+them bigger went along with very
+complicated programming and very
+complicated hardware. And so it we
+didn't really get the lesson. And it's
+stupid not to, but we didn't.
+>> When when did you get the lesson?
+>> Um I didn't really fully get the lesson
+until I went to a talk by a year in
+about 2014, but [laughter]
+very late on.
+So, we're going to skip forward a little
+bit.
+>> I didn't I didn't realize it would just
+keep scaling,
+>> right?
+>> Okay. So, we're going to kind of hit
+some of the high points and that have
+led to modern AI, but um
+one of the things that I think is
+interesting about both of you is you've
+picked extraordinary people to work with
+you. And, uh Jeeoff, you've said before
+publicly that you know the way that you
+are recognized is bec.
+>> Yep.
+Can you can you share a little bit of a
+I this is a little bit off the topic
+maybe that but I'll come back to it.
+Share some of the things that you
+identify in people when you're going and
+picking an undergrad student to join you
+in your lab.
+>> So I'm really interested in people
+who've done something original, had an
+idea of their own. Um so one of the
+questions I sometimes asked people was
+what's the best idea you've had? And you
+get people who've got straight A's in
+their courses and explain they haven't
+had an idea yet because they haven't
+gone to graduate school yet. They're
+very keen to have an idea and you don't
+pick them.
+>> Okay. So you So we're going to fast
+forward a little bit. Some of the
+students that you pick both grad
+students and postocs, Yan Lun, uh I mean
+there's a long list. We had Max Welling
+uh at dinner last night and Alex Graves
+and lots of others. Uh and then you have
+Ilia and Alex in the lab uh in
+University of Toronto, which for those
+of you who have not been to this
+building um it you wouldn't notice it.
+It doesn't look like the place that the
+world changed. Uh
+>> yeah, we had a very small lab with no
+windows. That was probably good. They
+couldn't look out, right?
+>> And you start working with them uh and
+ultimately create AlexNet um and train
+it on the on the data set that FYI Lee
+had created out of Stanford imageet and
+enter that competition. C can you just
+kind of talk us through why did you
+decide to do that? Coming back to the
+compute, how much compute was used for
+it?
+>> Okay, so what really happened was this.
+Um, a couple of years earlier, Vlabi had
+used Nvidia GPUs for trying to recognize
+roads in aerial images. Um, and it's
+quite difficult in city roads because
+you get trees, you get cars, you get
+shadows. Um, and he did a very good job
+of that. Um we did that on a strategic
+grant from the government which was
+designed to encourage research that
+might have industrial impact and I
+applied for renewal of the grant after
+Vlad had showed that multi-layer nets
+work much better than single layer nets
+which was the crucial issue then do you
+really win by having lots of layers and
+he showed yeah you every time you add a
+layer it gets better
+>> that's very deep
+>> sorry
+>> that's very deep
+>> very deep yes it is very deep um and our
+I applied for a renewal of our strategic
+grant and Um, one of the referees said
+this grant shouldn't be used cuz there
+was no possibility of this ever having
+industrial impact.
+>> Did do you know who actually said it?
+>> I wish I knew and I didn't keep the
+report because I'd like to explain to
+him it was 80% of the growth in the
+American stock market in last year.
+[laughter]
+Um, so he he did this very nice work and
+um we we then knew GPUs are really good
+and we knew that from speech already.
+Um, and then one day I got Alex Kresevki
+um,
+recognizing tiny images that were about
+the size of emnest because I like
+emnest. And so if you're going to do
+real vision, you make it the size of
+emnest and then you do real vision. Um,
+and it was I still remember Alex first
+trying that on tiny images and telling
+me it didn't work. And I went and looked
+at what he was doing and he had a weight
+decay parameter and I said, "Why is the
+weight decay parameter set at one? Why
+it should be set at 0.001?" And he said,
+"Oh, I don't know. It just seemed a good
+value." [laughter]
+And what you notice about students is um
+when they don't know anything about
+doing something, they appear stupid, but
+they're not. They just don't know. And
+Alex got much much better very fast. And
+then Ilia said, "Why don't we apply this
+to imageet? It's bound to work for
+imageet. We've got to apply it to
+imageet before Yan does." And meanwhile,
+Yan had been trying to get posttos and
+students in his lab to apply
+convolutional neuron nets to imageet.
+And they all had something better to do.
+So luckily, Ilia pushed very hard and
+eventually Ilia said, "Look, I'll
+pre-process the data so it's really
+easy." So he changed all the images so
+they were 256 x 256 or maybe 224 x 224.
+I can't. No, we should get 224 x 224
+patches out of them. Um, and it worked
+really well. And then I made the best
+management decision I've ever made,
+which was Alex had to do what's called a
+depth oral, which is you review the
+literature and write a review of the
+literature that shows you're able to
+understand the literature so you're
+ready to do research. And Alex didn't
+want to do that. So I said, "Every week
+your performance on Imageet improves by
+1%, you can put off doing your depth or
+it turned out it just weeks and weeks
+and weeks went by." [laughter]
+[clears throat]
+>> And the compute that you trained on for
+this was where?
+>> Okay. Um, it was two GPU boards in
+Alex's bedroom, which was in his
+parents' house. So the good news was we
+paid for the GPU boards but his parents
+paid for the electricity.
+I was of course doing that to save UF
+money naturally. Um and at a similar
+time disbelief happens. Could you maybe
+talk us through the origins of it, the
+thinking behind it, the name of it?
+>> Sure. So uh I mean I guess the origin of
+the research group uh the brain team at
+Google uh was I bumped into Andrew Ing
+who is uh had just started to spend a
+day a week at Google. Uh he's Stanford
+faculty and I I knew him from visiting
+Stanford once or twice and I I said oh
+what are you doing here? Because I
+bumped into him in the micro kitchen.
+Um, and he said, "Oh, I I don't quite
+know yet because I just started a little
+while ago, but at Stanford, my students
+are starting to get good results with
+neural networks." So, I had I hadn't
+been paying much attention to neural
+networks since my undergrad thesis,
+except I'd filed away that they were a
+useful abstraction and felt like kind of
+the right thing. Um, and I said, "Oh,
+that's interesting. Why don't we train
+really, really big neural networks here?
+We have a lot of computers." Um and so
+what we actually had was not GPUs in our
+data centers at that time. We had lots
+and lots of CPUs uh CPU machines with
+like you know 16 or 24 cores each. And
+[clears throat] so I built uh I started
+building this software abstraction
+library where you could sort of specify
+neural networks and it would enable you
+to slice up the computation with both
+model parallelism and uh also data
+parallelism uh across lots and lots of
+machines. And so we ended up scaling
+that system so that we could train um a
+neural network that was 50 times bigger
+than anyone had previously trained. Uh
+and we did this in the
+uh one of the most reported things that
+we did was this unsupervised learning on
+10 million random YouTube frames with an
+unsupervised objective to sort of just
+build a good representation that could
+reconstruct the pixels of the each
+frame. Um, and we uh we we made a big
+mistake in that because we wanted to use
+local connectivity patterns for the
+vision. Uh, but we didn't use
+convolution because we wanted it to be
+biologically plausible and it didn't
+seem like the brain could share weights
+across like different parts of your
+visual system. So, we ended up with
+these locally connected patches but all
+independent parameters. U, so it had
+like two billion parameters. Um but we
+ended up training it on uh the the less
+the more thinly traded imageet 22k uh
+category uh thing and got about a 70%
+relative error improvement uh to
+relative to the state-of-the-art. Um and
+ended up you know using you know 16,000
+cores to do this this training. Uh and
+we definitely were starting to observe
+that the bigger we made the models the
+better they got. And we were also
+starting to use the software abstraction
+library for a bunch of other kinds of
+domains like speech recognition. Um you
+know a bunch of other computer vision
+tasks. Um and that seemed like we didn't
+sort of formalize it as scaling laws but
+we sort of knew we had this great saying
+which is maybe like a scaling law which
+is like bigger model more data
+more compute. And
+>> so you're probably the one organization
+at that point when Alexet happens that
+is not surprised that you know if you're
+throwing huge amount of data at
+something they haven't even done with
+compute they're running it in in Alex's
+bedroom but uh that that much more data
+and potentially adding compute to it
+actually changes the game completely if
+you add it to a great algorithm. Yeah, I
+mean because we'd already probably even
+before Alex had the results on
+ImageNageet, we'd seen the 70% relative
+improvement in in error rate on the uh
+Imagenet 22K uh thing um the year
+before.
+>> Okay. So, and
+>> or the year of I guess.
+>> Yeah. And it's that summer the summer of
+2012 that you first met is that can can
+you I would love to hear the your
+separate impressions of that initial.
+>> Okay. So Andrew Ing um wanted to devote
+himself to Corsera because he thought
+that was the future. Um I think he made
+a slight mistake there but um and he
+wanted someone to replace him as someone
+who sort of advised the brain team who
+knew about neural nets. And so he
+suggested me. And so I agreed to go
+there for a summer and I was meant to be
+a visiting scientist, but you had to go
+for six months to be a visiting
+scientist. So the only way they could
+actually pay me was they had to they
+they had to have a category, right?
+Because you have to have a badge and it
+has to have a category. And so I was an
+intern. I was
+>> You were my intern.
+>> Yes. I was a I was a 64 year old intern.
+I think
+>> you had a green badge and everything.
+>> I think the the only reason you could be
+an intern at 64 was because they only
+allocated six bits for the age.
+[laughter]
+>> That's a nerdy.
+>> You're only a bit older than your
+average intern.
+>> And I turned up there and I had to go to
+this class with the interns. So the so
+so
+there was this big room full of students
+from IITs and students from
+Chinua and you know just huge numbers of
+very smart students and
+>> they wearing little beanies.
+>> We we had all handed be I meant to bring
+my beanie hat. I still got my beanie
+hat. Um, and they had this class where
+there's an instructor at the front and
+you got your laptop and the instructor
+said, "Use your LDAP and your OTP to log
+on." And I put up my what's an LDAP?
+What's an OTP? And they had four TAs
+going around to help people. And after
+about 10 minutes, they decided one of
+the TAs would be devoted to me.
+[laughter]
+And all these other students were all
+looking around at this guy who clearly
+didn't know anything and was three times
+their age. really three times [laughter]
+and not just twice, three times. Um, and
+it was slightly embarrassing. Um, and
+then at lunchtime we went for lunch and
+fortunately one of my former students
+was there, an undergraduate student
+taking my course and she saw me in the
+line for lunch. She said, "Professor
+Hinton." And then they all looked at,
+"Oh, that's who it is." [laughter]
+So that was kind of weird.
+>> So that that's day one. When when did
+you first meet? Um, we met um
+>> the end of day one or beginning of day
+two or something.
+>> I think it was before day one.
+>> Okay.
+>> I think it was on a Sunday or something
+like that. Okay.
+>> We met in a restaurant, a very nice
+restaurant in PaloAlto.
+>> Um, Tamarine.
+>> Tamarine. Yes.
+>> Good Vietnamese food.
+>> And we got along very well. We We've
+always got along very well until now.
+And um [laughter]
+and later on um after Alex Net came out
+there all these companies wanted to buy
+us. Um and we decided we get more money
+if we pretended to be a company because
+we noticed that there's money for paying
+wages and there's money for doing
+acquisitions and one's 10 times bigger
+than the other. So we decided we're
+going to be an acquisition. Um and in
+the end we had an auction. Um, but I'd
+sort of decided ahead of time that
+Google had to win because it was such
+fun working there in the summer and
+working in the brain team was just
+always great.
+>> Did you have a plan to game the entire
+auction then?
+>> So, what we did at the end of the
+auction um when it looked like when the
+two people left and it looked like the
+the wrong people might win, we just
+stopped the auction.
+>> Thank you.
+>> So, okay. And that auction took place
+where? It took place at NIPS when it was
+in a casino.
+>> Yes. At the South Lake Tahoe Casino.
+>> Yes. And on the ground floor there were
+people
+putting pulling stock machines and
+playing blackjack and things. And every
+time they won like $10,000 bells would
+ring and upstairs we were doing this
+auction and you had to raise by a
+million.
+Yeah, that was a very weird nerup
+because like no one who knows anything
+about probability and statistics wants
+to be in a casino and will gamble and
+the casino hated us cuz like we didn't
+gamble at all [laughter] and Terry who
+Terry Soski organized it and he gave me
+a special card so I could get into the
+VIP lounges and you only get this
+special cards if you're what's called a
+whale someone who gambles huge amounts
+and loses. And so I would go into these
+special restaurants and I'd hand them
+the card and say, "I don't gamble." And
+they'd look at me, "Yeah, right."
+[laughter]
+>> Okay. So, you win the auction,
+uh, Elia and Alex, and you, you actually
+incorporated a company. You sold the
+company, DNN Research, to Google. Uh,
+maybe gained the auction on the way to
+get there. Why did you want to go to
+Google?
+>> Um, just the atmosphere in the brain
+team was great. The alternative was BU.
+Um, I figured I'd never know what the
+Chinese were thinking. At that time, I
+couldn't travel, so I would never have
+got to Beijing. Um, and I just knew we'd
+I knew we'd have fun at Google.
+>> Yeah, it was really fun.
+>> Yeah, I I feel like that was really
+great that
+>> everybody was in the brain team in the
+early days, I think, looks back on the
+brain team as, oh, that was such fun. It
+was all new. We didn't know where it was
+going, but everything was
+>> bigger model, more data,
+>> bigger models, they always work better.
+>> And I I remember early on having come
+from a university. I remember an event
+quite early on where we ran out of
+compute and I remember Jeff getting on
+the phone, I could just hear his end of
+the conversation and him saying, "Yeah,
+yeah, 2 million would do." And I
+thought, you know, I'm at a university.
+If you want to get two million more for
+compute, that's several years of writing
+grants.
+>> And how big was the green team at that
+point? It was about 20 people. So
+>> yeah, we all fit in one big office
+smaller than this room.
+>> Okay. So good representation from
+Toronto on the team.
+>> Yeah. Yeah. Yeah. We all had desks in
+there and it's good. It was and it kept
+growing. But
+>> so so take us through I mean we'll get
+to Transformers in a minute, but take us
+through some of the things that came out
+of that team over the next few years.
+>> So I worked on something called
+Capsules. and capsules is a great
+illustration of what happens if you've
+got enormous determination because I've
+got enormous determination and if you
+pick the right thing um you achieve very
+good results if you pick the wrong thing
+with enormous determination you spend
+many years working on it and it gets
+nowhere. So that was capsules. So
+[laughter]
+and I summary
+>> early on I got advice from two people I
+really respect from Jeff and from IA and
+they both said stop working on capsules
+that just made me more determined.
+But I did do some useful things for
+Google. So distillation was something um
+we did I think in 2014. Um it was
+rejected by NIPS. Um and I remember it
+being re rejected. One of the referees
+said when you distill into the kind of
+student model it doesn't do any better
+than the teacher. So what's the point?
+>> He just completely failed to get the
+idea.
+>> So yeah that's a pretty useful technique
+and it turns out distillation is quite
+useful. Just us DC.
+>> Do you remember who who wrote that
+rejection?
+>> Uh, no. It was anonymous referee.
+>> Anonymous.
+>> All right. That's good because I know
+that you take the receipts and uh
+sometimes we get to hear who these
+people are.
+>> I don't know who wrote the report in
+Canada that said that work on deep
+neural networks would never have any
+industrial impact. I wish I did.
+>> There there is a Canadian thing that
+that is like we've talked about. It's a
+kind of very interesting quirk. Uh once
+upon a time there was a company called
+Research in Motion that made a product
+called the Blackberry
+and very kind of before you came to
+Google before Alex Ness you took some of
+the technology that was coming out of
+the lab to Blackberry. Do you want to
+tell us that story? This is a if there
+was ever a cautionary tale this is a
+cautionary tale. So George Dahl and
+Abdul Rama Muhammad Abdo um did a very
+nice acoustic model for speech that was
+slightly better than the best model. It
+was only slight it wasn't like Image. It
+wasn't way better. It was slightly
+better but it was slightly better. Um,
+and
+the next summer, Nav Deep wanted to be
+an intern at Research in Motion. And so
+I got in touch with Research in Motion
+and said, "We've got a better way of
+doing speech recognition and we'd like
+to give it to you. Um, can you come and
+work as an intern and show you how to do
+it?" And Research in Motion said they
+weren't interested in speech
+recognition.
+Um,
+>> well, you didn't need it. You had a
+keyboard. [laughter]
+>> Exactly.
+And so when Canadians sort of and
+actually one of the owners of research
+in motion has always whined about how
+research done in Canada is never
+exploited in Canada. It was research in
+motion that decided not to exploit it in
+Canada.
+>> Just an interesting uh bit of history.
+>> So Nadep then went to Google. He
+couldn't actually go to the States
+because he was applying for a green card
+and so he had to work in the Google lab
+in Montreal. But they got him some GPUs
+and he had a very good manager called
+Vincent Van Hook. Um, and Nabep said he
+wanted to just change the way Google did
+speech recogition and Vincent said that
+you know get a reasonable project. I
+mean that's ridiculous and Nab just
+insisted and Vincent said okay well try
+it and it worked.
+>> Turns out there's some actual
+applications for it after all right. Um,
+okay. So we move forward in time. Let's
+talk about transformers.
+There's this again comes out of Google
+brain. Can you talk about the team how
+they were working on it? Was there at
+the time that they were doing the work
+was the recognition internally that this
+was novel and interesting and maybe a
+breakthrough or was it just another bit
+of research that was going to produce a
+paper? I mean I think the the the maybe
+earlier piece of work that kind of uh
+sparked interest in the general idea of
+transformers was the sequencetose
+sequence work. Yeah. that uh Ilia and
+Oral and Quac did uh uh that sort of
+used LSTMs
+uh fairly deep LSTMs and fairly large
+ones and got very very good results on
+language translation initially but it
+had all kinds of applications for for
+many different kinds of sort of sequence
+uh problems. Um, and we were continuing
+to try to scale up LSTMs.
+And I think, uh, what ended up happening
+was someone had the realization that if
+you just try to pack everything into
+this vector that you update once per
+time step, you have two problems. One is
+you have this sequential dependency
+because you need to do that computation
+before you can go on to the next thing.
+And also you're trying to pack a huge
+amount of of sort of interesting
+transitions you went through into a
+vector. And so if you just saved all the
+state and just attended to it, that
+would be, you know, a better way of
+doing this. And there was already some
+early work u from outside Google on like
+attention mechanisms of various kinds.
+>> Yeah, that was used for machine
+translation. So for machine translation,
+it's sort of perfectly reasonable to
+keep the English sentence before you
+produce the French sentence. you weren't
+keeping a huge context and they I think
+it was Bahau discovered that using
+attention a simple form of attention
+there actually was a big win
+>> right
+>> and then they put that into
+>> and then the sequence
+>> they put it into the the transformer
+idea which was basically save all your
+states and attend to them and that has
+turned out to be really nice because you
+can now compute all those states in
+parallel instead of having this
+sequential dependency um and then you
+also have this really nice property that
+you can look back at all the different
+states you went through in order to
+really figure out what it is you're
+trying to decode or you know for encoder
+mode models like look at uh much more
+state.
+>> So when that first came out I didn't pay
+nearly enough attention to it because
+I've always been interested in how the
+brain could do it and it's keeping
+copies of all the neural activity
+vectors and the brain clearly isn't
+doing that. So I thought well you can't
+do this in a brain so I'm not
+interested. Now in fact you can
+approximate it by using fast weights.
+You have an associative memory
+um and you can do various approximations
+to it. It's still not clear how you do
+the backdrop through time to learn
+earlier things based on later things.
+But I but I think that early the first
+paper the transformer paper showed that
+you could get uh you know the same
+quality results with like 10 to 100
+times less compute or you could get much
+higher quality results with the same
+amount of compute. And that was clearly
+a a big deal. Um we also actually had
+similar results on scaling up the idea
+of having sparsely activated models
+where we saw that you could get 10x
+improvement in sort of uh you know
+quality
+uh compute to a given level of quality.
+Um and so and those two things are quite
+complimentary. So now you can have like
+transformer-based mixture of experts
+models and the 10 to 100 and the 10 to
+20 kind of multiply together. And so
+there's actually been huge amounts of
+algorithmic improvements in the last,
+you know, decade that have all
+multiplied together in addition to the,
+you know, huge investments in faster
+individual chips, you know, using more
+chips per training run and running
+training runs for longer. And all those
+things together kind of multiply
+together. So now you're probably doing,
+you know, billions of times more compute
+than we were doing even 10 years ago.
+And that was already, you know, uh
+millions or tens of millions of times
+more compute than we were doing in 1990.
+>> Yeah. I remember [clears throat]
+um
+I think it was about n uh 2012 or
+something like that. We bought a new
+Titan board and this the systems guy was
+installing it in Vlad's computer and he
+was being a bit slow and I started doing
+a computation about how much time he was
+wasting by being slow installing this
+board because it could be computing and
+I figured out if I'd set a neural net
+running in 1986 on a list machine um it
+would take this board one minute to
+catch up.
+[snorts]
+Is that something that you realized in
+real time when they were like when the
+when they were before the paper was
+published before the response to it
+which took a little bit of time right
+but when it it was inside brain and
+you're seeing what they're doing was
+there a feeling like this is a
+significant breakthrough this is a
+actually a step function change yeah I
+mean I think that paper
+we had a number of different things that
+seemed like pretty big breakthroughs
+because it was sort of a relatively
+small number of people doing active
+research in that field still. Uh and you
+know we were able to you know explore a
+bunch of unexplored space and identify
+things like distillation things like um
+you know the transformer sequence to
+sequence models word you know word
+vector based models um in relatively
+short order with a you know modest sized
+team. Uh and so this was like one it
+seemed like one other one additional big
+breakthrough. uh sort of comparable to
+the sequence of sequence work or the you
+know mixture of experts or other things.
+It didn't strike us as you know much
+more important and I'm actually not
+convinced that it's much more important.
+It's certainly very very useful but all
+the things we're using today seem useful
+because that's why we use them.
+>> Yeah. So, okay,
+Google at that point has maybe the best
+business model of all time, search, uh,
+and this extraordinary team of people
+making all kinds of breakthroughs that
+maybe this one doesn't feel like it
+stands head and shoulders above so many
+of the other things that are going on.
+You have compute and you understand the
+value of comput. You've understood
+already the value of data.
+Is it what is at what point is there a
+discussion internally about we should
+start using this in a way that might
+disrupt our business or not it or is it
+just we are only going to put things
+into production that actually aid the
+business like is there a point anywhere
+along the way before chat GPT which
+we'll get to one little piece of
+historical data I think it's before chat
+GPT Microsoft released a chatbot that
+started spewing hate speech and that
+scared everybody t I believe
+>> right Yeah. Tay.
+>> Yeah. So, Google,
+>> they did online training, which is
+probably not a good idea.
+>> That's a very bad idea, right? Um
+although don't tell that to rich sub. Um
+I won't reinforce it.
+So, I think Google was very cautious in
+releasing it. And people people still
+don't understand that Google had these
+big chat bots that worked pretty well
+like Palm before chat GPT. The one thing
+they didn't have was human reinforcement
+learning and they didn't realize that
+you don't need many examples to stop it
+doing most of the nasty things it does.
+>> Yeah, I think uh we actually did have an
+internal chatbot that was quite heavily
+used within Google. It was developed
+during uh uh covid and so everyone was
+at home working from home and we had
+about 80,000 internal users at Google
+which is a quite a large fraction of
+ourund and something thousand employees
+uh chatting with this system and um you
+know people found it really really
+useful but I think we had a little bit
+of a myopic view because
+it obviously had factuality issues
+as neural nets of that era uh did and
+still still do to some extent. Um and
+hallucination kind of issues. And if you
+view that as from a search lens, that's
+not good because one of the you know
+most upheld core tenants of our search
+product is you want to be as you know
+accurate and factual as you can. But I
+think we sort of didn't quite understand
+all the other potential uses of a chat
+system uh that are not core search
+things. They're like, "Can you help me
+draft a letter to my vet about my sick
+dog?" Or, "Can you summarize this paper
+for me?" Or all the other kinds of
+things you can use these
+>> write the paper for me.
+>> Can you write the paper for me? And can
+you write the review for the paper for
+me? I'm not that anyone would do that.
+Um, and you know, so I think from a pure
+like this is a search thing lens, it
+didn't seem like something we wanted to
+put out as a product, but from a you
+know, do people find it useful? Yes, we
+actually had 80,000 Google employees
+giving, you know, incredibly positive
+feedback about it being useful. So, so
+we wanted to work on factuality issues
+and hallucination issues more before we
+sort of turned it into something we
+exposed external users to.
+>> Okay. And then
+three just three years and a week ago,
+ChatGpt comes out. What was the reaction
+inside Google?
+>> Code Red. Was it Code Red immediately?
+No, I mean I think we
+uh I wouldn't say that. I mean I think I
+wrote a uh one-page memo document that
+sort of said, "Hey, we're being kind of
+silly here because we know scale of
+compute and training really good models.
+You know, the more compute and and data
+you can train on, the better the models
+get. We've known this for a long time
+and we had uh multiple efforts within uh
+Google. So we had our legacy deep mind
+team, we had the brain team, we had a
+few different efforts uh across Google
+research looking at um you know not just
+text models but also multimodal models
+of various kinds and then legacy DM mind
+had a couple of efforts uh um um
+flamingo and uh uh there's another name
+uh but really we were fragmenting our
+research ideas and effort and also
+fragmenting our compute And that didn't
+make any sense to me. So I said, "Hey,
+we should just all work together. Let's
+join forces. Let's make a single team
+whose goal is to build the best
+multimodal models in the world and
+invest, you know, uh a joint pool of
+compute and uh see if see what we can
+do." And that was the birth of the
+Gemini effort. And that that was how
+quickly after chatbt?
+>> Um I mean I I wrote the
+uh the little document you know a week
+or two after that because I'd also we'd
+also seen that we had an internal
+chatbot and we could have been the ones
+that released something like that. Um so
+that was a little sad but you know
+that's okay. We can I have a question.
+>> Yeah. Does Google regret publishing the
+transformer paper?
+No, because I think it's had really good
+impact in the world. It's good. Okay.
+Yeah.
+Since then, Google does not publish as
+much
+or is that or is that not true? Is that
+is that a is that a misunderstanding
+about the the policies?
+>> I mean, we we definitely publish quite a
+lot still. I mean, if you look at the
+Nurips uh program, we probably have 100
+something papers here. uh maybe even
+more. Um, I mean, I do think we're a
+little circumspect about things that are
+mostly commercially interesting for the
+absolute largest scale models because
+that's a very competitive space and so
+we end up not publishing, you know, the
+exact details of some aspects of our
+Gemini training recipes say, but we
+definitely publish quite a lot of stuff
+that is on the periphery or is very
+early stage work that, you know, we're
+not sure if it's important or not. uh we
+just want to sort of um get the ideas
+out there and and get feedback from the
+community and also let the community
+benefit from that that work.
+>> I mean it's been a competitive advantage
+in attracting talent, right? That that
+you that you publish and [clears throat]
+bunch of other labs don't necessarily or
+certainly haven't had the inclination to
+do it.
+>> Yeah. I mean I think we're a big enough
+research organization that we actually
+have quite a lot of different threads of
+investigation that are not sort of the
+core Gemini model development. there you
+know lots and lots of basic machine
+learning work and you know lots of other
+kind of non-machine learning related
+research work and so we have quite a
+breadth of publication there
+>> okay so I'm going to fast forward to the
+present literally the last couple of
+weeks you put out Gemini 3 uh it
+suddenly people remember that Google's
+an incredible AI company uh I I don't
+think they forgot but they they really
+appreciate it all over again there are
+things that happened along the way that
+were like very very um impactful but
+very long-term bets like the TPU and I I
+was saying to you earlier it kind of
+astonishes me how much appreciation has
+suddenly been focused on wait a second
+Google has a structural advantage over
+everybody else because they have their
+own chips that can you just talk us
+through like when did that start what
+was the impetus for it and how much
+advantage do you think it it it is for
+you
+>> yeah I mean I the the origins of the TPU
+program are basically that we
+uh um I sat down and we saw that we were
+making lots of progress on making much
+higher quality speech recognition models
+in particular and also various kinds of
+computer vision tasks but they were
+quite comput inensive if you tried to
+run them on CPUs uh uh which was mostly
+what our compute platforms were and so I
+said well if our speech recognition gets
+a lot better, people might want to use
+it. And what if people wanted to speak
+to their phone for three minutes a day
+and we had 100 million such people who
+wanted to do that. What would that
+compute budget look like if we wanted to
+run this on CPUs? And the math was kind
+of scary because it looked like to roll
+out this one better speech recognition
+model, we'd have to double the number of
+computers Google had. And that didn't
+seem very tenable. uh and even if it was
+uh not cost prohibitive, it would be
+very time intensive and we wanted to um
+be able to you you know we saw that
+larger and more powerful neural nets
+were going to be useful in lots of
+places. So I that essentially back at
+the envelope calculation that I turned
+into a slide uh was the impetus for
+starting our own custom hardware because
+I also had the intuition that if you
+just want neural nets have these really
+nice properties. They're very few
+different kinds of operations and
+they're both all very tolerant of
+reduced precision because reduced
+precision just means noise and nuts like
+noise.
+>> Also you don't need error correction.
+You don't need error correction memory
+because if you get some of the bits
+wrong it doesn't matter.
+>> Yes. Exactly. Yeah. Is just like uh
+dropout or adversarial memory. Um so uh
+I felt like if we put together a
+hardware effort to initially focus on
+inference because that where most of the
+uh most compute pain would be felt if we
+wanted to roll it out to a large number
+of users. Um that would be really good.
+We'd had a a few people in our Wisconsin
+uh um sort of hardware team thinking
+about using FPGAAS. Um but uh with a bit
+of discussion, it seemed like we should
+just go straight to a custom ASIC
+because the FPGA tax that you pay often
+eats a lot of the performance gains. And
+so we ended up putting out TPUv1
+which was for inference. It was like a
+single PCIe card. and our CFO at the
+time, Patrick Bashette, uh I I accosted
+him in the hallway and convinced him
+that we should deploy $50 million of
+these in our data centers without quite
+knowing how we would use them. And we
+ended up doing that. U and they uh ended
+up being used for all kinds of things,
+speech and vision. We ended up using
+them for uh rolling out much higher
+quality translation. Um and then the TPU
+uh hardware folks started to focus much
+more on training as a you know a much
+bigger scale problem where you want to
+have many chips working together in
+concert with a super high-speed
+interconnect. It's really much more of a
+machine learning supercomputer kind of
+thing. And that's kind of what we've uh
+now done multiple generations of. Uh but
+the f that going back to that first
+decision or when you cost uh Patrick and
+say we need $50 million when what year
+was that?
+>> 2013.
+>> Okay. So way ahead of this curve of
+>> Yeah. I mean we saw that the compute
+demands for rolling these uh models out
+for inference were going to be enormous
+and this was the way to do it and it
+turns out like we did a nice uh you know
+research paper at ISA the main computer
+architecture conference. It's it's
+actually now the most cited paper in
+ISKA history. Um and that the
+performance results in that paper showed
+that we were 30 uh 15 to 30 times better
+uh better performance, lower latency and
+30 to 80 times I think better uh
+performance per watt than um
+contemporary CPUs or GPUs.
+>> Okay.
+>> Which is a huge you know two orders of
+magnitude is a big deal. Yeah. So, okay.
+So, now, so as of today, you have the
+most performant model. You have a huge
+team uh spread across the world, but
+largely focused west coast, London, you
+said uh New York and some other places.
+>> The Gemini team. Yeah.
+>> Yeah. The Gemini team. You've got um the
+data that pours in from all these
+products that are used by a billion plus
+people. You've got a business model in
+the background that throws off 100
+billion plus of free cash flow a year. H
+how does anyone compete with Google?
+join us. [laughter]
+No, I I mean uh I'm not gonna
+pontificate on on that. I do think
+having the full stack of the hardware in
+the same organization as is also trying
+to build sort of advances in the models
+is very very useful for us because we
+can essentially codees uh and hardware
+takes a really long time to come out. So
+as a hardware uh designer, you're trying
+to forecast where is this incredibly
+fastmoving field going in the 2 to
+sixyear time frame when whatever
+hardware I'm thinking about today will
+become relevant probably two and a half
+to six year time frame and that's a
+really hard job and if you have machine
+learning researchers sitting with the
+hardware people sort of uh identifying
+you know some things that maybe are not
+mainstream yet or seem promising but are
+not quite
+uh they're a little speculative, but
+things you could put in hardware support
+or better hardware for that would be
+interesting. You know, that's a big sort
+of much clearer lens you get into the
+future than if you're trying to do this
+without, you know, the benefit of lots
+of researchers sharing their their
+hardware ideas or their their ML ideas
+and how could you then put them into
+hardware.
+>> Also, using ML to design the hardware
+has helped, right?
+>> Oh, yeah. We are we uh one of the
+projects I I helped instigate was uh
+using reinforcement learning to do
+placement and routing in uh chip design.
+Um and that has been now been used in uh
+three u publicly disclosed three
+generations of TPUs and also a couple of
+other kinds of chips and has gotten
+better and better results uh each
+generation compared to human placement
+with traditional CAD tools. Is it
+improving the quality of the chips or is
+it speeding up the actual development of
+the chips or both?
+>> Oh,
+>> okay. So, there there are all these
+intersecting uh advantages
+uh being a Google. Where do you see so
+you know we're caught up uh a number of
+these things have happened around
+Europe's um NIPS as it was when you when
+when you sold DNN. Where do you both see
+the field going next? Is it
+are we going to see a replacement for
+the transformer sometime soon? Is it uh
+a different type of architecture or you
+know assimilation of different types of
+architecture? And what does it mean for
+like where are we going to be in five
+years and 10 years and 20 years?
+>> Um yeah I mean I think there's a bunch
+of interesting directions and trends
+that I'm pretty excited about. I mean
+one is you know we know that when you
+put the right information into the
+context of the current models they they
+work quite well because they can
+actually attend very crisply to you know
+actual information they they've recently
+seen as opposed to you know trillions of
+tokens of stuff that has been stirred
+together into you know hundreds of
+billions of weights um where everything
+gets a little muddled and so I feel like
+looking at mechanisms for extending are
+the ability to attend to information is
+going to be really useful. So, how can
+we attend to, you know, billions or
+trillions of tokens rather than a
+million or a few million? Um, and that
+that that [clears throat] I'm pretty
+excited about because I think that might
+really change what you can do with these
+models because they can see very clearly
+not just, you know, some hand assembled
+set of information you put in context,
+but you know, a very large corpus of all
+the scientific papers or, you know, all
+the videos or things like that. Um, I
+think that's going to require
+interesting innovations in the hardware
+space as well. Like how do we build much
+more energy efficient, much higher
+performance uh per watt and per dollar
+uh inference hardware uh for models we
+care about. I think that's going to be a
+pretty interesting direction, one that
+I'm pretty excited about. Um, and then I
+feel like a lot of the models we train
+are not doing kind of more continual
+learning as envisioned by ML the ML
+community for a long time. They're sort
+of like a you know a static phase of
+training and then they kind the model
+kind of sits there and doesn't really uh
+change dramatically as it's serving
+users. That seems kind of wrong.
+>> There's a good reason for that though
+which is much safer, right? Yeah, it's
+true. You can test it. If it goes off
+learning by itself, you it's much harder
+to know what it's going to learn.
+>> No, that totally is. Yeah. But I feel
+like also our model architecture
+structures are very
+uh
+uh sort of they're not free form in the
+way the brain is. And I feel like having
+more interesting connectivity patterns
+between parts of the model would be good
+rather than kind of even the sparsee
+models tend to be a bunch of experts all
+the same size that you branch out to and
+then you come back together and then you
+branch out again. That doesn't seem very
+uh interesting.
+>> So give us maybe each of you give us one
+or two examples of how the world just an
+impact on the world that you think let's
+pick 20 years from now. what what has
+happened out there in the world because
+of this technology in 20 years that
+maybe people would not expect.
+>> Okay, I can summarize it by a possible
+title for a book. If anybody builds it,
+either we all live happily ever after or
+we all die.
+That's [clears throat] what the title
+should have been, right? Nobody I think
+20 years in the future, nobody's got a
+clue what the impact of this is going to
+be. the impact on society in particular
+because it's clear that a lot of jobs
+are going to disappear. It's not clear
+that it's going to create jobs to
+replace that. This isn't AI's problem.
+This is our political systems problem.
+If you get a massive increase in
+productivity, how does that wealth get
+shared around? And we don't, at least in
+the United States, you don't at present
+have the ideal government for that.
+>> Yeah. I mean, I I think uh I actually
+got together with a bunch of great
+co-authors last year and looked at what
+might the impact of AI be on, you know,
+a bunch of different areas. Uh some of
+which it clearly could have amazing
+impact like healthcare, education, um
+you know, being able to create new kinds
+of media. uh and but it also looked at
+you know what is the potential impact on
+employment you know misinformation uh
+geopolitical issues and I think there's
+there's a whole balance of of these
+things I think one of the areas I'm most
+excited about is how could we make
+scientific breakthroughs happen faster
+in in by you know making connections
+between disparate fields that in any one
+person's head may not really necessarily
+realize this other thing is is important
+in some completely different field um or
+automating the loop for scientific
+discovery for some fields where that's
+that's uh possible. So one, let me take
+off on that that one thing these big
+models have is they're compressing a
+huge amount of knowledge into not many
+connections, only a trillion. And we
+know that to compress lots of knowledge,
+you have to find what's common to
+apparently different bits of knowledge.
+So I believe that when you're training
+these big models, they're already
+finding commonalities between things
+where people haven't ever seen the
+commonalities. They know much more than
+any one person. They're probably finding
+commonalities between things in Greek
+literature and things in quantum
+mechanics. And no one's an expert on
+both of those. Well, not many people.
+And um
+>> they have Greek letters in common.
+>> Yes. Okay.
+So, I think they're actually going to be
+very creative. A lot of people say, you
+know, they're not really creative. They
+just regurgitate. That's nonsense. I
+think they're going to be very good at
+seeing remote analogies because they're
+doing this massive compression.
+>> Yeah. That that's sort of what I was
+trying to get at. Yeah. So if we take
+that to its kind of extension
+we think health healthcare will be
+transformed by you know development of
+drugs elimination of diseases uh
+treatments at an individual level you
+know when we understand your genome like
+health care is is healthcare the single
+biggest possible transformation in
+society
+>> or is it I think education may be
+comparable. So both of those are very
+elastic areas that that in health care
+if you made doctors 10 times as
+efficient we just all get 10 times more
+healthare it's not that you don't only
+need a tenth as many doctors you just
+get more healthare um and with education
+I think if you made education much more
+efficient we know a private tutor can
+and it's obvious that in a few years
+time AIs are going to be comparable with
+private tutors and after that they're
+going to be better than private tutors
+because they've seen a million other
+people um we can absorb a lot more
+education
+And so I think those areas are going to
+be amazing.
+>> Yeah.
+>> You've been listening to a special
+episode of Radical Talks featuring
+Jordan Jacobs in conversation with Jeff
+Dean and Jeffrey Hinton recorded live at
+Nurips in San Diego. A huge thank you to
+Jeff, Jeff, and Jordan for an inspiring
+and thoughtful discussion. If you
+enjoyed this episode, we've got plenty
+more to come. Be sure to subscribe,
+leave us a comment, and stay tuned for
+more sessions from us at Radical. Thanks
+for listening.

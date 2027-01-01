@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- turn 이 받은 분석 의도 판정(선택지의 뜻) — turn 행 하나에 딸린 짧은 값 하나이고 없으면 기본값(판정하지 않음)이며 Trace 목록이
+     이 값으로 turn 을 거르므로 text_store 가 아니라 그 행의 컬럼이다(DL-I20). NULL = 판정하지 않았거나 정하지 못한 turn. 값은
+     애플리케이션 enum 이 정하므로 CHECK 를 두지 않는다. 옛 text_store(WORKFLOW, analysisIntent) 칸은 기동 보정이 옮긴다
+     (WorkflowAnalysisIntentColumnMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.29-add-quvi_workflow-analysis_intent" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><columnExists tableName="quvi_workflow" columnName="analysis_intent"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="analysis_intent" type="VARCHAR(32)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_workflow" columnName="analysis_intent"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

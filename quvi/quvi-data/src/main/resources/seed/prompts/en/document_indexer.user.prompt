@@ -1,0 +1,8 @@
+[Document Query]
+{document_query}
+
+[Entry so far — written from the earlier slices. Empty on the first slice]
+{previous_entry}
+
+[Document text — {document_slice}]
+{document_body}

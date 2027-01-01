@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Tool Screen 이 그릴, 도구 호출 하나의 결과 — 그 턴을 시작한 사람(user_id)의 것이다. 내용은 quring_text_store 에 있다.
+    -->
+    <changeSet id="v1.1.17-create-quring-tool-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_tool_result"/></not>
+        </preConditions>
+        <createTable tableName="quring_tool_result">
+            <column name="result_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="call_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_nm" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_tool_result"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-tool-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_tool_result"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_tool_result" columnNames="result_id" constraintName="pk_quring_tool_result"/>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-tool-result-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_tool_result_workflow_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_tool_result" indexName="idx_quring_tool_result_workflow_id">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-tool-result-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_tool_result_session_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_tool_result" indexName="idx_quring_tool_result_session_id">
+            <column name="session_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

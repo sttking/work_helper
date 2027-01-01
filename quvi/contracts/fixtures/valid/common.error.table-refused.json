@@ -1,0 +1,4 @@
+{
+  "code": "table.refused",
+  "message": "'workflowId' is not one you may read"
+}

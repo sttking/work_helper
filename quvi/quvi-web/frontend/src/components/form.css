@@ -1,0 +1,539 @@
+/* 폼 — 라벨과 컨트롤의 쌍(.form__group)을 세로로 쌓는다. 여럿 고르기(checklist)와 값을 칩으로 쌓는 칸(tags)도 여기다. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* 간격은 `.form__group` 의 gap 이 소유한다 — 여기에 margin-bottom 을 또 두면 라벨과 입력칸 사이만 두 벌로 벌어진다. */
+.form__label {
+  display: block;
+  font-size: var(--type-body);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* 라벨과 컨트롤이 한 줄에 서는 칸 — 폭을 다 쓸 이유가 없는 짧은 컨트롤(켬/끔 세그먼트)에 단다.
+   컨트롤은 라벨 바로 곁에 붙인다 — 오른쪽 끝에 두면 넓은 창에서 눈이 폭을 건너야 둘이 이어진다. */
+.form__group--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  /* 힌트가 붙으면 라벨과 컨트롤 사이로 끼어든다 — 줄바꿈을 허용해 아래로 내린다. */
+  flex-wrap: wrap;
+  min-height: var(--settings-control-height, 1.75rem);
+}
+
+.form__group--inline .form__label {
+  cursor: default;
+}
+
+.form__group--inline .settings-hint,
+.form__group--inline .form__hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 세로로 쌓는 칸은 자식을 폭대로 늘린다 — 늘이면 선택지가 왼쪽에 몰리고 빈 바탕이 남는다. */
+.form__group > .segmented {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* 값이 아니라 보여 주는 칸(정해진 주소·저장된 key 의 표시) — 표시와 그 옆 손잡이가 한 줄에 선다. */
+.form__static {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.form__static > .code-preview--block {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.form__static-body {
+  display: contents;
+}
+
+/* 값 하나와 손잡이(복사) — 값은 남는 폭을 쓰고 손잡이는 오른쪽 끝, 값의 윗줄에 붙는다. */
+.form__static--value {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.form__static--value .code-preview--block {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.form__static--value > .status-badge {
+  margin-right: auto;
+}
+
+.form__static-more {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.form__static-more > .form__static {
+  margin-top: 0.5rem;
+}
+
+.form__required {
+  color: var(--text-danger);
+}
+
+/* 클래스 없는 맨 컨트롤도 같은 칸으로 그린다. `:where()` 로 특정도를 낮춰 클래스를 단 칸(.settings-input 등)이 언제나 이긴다. */
+.form__textarea,
+:where(.form__group) > textarea {
+  margin-top: 0.25rem;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+  padding: 0.75rem;
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  transition: all 200ms;
+}
+
+.form__textarea:focus,
+:where(.form__group) > textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--border-brand);
+  border-color: transparent;
+}
+
+/* 한 줄 입력칸 — 높이·모서리·글자·포커스는 조건 줄(admin-filter-input)과 같다. 화면마다 다른 칸으로 보이지 않게. */
+.form__input,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select) {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  font-size: var(--type-label);
+  transition: box-shadow 200ms, border-color 200ms;
+}
+
+.form__input:focus,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select):focus {
+  outline: none;
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.form__input::placeholder,
+.form__textarea::placeholder,
+:where(.form__group) > :where(input, textarea)::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 바탕을 직접 칠해 UA 의 비활성 회색이 안 보이므로 여기서 흐린다. 값은 읽혀야 한다. */
+.form__input:disabled,
+.form__textarea:disabled,
+:where(.form__group) > :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 화살표를 다시 그린다 — 지우면 곁의 글자 칸과 구별되지 않는다. select 에는 ::after 가 없어 mask 를 쓸 수 없으므로
+   토큰 색의 gradient 두 조각으로 꺾쇠를 긋는다(data-URI 에 색을 박으면 테마를 못 탄다). 조건 줄의 select 와 같은 모양·자리다. */
+select.form__input:not([multiple]),
+:where(.form__group) > select:not([multiple]) {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 1.75rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+    linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+  background-position: right 0.875rem center, right 0.5625rem center;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.form__hint {
+  margin: 0 0 0.75rem;
+  font-size: var(--type-caption);
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* 여럿을 고르는 칸. `<select multiple>` 을 쓰지 않는다 — ctrl-클릭을 아는 사람만 여럿을 고를 수 있고,
+   모르는 사람에게는 "하나만 골라진다" 는 버그로 보인다. */
+.form__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: 12rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-chip);
+  background: var(--fill-surface);
+}
+
+.form__checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.125rem 0.25rem;
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.form__checklist-item:hover {
+  background: var(--fill-surface-alt);
+  border-radius: var(--radius-chip);
+}
+
+/* 크기를 못박는다 — 브라우저 기본값이 13px 안팎으로 갈려 같은 줄의 다른 칸과 높이가 흔들린다. 체크 글리프는 지우지 않는다. */
+.form__checklist-item input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* 묶음 체크리스트 — 고를 것이 수십 개이고 저마다 설명이 붙는 자리. 거르기 칸은 스크롤해도 위에 남는다. */
+.form__checklist--grouped {
+  gap: 0;
+  max-height: 28rem;
+  padding: 0;
+}
+
+.form__checklist-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  background: var(--fill-surface);
+}
+
+.form__checklist-filter {
+  flex: 1;
+}
+
+.form__checklist-total {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.form__checklist-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+.form__checklist-group + .form__checklist-group {
+  border-top: 1px solid var(--border-line);
+}
+
+.form__checklist-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.25rem;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.form__checklist-group-head input[type='checkbox'] {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.form__checklist-group-count {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.form__checklist--grouped .form__checklist-item {
+  align-items: flex-start;
+  padding: 0.25rem;
+}
+
+/* 첫 줄(이름)의 글자 높이에 맞춘다 — 설명이 두 줄이 되면 가운데 정렬은 상자를 줄 사이에 띄운다. */
+.form__checklist--grouped .form__checklist-item input[type='checkbox'] {
+  margin-top: 0.125rem;
+}
+
+.form__checklist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.form__checklist-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* 설명은 두 줄로 자르고 전문은 title 이다 — data-tooltip 은 스크롤하는 상자에 잘린다. */
+.form__checklist-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  /* 한글이 음절 단위로 끊기지 않게 어절을 묶는다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.form__checklist-none {
+  padding: 0.5rem;
+}
+
+/* 짧은 이름 열 개 안팎을 한 줄에 흘린다 — 세로로 쌓으면 카드 높이를 다 먹는다. 항목만 알약으로 그린다. */
+.form__checklist--chips {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  max-height: none;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.form__checklist--chips .form__checklist-item {
+  gap: 0.375rem;
+  max-width: 16rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  background: var(--fill-surface);
+}
+
+.form__checklist--chips .form__checklist-item:has(input:checked) {
+  border-color: var(--border-brand);
+  background: var(--fill-brand-weak);
+}
+
+.form__checklist--chips .form__checklist-desc {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 고른 것인데 지금 목록에 없는 항목 — 누르면 빠진다. */
+.form__checklist--chips .form__checklist-item--missing {
+  border-style: dashed;
+  border-color: var(--border-warning);
+  background: transparent;
+  color: var(--text-warning);
+  font: inherit;
+  font-size: var(--type-body);
+}
+
+/* 값마다 칩으로 감싸 쌓는 칸 — 메일 받는 사람 칸처럼 칩과 칠 자리가 한 상자 안에 흐른다.
+   칩은 분류가 아니라 친 값이라 `.pill` 을 빌리지 않는다. 상자의 테두리·초점은 `.settings-input` 과 같다. */
+.form__tags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.form__tags-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: var(--settings-control-height, 1.75rem);
+  max-height: 12rem;
+  overflow-y: auto;
+  padding: 0.1875rem 0.375rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+  background: var(--fill-surface);
+  cursor: text;
+}
+
+.form__tags-box:focus-within {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 3px var(--border-brand-weak);
+}
+
+.form__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  padding: 0 0.125rem 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--fill-hover);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+  color: var(--text-primary);
+  font-size: var(--type-caption);
+  line-height: 1.5rem;
+  cursor: default;
+}
+
+.form__tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form__tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--text-tertiary);
+  font-size: var(--type-body);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.form__tag-remove:hover,
+.form__tag-remove:focus-visible {
+  background: var(--border-line);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.form__tags-input {
+  flex: 1 1 8rem;
+  min-width: 8rem;
+  height: 1.5rem;
+  padding: 0 0.125rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--type-label);
+}
+
+.form__tags-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* 이름으로 고르는 사람들 — 칩에 머리글자가 붙고, 후보는 칸 아래에 뜬다. */
+.form__people { position: relative; }
+.form__person { gap: 0.375rem; padding-left: 0.25rem; }
+.form__person > .avatar { line-height: 1; }
+.form__people-list {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 20rem;
+  margin: 0;
+  padding: 0.375rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-card);
+  background: var(--fill-surface);
+  box-shadow: var(--shadow-popover);
+}
+/* 맨 위 층에 띄운다 — 창(modal)의 스크롤 상자가 후보를 자르지 못한다. 자리와 폭은 onTop.ts 가 잰다. */
+.form__people-list[popover] {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  color: inherit;
+}
+.form__people-option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.form__people-option[aria-selected='true'] { background: var(--fill-hover); }
+/* 한 줄에 다 들어가지 않으면 주소가 이름 아래로 내려간다. */
+.form__people-who { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; min-width: 0; padding: 0.25rem 0; }
+.form__people-address { display: inline-flex; min-width: 0; max-width: 100%; color: var(--text-tertiary); font-size: var(--type-label); white-space: nowrap; }
+.form__people-local { flex: 0 1 auto; min-width: 1.5rem; overflow: hidden; text-overflow: ellipsis; }
+.form__people-domain { flex: 0 0 auto; max-width: calc(100% - 1.5rem); overflow: hidden; text-overflow: ellipsis; }
+.form__person > .form__tag-text { flex: 0 1 auto; min-width: 2rem; }
+.form__person > .form__people-address { flex: 0 1 auto; font-size: var(--type-caption); }
+.form__person > .form__tag-remove { flex: none; }
+.form__people-name { max-width: 100%; overflow: hidden; font-size: var(--type-heading); text-overflow: ellipsis; white-space: nowrap; }
+.form__people-none { padding: 0.625rem; color: var(--text-tertiary); font-size: var(--type-label); }
+
+/* 화면의 첫 칸으로 홀로 설 때 — 둥글고 크다. */
+.form__people--large .form__tags-box { gap: 0.5rem; min-height: 2.875rem; padding: 0.4375rem 0.875rem; border-radius: 1.4375rem; }
+.form__people--large .form__tag { font-size: var(--type-body); line-height: 1.75rem; }
+.form__people--large .form__tag-remove { margin-right: 0.25rem; }
+.form__people--large .form__tags-input { height: 1.75rem; font-size: var(--type-heading); }
+
+/* 고칠 수 없는 사람에게 보이는 칸 — 값은 읽혀야 하니 흐리기만 한다. */
+.form__tags--disabled .form__tags-box {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form__tags-bar {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-line);
+}
+
+/* 칸 아래 한 줄 사유 — 그 칸이 왜 저장되지 않는지. 칸이 여럿 걸린 거절은 저장 줄의 Alert 다. */
+.form__error {
+  margin: 0;
+  color: var(--text-danger);
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+/* 코드·JSON 을 쓰는 칸 — 자리가 맞아야 읽힌다. */
+.form__textarea--code {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+}

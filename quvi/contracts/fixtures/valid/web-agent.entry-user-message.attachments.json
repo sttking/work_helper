@@ -1,0 +1,14 @@
+{
+  "type": "userMessage",
+  "id": "i2",
+  "text": "summarize these",
+  "attachments": [
+    {
+      "name": "sales.csv",
+      "size": 10240
+    },
+    {
+      "name": "screen.png"
+    }
+  ]
+}

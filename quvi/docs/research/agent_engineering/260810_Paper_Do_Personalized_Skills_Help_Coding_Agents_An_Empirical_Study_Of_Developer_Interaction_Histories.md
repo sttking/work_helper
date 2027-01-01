@@ -1,0 +1,13 @@
+# Do Personalized Skills Help Coding Agents? An Empirical Study of Developer Interaction Histories
+
+**Source** arXiv preprint · 2026-08-10 · [original](https://arxiv.org/abs/2608.10319) · Shuyan Huang, Kai Du, Andrew Lan (affiliations not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** CORE
+- **Source access**: arXiv abstract page only (no PDF read). The rule-based bootstrapping procedure, the evidence-grounded refinement step, the replay framework's fidelity, the simulator's construction, and all effect sizes are reconstructed from the abstract and are **unverified**.
+
+## Abstract
+
+As developers work with coding agents over time, their preferences emerge through repeated interactions and could be used to adapt agent behaviour and reduce repeated corrections. **Agent skills** are a lightweight way to transfer experience without touching model parameters, but existing work is about **task-specific** skills — whether **developer-specific** skills distilled from interaction histories generalize to future tasks is unknown. The authors propose a framework that extracts reusable developer preferences from interaction traces: it generates **personalized skills** via **rule-based bootstrapping** and **evidence-grounded refinement**, then evaluates them in a **reproducible replay framework** driven by an **interactive, trajectory-conditioned LLM-based human-developer simulator**. On **206 real-world developer-agent sessions from 13 developers**, personalized skills are compared against **no-skill**, **generic-skill**, and **other-user-skill** baselines. The result is negative for the obvious hypothesis: **personalized skills give small and inconsistent improvements over no-skill, while generic skills pooled across developers achieve the largest and most consistent gains**. Personalized skills become more effective when a developer's preferences appear frequently and their history contains multiple examples relevant to the future task. The conclusion is that **broadly transferable procedural knowledge can be more robust than developer-specific preference signals**.
+
+## Progression
+- **prev** [Closing the Knowledge Gap with Agent Skills](260325_blog_closing_knowledge_gap_agent_skills_google.md) · 260325 — skill artifact established as hand-authored capability transfer; this moves the source to observed interaction history and reports a null result
+- **rival** [Don't Ship Skills Without Evals — Philipp Schmid, Google DeepMind](260714_Blog_Dont_Ship_Skills_Without_Evals.md) · 260714 — asserts preference skills are durable; this measures it and finds pooled generic skills win

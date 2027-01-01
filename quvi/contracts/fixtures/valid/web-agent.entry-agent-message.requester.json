@@ -1,0 +1,12 @@
+{
+  "type": "agentMessage",
+  "id": "a1",
+  "phase": "final",
+  "text": "Three tables.",
+  "author": {
+    "kind": "agent",
+    "id": "agent-c-1",
+    "name": "default"
+  },
+  "visibility": "requester"
+}

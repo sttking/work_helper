@@ -1,0 +1,12 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"keep going"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"keep going","joined":false}}}
+{"claude":{"type":"tool_progress","tool_use_id":"toolu_x","elapsed_time_seconds":3}}
+{"out":{"type":"notice","turnId":"t1","level":"debug","text":"claude: tool_progress"}}
+{"claude":{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto","pre_tokens":90000,"post_tokens":12000}}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"compaction","id":"c1","beforeTokens":90000,"afterTokens":12000}}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"ok"}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.nl2sql_test_max_batch 의 DB column default 제거.
+
+      배경: quvi_setting 테이블의 다른 컬럼들은 모두 DB default 없이 nullable 로만 정의되고,
+            quvi/admin_quvi 가 공유하는 com.daquv.{quvi,admin_quvi}.config.QuviSettingDefaults
+            상수를 use-site 에서 fallback 하는 패턴 (예: LangQvFactory) 으로 통일되어 있다.
+            nl2sql_test_max_batch 만 v1.0.0/002-create-tables.xml 에서
+            defaultValueNumeric="20" 으로 박혀 있어, admin_quvi UI 가 노출하는 기본값
+            ("기본값: 5", QuviSettingDefaults.NL2SQL_TEST_MAX_BATCH = 5) 와 drift.
+
+      이 changeset 은 default 만 제거하여 다른 quvi_setting 컬럼과 패턴을 맞추고,
+      single source of truth 를 QuviSettingDefaults 로 일원화한다.
+    -->
+
+    <changeSet id="v1.5.7-quvi-setting-drop-nl2sql-test-max-batch-default" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="nl2sql_test_max_batch"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_setting" columnName="nl2sql_test_max_batch"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

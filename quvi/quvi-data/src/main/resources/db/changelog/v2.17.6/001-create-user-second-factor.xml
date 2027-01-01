@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        2차 인증: 사람 × 수단 종류 당 등록 한 줄, 그리고 사람 당 복구 코드 여러 줄.
+        secret_enc 는 검증하려면 원문이 필요한 비밀이라 SecretCipher(AES-GCM)로 암호화해 둔다.
+        복구 코드는 원문을 두지 않고 서명된 해시만 둔다. 사람 삭제 경로가 두 표를 명시적으로 지운다(FK 없음).
+    -->
+
+    <changeSet id="v2.17.6-create-user-second-factor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_user_second_factor"/></not>
+        </preConditions>
+        <createTable tableName="quvi_user_second_factor">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="factor_type" type="VARCHAR(30)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="secret_enc" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 등록을 시작만 했으면 PENDING, 첫 코드로 확인되면 ACTIVE -->
+            <column name="status" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- 마지막으로 받아들인 시간 단계 — 같은 코드를 다시 쓰지 못하게 한다 -->
+            <column name="last_step" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="confirmed_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.17.6-pk-user-second-factor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_user_second_factor"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_user_second_factor" columnNames="user_id, factor_type"
+                       constraintName="pk_quvi_user_second_factor"/>
+    </changeSet>
+
+    <changeSet id="v2.17.6-create-user-recovery-code" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_user_recovery_code"/></not>
+        </preConditions>
+        <createTable tableName="quvi_user_recovery_code">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="code_hash" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.17.6-pk-user-recovery-code" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_user_recovery_code"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_user_recovery_code" columnNames="user_id, code_hash"
+                       constraintName="pk_quvi_user_recovery_code"/>
+    </changeSet>
+
+</databaseChangeLog>

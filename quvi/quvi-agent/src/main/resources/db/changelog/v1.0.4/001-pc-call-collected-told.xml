@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quring 자신의 호출(원격 디렉토리·비밀값 칸)의 결과를 누가 받았는가(quvi#11558, RD-I12). 샌드박스의 명령이 끝난 결과를 읽으면 collected_at,
+        대화에 알렸으면 told_at 이 선다 — 둘 다 조건부 갱신 한 번으로만 서서, 두 인스턴스가 한 결과를 둘 다 알리지 못한다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.4-add-quring-pc-call-collected-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="collected_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="collected_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.0.4-add-quring-pc-call-told-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_pc_call" columnName="told_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_pc_call">
+            <column name="told_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+    <!--
+        아무도 거두지 않은 결과를 찾는 정리의 길 — 알리지도 거두지도 않은 줄만 앞 두 열의 범위에 들고, 거둔 줄과 알린 줄은 빠진다. 셋이 모두 빈 줄
+        (아직 끝나지 않은 호출)을 색인에 두지 않는 DBMS 도 있지만, 정리는 끝난 줄만 찾는다.
+    -->
+    <changeSet id="v1.0.4-idx-quring-pc-call-told-at-collected-at-finished-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_pc_call_told_at_collected_at_finished_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_pc_call_told_at_collected_at_finished_at" tableName="quring_pc_call">
+            <column name="told_at"/>
+            <column name="collected_at"/>
+            <column name="finished_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

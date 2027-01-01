@@ -1,0 +1,13 @@
+{
+  "type": "dataResponse",
+  "id": "dr_1",
+  "text": "Sales last month were 1,234,000.",
+  "parts": [
+    { "text": "Sales last month were " },
+    { "text": "1,234,000", "expression": "table1['amount'].sum()" },
+    { "text": "." }
+  ],
+  "tables": [
+    { "name": "table1", "columns": ["month", "amount"], "rowCount": 30 }
+  ]
+}

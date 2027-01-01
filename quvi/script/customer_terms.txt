@@ -1,0 +1,34 @@
+# 저장소 어디에도 적지 않는 고객사명·고객 계정 id·고객사 배포 이름 — script/check_customer_terms.py 가 대조한다.
+#
+# 이 목록이 저장소에 있어도 되는 것은 script/ 가 jar·이미지 tar 에 들어가지 않기 때문이다.
+# 고객사가 늘면 여기에 한 줄 더한다. 대소문자는 가리지 않고, 줄 안 어디에 있든 걸린다(부분 일치).
+# 일반 낱말과 겹치는 짧은 철자(예: kra)는 오탐이 나므로 계정 id 처럼 고유한 꼴로 적는다.
+# `allow: <경로>` 줄은 금지어를 적을 수밖에 없는 파일이다 — 바로 위 주석에 그 이유를 적는다.
+
+아이티센
+itcen
+마사회
+racing authority
+qv_kra
+세아
+seah
+기업은행
+qv_ibk
+operia
+오페리아
+dapgenai
+op_quvi
+nhbank
+교육금고
+kb국민은행
+kb 국민은행
+kookmin bank
+광주은행
+kwangju bank
+kjbank
+
+# 라인 차이 대장은 release/v3.0 에 코드가 실린 연동 파트너(operia·오페리아·op_quvi·dapgenai)를 이름으로 적는다 — 고객사가 아니라 파트너다.
+allow: docs/VERSION_DIFF.md
+
+# 연구 digest 가 요약 평가 지표 SEAHORSE 를 이름으로 적는다 — 고객사 철자와 부분 일치할 뿐 고객사가 아니다.
+allow: docs/research/agent_evaluation/240229_Paper_COSMIC_Mutual_Information_Task_Agnostic_Summarization_Evaluation.md

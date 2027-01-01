@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/045-create-market.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        마켓 항목 한 줄 — Quvi App 이나 Skill(kind_cd: APP·SKILL, 값의 집합은 앱이 쥔다). 내용은 revision 줄에 있고, 이 줄은 이름·유지
+        담당·최신 revision 번호를 든다. name_key 는 탭 안에서 이름이 하나인 것을 유일 키로 지키는 값(앱은 소문자 이름, Skill 은 정규화한
+        소문자 이름)이고, 내린 항목은 줄이 남고 name_key 가 그 항목만의 값({down:<id>})으로 바뀌어 이름이 풀린다. requirements 는 올린
+        사람이 쓰고 유지 담당이 고치는 "필요한 것"(1024 글자까지). offered_to 는 유지 담당이 넘기려고 제안한 계정 — 받으면 maintainer 가
+        된다.
+    -->
+    <changeSet id="v1.0.0-create-quring-market-item" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_market_item"/></not>
+        </preConditions>
+        <createTable tableName="quring_market_item">
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind_cd" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name_key" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="requirements" type="${quring.human.varchar}(4000)"/>
+            <column name="maintainer" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="offered_to" type="VARCHAR(100)"/>
+            <column name="latest_revision_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="taken_down_at" type="TIMESTAMP"/>
+            <column name="taken_down_by" type="VARCHAR(100)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_market_item"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-market-item" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_market_item"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_market_item" columnNames="item_id" constraintName="pk_quring_market_item"/>
+    </changeSet>
+    <!-- 두 사람이 같은 이름을 동시에 올리면 하나만 선다. -->
+    <changeSet id="v1.0.0-uq-quring-market-item-kind-cd-name-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_item" columnNames="kind_cd,name_key"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_item_kind_cd_name_key"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_item" columnNames="kind_cd,name_key" constraintName="uq_quring_market_item_kind_cd_name_key"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-market-item-maintainer" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_market_item_maintainer"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_market_item_maintainer" tableName="quring_market_item">
+            <column name="maintainer"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        마켓 항목의 revision — 쓴 뒤 고치지 않는다. 앱은 bundle_hash(번들은 앱 번들 표에 해시로 있다)와 그 manifest 의 이름(display_nm),
+        Skill 은 적용 조건(description)이고 Skill 본문은 quring 의 긴 글 표(marketRevision)에 있다. proposal_no 는 받아들인 수정 제안의
+        번호.
+    -->
+    <changeSet id="v1.0.0-create-quring-market-revision" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_market_revision"/></not>
+        </preConditions>
+        <createTable tableName="quring_market_revision">
+            <column name="revision_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="revision_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="saved_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="saved_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="${quring.human.varchar}(500)"/>
+            <column name="bundle_hash" type="VARCHAR(64)"/>
+            <column name="display_nm" type="${quring.human.varchar}(255)"/>
+            <column name="description" type="${quring.human.varchar}(4000)"/>
+            <column name="proposal_no" type="INTEGER"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_market_revision"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-market-revision" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_market_revision"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_market_revision" columnNames="revision_id" constraintName="pk_quring_market_revision"/>
+    </changeSet>
+    <!-- 같은 revision 위의 두 저장이 동시에 와도 다음 번호는 하나만 선다. -->
+    <changeSet id="v1.0.0-uq-quring-market-revision-item-id-revision-no" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_revision" columnNames="item_id,revision_no"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_revision_item_id_revision_no"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_revision" columnNames="item_id,revision_no" constraintName="uq_quring_market_revision_item_id_revision_no"/>
+    </changeSet>
+
+    <!--
+        한 사람의 구독 — 그 사람에게 실리는 이름(alias_nm, 앱은 주소 낱말)과 잡아 둔 revision. held_revision_no 가 비어 있으면 업데이트를
+        따라가 최신이 실린다. 항목을 내리면 그 구독 줄은 함께 지워진다.
+    -->
+    <changeSet id="v1.0.0-create-quring-market-pick" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_market_pick"/></not>
+        </preConditions>
+        <createTable tableName="quring_market_pick">
+            <column name="pick_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind_cd" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alias_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="alias_key" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="held_revision_no" type="INTEGER"/>
+            <column name="picked_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_market_pick"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-market-pick" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_market_pick"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_market_pick" columnNames="pick_id" constraintName="pk_quring_market_pick"/>
+    </changeSet>
+    <!-- 한 사람은 한 항목을 한 번 고른다. -->
+    <changeSet id="v1.0.0-uq-quring-market-pick-item-id-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_pick" columnNames="item_id,user_id"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_pick_item_id_user_id"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_pick" columnNames="item_id,user_id" constraintName="uq_quring_market_pick_item_id_user_id"/>
+    </changeSet>
+    <!-- 한 사람의 한 탭 안에서 별칭은 하나다. -->
+    <changeSet id="v1.0.0-uq-quring-market-pick-kind-cd-user-id-alias-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_pick" columnNames="kind_cd,user_id,alias_key"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_pick_kind_cd_user_id_alias_key"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_pick" columnNames="kind_cd,user_id,alias_key" constraintName="uq_quring_market_pick_kind_cd_user_id_alias_key"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-market-pick-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_market_pick_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_market_pick_user_id" tableName="quring_market_pick">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        누군가 유지 담당에게 낸 수정 제안 — 그 사람이 본 revision(base_revision_no) 위의 내용 전체. state_cd 는 OPEN·TAKEN·DECLINED·
+        WITHDRAWN(값의 집합은 앱이 쥔다). Skill 본문은 quring 의 긴 글 표(marketProposal)에 있다. 결정된 뒤에도 남는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-market-proposal" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_market_proposal"/></not>
+        </preConditions>
+        <createTable tableName="quring_market_proposal">
+            <column name="proposal_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="proposal_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="author" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_revision_no" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="note" type="${quring.human.varchar}(500)"/>
+            <column name="state_cd" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bundle_hash" type="VARCHAR(64)"/>
+            <column name="display_nm" type="${quring.human.varchar}(255)"/>
+            <column name="description" type="${quring.human.varchar}(4000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decided_at" type="TIMESTAMP"/>
+            <column name="decided_by" type="VARCHAR(100)"/>
+            <column name="taken_revision_no" type="INTEGER"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_market_proposal"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-market-proposal" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_market_proposal"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_market_proposal" columnNames="proposal_id" constraintName="pk_quring_market_proposal"/>
+    </changeSet>
+    <!-- 한 항목의 제안 번호는 하나씩이다. -->
+    <changeSet id="v1.0.0-uq-quring-market-proposal-item-id-proposal-no" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_proposal" columnNames="item_id,proposal_no"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_proposal_item_id_proposal_no"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_proposal" columnNames="item_id,proposal_no" constraintName="uq_quring_market_proposal_item_id_proposal_no"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-market-proposal-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_market_proposal_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_market_proposal_state_cd" tableName="quring_market_proposal">
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        고른 사람의 사용 — Skill 은 그것을 부른 턴(use_key 는 Workflow id), 앱은 그 화면을 연 날(use_key 는 UTC 날짜). 같은 열쇠는 한
+        번만 센다. 항목을 내려도 남는다.
+    -->
+    <changeSet id="v1.0.0-create-quring-market-use" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_market_use"/></not>
+        </preConditions>
+        <createTable tableName="quring_market_use">
+            <column name="use_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="use_key" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="used_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_market_use"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-market-use" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_market_use"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_market_use" columnNames="use_id" constraintName="pk_quring_market_use"/>
+    </changeSet>
+    <!-- 한 사람의 한 턴(앱은 하루)은 한 번만 센다. -->
+    <changeSet id="v1.0.0-uq-quring-market-use-item-id-user-id-use-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_market_use" columnNames="item_id,user_id,use_key"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_market_use_item_id_user_id_use_key"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_market_use" columnNames="item_id,user_id,use_key" constraintName="uq_quring_market_use_item_id_user_id_use_key"/>
+    </changeSet>
+</databaseChangeLog>

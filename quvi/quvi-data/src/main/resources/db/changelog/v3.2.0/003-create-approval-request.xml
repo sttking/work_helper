@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Approval Request — 신청 한 건과 그 결말. 상태의 허용 값은 application 의 enum 이 진다("만료" 는 저장하지 않고 읽을 때 시계로 잰다).
+     신청 사유와 결정 메모는 자유 글이라 text_store(APPROVAL_REQUEST)에 산다. 이 행은 사람·Universe·결과 단위로 읽힌다(내 신청 목록,
+     결정할 목록, 결과 하나의 Permit). 어느 부모와도 FK 가 없다 — 사람과 Universe 를 지우는 쪽이 이 행을 함께 지운다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.0-create-seq-quvi-approval-request" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_approval_request"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_approval_request" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-create-quvi-approval-request" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_approval_request"/></not>
+        </preConditions>
+        <createTable tableName="quvi_approval_request">
+            <column name="approval_request_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="action_cd" type="VARCHAR(30)"><constraints nullable="false"/></column>
+            <column name="source_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="requester_user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="workflow_id" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="item_index" type="INT"><constraints nullable="false"/></column>
+            <column name="requested_days" type="INT"><constraints nullable="false"/></column>
+            <column name="state_cd" type="VARCHAR(20)"><constraints nullable="false"/></column>
+            <column name="decided_by" type="VARCHAR(200)"/>
+            <column name="decided_at" type="TIMESTAMP"/>
+            <column name="permit_until" type="TIMESTAMP"/>
+            <column name="external_ref" type="VARCHAR(200)"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_approval_request" columnNames="approval_request_id"
+                       constraintName="pk_quvi_approval_request"/>
+        <rollback>
+            <dropTable tableName="quvi_approval_request"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.0-idx-quvi-approval-request-requester-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_approval_request_requester_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_approval_request_requester_user_id" tableName="quvi_approval_request">
+            <column name="requester_user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.0-idx-quvi-approval-request-universe-id-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_approval_request_universe_id_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_approval_request_universe_id_state_cd" tableName="quvi_approval_request">
+            <column name="universe_id"/>
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- workflow_id·item_index·requester_user_id 를 이으면 이름이 63자를 넘어, 컬럼 부분을 한 낱말(result = 한 결과)로 줄인다 -->
+    <changeSet id="v3.2.0-idx-quvi-approval-request-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_approval_request_result"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_approval_request_result" tableName="quvi_approval_request">
+            <column name="workflow_id"/>
+            <column name="item_index"/>
+            <column name="requester_user_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

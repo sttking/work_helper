@@ -1,0 +1,776 @@
+/* Suggestions — 종류 × 동작 표·조건 줄·목록·Batch 보기·보기 창·빈 큐 안내. web_quvi css/pages/suggestions.css 의 사본이고, web_quvi 의
+ * 변수를 토큰으로 바꿨다(app.css 와 같은 짝 — 간격·굵기는 값으로, `--font-size-lg` 는 `--type-title`, 동작·종류의 색은 category 토큰).
+ * 표·페이지 바·빈 상태·칩·모달·결과 표는 부품이 든다. 끝의 `quvibot-tool__*` 는 web_quvi css/pages/quvibot.css 가운데 보기 창이 쓰는
+ * 판정 카드의 칸 표·diff 만 옮긴 것이다(지금 값 → 바꿀 값). 색은 테마 토큰만 쓴다 — 두 테마를 다 탄다. */
+
+/* 표를 감싸는 한 겹. `.admin-list` 가 표만 스크롤시키려면 이 한 겹도 flex 컬럼이어야 한다 — 아니면 표가 잘리고
+   sticky thead 가 안 걸린다. 얼마나 줄어드는지는 admin-list 의 바닥이 정한다. */
+.sugg__list-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 대상 칸 — 이름 아래 편집 도구 이름 */
+.sugg__target {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.sugg__target--inline {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sugg__tool {
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+/* 표는 한 화면 폭에 든다 — 폭은 colgroup 이 정하고 말·근거 칸이 남는 폭을 받는다. 가로로 스크롤하지 않으니 손잡이 칸이
+   오른쪽 끝에 늘 보인다. Batch 머리의 손잡이는 끝의 세 칸(신호·출처·동작)에 걸쳐 선다. */
+.sugg__list-container .admin-table {
+  table-layout: fixed;
+}
+
+.sugg__c-pick { width: 2.5rem; }
+.sugg__c-kind { width: 9rem; }
+.sugg__c-place { width: 13rem; }
+.sugg__c-same { width: 7rem; }
+.sugg__c-signals { width: 8.5rem; }
+.sugg__c-meta { width: 9.5rem; }
+.sugg__c-actions { width: 11.5rem; }
+
+.sugg__list-container .admin-table td.admin-table__actions {
+  text-align: right;
+}
+
+/* 종류·동작 — 같은 색의 칩 둘이 위아래로 선다. */
+.sugg__kind {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-start;
+}
+
+/* 두 줄 칸 — 윗줄이 값, 아랫줄이 보조(도구 이름·근거·날짜). 둘 다 한 줄로 자르고 전문은 title 이다. */
+.admin-table td.sugg__two > .clip {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sugg__line2 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.sugg__line2 > .clip {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.sugg__lab {
+  flex: none;
+  font-size: var(--type-micro);
+  color: var(--text-secondary);
+}
+
+/* Batch 머리의 손잡이 칸 — 옅은 바탕만 깔고, 붙어 서지는 않는다. */
+.sugg__list-container .admin-table .sugg__ghead-actions {
+  background-image: linear-gradient(var(--fill-category-purple), var(--fill-category-purple));
+}
+
+/* 신호 칸 — 칩이 여럿일 수 있다. nowrap 이면 칸을 넘는 칩이 통째로 숨는다. 칩 단위로 줄을 바꾸고 칩은 쪼개지 않는다. */
+.admin-table td.sugg__chips {
+  white-space: normal;
+}
+
+.sugg__chips .pill {
+  white-space: nowrap;
+  margin: 0 0.25rem 0.125rem 0;
+}
+
+.sugg__muted {
+  color: var(--text-secondary);
+}
+
+.sugg__meta {
+  font-size: var(--type-body);
+}
+
+/* ===== 보기 모달 본문 ===== */
+.sugg-section {
+  margin-bottom: 1rem;
+}
+
+/* 칸 이름은 제품 어휘(되물음·Branch·Gold SQL)를 그대로 싣는다 — 대문자로 바꾸면 표기가 갈린다. */
+.sugg-section__label {
+  font-size: var(--type-caption);
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.375rem;
+}
+
+.sugg-section__text {
+  font-size: var(--type-body);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sugg-convo {
+  border-left: 3px solid var(--border-line);
+  padding-left: 0.75rem;
+}
+
+.sugg-convo__line {
+  margin-bottom: 0.375rem;
+  font-size: var(--type-body);
+}
+
+.sugg-convo__who {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+  margin-right: 0.375rem;
+}
+
+/* 실행 확인 — 판정 칩 · 행 수와 Branch · 다시 실행 */
+.sugg-run {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sugg-run__meta {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+/* 버림 사유 칸 — [버림…] 을 눌러야 열린다 */
+.sugg__dismiss .form__textarea {
+  width: 100%;
+}
+
+/* 조건 줄 — [조건] · 걸린 조건 칩 · 건수 · 정렬 · 검색. 펼친 조건 상자가 이 줄 아래에 겹쳐 서도록 기준점이 된다. */
+.sgx-bar {
+  position: relative;
+}
+
+.sgx-bar__toggle::after {
+  content: "▾";
+  margin-left: 0.375rem;
+}
+
+.sgx-bar__toggle[aria-expanded="true"]::after {
+  content: "▴";
+}
+
+.sgx-bar__search {
+  width: 14rem;
+}
+
+/* 종류 × 동작 표와 보기 조건 — 표가 종류·동작 필터다. 칸 색은 동작(추가·수정·삭제), 진하기는 가장 많은 칸 대비 개수다.
+   목록 위에 겹쳐 펼친다 — 흐름에 두면 목록을 그 높이만큼 밀어낸다. 낮은 창에서는 상자 안이 스크롤한다.
+   아래 max-height 는 조건 줄이 한 줄일 때의 어림이다 — 펼치면 suggestions.js 가 상자 위에서 화면 바닥까지로 다시 잰다. */
+.sgx {
+  display: grid;
+  grid-template-columns: minmax(32rem, 1.25fr) minmax(18rem, 1fr);
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: calc(100vh - 10rem);
+  overflow: auto;
+  border: 1px solid var(--border-line);
+  border-radius: 0.75rem;
+  background: var(--fill-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.sgx__left {
+  padding: 1rem 1.125rem 1.125rem;
+  border-right: 1px solid var(--border-line);
+}
+
+.sgx__right {
+  padding: 1rem 1.125rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sgx__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+
+.sgx__title small,
+.sgx__muted {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.sgx__grid {
+  display: grid;
+  grid-template-columns: 10.5rem repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.sgx__corner,
+.sgx__col,
+.sgx__row,
+.sgx__cell {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.sgx__corner:hover,
+.sgx__col:hover,
+.sgx__row:hover,
+.sgx__cell:not(.sgx__cell--zero):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-popover);
+}
+
+.sgx__corner.is-on,
+.sgx__col.is-on,
+.sgx__row.is-on,
+.sgx__cell.is-on {
+  box-shadow: 0 0 0 2.5px var(--border-brand), var(--shadow-popover);
+}
+
+.sgx__corner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--fill-surface);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+  color: var(--text-primary);
+}
+
+.sgx__corner b {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.sgx__corner span {
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.sgx__col {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+}
+
+.sgx__col i {
+  font-style: normal;
+  font-size: var(--type-caption);
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--fill-surface) 75%, transparent);
+}
+
+.sgx__col--add { background: var(--fill-success-weak); color: var(--text-category-green); }
+.sgx__col--edit { background: var(--fill-warning-weak); color: var(--text-category-amber); }
+.sgx__col--delete { background: var(--fill-danger-weak); color: var(--text-category-red); }
+
+.sgx__row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 4rem;
+  padding: 0 0.75rem 0 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--fill-surface);
+  box-shadow: inset 0 0 0 1px var(--border-line);
+  color: var(--text-primary);
+}
+
+.sgx__bar {
+  align-self: stretch;
+  width: 0.375rem;
+}
+
+.sgx__row--eval_case .sgx__bar { background: var(--text-category-indigo); }
+.sgx__row--semantic_layer .sgx__bar { background: var(--fill-brand); }
+.sgx__row--context .sgx__bar { background: var(--text-category-purple); }
+
+.sgx__name {
+  display: block;
+  font-weight: 700;
+}
+
+.sgx__sub {
+  display: block;
+  font-size: var(--type-caption);
+  color: var(--text-secondary);
+}
+
+.sgx__total {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.sgx__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.sgx__cell b {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.sgx__cell small {
+  margin-top: 0.1875rem;
+  font-size: 0.65rem;
+  opacity: 0.75;
+}
+
+.sgx__cell--zero {
+  cursor: default;
+  background: var(--fill-hover);
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.sgx__cell--zero b {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.sgx__cell.is-on::after {
+  content: "\2713";
+  position: absolute;
+  top: 0.25rem;
+  right: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-brand);
+}
+
+/* 진하기 1~4 — 색은 동작의 tint 를 겹쳐 쌓는다 */
+.sgx__cell--add { color: var(--text-category-green); background: color-mix(in srgb, var(--text-category-green) var(--sgx-level, 12%), var(--fill-surface)); }
+.sgx__cell--edit { color: var(--text-category-amber); background: color-mix(in srgb, var(--text-category-amber) var(--sgx-level, 12%), var(--fill-surface)); }
+.sgx__cell--delete { color: var(--text-category-red); background: color-mix(in srgb, var(--text-category-red) var(--sgx-level, 12%), var(--fill-surface)); }
+.sgx__cell--l1 { --sgx-level: 12%; }
+.sgx__cell--l2 { --sgx-level: 22%; }
+.sgx__cell--l3 { --sgx-level: 34%; }
+.sgx__cell--l4 { --sgx-level: 46%; }
+
+.sgx__label {
+  margin-bottom: 0.375rem;
+  font-size: var(--type-caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.sgx__segs {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 0.625rem;
+  background: var(--fill-hover);
+}
+
+.sgx__seg {
+  flex: 1;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  font: inherit;
+  font-size: var(--type-label);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sgx__seg b {
+  margin-left: 0.25rem;
+  font-size: var(--type-caption);
+}
+
+.sgx__seg.is-on {
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-raised);
+}
+
+.sgx__seg.is-on b {
+  color: var(--text-brand);
+}
+
+/* 지금 걸린 조건 — 표에서 고른 것이 목록을 왜 줄였는지 보인다. 조건 줄의 남는 폭을 받고, 넘치면 칩 단위로 줄을 바꾼다. */
+.sgx__active {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.sgx__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.375rem 0.125rem 0.6875rem;
+  border-radius: var(--radius-pill);
+  background: var(--fill-brand-weak);
+  color: var(--text-brand);
+  font-weight: 600;
+}
+
+.sgx__tag button {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-selected);
+  color: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sgx__clear {
+  border: 0;
+  background: none;
+  color: var(--text-brand);
+  cursor: pointer;
+}
+
+/* ===== Batch 보기 ===== */
+.sugg__ghead td {
+  background: var(--fill-category-purple);
+  border-top: 2px solid color-mix(in srgb, var(--text-category-purple) 25%, transparent);
+}
+
+.sugg__ghead--loose td {
+  background: var(--fill-surface-alt);
+  border-top-color: var(--border-line);
+}
+
+.sugg__ghead-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sugg__caret {
+  width: 1.25rem;
+  margin-right: 0.375rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+.sugg__more td {
+  text-align: center;
+}
+
+/* Batch 에 속한 행의 칩 — 누르면 그 Batch 만 거른다 */
+.sugg__batchchip {
+  align-self: flex-start;
+  margin-top: 0.125rem;
+  padding: 0 0.375rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--fill-category-purple);
+  color: var(--text-category-purple);
+  font-family: var(--font-mono);
+  font-size: var(--type-caption);
+  cursor: pointer;
+}
+
+.sugg__result .alert__content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sugg__reasons {
+  margin: 0.375rem 0 0;
+  padding-left: 1.125rem;
+}
+
+/* 두 칸의 최소 폭(32rem + 18rem)과 거터가 셸 안쪽 폭을 넘으면 오른쪽 조건 칸이 잘린다(`.tab-content` 는 가로로
+   스크롤하지 않는다) — 그 폭에서는 위아래로 쌓는다. */
+@media (max-width: 1023px) {
+  .sgx {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sgx__left {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-line);
+  }
+
+  .sgx__grid {
+    grid-template-columns: minmax(7.5rem, 10.5rem) repeat(3, minmax(0, 1fr));
+  }
+
+  /* 쌓은 뒤 조건 칸이 한 줄에 하나씩 서면 표보다 길어진다 — 들어가는 폭이면 두 칸씩 세운다. 최소 폭은 출처
+     세그먼트(전체·답하는 agent·MCP·Prospector)가 한 줄에 드는 폭이다. */
+  .sgx__right {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  }
+}
+
+/* 폰 폭 — 동작 열이 3rem 남짓으로 눌려 이름과 건수를 나란히 두면 이름이 한 글자씩 세로로 깨지고, 조건 칸의 20rem
+   최소 폭은 화면보다 넓어 출처 세그먼트 끝이 잘린다. 건수는 이름 아래로 내리고, 조건 칸은 한 줄에 하나씩 세워
+   세그먼트가 줄을 바꾸게 한다. */
+@media (max-width: 767px) {
+  .sgx__col {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem;
+    word-break: keep-all;
+  }
+
+  .sgx__right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sgx__segs {
+    flex-wrap: wrap;
+  }
+}
+
+/* 낮은 창 — 종류×동작 표가 화면 높이의 절반을 먹어 목록이 바닥까지 밀린다. 칸만 낮추고 내용은 그대로 둔다. */
+@media (max-height: 820px) {
+  .sgx__left,
+  .sgx__right {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .sgx__right {
+    gap: 0.625rem;
+  }
+
+  .sgx__title {
+    margin-bottom: 0.5rem;
+  }
+
+  .sgx__row,
+  .sgx__cell {
+    min-height: 2.75rem;
+  }
+}
+
+/* ===== 조건 없이 본 미판정 큐가 빈 자리 — 출처마다 무엇을 남기는지와 켜는 길 ===== */
+.sugg__guide {
+  width: 100%;
+  max-width: 50rem;
+  margin: 1.5rem auto 0;
+  padding: 1.25rem 1.5rem;
+}
+
+.sugg__guide-title {
+  margin: 0 0 0.25rem;
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.sugg__guide-lead {
+  margin: 0 0 0.75rem;
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+}
+
+/* 이름 · 무엇을 남기나 · 상태와 켜는 길 — 줄마다 같은 열에 서야 상태 칸을 위아래로 훑을 수 있다 */
+.sugg__guide-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr 13rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-line);
+}
+
+.sugg__guide-name {
+  font-weight: 600;
+}
+
+.sugg__guide-what {
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+}
+
+.sugg__guide-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  font-size: var(--type-caption);
+  text-align: right;
+}
+
+.sugg__guide-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-line);
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+}
+
+.sugg__guide-foot > span:last-child {
+  margin-left: auto;
+}
+
+.sugg__guide-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sugg__guide-link:hover {
+  text-decoration: underline;
+}
+
+/* 폰 폭 — 이름·상태 칸의 고정 폭이 화면을 다 먹어 설명이 몇 글자 폭으로 눌리고 켜는 길 button 이 화면 밖으로
+   나간다. 줄 안을 이름 → 설명 → 상태·켜는 길로 쌓는다. 위 폰 폭 block 보다 뒤에 둬야 기본 규칙을 이긴다. */
+@media (max-width: 767px) {
+  .sugg__guide-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.25rem;
+  }
+
+  .sugg__guide-state {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* ===== 지금 값 → 바꿀 값 — web_quvi css/pages/quvibot.css 의 판정 카드 칸 표·diff ===== */
+.quvibot-tool__diff {
+  margin: 0.375rem 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  font-size: var(--type-caption);
+}
+
+.quvibot-tool__diff-file {
+  padding: 0.25rem 0.5rem;
+  background: var(--fill-surface-alt);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: var(--type-caption);
+}
+
+.quvibot-tool__diff-old {
+  background: var(--fill-danger-weak);
+  color: var(--text-danger);
+  padding: 0.125rem 0.5rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.quvibot-tool__diff-new {
+  background: var(--fill-success-weak);
+  color: var(--text-success);
+  padding: 0.125rem 0.5rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.quvibot-tool__diff-old,
+.quvibot-tool__diff-new,
+.quvibot-tool__diff-ctx {
+  font-family: var(--font-mono);
+  line-height: 1.45;
+}
+
+.quvibot-tool__diff-ctx {
+  padding: 0.125rem 0.5rem;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.quvibot-tool__diff-hunk {
+  padding: 0.125rem 0.5rem;
+  color: var(--text-tertiary);
+  background: var(--fill-surface-alt);
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.quvibot-tool__table-wrap {
+  overflow-x: auto;
+  margin: 0.375rem 0;
+  border-radius: var(--radius-control);
+}
+
+.quvibot-tool__table {
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  width: 100%;
+}
+
+.quvibot-tool__table th,
+.quvibot-tool__table td {
+  border: 1px solid var(--border-line);
+  padding: 0.2rem 0.45rem;
+  text-align: left;
+  white-space: nowrap;
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.quvibot-tool__table th {
+  background: var(--fill-surface-alt);
+  color: var(--text-secondary);
+  font-weight: 500;
+}

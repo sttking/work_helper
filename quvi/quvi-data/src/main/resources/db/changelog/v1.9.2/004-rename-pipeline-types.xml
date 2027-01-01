@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        UTILS → YAJA/GOLD_DIGGER, ANALYTICS에서 CHART_METADATA 분리.
+        pipeline_type 컬럼은 VARCHAR(32)이므로 스키마 변경 없이 데이터만 UPDATE.
+        값이 없으면 0건 UPDATE (안전).
+    -->
+
+    <changeSet id="v1.9.2-rename-utils-to-yaja-prompt" author="claude">
+        <sql>UPDATE quvi_prompt SET pipeline_type = 'YAJA' WHERE pipeline_type = 'UTILS'</sql>
+    </changeSet>
+
+    <changeSet id="v1.9.2-rename-utils-to-yaja-tool" author="claude">
+        <sql>UPDATE quvi_tool SET pipeline_type = 'YAJA' WHERE pipeline_type = 'UTILS'</sql>
+    </changeSet>
+
+    <changeSet id="v1.9.2-rename-utils-to-yaja-rf" author="claude">
+        <sql>UPDATE quvi_response_format SET pipeline_type = 'YAJA' WHERE pipeline_type = 'UTILS'</sql>
+    </changeSet>
+
+    <changeSet id="v1.9.2-split-chart-metadata-prompt" author="claude">
+        <sql>UPDATE quvi_prompt SET pipeline_type = 'CHART_METADATA' WHERE pipeline_type = 'ANALYTICS' AND prompt_name = 'chart_metadata'</sql>
+    </changeSet>
+
+    <changeSet id="v1.9.2-split-chart-metadata-rf" author="claude">
+        <sql>UPDATE quvi_response_format SET pipeline_type = 'CHART_METADATA' WHERE pipeline_type = 'ANALYTICS' AND format_name = 'chart_metadata'</sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- MCP Server 의 도구에 붙인 Tool Screen 과, 그 화면이 그릴 결과. -->
+    <include file="db/changelog/v1.1.17/001-create-tool-screen.xml"/>
+    <include file="db/changelog/v1.1.17/002-create-tool-result.xml"/>
+
+    <!-- 휴대폰 앱의 알림 — 받을 휴대폰과, 이미 알린 것. -->
+    <include file="db/changelog/v1.1.17/003-create-push.xml"/>
+    <include file="db/changelog/v1.1.17/004-push-device-password.xml"/>
+</databaseChangeLog>

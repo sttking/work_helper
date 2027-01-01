@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_origin 이 Document 행이 된다 (물리 이름은 바꾸지 않는다 — 식별자는 제품 어휘가 아니다).
+
+        ① Document Query 가 낸 행이 아닌 것(올린 파일 · 확언)을 지운다. 그 입구는 닫혔고 쓰던 배포가 없다.
+        ② Note 층만 쓰던 컬럼을 걷는다: 구조화 판정(kind) · 승격(promoted) · 판정(verdict_*) · 확언(attested) · byte 크기.
+        ③ 색인 항목 컬럼을 더한다: description · index_state · index_error · indexed_at · checked_at · indexed_hash.
+           기존 문서는 PENDING 이라 다음 정합에서 LLM 이 name · description 을 쓴다.
+    -->
+
+    <changeSet id="v2.17.4-delete-non-document-query-origins" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_origin"/></preConditions>
+        <sql>DELETE FROM quvi_origin WHERE source_type &lt;&gt; 'DOCUMENT_QUERY'</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-drop-origin-note-columns" author="claude">
+        <preConditions onFail="MARK_RAN"><columnExists tableName="quvi_origin" columnName="kind"/></preConditions>
+        <dropColumn tableName="quvi_origin">
+            <column name="byte_size"/>
+            <column name="kind"/>
+            <column name="promoted"/>
+            <column name="promoted_at"/>
+            <column name="verdict_at"/>
+            <column name="verdict_by"/>
+            <column name="verdict_reason"/>
+            <column name="attested"/>
+        </dropColumn>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-add-document-index-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_origin" columnName="index_state"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_origin">
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="index_state" type="VARCHAR(16)" defaultValue="PENDING">
+                <constraints nullable="false"/>
+            </column>
+            <column name="index_error" type="VARCHAR(500)"/>
+            <column name="indexed_at" type="TIMESTAMP"/>
+            <column name="checked_at" type="TIMESTAMP"/>
+            <column name="indexed_hash" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_origin">
+                <column name="description"/>
+                <column name="index_state"/>
+                <column name="index_error"/>
+                <column name="indexed_at"/>
+                <column name="checked_at"/>
+                <column name="indexed_hash"/>
+            </dropColumn>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

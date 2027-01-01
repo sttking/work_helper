@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        조직 memory·skill 의 Approval Request 한 건 — 항목 하나의 변경 하나. action_cd 는 CREATE·EDIT·ON·OFF·DELETE, state_cd 는
+        PENDING·APPROVED·DECLINED·CANCELED 이고 값의 집합은 앱이 쥔다. item_id 는 등록이면 승인될 때 채워진다. base_revision_no 는
+        신청할 때의 항목 revision_no(등록이면 비어 있다). 결정은 state_cd 가 PENDING 인 줄만 바꾸는 조건부 UPDATE 하나라 둘이 함께
+        눌러도 하나만 이긴다. owner_cd 는 누구 소유의 항목을 바꾸는지(ORGANIZATION·GROUP)이고 owner_key 는 GROUP 이면 그 Group 의
+        id 다 — 비어 있으면 조직 소유로 읽는다. 신청할 때의 항목과 바꿀 값은 text_store 에 있다.
+    -->
+    <changeSet id="v1.0.0-create-quring-custom-context-change" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_custom_context_change"/></not>
+        </preConditions>
+        <createTable tableName="quring_custom_context_change">
+            <column name="change_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT"/>
+            <column name="kind_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="item_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="base_revision_no" type="BIGINT"/>
+            <column name="state_cd" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="requested_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="requested_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decided_by" type="VARCHAR(100)"/>
+            <column name="decided_at" type="TIMESTAMP"/>
+            <column name="owner_cd" type="VARCHAR(20)"/>
+            <column name="owner_key" type="VARCHAR(100)"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_custom_context_change"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-custom-context-change" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_custom_context_change"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_custom_context_change" columnNames="change_id"
+                       constraintName="pk_quring_custom_context_change"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-custom-context-change-state-cd" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_custom_context_change_state_cd"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_custom_context_change_state_cd"
+                     tableName="quring_custom_context_change">
+            <column name="state_cd"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

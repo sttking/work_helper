@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 시퀀스 생성 -->
+    <changeSet id="v1.0.9-create-seq-custom-report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_custom_report"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_custom_report" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- quvi_custom_report 테이블 생성 -->
+    <changeSet id="v1.0.9-create-custom-report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_custom_report"/></not>
+        </preConditions>
+        <createTable tableName="quvi_custom_report">
+            <column name="report_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="domain_name" type="VARCHAR(100)"/>
+            <column name="title" type="VARCHAR(500)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_question" type="VARCHAR(2000)"/>
+            <column name="bookmark_id" type="BIGINT"/>
+            <column name="bookmark_orphaned" type="SMALLINT" defaultValueNumeric="0"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <!-- bookmark FK -->
+    <changeSet context="with-fk" id="v1.0.9-custom-report-fk-bookmark" author="claude" failOnError="false">
+        <addForeignKeyConstraint
+            baseTableName="quvi_custom_report" baseColumnNames="bookmark_id"
+            referencedTableName="quvi_sql_bookmark" referencedColumnNames="bookmark_id"
+            constraintName="fk_custom_report_bookmark" onDelete="SET NULL"/>
+    </changeSet>
+
+    <!-- 인덱스: user_id + domain_name -->
+    <changeSet id="v1.0.9-custom-report-idx-user-domain" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_custom_report_user_domain"/></not>
+        </preConditions>
+        <createIndex indexName="idx_custom_report_user_domain" tableName="quvi_custom_report">
+            <column name="user_id"/>
+            <column name="domain_name"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

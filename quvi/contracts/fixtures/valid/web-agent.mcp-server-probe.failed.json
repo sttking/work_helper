@@ -1,0 +1,35 @@
+{
+ "address": "https://mcp.acme.example/erp",
+ "registrable": false,
+ "steps": [
+  {
+   "id": "address",
+   "state": "ok",
+   "code": "ok"
+  },
+  {
+   "id": "reach",
+   "state": "failed",
+   "code": "unreached",
+   "detail": "connection refused"
+  },
+  {
+   "id": "metadata",
+   "state": "skipped",
+   "code": "skipped"
+  },
+  {
+   "id": "resource",
+   "state": "skipped",
+   "code": "skipped"
+  },
+  {
+   "id": "authorization",
+   "state": "skipped",
+   "code": "skipped"
+  }
+ ],
+ "quringIssued": false,
+ "reachedViaPc": false,
+ "scopes": []
+}

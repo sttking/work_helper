@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         WorkflowDataCleanupScheduler 의 cleanup 트랜잭션이 60s 넘게 connection 을
+         들고 있어 HikariCP leak detection 이 트리거되는 사고의 직접 원인.
+
+         FK 컬럼에 인덱스가 없으면 parent 행 DELETE 시마다 referencing 테이블을
+         Seq Scan 해서 무결성 검사 → cleanup 1 tick 안에 거대 테이블(309MB/160MB/153MB)
+         을 여러 차례 풀스캔하게 됨. terminal/zombie 두 배치 × 다단계 DELETE 가
+         포개지면서 한 트랜잭션이 분단위로 늘어남.
+
+         + workflow_status/workflow_start 복합 인덱스 — cleanup filter 가 매 tick
+         quvi_workflow 전체(116k rows / 27MB) 를 Seq Scan 하는 비용 제거.
+         ============================================================ -->
+
+    <changeSet id="v1.7.7-add-idx-quvi_generation-node_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_generation"/>
+                <not><indexExists indexName="idx_quvi_generation_node_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_generation" indexName="idx_quvi_generation_node_id">
+            <column name="node_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_generation" indexName="idx_quvi_generation_node_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_node-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_node"/>
+                <not><indexExists indexName="idx_quvi_node_workflow_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_node" indexName="idx_quvi_node_workflow_id">
+            <column name="workflow_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_node" indexName="idx_quvi_node_workflow_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v1.7.7-add-idx-quvi_log-workflow_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_log"/>
+                <not><indexExists indexName="idx_quvi_log_workflow_id"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_log" indexName="idx_quvi_log_workflow_id">
+            <column name="workflow_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_log" indexName="idx_quvi_log_workflow_id"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+      cleanup filter 복합 인덱스. workflow_status 는 카디널리티 2 (terminal:
+      completed/error vs zombie: active/waiting) 이지만 cleanup 의 모든 SELECT/DELETE
+      는 status IN (...) AND workflow_start < cutoff 형태로 evaluating 된다.
+      leading column 을 status 로 두면 IN 두 값에 대해 짧은 range scan 두 번으로
+      끝남.
+    -->
+    <changeSet id="v1.7.7-add-idx-quvi_workflow-status-start" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_workflow"/>
+                <not><indexExists indexName="idx_quvi_workflow_status_start"/></not>
+            </and>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_status_start">
+            <column name="workflow_status"/>
+            <column name="workflow_start"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_status_start"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

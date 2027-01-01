@@ -1,0 +1,11 @@
+{
+  "type": "toolCall",
+  "id": "call-12",
+  "name": "ListOrders",
+  "state": "ok",
+  "startedAt": 1765800000000,
+  "endedAt": 1765800000400,
+  "input": "{\"region\":\"west\"}",
+  "chars": 1204,
+  "resultKept": true
+}

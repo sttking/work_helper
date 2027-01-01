@@ -1,0 +1,12 @@
+{
+  "result": {
+    "sql": "SELECT region, SUM(amount) AS sales FROM sales.orders WHERE region IN (:allowed_regions) GROUP BY region",
+    "accessApplied": true,
+    "placeholders": ["allowed_regions"],
+    "rules": [
+      { "table": "orders", "semanticTable": "orders", "type": "where", "description": "Sales staff see their own regions" },
+      { "table": "customers", "semanticTable": "customers", "type": "column", "description": null }
+    ]
+  },
+  "resourceUri": "ui://acme-data/shaped-sql"
+}

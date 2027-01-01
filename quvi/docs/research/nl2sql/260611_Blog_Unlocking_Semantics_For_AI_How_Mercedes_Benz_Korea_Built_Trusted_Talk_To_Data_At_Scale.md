@@ -1,0 +1,18 @@
+# Unlocking semantics for AI: How Mercedes-Benz Korea built trusted "Talk to Data" at scale
+
+**Source** Databricks · 2026-06-11 · [original](https://www.databricks.com/blog/unlocking-semantics-ai-how-mercedes-benz-korea-built-trusted-talk-data-scale) · Sai Yang, Fares Kamal, Alina Kamal, Andreas Jäck, Johannes Laufer, Manuel Culebras (Databricks · Mercedes-Benz Korea)
+**Difficulty** L3 · **Verdict** CORE
+Post sections: *Mercedes-Benz Korea's vision in "Talk to Data": unified semantics for BI and AI · A unified architecture for data, semantics, and AI · Accelerating the pilot: an automated DAX-to-Metric-View transpiler · Building trusted, AI-ready semantics · From a single Genie space to a multi-agent system with built-in governance · Scaling the pilot: a repeatable playbook for global markets · Getting started.*
+
+## Summary
+
+- Mercedes-Benz Korea's read is that "Talk to Data" is not a chatbot project but the architecture problem of extending a governed semantic layer into enterprise AI, without diverging from existing BI.
+- Two moves carry it: a DAX→metric-view transpiler that converts 500+ Power BI measures and flags the non-automatable ones, and a 5-phase playbook that validates KPIs one at a time.
+- The operational target is a 100% match with the Power BI reports, locked by a benchmark of question-phrasing variant × ground-truth SQL — QUVI's SqlTest goldSql loop under another name.
+
+## Progression
+This article extends the Databricks-Genie lineage of the *semantic-layer-first* NL2SQL thesis along two axes: *legacy-BI migration* and *benchmark-driven 100% match validation*. 「The next generation of Databricks Genie」 (260426, since removed from the collection) declared *reuse of curated semantic assets* and Genie Spaces · Unity Catalog governance in place of error-prone text-to-SQL, and 「Introducing Genie Code」 (260311, since removed from the collection) opened an agentic tool to author/refine semantic assets in natural language — this article's transpiler output is refined precisely by that Genie Code and is later absorbed into Genie Code's Power BI migration skill. The quantitative basis for *why* a semantic layer is a prerequisite for reliability was given by [Semantic Layers for Reliable LLM-Powered Data Analytics: A Paired Benchmark of Accuracy and Hallucination Across Three Frontier Models](260428_Paper_Semantic_Layers_Reliable_LLM_Powered_Data_Analytics_Paired_Benchmark.md) and [Semantic Layer vs. Text-to-SQL: 2026 Benchmark Update](260407_Blog_Semantic_Layer_Vs_Text_To_Sql_2026_Benchmark_Update.md) (a semantic layer reduces hallucination and silent failure), and this article operationalizes that proposition into one company's operational target of *100% match across all KPIs*. The flow of bringing enterprise external BI/domain semantics into Databricks' governed semantics is performed here for *Power BI DAX* via an automatic transpiler.
+
+- **next** [Introducing Genie One, Genie Agents, and Genie Ontology](260616_Blog_Introducing_Genie_One_Genie_Agents_And_Genie_Ontology.md) · 260616
+- **peer** [How Scottish Water Made Its Capital Investment Data Conversational With Databricks Genie](260813_Blog_How_Scottish_Water_Made_Its_Capital_Investment_Data_Conversational_With_Databricks_Genie.md) · 260813
+- **see also** [Semantic Layers for Reliable LLM-Powered Data Analytics: A Paired Benchmark of Accuracy and Hallucination Across Three Frontier Models](260428_Paper_Semantic_Layers_Reliable_LLM_Powered_Data_Analytics_Paired_Benchmark.md) · 260428 · [Semantic Layer vs. Text-to-SQL: 2026 Benchmark Update](260407_Blog_Semantic_Layer_Vs_Text_To_Sql_2026_Benchmark_Update.md) · 260407

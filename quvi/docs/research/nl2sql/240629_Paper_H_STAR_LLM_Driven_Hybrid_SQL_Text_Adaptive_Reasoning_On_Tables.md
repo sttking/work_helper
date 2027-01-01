@@ -1,0 +1,15 @@
+# H-STAR: LLM-driven Hybrid SQL-Text Adaptive Reasoning on Tables
+
+**Source** NAACL 2025 · 2024-06-29 · [original](https://arxiv.org/abs/2407.05952) · Nikhil Abhyankar, Vivek Gupta, Dan Roth, Chandan K. Reddy — **v1 2024-06-29, last revised v3 2025-04-07** (verified against **v3**)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+
+Tabular reasoning is the problem of answering a natural-language query against a structured table, demanding both language understanding and structured-data analysis at once. Existing methods lean toward one of the two — **textual reasoning** is strong at semantic interpretation but weak at numerical/mathematical operations, while **symbolic reasoning** (SQL execution) computes well but lacks semantic understanding. H-STAR integrates the two in **two stages**: (1) it step-wise extracts only the focused sub-table needed for the question from a huge source table via `multi-view` column retrieval followed by row extraction, and (2) **adaptive reasoning** — it routes the reasoning strategy by question type. Direct-lookup and complex-lexical queries are solved with semantic (textual) reasoning, while quantitative, mathematical, and logical tasks are solved by augmenting textual reasoning with an SQL symbolic step. Across three table QA / fact-verification datasets it outperforms SOTA on most settings, and by sharply reducing the number of table cells processed it also demonstrates efficiency.
+
+**Two framing points the summary understated.** (1) The symbolic step is not a separate branch producing the answer — SQL output `E_v` is *"additional evidence"* fed with the reduced table `T_CR` into a **final textual reasoning step** `f_text`. Textual reasoning always writes the answer. (2) The reduction is what makes the method work on the cases that matter: the paper's strongest single result is on **long tables**, where every baseline collapses and H-STAR does not (Table 4 below).
+
+## Progression
+- **next** [TableRoute: Capability-Aware Routing for Scalable Table Question Answering](261119_Paper_TableRoute_Capability_Aware_Routing_For_Scalable_Table_Question_Answering.md) · 261119 — H-STAR routes by question type; TableRoute adds table size and calibrated model reliability as the routing signal
+- **next** [TableRouter: Query-Aware Evidence Construction for Long-Table Question Answering](261124_Paper_TableRouter_Query_Aware_Evidence_Construction_For_Long_Table_Question_Answering.md) · 261124 — route by question type to computation; here the system computes, no LLM writes SQL
+- **peer** [Large Language Models are Versatile Decomposers: Decompose Evidence and Questions for Table-based Reasoning](230131_Paper_Large_Language_Models_Are_Versatile_Decomposers_Decompose_Evidence_And_Questions_For_Table_Based_Reasoning.md) · 230131 · [Table Meets LLM: Can Large Language Models Understand Structured Table Data? A Benchmark and Empirical Study](230522_Table_Meets_LLM_Can_Large_Language_Models_Understand_Structured_Table_Data.md) · 230522 · [Weaver: Interweaving SQL and LLM for Table Reasoning](250525_Paper_Weaver_Interweaving_SQL_And_LLM_For_Table_Reasoning.md) · 250525

@@ -1,0 +1,395 @@
+name: Build images
+
+# Builds, tests and pushes the images one run is responsible for. deploy.yml, deploy-quring-agent.yml and
+# deploy-quring-web.yml call this file and differ only in their concurrency group; which image belongs to which of them is
+# OWN_RUN in .github/actions/plan-images, the one place that says it.
+#
+# Which images are built is data: .github/images.json. This file only decides with which permissions, and how, an image is
+# built, tested and pushed; the callers decide when. Adding an image (or changing its Dockerfile, build args, test) is an edit
+# to images.json, so it needs no `workflows` permission to push - and it still takes effect only after a merge, because the
+# callers run only on main / release/v* pushes.
+# ⚠ Keep it that way: images.json must never choose a trigger, a permission, a secret or a runner.
+#
+# Every build job ends by annotating the digest it pushed (a `release-digest` notice on the job's check run). control-plane
+# deploys quring by that digest, never by a tag, because a tag in GHCR is mutable and any branch push can run a workflow
+# that holds `packages: write` (control-plane adr/fx1lrq; q-play's ci.yml does the same). The digest is the one the job's
+# own push reported, never re-read from the registry afterwards, which would reopen the race. control-plane accepts it only
+# from a push run on main that succeeded as a whole, so an image that must not wait for another needs a run of its own.
+
+on:
+  workflow_call:
+    inputs:
+      # A workflow that builds one image names it. There is no `plan` job then: a job that only says what to build is one more
+      # place in the runner queue, so each build job asks that itself, in seconds.
+      image:
+        type: string
+        default: ''
+      # In how many jobs its unit tests run, as the list of their numbers. With more than one, each job runs its share
+      # (TEST_PART in the Dockerfile), the first also builds the image and pushes it without a tag, and `publish` tags it
+      # only after every part passed. The image must have a Dockerfile that knows TEST_PART.
+      parts:
+        type: string
+        default: '[1]'
+
+# Where the jobs run: the repository variable MAIN_BUILD_RUNS_ON, a JSON list of runner labels. `["main-build"]` is the
+# runner slots kept for these builds (control-plane adr/w4k8dz), so that a merge does not queue behind pull-request checks.
+# Unset, they share `self-hosted` with everything else. ⚠ Set it only while runners with that label are online: a job
+# whose label no runner has stays queued, and its concurrency group with it.
+# `plan` and `publish` are seconds of work and take the slots no build takes (LIGHT_RUNS_ON, see pr-check.yml): the three slots
+# are full while agent's two parts and web build, and a job of 20 seconds waited up to 7 minutes for one of them.
+
+env:
+  IMAGE_PREFIX: ghcr.io/daquv-core
+
+jobs:
+  # ── tags + which images to build ─────────────────────────
+  # Tags: main → latest, release/v3.0 → v3.0, release/v3.1.1 → v3.1.1; every image also gets :<git sha>.
+  # An image is built when a file under one of its `paths` changed since the commit of the last successful run of
+  # the calling workflow on this branch, or when its own entry in images.json changed. Diffing against the last success
+  # (not the previous push) means a cancelled or failed run's changes are picked up by the next run.
+  # A manual run, a branch with no successful run yet, or a base that cannot be fetched builds all.
+  plan:
+    if: inputs.image == ''
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      primary: ${{ steps.p.outputs.primary }}
+      images: ${{ steps.p.outputs.images }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        uses: ./.github/actions/plan-images
+
+  # ── build, test, push one image ──────────────────────────
+  build:
+    needs: plan
+    # !cancelled(): with one image `plan` is skipped, and a job after a skipped one is skipped unless it says otherwise.
+    if: ${{ !cancelled() && (inputs.image != '' || (needs.plan.result == 'success' && needs.plan.outputs.images != '[]')) }}
+    name: build ${{ matrix.image.name }}${{ inputs.parts != '[1]' && format(' ({0})', matrix.part) || '' }}
+    runs-on: ${{ fromJSON(vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(inputs.image != '' && format('[{{"name":"{0}"}}]', inputs.image) || needs.plan.outputs.images) }}
+        part: ${{ fromJSON(inputs.parts) }}
+    # A part writes only its own `part<N>`, and only the first writes the digest: an empty output overwrites nothing.
+    outputs:
+      primary: ${{ steps.what.outputs.primary }}
+      digest: ${{ steps.pushed.outputs.digest }}
+      part1: ${{ steps.passed.outputs.part1 }}
+      part2: ${{ steps.passed.outputs.part2 }}
+      part3: ${{ steps.passed.outputs.part3 }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        if: inputs.image != ''
+        uses: ./.github/actions/plan-images
+        with:
+          image: ${{ inputs.image }}
+      # BUILD=false (nothing under the image's paths changed) skips every step after this one.
+      - name: What this job builds
+        id: what
+        env:
+          ENTRY: ${{ inputs.image != '' && steps.p.outputs.images || toJSON(matrix.image) }}
+          PRIMARY: ${{ inputs.image != '' && steps.p.outputs.primary || needs.plan.outputs.primary }}
+          PART: ${{ matrix.part }}
+          PARTS: ${{ inputs.parts }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          entry, parts, part = json.loads(os.environ["ENTRY"]), json.loads(os.environ["PARTS"]), int(os.environ["PART"])
+          if isinstance(entry, list):
+              entry = entry[0] if entry else None
+          if parts != list(range(1, len(parts) + 1)) or len(parts) > 3:
+              sys.exit(f"::error::parts must be [1], [1,2] or [1,2,3], not {parts}")
+          env = {"BUILD": "true" if entry else "false"}
+          if entry:
+              if len(parts) > 1 and (entry["test"] or entry["also_as"]):
+                  sys.exit(f"::error::{entry['name']}: an image with `test` or `also_as` cannot have its tests in parts")
+              env.update(NAME=entry["name"], ALSO_AS=entry["also_as"], DOCKERFILE=entry["dockerfile"], CONTEXT=entry["context"],
+                         BUILD_ARGS=entry["build_args"], TEST_ARGV=entry["test"], TIMEOUT_MINUTES=entry["timeout_minutes"],
+                         PRIMARY=os.environ["PRIMARY"], PART=part, IN_PARTS="true" if len(parts) > 1 else "false",
+                         IMAGE_HERE="true" if part == 1 else "false",
+                         PART_ARG=f"--build-arg TEST_PART={part}/{len(parts)}" if len(parts) > 1 else "")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.writelines(f"{k}={v}\n" for k, v in env.items())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"primary={os.environ['PRIMARY']}\n")
+          print(env)
+          PY
+      - name: Isolate docker config per job
+        if: env.BUILD == 'true'
+        run: |
+          export DOCKER_CONFIG="${RUNNER_TEMP}/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          if [ -d "$HOME/.docker/buildx" ]; then
+            cp -r "$HOME/.docker/buildx" "$DOCKER_CONFIG/"
+          fi
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> $GITHUB_ENV
+      - name: Maven through the runner's cache, when it has one
+        if: env.BUILD == 'true'
+        run: |
+          # control-plane adr/b7lsfz: a runner slot exposes a read-only Maven cache as CI_MAVEN_MIRROR. Without it, or
+          # when it does not answer, the build resolves from the repositories directly, as before.
+          if [ -n "${CI_MAVEN_MIRROR:-}" ] && curl -fsS --max-time 5 "$CI_MAVEN_MIRROR/health" >/dev/null; then
+            echo "MAVEN_MIRROR_ARG=--build-arg MAVEN_MIRROR=$CI_MAVEN_MIRROR" >> "$GITHUB_ENV"
+          fi
+      - name: Setup runner-local buildx builder
+        if: env.BUILD == 'true'
+        run: |
+          BUILDER="quvi-builder-${RUNNER_NAME}"
+          docker buildx inspect "$BUILDER" >/dev/null 2>&1 || \
+            docker buildx create \
+              --name "$BUILDER" \
+              --driver docker-container \
+              --driver-opt env.BUILDKIT_GC_KEEPSTORAGE=20000 \
+              --bootstrap
+          docker buildx use "$BUILDER"
+      - uses: docker/login-action@v3
+        if: env.BUILD == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: ./.github/actions/base-mirror
+        if: env.BUILD == 'true'
+      - name: Build stamp
+        if: env.BUILD == 'true'
+        run: |
+          # The build info carries the commit and its time. Only the package stage reads these (the Dockerfile's ARGs sit right before it).
+          echo "STAMP_ARGS=--build-arg QUVI_COMMIT=$(git rev-parse HEAD) --build-arg QUVI_COMMIT_TIME=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      # The Dockerfile's build is split into stages (compile -> test [-> js-test] -> build), and each gets its own step
+      # here so the Actions UI shows where the time goes. All steps share this runner's buildx builder, so a later step
+      # reuses the layers of the earlier ones and nothing runs twice. Retries cover the steps that touch the network
+      # (compile resolves dependencies, the last one pulls/pushes) - never the tests, so a red test costs one run, not
+      # three.
+      # A tool image with nothing to compile (quvi-agent-sandbox: one FROM, no named stages) has no compile or test-report
+      # stage — skip those steps, as the js-test step below does, and let the package step build it and its images.json
+      # test check it. Without this, `--target compile` fails with "target stage could not be found".
+      - name: Stages
+        if: env.BUILD == 'true'
+        run: |
+          has() { grep -qiE "^FROM[[:space:]].*[[:space:]]AS[[:space:]]+$1[[:space:]]*\$" "$DOCKERFILE" && echo true || echo false; }
+          echo "HAS_COMPILE=$(has compile)" >> "$GITHUB_ENV"
+          echo "HAS_TEST_REPORT=$(has test-report)" >> "$GITHUB_ENV"
+          echo "HAS_JS_TEST=$(has js-test)" >> "$GITHUB_ENV"
+          echo "HAS_JS_TEST_MARK=$(has js-test-mark)" >> "$GITHUB_ENV"
+          # A Dockerfile with a `jar` stage (quvi-agent) can build its image without waiting for its tests: JAR_FROM=jar
+          # takes the jar from before the test gate, and the gate is then this job's own steps (see "Unit tests").
+          if [ "$(has jar)" = true ]; then echo "BESIDE=true" >> "$GITHUB_ENV"; echo "JAR_ARG=--build-arg JAR_FROM=jar" >> "$GITHUB_ENV"; fi
+      - name: Cache flags
+        if: env.BUILD == 'true'
+        run: |
+          # One cache tag per line (main -> latest, release/v3.0 -> v3.0): a shared tag made the lines overwrite
+          # each other's dependency layer. A line's first build falls back to main's.
+          ARGS="--cache-from type=registry,ref=$IMAGE_PREFIX/$NAME-buildcache:$PRIMARY"
+          [ "$PRIMARY" = latest ] || ARGS="$ARGS --cache-from type=registry,ref=$IMAGE_PREFIX/$NAME-buildcache:latest"
+          # Built beside the tests, the image no longer has the js-test stage behind it, so that stage keeps a cache of its own.
+          if [ "$HAS_JS_TEST" = true ] && [ "${BESIDE:-}" = true ]; then
+            ARGS="$ARGS --cache-from type=registry,ref=$IMAGE_PREFIX/$NAME-buildcache:$PRIMARY-js-test"
+          fi
+          echo "CACHE_FROM_ARGS=$ARGS" >> "$GITHUB_ENV"
+          CACHE_TO="--cache-to type=registry,ref=$IMAGE_PREFIX/$NAME-buildcache:$PRIMARY,mode=max"
+          if [ "${BESIDE:-}" = true ]; then echo "BESIDE_CACHE_TO=$CACHE_TO"; else echo "CACHE_TO_ARGS=$CACHE_TO"; fi >> "$GITHUB_ENV"
+      # also_as: the same build goes out under each old name too (quvi-data is still pulled as quvi by customer compose
+      # files and kite profiles), so every name carries the same bytes at both tags. Only the cache keeps one name.
+      - name: Image names
+        if: env.BUILD == 'true'
+        run: |
+          TAGS=""
+          for n in $NAME $ALSO_AS; do
+            TAGS="$TAGS $IMAGE_PREFIX/$n:$PRIMARY $IMAGE_PREFIX/$n:$GITHUB_SHA"
+          done
+          echo "IMAGE_TAGS=$TAGS" >> "$GITHUB_ENV"
+          echo "TAG_ARGS=$(for t in $TAGS; do printf -- '-t %s ' "$t"; done)" >> "$GITHUB_ENV"
+          # Where the package step's own build reports the digest it pushed. Removed first: a runner keeps its temp
+          # directory between jobs, and a stale file would be read as this build's.
+          META_FILE="$RUNNER_TEMP/build-meta-$NAME.json"
+          rm -f "$META_FILE"
+          echo "META_FILE=$META_FILE" >> "$GITHUB_ENV"
+      - name: Compile (with retry)
+        if: env.BUILD == 'true' && env.HAS_COMPILE == 'true'
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: ${{ fromJSON(env.TIMEOUT_MINUTES) }}
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: |
+            # BUILD_ARGS is validated by the plan job (KEY=value, no spaces or quotes) and is split on purpose.
+            # shellcheck disable=SC2086
+            docker buildx build --target compile $BUILD_ARGS $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS \
+              -f "$DOCKERFILE" "$CONTEXT"
+      # With a `jar` stage the image and the js-test stage are built here too, in this runner's builder, while the unit tests
+      # run. They only fill the builder's cache: nothing is pushed but build cache, and a failure there is not judged here -
+      # the steps below build both again, from that cache, and are the ones that count. "Package ... push" runs only when this
+      # step and the js-test step passed, so an image still leaves this job only after every test did.
+      - name: Unit tests
+        id: unit-tests
+        if: env.BUILD == 'true' && env.HAS_TEST_REPORT == 'true'
+        run: |
+          OUT="$RUNNER_TEMP/test-report-$NAME"
+          rm -rf "$OUT"
+          echo "TEST_REPORT_DIR=$OUT" >> "$GITHUB_ENV"
+          if [ "${BESIDE:-}" = true ] && [ "$IMAGE_HERE" = true ]; then
+            LOG="$RUNNER_TEMP/beside-$NAME"
+            # shellcheck disable=SC2086
+            docker buildx build $JAR_ARG $BUILD_ARGS $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $STAMP_ARGS $CACHE_FROM_ARGS \
+              $BESIDE_CACHE_TO -f "$DOCKERFILE" "$CONTEXT" > "$LOG-image.log" 2>&1 &
+            IMAGE_PID=$!
+            if [ "$HAS_JS_TEST" = true ]; then
+              JS_TARGET=js-test; if [ "$HAS_JS_TEST_MARK" = true ]; then JS_TARGET=js-test-mark; fi
+              # shellcheck disable=SC2086
+              docker buildx build --target "$JS_TARGET" $BUILD_ARGS $BASE_REGISTRY_ARG $CACHE_FROM_ARGS \
+                --cache-to "type=registry,ref=$IMAGE_PREFIX/$NAME-buildcache:$PRIMARY-js-test,mode=max" \
+                -f "$DOCKERFILE" "$CONTEXT" > "$LOG-js-test.log" 2>&1 &
+              JS_PID=$!
+            fi
+          fi
+          # shellcheck disable=SC2086
+          docker buildx build --target test-report --output "type=local,dest=$OUT" \
+            $PART_ARG $BUILD_ARGS $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG $CACHE_FROM_ARGS -f "$DOCKERFILE" "$CONTEXT"
+          python3 script/ci_test_summary.py "$OUT" --title "$NAME unit tests${PART_ARG:+ (${PART_ARG##*=})}"
+          if [ "${BESIDE:-}" = true ] && [ "$IMAGE_HERE" = true ]; then
+            wait "$IMAGE_PID" || { echo "::warning::the image build beside the tests failed; the package step builds it again"; tail -n 60 "$LOG-image.log"; }
+            [ -z "${JS_PID:-}" ] || wait "$JS_PID" || { echo "::warning::the js-test build beside the tests failed; its own step runs it again"; tail -n 60 "$LOG-js-test.log"; }
+          fi
+      - name: Upload test reports
+        if: failure() && steps.unit-tests.outcome == 'failure' && env.BUILD == 'true'
+        continue-on-error: true   # the storage quota may be used up: the failures are in the log above (ci_test_summary.py)
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.image.name }}${{ inputs.parts != '[1]' && format('-{0}', matrix.part) || '' }}
+          path: ${{ env.TEST_REPORT_DIR }}/failed
+          retention-days: 3
+          if-no-files-found: ignore
+      # An image whose Dockerfile has a js-test stage (quvi-web's screen tests) runs it here, once, so a red test
+      # fails this step instead of every packaging attempt. Its node base image was already pulled by compile.
+      - name: Browser script tests
+        if: env.BUILD == 'true' && env.IMAGE_HERE == 'true'
+        run: |
+          if ! grep -qiE '^FROM[[:space:]].*[[:space:]]AS[[:space:]]+js-test[[:space:]]*$' "$DOCKERFILE"; then
+            echo "no js-test stage in $DOCKERFILE"; exit 0
+          fi
+          # shellcheck disable=SC2086
+          docker buildx build --target js-test $BUILD_ARGS $BASE_REGISTRY_ARG $CACHE_FROM_ARGS -f "$DOCKERFILE" "$CONTEXT"
+      # An image without a test is pushed by the build itself, as before. An image with a test is loaded into
+      # the daemon instead, and pushed only after the test passed inside it (next two steps).
+      - name: Package, runtime image and push (with retry)
+        if: env.BUILD == 'true' && env.IMAGE_HERE == 'true'
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: ${{ fromJSON(env.TIMEOUT_MINUTES) }}
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: |
+            if [ -n "$TEST_ARGV" ]; then OUTPUT=--load; else OUTPUT=--push; fi
+            # In parts: the other parts may still fail, so what is pushed has no name anybody pulls - `publish` gives it its tags.
+            if [ "$IN_PARTS" = true ]; then
+              OUTPUT="--output=type=image,name=$IMAGE_PREFIX/$NAME,push-by-digest=true,name-canonical=true,push=true"; TAG_ARGS=""
+            fi
+            # shellcheck disable=SC2086
+            docker buildx build \
+              "$OUTPUT" \
+              $BUILD_ARGS \
+              $MAVEN_MIRROR_ARG $BASE_REGISTRY_ARG \
+              $STAMP_ARGS $JAR_ARG \
+              -f "$DOCKERFILE" \
+              $TAG_ARGS \
+              $CACHE_FROM_ARGS $CACHE_TO_ARGS \
+              --metadata-file "$META_FILE" \
+              "$CONTEXT"
+      - name: Test inside the image
+        if: env.BUILD == 'true' && env.IMAGE_HERE == 'true' && env.TEST_ARGV != ''
+        run: |
+          eval "set -- $TEST_ARGV"
+          docker run --rm --network none "$IMAGE_PREFIX/$NAME:$GITHUB_SHA" "$@"
+      # Not quiet: the digest is read from `docker push`'s own output. Every name and tag of one build is the same local
+      # image, so they all carry the same digest; the primary name's sha tag is the one read.
+      - name: Push
+        if: env.BUILD == 'true' && env.IMAGE_HERE == 'true' && env.TEST_ARGV != ''
+        run: |
+          set -o pipefail  # the default run shell is `bash -e`, without pipefail; the push below is piped
+          for t in $IMAGE_TAGS; do
+            docker push "$t" | tee "$RUNNER_TEMP/push-$NAME.log"
+            if [ "$t" = "$IMAGE_PREFIX/$NAME:$GITHUB_SHA" ]; then
+              D=$(grep -oE "^${GITHUB_SHA}: digest: sha256:[0-9a-f]{64}" "$RUNNER_TEMP/push-$NAME.log" | tail -1 | cut -d' ' -f3) || true  # pipefail: no match must reach the check below
+              echo "RELEASE_DIGEST=$D" >> "$GITHUB_ENV"
+            fi
+          done
+      # One notice per published image per job: title `release-digest`, message `<repo>:<40-hex sha>@sha256:<64 hex>`.
+      # Only the primary name is annotated — an also_as name is the same bytes under an old name that no deploy reads.
+      # An image without a test was pushed by the package step itself, whose metadata file names the digest it pushed (an image
+      # with a test is loaded there, so the file would name the loaded image, not the pushed one).
+      - name: Annotate the published digest
+        id: pushed
+        if: env.BUILD == 'true' && env.IMAGE_HERE == 'true'
+        run: |
+          D="${RELEASE_DIGEST:-}"
+          if [ -z "$D" ] && [ -z "$TEST_ARGV" ] && [ -s "$META_FILE" ]; then
+            D=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1])).get("containerimage.digest", ""))' "$META_FILE")
+          fi
+          if ! printf '%s' "$D" | grep -qE '^sha256:[0-9a-f]{64}$'; then
+            echo "::error::the push of $IMAGE_PREFIX/$NAME:$GITHUB_SHA reported no digest"
+            exit 1
+          fi
+          if [ "$IN_PARTS" = true ]; then echo "digest=$D" >> "$GITHUB_OUTPUT"; exit 0; fi   # `publish` annotates it
+          echo "::notice title=release-digest::$IMAGE_PREFIX/$NAME:$GITHUB_SHA@$D"
+      - name: Drop the loaded image
+        if: always() && env.BUILD == 'true' && env.IMAGE_HERE == 'true' && env.TEST_ARGV != ''
+        # shellcheck disable=SC2086
+        run: docker image rm $IMAGE_TAGS >/dev/null 2>&1 || true
+      # Written only when every step above passed. `publish` counts these, so a part that found nothing to build, or never
+      # ran, cannot pass for one whose tests did.
+      - name: This part passed
+        id: passed
+        if: env.BUILD == 'true' && env.IN_PARTS == 'true'
+        run: echo "part$PART=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  # ── tag an image whose tests ran in parts ────────────────
+  # Runs as soon as any part had something to build, and fails unless all of them passed for this commit: a run that skipped
+  # this quietly would count as this branch's last success, and its changes would never be built.
+  publish:
+    needs: build
+    if: >-
+      ${{ !cancelled() && inputs.parts != '[1]' && needs.build.result == 'success' &&
+      (needs.build.outputs.digest != '' || needs.build.outputs.part1 != '' || needs.build.outputs.part2 != '' || needs.build.outputs.part3 != '') }}
+    runs-on: ${{ fromJSON(vars.LIGHT_RUNS_ON || vars.MAIN_BUILD_RUNS_ON || '["self-hosted"]') }}
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    env:
+      IMAGE: ${{ inputs.image }}
+      PRIMARY: ${{ needs.build.outputs.primary }}
+      DIGEST: ${{ needs.build.outputs.digest }}
+      PARTS: ${{ join(fromJSON(inputs.parts), ' ') }}
+      PASSED: ${{ toJSON(needs.build.outputs) }}
+    steps:
+      - name: Every part passed for this commit
+        run: |
+          for p in $PARTS; do
+            [ "$(jq -r --arg k "part$p" '.[$k] // ""' <<<"$PASSED")" = "$GITHUB_SHA" ] || { echo "::error::part $p did not test $GITHUB_SHA; nothing is published"; exit 1; }
+          done
+          printf '%s' "$DIGEST" | grep -qE '^sha256:[0-9a-f]{64}$' || { echo "::error::no digest from the image's build"; exit 1; }
+      - name: Isolate docker config per job
+        run: |
+          mkdir -p "$RUNNER_TEMP/.docker"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/.docker" >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The bytes pushed above get their names; the registry is asked afterwards only whether they are the same bytes.
+      - name: Tag what was tested
+        run: |
+          REPO="$IMAGE_PREFIX/$IMAGE"
+          docker buildx imagetools create -t "$REPO:$GITHUB_SHA" -t "$REPO:$PRIMARY" "$REPO@$DIGEST"
+          GOT="sha256:$(docker buildx imagetools inspect --raw "$REPO:$GITHUB_SHA" | sha256sum | cut -d' ' -f1)"
+          [ "$GOT" = "$DIGEST" ] || { echo "::error::$REPO:$GITHUB_SHA is $GOT, not the $DIGEST that was tested"; exit 1; }
+          echo "::notice title=release-digest::$REPO:$GITHUB_SHA@$DIGEST"

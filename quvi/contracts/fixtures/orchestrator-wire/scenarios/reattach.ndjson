@@ -1,0 +1,22 @@
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":false,"state":"idle"}}
+{"in":{"op":"say","id":"r2","text":"write the summary"}}
+{"out":{"type":"said","id":"r2","mode":"started"}}
+{"out":{"type":"turn.started","turnId":"t1"}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"userMessage","id":"u1","text":"write the summary","joined":false}}}
+{"claude":{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg_1"}},"parent_tool_use_id":null}}
+{"claude":{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"First "}},"parent_tool_use_id":null}}
+{"out":{"type":"item.started","turnId":"t1","item":{"type":"agentMessage","id":"msg_1","text":""}}}
+{"out":{"type":"item.delta","turnId":"t1","itemId":"msg_1","text":"First "}}
+{"reconnect":true}
+{"claude":{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"second."}},"parent_tool_use_id":null}}
+{"claude":{"type":"assistant","message":{"id":"msg_1","role":"assistant","content":[{"type":"text","text":"First second."}]},"parent_tool_use_id":null}}
+{"claude":{"type":"result","subtype":"success","is_error":false,"result":"First second.","usage":{"input_tokens":120,"output_tokens":30}}}
+{"in":{"op":"open","id":"r1","conversationId":"conv-1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","relay":{"url":"http://127.0.0.1:8020/mcp-relay"},"model":"claude-sonnet-5-5","effort":"high"}}
+{"out":{"type":"opened","takesInstructions":true,"takesToolsOff":true,"takesViewOff":true,"takesWithdraw":true,"takesYield":true,"tellsActivity":true,"id":"r1","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a","attached":true,"state":"idle"}}
+{"out":{"type":"item.delta","turnId":"t1","itemId":"msg_1","text":"second."}}
+{"out":{"type":"item.completed","turnId":"t1","item":{"type":"agentMessage","id":"msg_1","text":"First second."}}}
+{"out":{"type":"usage","turnId":"t1","inputTokens":120,"outputTokens":30,"totalTokens":150}}
+{"out":{"type":"turn.completed","turnId":"t1","status":"completed"}}
+{"in":{"op":"status","id":"r2"}}
+{"out":{"type":"status","id":"r2","state":"idle","orchestratorSessionId":"5d0c9c0e-6b1f-4a8e-9a53-0f1e2d3c4b5a"}}

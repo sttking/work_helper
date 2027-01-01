@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<title data-t="prompt.title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <button id="close" type="button" class="card-close" data-t-title="common.closeKey" data-t-aria-label="common.close">×</button>
+  <h1 id="heading"></h1>
+  <p id="instructions" class="pre-line"></p>
+  <form id="form">
+    <div id="fields" class="fields"></div>
+    <div class="buttons">
+      <span class="spacer"></span>
+      <button id="cancel" type="button" data-t="common.cancel"></button>
+      <button type="submit" class="primary" data-t="ship.send"></button>
+    </div>
+  </form>
+</main>
+<script src="prompt.js"></script>
+</body>
+</html>

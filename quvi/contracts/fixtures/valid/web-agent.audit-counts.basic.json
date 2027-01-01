@@ -1,0 +1,13 @@
+{
+  "changes": 12,
+  "all": 140,
+  "kinds": {
+    "EDIT": 7,
+    "ROLE": 2,
+    "WRITE": 2,
+    "LOGIN": 101,
+    "READ": 20,
+    "OTHER": 8
+  },
+  "blocked": 3
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test Case 의 split(train·held-out) — Test Case 행 하나에 딸린 짧은 값이고, 비면 case_key 에서 정해지므로 text_store 가
+     아니라 그 행의 컬럼이다(DL-I20). 허용 값은 application 의 enum 이 진다 — CHECK 를 걸지 않는다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.4.1-add-quvi_test_sql-eval_split" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_sql"/>
+                <not><columnExists tableName="quvi_test_sql" columnName="eval_split"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="eval_split" type="VARCHAR(16)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_sql" columnName="eval_split"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

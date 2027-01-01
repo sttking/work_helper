@@ -1,0 +1,40 @@
+{
+  "orchestrator": {
+    "adapter": "native",
+    "model": "model-1",
+    "available": [
+      {
+        "adapter": "native",
+        "imageInput": true
+      },
+      {
+        "adapter": "claude",
+        "imageInput": false
+      }
+    ]
+  },
+  "sandbox": {
+    "tier": "none"
+  },
+  "features": {
+    "subagents": true,
+    "background": false,
+    "attachments": true,
+    "codeExecution": false,
+    "shell": "interpreter",
+    "network": {
+      "search": false,
+      "fetch": false
+    },
+    "ptc": false,
+    "imageInput": true,
+    "dictation": {},
+    "attachmentLimits": {
+      "maxFiles": 20,
+      "maxFileBytes": 5242880,
+      "maxTotalBytes": 20971520,
+      "maxMediaBytes": 104857600,
+      "blockedExtensions": ["exe"]
+    }
+  }
+}

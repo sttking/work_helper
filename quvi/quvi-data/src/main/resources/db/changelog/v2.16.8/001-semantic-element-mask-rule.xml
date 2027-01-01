@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Masking Format 이 목록의 이름 하나에서 "규칙" 으로 넓어진다.
+
+        mask_format 은 이제 목록의 이름(FULL·HEAD_TAIL·LAST4·NAME·ACNO·CARD·PHONE) 이거나, 자리·정규식으로
+        직접 적은 규칙의 JSON 이다. 이름만 담던 20 자로는 정규식 몇 단계도 못 담는다. 4000 은 VARCHAR 의 중립
+        상한이고, 앱이 byte 로 세어 넘지 않게 막는다(한글 패턴은 글자 수보다 byte 가 먼저 찬다).
+        기존 값(이름)은 그대로 읽힌다 — 넓히기만 한다.
+
+        mask_samples 는 편집 화면 미리보기의 예시(설명·값·기대값) JSON 이다. 가리는 판정에는 쓰이지 않고,
+        version 복사·diff·export 를 다른 element 칸과 같이 따라가도록 같은 행에 둔다.
+
+        mask_policy 는 API 호출자가 가릴 때 쓸 정책명이다. quvi 는 해석하지 않고 결과 컬럼 메타데이터에
+        실어 보낸다. enc_key·dec_key 처럼 이름 하나라 200 이다.
+    -->
+
+    <changeSet id="v2.16.8-widen-quvi_semantic_element-mask_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_semantic_element" columnName="mask_format"/>
+        </preConditions>
+        <modifyDataType tableName="quvi_semantic_element"
+                        columnName="mask_format"
+                        newDataType="VARCHAR(4000)"/>
+    </changeSet>
+
+    <changeSet id="v2.16.8-add-quvi_semantic_element-mask_samples" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_element"/>
+                <not><columnExists tableName="quvi_semantic_element" columnName="mask_samples"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="mask_samples" type="VARCHAR(4000)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.16.8-add-quvi_semantic_element-mask_policy" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_semantic_element"/>
+                <not><columnExists tableName="quvi_semantic_element" columnName="mask_policy"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="mask_policy" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

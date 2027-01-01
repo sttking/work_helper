@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Saved SQL 행의 작은 값 셋 — 좌표 바로잡기를 마쳤다는 표시, 그 행을 만든 보고서, 파라미터를 누가 정했나. 한 행에 속하고 한 컬럼에
+     들어가는 값이라 text_store 칸이 아니라 그 행의 컬럼이다(DL-I20). 셋 다 없으면 NULL 이다. 옛 text_store(SQL_BOOKMARK,
+     coordinateChecked·madeByReportId·parameterOrigin) 칸은 기동 보정이 옮긴다(SavedSqlOwnedColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-coordinate_checked" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="coordinate_checked"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="coordinate_checked" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="coordinate_checked"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-made_by_report_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="made_by_report_id"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="made_by_report_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="made_by_report_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.5-add-quvi_sql_bookmark-parameter_origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_sql_bookmark"/>
+                <not><columnExists tableName="quvi_sql_bookmark" columnName="parameter_origin"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="parameter_origin" type="VARCHAR(20)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_sql_bookmark" columnName="parameter_origin"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

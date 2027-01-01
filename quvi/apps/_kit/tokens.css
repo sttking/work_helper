@@ -1,0 +1,153 @@
+/*
+ * 앱이 함께 쓰는 토큰 시트 — quring-web frontend/src/styles/tokens.css 의 두 테마 블록을 그대로 옮긴 것이다. 앱은 색·모서리·글꼴을
+ * 이 이름으로만 쓰고, 호스트가 말한 테마를 `<html data-theme>` 에 건다. 값을 고칠 때는 quring-web 의 그 시트(와 web-quvi-colours.ts)를
+ * 먼저 고치고 여기에 옮긴다. 글꼴 파일(@font-face)과 화면 전체 규칙(#root·body)은 콘솔의 것이라 옮기지 않았다.
+ * `:host` 는 남의 문서 위에 shadow root 로 서는 것(보고서에서 옮긴 앱의 동작 줄, report-actions.js)의 자리다 — 그 문서의 :root 를
+ * 건드리지 않고 테마는 shadow host 의 data-theme 로 건다.
+ */
+:root,
+:host {
+  color-scheme: light;
+  --fill-ground: #ffffff;
+  --fill-surface: #ffffff;
+  --fill-page: #ffffff;
+  --fill-surface-alt: #f3f4f6;
+  --fill-hover: #f3f4f6;
+  --fill-selected: rgba(23, 133, 255, 0.1);
+  --fill-brand: #1785ff;
+  --fill-brand-weak: #e8f3ff;
+  --fill-brand-deep: #0b3f7a;
+  --fill-danger: #dc2626;
+  --fill-danger-weak: #fef2f2;
+  --fill-success-weak: #f0fdf4;
+  --fill-warning-weak: #fffbeb;
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #9ca3af;
+  --fill-knob: #ffffff;
+  --fill-inverse: #1f2937;
+  --fill-success: #22c55e;
+  --fill-warning: #f59e0b;
+  --fill-category-blue: rgba(23, 133, 255, 0.13);
+  --fill-category-green: rgba(34, 197, 94, 0.13);
+  --fill-category-red: rgba(239, 68, 68, 0.13);
+  --fill-category-amber: rgba(245, 158, 11, 0.13);
+  --fill-category-purple: rgba(139, 92, 246, 0.13);
+  --fill-category-indigo: rgba(99, 102, 241, 0.13);
+  --text-primary: #333333;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-brand: #1785ff;
+  --text-on-brand: #ffffff;
+  /* SQL 편집기(Monaco 테마 quvi-sql-dark)의 바탕과 빈 문서 안내 — 편집기는 두 테마에서 다 어둡다(web_quvi db-sql-monaco.js). */
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #dc2626;
+  --text-success: #16a34a;
+  --text-warning: #b45309;
+  --text-inverse: #f9fafb;
+  --text-category-blue: #1785ff;
+  --text-category-green: #22c55e;
+  --text-category-red: #ef4444;
+  --text-category-amber: #d97706;
+  --text-category-purple: #8b5cf6;
+  --text-category-indigo: #6366f1;
+  --border-line: #e5e7eb;
+  --border-strong: #9ca3af;
+  --border-brand: #1785ff;
+  --border-brand-weak: rgba(23, 133, 255, 0.3);
+  --border-danger: #fecaca;
+  --border-warning: #f59e0b;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 18px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --radius-tail: 4px;
+  --radius-chip: 4px;
+  --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+  /* 글자 크기는 숫자가 아니라 역할로 고른다 — web_quvi 의 --type-* 와 같은 값이다. */
+  --type-display: 1.4375rem;
+  --type-title: 1.0625rem;
+  --type-heading: 0.9375rem;
+  --type-body: 0.875rem;
+  --type-label: 0.8125rem;
+  --type-caption: 0.75rem;
+  --type-micro: 0.6875rem;
+  --type-leading-body: 1.6;
+  --type-leading-ui: 1.4;
+}
+
+:root[data-theme='dark'],
+:host([data-theme='dark']) {
+  color-scheme: dark;
+  --fill-ground: #1e1e1e;
+  --fill-surface: #1e1e1e;
+  /* Canvas 의 페이지는 어두운 테마에서도 흰 종이다 — web_quvi workspace.css 그대로. */
+  --fill-page: #ffffff;
+  --fill-surface-alt: #2d2d30;
+  --fill-hover: #2d2d30;
+  --fill-selected: rgba(23, 133, 255, 0.2);
+  --fill-brand: #1785ff;
+  --fill-brand-weak: rgba(23, 133, 255, 0.1);
+  --fill-brand-deep: #0b3f7a;
+  --fill-danger: #dc2626;
+  --fill-danger-weak: rgba(247, 118, 142, 0.1);
+  --fill-success-weak: rgba(158, 206, 106, 0.15);
+  --fill-warning-weak: rgba(245, 158, 11, 0.13);
+  --fill-scrim: rgba(75, 85, 99, 0.5);
+  --fill-avatar-1: #1785ff;
+  --fill-avatar-2: #7c3aed;
+  --fill-avatar-3: #6aaa5f;
+  --fill-avatar-4: #d97706;
+  --fill-avatar-5: #4f46e5;
+  --fill-avatar-6: #0b3f7a;
+  --fill-strong: #9ca3af;
+  --fill-knob: #ffffff;
+  --fill-inverse: #e5e7eb;
+  --fill-success: #22c55e;
+  --fill-warning: #f59e0b;
+  --fill-category-blue: rgba(23, 133, 255, 0.13);
+  --fill-category-green: rgba(34, 197, 94, 0.13);
+  --fill-category-red: rgba(239, 68, 68, 0.13);
+  --fill-category-amber: rgba(245, 158, 11, 0.13);
+  --fill-category-purple: rgba(139, 92, 246, 0.13);
+  --fill-category-indigo: rgba(99, 102, 241, 0.13);
+  --text-primary: #d4d4d4;
+  --text-secondary: #a0a0a0;
+  --text-tertiary: #858585;
+  --text-brand: #1785ff;
+  --text-on-brand: #ffffff;
+  --fill-code: #0d1117;
+  --text-code-muted: #6e7681;
+  --text-on-avatar: #ffffff;
+  --text-danger: #f7768e;
+  --text-success: #9ece6a;
+  --text-warning: #e0af68;
+  --text-inverse: #1f2937;
+  --text-category-blue: #1785ff;
+  --text-category-green: #22c55e;
+  --text-category-red: #ef4444;
+  --text-category-amber: #d97706;
+  --text-category-purple: #8b5cf6;
+  --text-category-indigo: #6366f1;
+  --border-line: #3e3e42;
+  --border-strong: #9ca3af;
+  --border-brand: #1785ff;
+  --border-brand-weak: rgba(23, 133, 255, 0.3);
+  --border-danger: rgba(247, 118, 142, 0.3);
+  --border-warning: #f59e0b;
+  --shadow-raised: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-overlay: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}

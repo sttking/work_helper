@@ -1,0 +1,13 @@
+# SFGA: A Statistics-First Gating Architecture with Adjudicative Escalation for Trustworthy SFT Data Procurement
+
+**Source** arXiv preprint · 2026-07-21 · [original](https://arxiv.org/abs/2607.18960) · Arther Tian, Alex Ding (corresponding, alex.ding@dgrid.ai), **Frank Chen**, Simon Wu, Aaron Chan — all **DGrid AI** (⚠️ the record listed four of the five authors and no affiliation)
+**Difficulty** L2 · **Verdict** KEEP
+
+## Abstract
+Procuring SFT data forces a **buy/reject decision before any downstream training**. SFGA treats procurement as **cost-aware routing over three intrinsic quality axes — diversity, utility, redundancy**. Cheap blind measurements are summarized into per-axis estimates with **confidence intervals**; a **gate accepts a decision only when intervals are tight, sample sizes adequate, and axes agree**, otherwise it **escalates to an adjudicative debate** between a buy-advocate and a reject-advocate judge, resolved by a presiding verdict. On a controlled benchmark of 12 datasets (2×3×2 grid, 5 seeds → 60 routing units), the gate reaches **0.90 accuracy / 0.83 F1 at $0.017/unit** — between an always-verify baseline (0.75) and an oracle (0.98). ⚠️ **The record read the always-escalate comparison as a cost win only; the paper's point is stronger and is its central claim.** Escalating *every* case is worse on **both** axes — **0.833 accuracy and only 0.687 F1** at a higher $0.020 — "because indiscriminate debate drags the biased adjudication path onto cases the statistics had already settled correctly." Hence the paper's thesis in one line: **"spending should be routed, not scaled"** — a cheap decisive front end that *gates access* to an accurate-but-pathological evaluator can beat using that evaluator everywhere on cost *and* accuracy. It also reports **honest negative diagnostics** of the debate path: a con-side win rate of 0.80 (p≈3×10⁻⁶) and a 52% position-flip rate under advocate swapping expose negativity and positional biases a naive LLM judge would hide.
+
+## Progression
+- **prev** [Unified Data Selection for LLM Reasoning](260521_Paper_Unified_Data_Selection_LLM_Reasoning.md) · 260521
+- **prev** [TuneAhead: Predicting Fine-tuning Performance Before Full Training Begins](260616_Paper_TuneAhead_Predicting_Fine_Tuning_Performance_Before_Full_Training_Begins.md) · 260616
+- **theoretical_motivation** [Let's Integrate AI Agents in Event-Sourced Systems — Divakar Kumar, FlyersSoft](../agent_engineering/260729_Blog_Lets_Integrate_AI_Agents_In_Event_Sourced_Systems_Divakar_Kumar.md) · 260729
+- **peer** [Let Training Guide Selection: Online Synthetic Data Filtering via Real-Anchored Utility](260924_Paper_Let_Training_Guide_Selection_Online_Synthetic_Data_Filtering_Via_Real_Anchored_Utility.md) · 260924

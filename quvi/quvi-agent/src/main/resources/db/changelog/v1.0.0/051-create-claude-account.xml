@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        오케스트레이터 계정 풀의 계정 한 줄 — Claude 구독 하나. name 은 대화가 고정된 계정을 가리키는 키(quring_session.credential_account)다.
+        config_dir 은 그 계정의 로그인과 세션 기록이 있는 설정 디렉토리, token_sealed 는 장기 토큰(at-rest 로 봉인한 봉투 — 평문은
+        어디에도 두지 않는다)이다. paused_at 이 차 있으면 관리자가 새 배정에서 뺐고, limited_until 이 미래면 한도가 난 계정이라 그때까지
+        배정에서 빠진다(인스턴스들이 같이 본다). 계정을 지우면 앱이 그 계정에 고정된 대화의 고정을 푼다 — FK 를 두지 않는다.
+        계정은 오케스트레이터마다 따로 선다(claude·codex) — orchestrator 가 어느 풀의 계정인지 말한다. 표 이름의 claude 는 이 표가 처음
+        Claude 계정만 들었던 때의 이름으로 남는다. 계정 이름은 풀을 가리지 않고 하나뿐이다(대화의 고정이 이름만 든다). 값의 집합은
+        앱이 쥔다.
+    -->
+    <changeSet id="v1.0.0-create-quring-claude-account" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_claude_account"/></not>
+        </preConditions>
+        <createTable tableName="quring_claude_account">
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="config_dir" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="token_sealed" type="VARCHAR(2048)"/>
+            <column name="paused_at" type="TIMESTAMP"/>
+            <column name="limited_until" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="orchestrator" type="VARCHAR(16)" defaultValue="claude">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_claude_account"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-claude-account" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_claude_account"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_claude_account" columnNames="name"
+                       constraintName="pk_quring_claude_account"/>
+    </changeSet>
+    <!-- 계정마다 설정 디렉토리가 따로여야 로그인과 세션 기록이 섞이지 않는다. -->
+    <changeSet id="v1.0.0-uq-quring-claude-account-config-dir" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <or>
+                <and><dbms type="h2"/><not><indexExists tableName="quring_claude_account" columnNames="config_dir"/></not></and>
+                <and><not><dbms type="h2"/></not><not><indexExists indexName="uq_quring_claude_account_config_dir"/></not></and>
+            </or>
+        </preConditions>
+        <addUniqueConstraint tableName="quring_claude_account" columnNames="config_dir"
+                             constraintName="uq_quring_claude_account_config_dir"/>
+    </changeSet>
+</databaseChangeLog>

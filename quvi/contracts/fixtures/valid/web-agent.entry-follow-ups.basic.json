@@ -1,0 +1,8 @@
+{
+  "type": "followUps",
+  "id": "followups-1a2b3c4d",
+  "questions": [
+    "Show the same table for July to December",
+    "Which month grew the most over the previous one?"
+  ]
+}

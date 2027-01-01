@@ -1,0 +1,202 @@
+/* 버튼 — 모양(primary·secondary·danger·dark·ghost·icon·dashed) × 크기(xs·sm·md·lg), 아이콘만이면 square, 진행 중이면 busy. */
+
+/* 1px 투명 테두리로 box-model 을 통일한다 — 테두리가 보이는 dark·secondary 도 색만 바꿔 같은 높이를 갖는다. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  outline: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.button > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.button--sm > svg,
+.button--xs > svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 주 버튼 — 한 화면에 하나뿐인 주된 조작. 손 올림도 같은 색이다(더 짙은 파랑을 만들지 않는다). */
+.button--primary {
+  background-color: var(--fill-brand);
+  color: var(--text-on-brand);
+}
+
+/* 보조 버튼은 회색 덩어리가 아니라 바탕색에 가는 테두리 — 줄에 여럿이 서도 주 버튼 하나만 눈에 든다. */
+.button--secondary {
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  border-color: var(--border-line);
+  box-shadow: var(--shadow-raised);
+}
+
+.button--secondary:hover:not(:disabled) {
+  background-color: var(--fill-hover);
+}
+
+/* 빨강은 이것 하나다(지우기·멈추기·거절). */
+.button--danger {
+  background-color: var(--fill-danger);
+  color: var(--text-on-danger);
+}
+
+.button--dark {
+  background-color: var(--fill-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-line);
+  box-shadow: var(--shadow-raised);
+}
+
+.button--dark:hover:not(:disabled) {
+  background-color: var(--fill-hover);
+}
+
+.button--ghost {
+  background-color: transparent;
+  color: var(--text-secondary);
+  border: none;
+}
+
+.button--ghost:hover:not(:disabled) {
+  background-color: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+.button--icon {
+  padding: 0.25rem;
+  background-color: transparent;
+  color: var(--text-tertiary);
+}
+
+.button--icon:hover:not(:disabled) {
+  background-color: var(--fill-hover);
+  color: var(--text-brand);
+}
+
+/* 목록 끝의 빈 자리 — 여기에 하나를 더한다. 채운 버튼이 아니라 아직 없는 카드로 읽힌다. */
+.button--dashed {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sheet);
+}
+
+.button--dashed:hover:not(:disabled) {
+  background-color: var(--fill-hover);
+}
+
+.button--dashed > svg {
+  color: var(--text-brand);
+}
+
+.button--full {
+  width: 100%;
+}
+
+.button--xs {
+  min-height: 1.625rem;
+  padding: 0 0.5rem;
+  font-size: var(--type-caption);
+}
+
+/* 작은 버튼의 높이 — 조건 줄의 입력칸(2rem)과 같아 한 줄에 나란히 서도 어긋나지 않는다. */
+.button--sm {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  font-size: var(--type-label);
+}
+
+.button--md {
+  padding: 0.5rem 1rem;
+  font-size: var(--type-body);
+}
+
+.button--lg {
+  padding: 0.75rem 1.5rem;
+  font-size: var(--type-heading);
+}
+
+/* 크기 modifier 뒤에 둔다 — 크기의 좌우 여백이 정사각의 0 을 이기지 않게. */
+.button--square {
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+/* 진행 중 — disabled 와 함께 단다. 글자는 바꾸지 않고 투명하게만 해 폭을 지키고, 그 자리에 스피너가 선다.
+   300ms 안에 끝나면 아무것도 그리지 않는다(지연은 animation-delay 다 — 화면이 타이머를 두지 않는다). */
+.button--busy,
+.button--busy:disabled {
+  position: relative;
+  cursor: progress;
+  animation: button-busy-label 0s linear 300ms forwards;
+}
+
+/* 스피너 테두리는 color 를 읽는다 — 글자를 감추는 것은 -webkit-text-fill-color 라 currentColor 는 그대로 남는다. */
+.button--busy::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: -0.4375rem 0 0 -0.4375rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-round);
+  visibility: hidden;
+  animation: button-busy-appear 0s linear 300ms forwards, button-busy-spin 1s linear infinite;
+}
+
+/* 글자 앞 아이콘도 같은 때에 감춘다 — 스피너와 겹쳐 서면 뭉개진다. */
+.button--busy > svg {
+  animation: button-busy-hide 0s linear 300ms forwards;
+}
+
+@keyframes button-busy-label {
+  to {
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@keyframes button-busy-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes button-busy-appear {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes button-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* <a> 로 그린 button — 주소로 가는 조작(새로 만들기·뒤로)은 링크라 새 탭이 산다. 링크 밑줄을 걷는다. */
+a.button { text-decoration: none; }

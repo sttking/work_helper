@@ -1,0 +1,286 @@
+# Every write entry point of quring-agent, and what carries it into the conversation. Checked by WriteEndpointParityTest.
+#
+#   area <name> <op>              an op of a setting area: read by the bundle's Get tool, written by its Edit tool as a confirmation card
+#   tool <names>                  a dedicated tool that does it
+#   exempt <category> — <reason>  not something to hand to an agent; the categories are closed and listed in the test
+#   pending #<issue> <what>       a screen or API write that still has no tool
+#
+# "It is about a conversation or a room, not a setting" is no category: the person does that on the screen too.
+#
+# Paths read `{}` for any path variable.
+
+DELETE /scim/v2/Groups/{}                                | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+DELETE /scim/v2/Users/{}                                 | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+PATCH /scim/v2/Groups/{}                                 | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+PATCH /scim/v2/Users/{}                                  | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+POST /api/admin/announcement-groups                          | area announcement-groups add
+POST /api/admin/announcement-groups/{}                       | area announcement-groups update
+POST /api/admin/announcement-groups/{}/delete                | area announcement-groups delete
+POST /api/admin/announcements                                | area announcements add
+POST /api/admin/announcements/{}                             | area announcements update
+POST /api/admin/announcements/{}/delete                      | area announcements delete
+POST /api/admin/announcements/{}/end                         | area announcements disable
+POST /api/admin/custom-context/import                        | area deployment-import run
+POST /api/admin/custom-context/people/{}                     | area people-context add
+POST /api/admin/custom-context/people/{}/{}                  | area people-context update
+POST /api/admin/custom-context/people/{}/{}/active           | area people-context enable
+POST /api/admin/custom-context/people/{}/{}/delete           | area people-context delete
+POST /api/admin/custom-context/people/{}/{}/load-here        | area people-context update
+POST /api/admin/custom-roles                                 | area custom-roles add
+POST /api/admin/custom-roles/{}                              | area custom-roles update
+POST /api/admin/custom-roles/{}/holders                      | area custom-roles update
+POST /api/admin/custom-roles/{}/idp-mappings                 | area custom-roles update
+POST /api/admin/groups                                       | area groups add
+POST /api/admin/groups/{}                                    | area groups update
+POST /api/admin/groups/{}/delete                             | area groups delete
+POST /api/admin/groups/{}/members                            | area groups update
+POST /api/admin/groups/{}/restrictions                       | area groups update
+POST /api/admin/groups/{}/universes                          | area groups update
+POST /api/admin/idp/connection                               | area idp-connection set
+POST /api/admin/idp/connection/delete                        | area idp-connection delete
+POST /api/admin/idp/connection/test                          | area idp-connection test
+POST /api/admin/idp/mappings                                 | area idp-values set
+POST /api/admin/llm/call-policy                          | area llm-call-policy set
+POST /api/admin/llm/call-policy/delete                   | area llm-call-policy delete
+POST /api/admin/llm/loop                              | area llm-loop-tuning set
+POST /api/admin/llm/loop/delete                       | area llm-loop-tuning delete
+POST /api/admin/llm/default                              | area llm-defaults set
+POST /api/admin/llm/dictation-model                      | area llm-defaults set
+POST /api/admin/llm/models                               | area llm-models add
+POST /api/admin/llm/models/{}                            | area llm-models update
+POST /api/admin/llm/models/{}/delete                     | area llm-models delete
+POST /api/admin/llm/providers                            | area llm-providers add
+POST /api/admin/llm/providers/{}                         | area llm-providers update
+POST /api/admin/llm/providers/{}/delete                  | area llm-providers delete
+POST /api/admin/orchestrator-adapters/{}                 | area orchestrator-adapters set
+POST /api/admin/orchestrator-adapters/{}/delete          | area orchestrator-adapters delete
+POST /api/admin/sandbox-profiles                         | area sandbox-profiles add
+POST /api/admin/sandbox-profiles/{}                      | area sandbox-profiles update
+POST /api/admin/sandbox-profiles/{}/delete               | area sandbox-profiles delete
+POST /api/admin/llm/test                                 | area llm-providers test
+POST /api/admin/mcp-server-probes                        | area mcp-servers add
+POST /api/admin/mcp-servers                              | area mcp-servers add
+POST /api/admin/mcp-servers/{}                               | area mcp-servers update
+POST /api/admin/mcp-servers/{}/delete                        | area mcp-servers delete
+POST /api/admin/role-idp-mappings                            | area role-idp-mappings set
+POST /api/admin/role-idp-mappings/preview                    | area role-idp-mappings test
+POST /api/admin/scim/token                                   | area scim-token add
+POST /api/admin/scim/token/delete                            | area scim-token delete
+POST /api/admin/screen-text/{}                              | area screen-text set
+POST /api/admin/settings/branding                           | area branding set
+POST /api/admin/settings/branding/images/{}                 | area branding set
+POST /api/admin/settings/branding/images/{}/delete          | area branding set
+POST /api/admin/settings/conversation-retention             | area conversation-retention set
+POST /api/admin/settings/chat-surfaces                    | area chat-surfaces set
+POST /api/admin/settings/rooms                           | area rooms set
+POST /api/admin/settings/web-search                      | area web-search set
+POST /api/admin/signing-keys/rotate                          | area signing-key run
+POST /api/admin/signup-codes                                 | area signup-codes add
+POST /api/admin/signup-codes/{}/delete                       | area signup-codes delete
+POST /api/admin/users                                        | area accounts add
+POST /api/admin/users/{}                                     | area accounts update
+POST /api/admin/users/{}/attributes                          | area request-attributes set
+POST /api/admin/users/{}/attributes/delete                   | area request-attributes delete
+POST /api/admin/users/{}/delete                              | area accounts delete
+POST /api/admin/users/{}/expiry                              | area accounts update
+POST /api/admin/users/{}/remove-password                     | area accounts reset
+POST /api/admin/users/{}/reset-password                      | area accounts reset
+POST /api/admin/users/{}/reset-second-factor                 | area accounts reset
+POST /api/admin/users/{}/restore                             | area accounts restore
+POST /api/admin/users/{}/revoke                              | area accounts revoke
+POST /api/admin/users/{}/roles                               | area accounts update
+POST /api/admin/users/{}/ui-probe                            | area accounts update
+POST /api/admin/{}-accounts                                  | area orchestrator-accounts add
+POST /api/admin/{}-accounts/{}/delete                        | area orchestrator-accounts delete
+POST /api/admin/{}-accounts/{}/pause                         | area orchestrator-accounts disable
+POST /api/admin/{}-accounts/{}/reassign                      | area orchestrator-accounts update
+POST /api/admin/{}-accounts/{}/resume                        | area orchestrator-accounts enable
+POST /api/app-folders                                    | area app-folders set
+POST /api/app-hides                                      | area hidden-apps add
+POST /api/app-hides/delete                               | area hidden-apps delete
+POST /api/app-pins                                       | area app-pins add
+POST /api/app-pins/delete                                | area app-pins delete
+POST /api/app-pins/order                                 | area app-pins set
+POST /api/app-stars                                      | area app-star set
+POST /api/app-stars/delete                               | area app-star delete
+POST /api/apps                                           | area organization-apps add
+POST /api/apps/{}                                        | area organization-apps update
+POST /api/apps/{}/copy                                   | area apps add
+POST /api/apps/{}/delete                                 | area apps delete
+POST /api/apps/{}/file-saves                             | exempt trace — usage and audit record of an app being opened or a file saved, not a setting
+POST /api/apps/{}/opens                                  | exempt trace — usage and audit record of an app being opened or a file saved, not a setting
+POST /api/apps/{}/share                                  | area apps update
+POST /api/apps/{}/tool-calls                             | exempt relay — the app host calling an attached MCP server's tool as the person; each call carries its own confirmation (AGH-I29)
+POST /api/apps/{}/unshare                                | area apps update
+POST /api/auth/account/clients/{}/delete                     | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/account/default-universe                      | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/account/name                                  | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/account/password                              | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/account/second-factor/disable                 | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/account/second-factor/recovery-codes          | exempt own-account — own account: changed only from the browser's login session, never by an access token — a conversation's tools run on one (PID-I19)
+POST /api/auth/login                                     | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/logout                                    | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/password                                  | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/phone                                     | exempt own-device — the phone app registers the phone the person is at for notifications, under its own sign-in
+POST /api/auth/second-factor                             | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/second-factor/enroll                      | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/second-factor/enroll/confirm              | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/session/expire                            | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/session/extend                            | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/signup                                    | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/auth/token                                     | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/custom-context/organization/changes            | tool AddContext EditContext DeleteContext
+POST /api/custom-context/organization/changes/{}/approve     | area approval-requests approve
+POST /api/custom-context/organization/changes/{}/cancel      | area approval-requests cancel
+POST /api/custom-context/organization/changes/{}/decline     | area approval-requests reject
+POST /api/custom-context/personal                            | area personal-context add
+POST /api/custom-context/personal/commits                    | area personal-context run
+POST /api/custom-context/personal/commits/{}/restore         | area personal-context restore
+POST /api/custom-context/personal/{}                     | tool EditContext
+POST /api/custom-context/personal/{}/active                  | area personal-context enable
+POST /api/custom-context/personal/{}/delete              | tool DeleteContext
+POST /api/custom-context/personal/{}/load-here               | area personal-context update
+POST /api/desktop-asks                                   | exempt own-device — the voice in the person's own tab asks their own desktop app what its windows show, and has a button marked or a reason written there; it stores nothing, and only the person's press answers
+POST /api/dictation                                      | exempt own-device — transcribes one audio clip and stores nothing
+POST /api/llm/models/mine                                    | area my-preferences set
+POST /api/market/apps                                        | area market-items add
+POST /api/market/skills                                      | area market-items add
+POST /api/market/{}/delete                                   | area market-items delete
+POST /api/market/{}/handover                                 | area market-maintainers update
+POST /api/market/{}/handover/answer                          | area market-maintainers approve
+POST /api/market/{}/maintainer                               | area market-maintainers set
+POST /api/market/{}/pick                                     | area market-picks add
+POST /api/market/{}/pick/delete                              | area market-picks delete
+POST /api/market/{}/pick/follow                              | area market-picks update
+POST /api/market/{}/pick/move                                | area market-picks update
+POST /api/market/{}/proposals                                | area market-proposals add
+POST /api/market/{}/proposals/{}/decline                     | area market-proposals reject
+POST /api/market/{}/proposals/{}/take                        | area market-proposals approve
+POST /api/market/{}/proposals/{}/withdraw                    | area market-proposals cancel
+POST /api/market/{}/requirements                             | area market-items update
+POST /api/market/{}/revert                                   | area market-items restore
+POST /api/market/{}/revisions                                | area market-items update
+POST /api/mcp-servers/{}/my-credential                   | area my-mcp-credentials set
+POST /api/mcp-servers/{}/my-credential/delete            | area my-mcp-credentials delete
+POST /api/native/login-code                              | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /api/page-files/calls                               | exempt relay — the console turning the page it shows into a PPT, PDF or HTML file with an attached server's read-only tools; it stores nothing, and in a conversation the page's own save_as_file tool does it
+POST /api/pc-calls                                       | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /api/pc-calls/{}/cancel                             | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /api/oauth/authorize/decision                       | exempt protocol — OAuth protocol endpoint of a client signing in; the consent is the person's own at sign-in
+POST /api/result-file-ticket                             | exempt trace — mints a short-lived download link for a file the person can already read; it changes no setting
+POST /api/rooms                                          | tool EditRoom
+POST /api/rooms/notices                                  | tool EditRoom
+POST /api/rooms/notices/{}                               | tool EditRoom
+POST /api/rooms/notices/{}/agent-access                  | tool EditRoom
+POST /api/rooms/{}/agent-access                          | tool EditRoom
+POST /api/rooms/{}/files                                 | tool SendRoomMessage
+POST /api/rooms/{}/files/from-session                    | tool SendRoomMessage
+POST /api/rooms/{}/files/{}/frame                        | exempt trace — mints a short-lived address to view a file the person can already read
+POST /api/rooms/{}/leave                                 | tool EditRoom
+POST /api/rooms/{}/messages                              | tool SendRoomMessage
+POST /api/rooms/{}/messages/{}/edit                      | tool EditRoom
+POST /api/rooms/{}/messages/{}/reactions                 | tool EditRoom
+POST /api/rooms/{}/messages/{}/recall                    | tool EditRoom
+POST /api/rooms/{}/people                                | tool EditRoom
+POST /api/rooms/{}/read                                  | exempt trace — marks what the person has seen on their own screen
+POST /api/rooms/{}/title                                 | tool EditRoom
+POST /api/session-groups                                 | exempt no-screen — the person's sidebar groups; no quring screen calls it
+POST /api/session-groups/{}                              | exempt no-screen — the person's sidebar groups; no quring screen calls it
+POST /api/session-groups/{}/delete                       | exempt no-screen — the person's sidebar groups; no quring screen calls it
+POST /api/sessions                                       | tool EditSessions
+POST /api/sessions/{}                                    | tool EditSessions
+POST /api/sessions/calls/{}                              | exempt trace — the screen says whether it rang for a call, or that the person is looking
+POST /api/sessions/{}/answers                            | tool EditSessions
+POST /api/sessions/{}/asks/decide                        | exempt person — the press of the person an ask stands before, which no agent gives
+POST /api/sessions/{}/asks/open                          | exempt person — opening the card of an ask, before the press only that person gives
+POST /api/sessions/{}/background/stop                    | tool EditSessions
+POST /api/sessions/{}/canvas-frames                      | exempt trace — mints the address the Canvas frame is drawn from
+POST /api/sessions/{}/canvas/app                         | tool SaveAsApp
+POST /api/sessions/{}/canvas/tool-calls                  | exempt relay — the unsaved Canvas page calling an attached server's read-only tool; it writes nothing
+POST /api/sessions/{}/data/{}                            | exempt relay — the screen calling an attached server's app tool; what the model gets of those is that server's to check
+POST /api/secret-cards/apply                              | exempt person — the press page of a confirmation card a tool already put up (quvi-data's secret card door): it applies or cancels that card and sets nothing of its own (AGH-I35)
+POST /api/secret-cards/cancel                             | exempt person — the press page of a confirmation card a tool already put up (quvi-data's secret card door): it applies or cancels that card and sets nothing of its own (AGH-I35)
+POST /api/sessions/{}/decisions                          | exempt person — the person's answer to a confirmation card, which no agent gives
+POST /api/sessions/{}/confirmations/{}/pictures/{}         | exempt person — the picture the person chooses on their own confirmation card, part of the answer no agent gives
+POST /api/sessions/{}/delete                             | tool EditSessions
+POST /api/sessions/{}/files                              | exempt own-device — a file sent from the PC the person is at
+POST /api/sessions/{}/files/app                          | exempt own-device — an app file sent from the PC the person is at, to be imported with ImportApp
+POST /api/sessions/{}/files/delete                       | tool EditSessions
+POST /api/sessions/{}/files/edited                       | tool WriteFile
+POST /api/sessions/{}/group                              | exempt no-screen — the person's sidebar groups; no quring screen calls it
+POST /api/sessions/{}/interrupt                          | tool EditSessions
+POST /api/sessions/{}/members                            | exempt no-screen — no quring screen adds or removes a participant of a session
+POST /api/sessions/{}/members/{}/delete                  | exempt no-screen — no quring screen adds or removes a participant of a session
+POST /api/sessions/{}/messages                           | tool EditSessions
+POST /api/sessions/{}/messages/{}/retract                | tool EditSessions
+POST /api/sessions/{}/model                              | tool EditSessions
+POST /api/sessions/{}/nodes/{}/stop                      | exempt person — the stop button on one running tool call, pressed by the person watching it; the answer goes on
+POST /api/sessions/{}/orchestrator                       | tool EditSessions
+POST /api/sessions/{}/sandbox                            | tool EditSessions
+POST /api/sessions/{}/pin                                | tool EditSessions
+POST /api/sessions/{}/messages/{}/reactions              | tool EditSessions
+POST /api/sessions/{}/read                               | exempt trace — marks what the person has seen on their own screen
+POST /api/servers/boxes/{}/always-ask                    | area always-ask add
+POST /api/servers/boxes/{}/always-ask/delete             | area always-ask delete
+POST /api/servers/boxes/{}/switch                        | area box-switches set
+POST /api/servers/domains/{}/account                     | area kept-accounts set
+POST /api/servers/domains/{}/account/delete              | area kept-accounts delete
+POST /api/servers/domains/{}/agent-account               | area kept-accounts set
+POST /api/servers/domains/{}/agent-account/delete        | area kept-accounts delete
+POST /api/servers/domains/{}/always-ask                  | area always-ask add
+POST /api/servers/domains/{}/always-ask/delete           | area always-ask delete
+POST /api/servers/domains/{}/hostkey/delete              | area kept-accounts reset
+POST /api/servers/domains/{}/users                       | area domain-users add
+POST /api/servers/domains/{}/users/{}/delete             | area domain-users delete
+POST /api/servers/people/{}/switch                       | area box-switches set
+POST /api/sessions/{}/remote-dirs                        | tool EditRemoteServers
+POST /api/sessions/{}/screen/{}                          | exempt relay — the screen calling an attached server's app tool; what the model gets of those is that server's to check
+POST /api/sessions/{}/screen/{}/answer                   | exempt person — the person's answer to what an attached server asks before it writes
+POST /api/sessions/{}/screen/{}/file                     | exempt relay — the screen downloading a file from an attached server's app tool
+POST /api/sessions/{}/ui-resource/frame                  | exempt trace — mints the address the frame of a tool's own screen is drawn from
+POST /api/sessions/{}/unpin                              | tool EditSessions
+POST /api/sessions/{}/voice-talks/{}                     | exempt trace — the record of what the person said to the voice and heard from it
+POST /api/sessions/{}/words/send-now                     | tool EditSessions
+POST /api/sessions/{}/workflows/{}/nodes/{}/tool-screen/failure | exempt trace — the person's browser telling that a Tool Screen could not draw
+POST /api/sessions/{}/workflows/{}/nodes/{}/tool-screen/frame | exempt trace — mints the address the Tool Screen's frame is drawn from
+POST /api/sessions/{}/workflows/{}/share                 | tool EditRoom
+POST /api/sessions/{}/words/withdraw                     | tool EditSessions
+POST /api/settings                                           | area my-preferences set
+POST /api/triggers/{}/fire                               | exempt service — fired by the trigger's own caller with its call key; the trigger itself is edited with EditTrigger
+POST /internal/instance/activate                          | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/desktop-asks                     | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/answer               | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/background            | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/interrupt            | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/join                 | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/let-go               | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/send-now             | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/stop                 | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/stop-background       | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/waiting              | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/instance/sessions/{}/withdraw             | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /internal/logs/ingest                               | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /mcp-relay                                          | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /mcp/quring                                         | exempt protocol — the MCP door of the areas and tools themselves, called by another client as the person who consented there
+POST /mcp/remote                                         | exempt service — service-to-service door with its own key or turn token, not a person's screen
+POST /native/session                                     | exempt sign-in — sign-in step or session handling before or around being signed in — the person is not yet, or is no longer, acting on a setting
+POST /native/remote/stop-all                             | exempt person — the person's stop button in their own desktop app: it only turns things off, and what it stops runs on their own PC
+POST /relay/{}/decision                                  | exempt person — the desktop app's answer to a call it was asked to run on the person's PC — a decision about one piece of work, not a setting
+POST /relay/{}/flag                                      | exempt person — the desktop app's note on a call that ran without asking — a mark on one piece of work, not a setting
+POST /relay/{}/part                                      | exempt service — the desktop app's bytes of a file its person's conversation reads from the PC — one piece of work, not a setting
+POST /relay/{}/report                                    | exempt service — the desktop app's stage of a delivery it runs on the person's PC — the progress of one piece of work, not a setting
+POST /relay/{}/result                                    | exempt service — the desktop app's result of a call it ran on the person's PC — the outcome of one piece of work, not a setting
+POST /relay/app-log                                        | exempt service — the desktop app's own log lines, sent for its person to read in a conversation — a record of the PC, not a setting
+POST /relay/pc-files/gone                                | exempt service — the desktop app asks which of the conversations it keeps grants for are gone — it reads, and changes nothing here
+POST /relay/pc-files/grant-changed                       | exempt service — the desktop app's word that its person granted a place on their PC in the app's own window, or that a grant ended — a record, the place stays on the PC
+POST /relay/pc-files/list-changed                        | exempt service — the desktop app's word that its person blocked or unblocked a folder in the app's own window — a record, the list stays on the PC
+POST /remote/exec                                        | exempt service — the sandbox's own ssh, scp and secret with the conversation's token — one call on the person's PC, judged and asked there, not a setting
+POST /remote/pull                                        | exempt service — the sandbox's own ssh, scp and secret with the conversation's token — one call on the person's PC, judged and asked there, not a setting
+POST /remote/push                                        | exempt service — the sandbox's own ssh, scp and secret with the conversation's token — one call on the person's PC, judged and asked there, not a setting
+POST /remote/secret                                      | exempt service — the sandbox's own ssh, scp and secret with the conversation's token — one call on the person's PC, judged and asked there, not a setting
+POST /oauth/register                                     | exempt protocol — OAuth protocol endpoint of a client signing in; the consent is the person's own at sign-in
+POST /oauth/token                                        | exempt protocol — OAuth protocol endpoint of a client signing in; the consent is the person's own at sign-in
+POST /scim/v2/Groups                                     | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+POST /scim/v2/Users                                      | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+PUT /scim/v2/Groups/{}                                   | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's
+PUT /scim/v2/Users/{}                                    | exempt protocol — SCIM provisioning by the IdP with the SCIM bearer token; the token itself is the people area's

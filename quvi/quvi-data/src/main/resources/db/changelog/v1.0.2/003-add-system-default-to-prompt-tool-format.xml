@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. system_default 컬럼 추가 -->
+    <changeSet id="v1.0.2-add-system-default-to-prompt" author="claude">
+        <addColumn tableName="quvi_prompt">
+            <column name="system_default" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.2-add-system-default-to-tool" author="claude">
+        <addColumn tableName="quvi_tool">
+            <column name="system_default" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.2-add-system-default-to-response-format" author="claude">
+        <addColumn tableName="quvi_response_format">
+            <column name="system_default" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- 2. 기존 ACTIVE ��목을 systemDefault=true로 마킹 (PostgreSQL/H2) -->
+    <changeSet id="v1.0.2-mark-existing-prompts-as-default-pg" author="claude" dbms="postgresql,h2">
+        <sql>UPDATE quvi_prompt SET system_default = true WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-mark-existing-tools-as-default-pg" author="claude" dbms="postgresql,h2">
+        <sql>UPDATE quvi_tool SET system_default = true WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-mark-existing-formats-as-default-pg" author="claude" dbms="postgresql,h2">
+        <sql>UPDATE quvi_response_format SET system_default = true WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+
+    <!-- 2. 기존 ACTIVE 항목을 systemDefault=true로 마킹 (Oracle) -->
+    <changeSet id="v1.0.2-mark-existing-prompts-as-default-ora" author="claude" dbms="oracle">
+        <sql>UPDATE quvi_prompt SET system_default = 1 WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-mark-existing-tools-as-default-ora" author="claude" dbms="oracle">
+        <sql>UPDATE quvi_tool SET system_default = 1 WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+    <changeSet id="v1.0.2-mark-existing-formats-as-default-ora" author="claude" dbms="oracle">
+        <sql>UPDATE quvi_response_format SET system_default = 1 WHERE status = 'ACTIVE'</sql>
+    </changeSet>
+
+    <!-- 3. 중��� ACTIVE 정리: 각 (version_id, name) 조��에서 최신 1개만 ACTIVE 유지 -->
+    <!-- PostgreSQL/H2 -->
+    <changeSet id="v1.0.2-dedup-prompts-pg" author="claude" dbms="postgresql,h2">
+        <comment>중복 ACTIVE 프롬프트 정리</comment>
+        <sql>
+            UPDATE quvi_prompt SET status = 'DEACTIVE', system_default = false
+            WHERE status = 'ACTIVE'
+              AND prompt_id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(prompt_id) AS keep_id
+                      FROM quvi_prompt WHERE status = 'ACTIVE'
+                      GROUP BY version_id, prompt_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-tools-pg" author="claude" dbms="postgresql,h2">
+        <sql>
+            UPDATE quvi_tool SET status = 'DEACTIVE', system_default = false
+            WHERE status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(id) AS keep_id
+                      FROM quvi_tool WHERE status = 'ACTIVE'
+                      GROUP BY version_id, tool_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-formats-pg" author="claude" dbms="postgresql,h2">
+        <sql>
+            UPDATE quvi_response_format SET status = 'DEACTIVE', system_default = false
+            WHERE status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT keep_id FROM (
+                      SELECT MAX(id) AS keep_id
+                      FROM quvi_response_format WHERE status = 'ACTIVE'
+                      GROUP BY version_id, format_name
+                  ) k
+              )
+        </sql>
+    </changeSet>
+
+    <!-- Oracle -->
+    <changeSet id="v1.0.2-dedup-prompts-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_prompt SET status = 'DEACTIVE', system_default = 0
+            WHERE status = 'ACTIVE'
+              AND prompt_id NOT IN (
+                  SELECT MAX(prompt_id)
+                  FROM quvi_prompt WHERE status = 'ACTIVE'
+                  GROUP BY version_id, prompt_name
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-tools-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_tool SET status = 'DEACTIVE', system_default = 0
+            WHERE status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT MAX(id)
+                  FROM quvi_tool WHERE status = 'ACTIVE'
+                  GROUP BY version_id, tool_name
+              )
+        </sql>
+    </changeSet>
+    <changeSet id="v1.0.2-dedup-formats-ora" author="claude" dbms="oracle">
+        <sql>
+            UPDATE quvi_response_format SET status = 'DEACTIVE', system_default = 0
+            WHERE status = 'ACTIVE'
+              AND id NOT IN (
+                  SELECT MAX(id)
+                  FROM quvi_response_format WHERE status = 'ACTIVE'
+                  GROUP BY version_id, format_name
+              )
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

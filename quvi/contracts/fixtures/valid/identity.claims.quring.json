@@ -1,0 +1,18 @@
+{
+  "iss": "https://quring.example.com",
+  "sub": "user1",
+  "aud": "https://quvi.example.com/mcp/data",
+  "iat": 1789999700,
+  "exp": 1790000000,
+  "jti": "3f1c2a4e-7b9d-4c1e-9a2b-5d6e7f8a9b0c",
+  "client_id": "quring",
+  "name": "User One",
+  "quvi_roles": [
+    "SL_EDITOR",
+    "UNIVERSE_ADMIN"
+  ],
+  "quvi_custom_roles": [
+    11
+  ],
+  "quvi_universe_id": 7
+}

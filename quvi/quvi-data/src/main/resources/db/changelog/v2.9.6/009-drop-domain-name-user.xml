@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람 축 절단 — 이 축의 마지막 표다. **후계 컬럼이 없다**: 사용자의 범위는
+        quvi_setting.universe_id 이고, 그 값은 본인이 고른다(ADR 0092).
+
+        반드시 003(라벨 백필) 뒤에 온다 — 003 이 이 컬럼을 읽어 도메인→세계 사상을 만든다.
+
+        이 표는 quvi 와 web_quvi 가 함께 매핑한다. 절단은 두 이미지가 모두 이 릴리스 위에
+        올라간 뒤여야 한다 — quvi_session 등 다른 공유 표와 같은 조건이고, 이 파일만의 제약이 아니다.
+    -->
+
+    <changeSet id="v2.9.6-drop-domain-name-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_user" columnName="domain_name"/>
+        </preConditions>
+        <dropColumn tableName="quvi_user" columnName="domain_name"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

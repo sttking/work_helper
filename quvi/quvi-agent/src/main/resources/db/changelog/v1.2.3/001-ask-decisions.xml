@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Ask Order 로 결정을 물을 수 있는 도구 — 등록된 MCP Server 의 이름과 그 서버가 붙인 도구 이름. 여기 없는 도구로는 묻지 못한다.
+    -->
+    <changeSet id="v1.2.3-create-quring-ask-order-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_ask_order_tool"/></not>
+        </preConditions>
+        <createTable tableName="quring_ask_order_tool">
+            <column name="order_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_no" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="server_nm" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_nm" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_ask_order_tool"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.2.3-pk-quring-ask-order-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_ask_order_tool"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_ask_order_tool" columnNames="order_id, tool_no" constraintName="pk_quring_ask_order_tool"/>
+    </changeSet>
+
+    <!--
+        사람이 누른 결정을 서버에 보내는 동안(ask_status 가 deciding) 그 사람과 보낸 때 — 답이 오면 비거나 끝난다. 오래 남아 있으면 보내다 끊긴 것이다.
+    -->
+    <changeSet id="v1.2.3-add-quring-ask-deciding-by" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask" columnName="deciding_by"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask">
+            <column name="deciding_by" type="VARCHAR(100)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet id="v1.2.3-add-quring-ask-deciding-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask" columnName="deciding_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask">
+            <column name="deciding_at" type="${quring.timestamp.fraction}"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        서버가 이 사람은 정할 수 없다고 한 때 — 카드는 남고, 더 기다리지 않는다.
+    -->
+    <changeSet id="v1.2.3-add-quring-ask-person-turned-away-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_ask_person" columnName="turned_away_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_ask_person">
+            <column name="turned_away_at" type="${quring.timestamp.fraction}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        알림을 받을 휴대폰 앱 하나. device_id 는 그 앱이 연결을 여는 열쇠의 SHA-256 이고, 열쇠는 어디에도 적지 않는다. seen_at 은 사람이 앱을 연, linked_at 은 연결이 살아 있던 마지막 때다. login_session_id 는
+        그 앱의 로그인이고, 그 로그인을 끝내면 줄도 지운다. notice_status 는 on · off(그 휴대폰이 이 앱의 알림을 막았다)이고 값은 앱이 정한다.
+    -->
+    <changeSet id="v1.1.17-create-quring-push-device" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_push_device"/></not>
+        </preConditions>
+        <createTable tableName="quring_push_device">
+            <column name="device_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="login_session_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="platform" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="device_nm" type="VARCHAR(100)"/>
+            <column name="notice_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seen_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="linked_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_push_device"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-push-device" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_push_device"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_push_device" columnNames="device_id" constraintName="pk_quring_push_device"/>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-device-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_device_user_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_device" indexName="idx_quring_push_device_user_id">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-device-login-session-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_device_login_session_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_device" indexName="idx_quring_push_device_login_session_id">
+            <column name="login_session_id"/>
+        </createIndex>
+    </changeSet>
+    <!--
+        휴대폰에 알릴 일 하나 — 인스턴스가 여럿이어도 이 줄을 쓴 쪽 하나가 그 일을 맡고, 휴대폰의 연결을 쥔 쪽이 읽어 보낸다. notice_id 는
+        사람·대화·그 일의 SHA-256, notice_kind 의 값은 앱이 정한다(none 은 맡기만 하고 울리지 않는 것). 때는 epoch ms 다.
+    -->
+    <changeSet id="v1.1.17-create-quring-push-notice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_push_notice"/></not>
+        </preConditions>
+        <createTable tableName="quring_push_notice">
+            <column name="notice_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notice_kind" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="open_path" type="VARCHAR(300)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="noticed_at" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_push_notice"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-push-notice" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_push_notice"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_push_notice" columnNames="notice_id" constraintName="pk_quring_push_notice"/>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-notice-user-id-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_notice_user_id_expires_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_notice" indexName="idx_quring_push_notice_user_id_expires_at">
+            <column name="user_id"/>
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-notice-noticed-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_notice_noticed_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_notice" indexName="idx_quring_push_notice_noticed_at">
+            <column name="noticed_at"/>
+        </createIndex>
+    </changeSet>
+    <!-- 휴대폰 하나가 알림 하나를 받았다는 답. receipt_id 는 알림과 휴대폰의 SHA-256, receipt_status 의 값은 앱이 정한다. -->
+    <changeSet id="v1.1.17-create-quring-push-receipt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_push_receipt"/></not>
+        </preConditions>
+        <createTable tableName="quring_push_receipt">
+            <column name="receipt_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="notice_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="device_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="receipt_status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="received_at" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_push_receipt"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.1.17-pk-quring-push-receipt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_push_receipt"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_push_receipt" columnNames="receipt_id" constraintName="pk_quring_push_receipt"/>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-receipt-device-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_receipt_device_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_receipt" indexName="idx_quring_push_receipt_device_id">
+            <column name="device_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-receipt-notice-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_receipt_notice_id"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_receipt" indexName="idx_quring_push_receipt_notice_id">
+            <column name="notice_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="v1.1.17-idx-quring-push-receipt-received-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_push_receipt_received_at"/></not>
+        </preConditions>
+        <createIndex tableName="quring_push_receipt" indexName="idx_quring_push_receipt_received_at">
+            <column name="received_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

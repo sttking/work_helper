@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        사람이 가진 앱의 owner_universe_id 를 지운다. 먼저 UNIVERSE 로 열린 앱을 읽는 폭을 넓히지 않고 옮긴다 — 그 앱의 옛 Universe 에 닿는
+        살아 있는 Group 들에게 연 GROUPS 로, 그런 Group 이 없으면 PERSONAL 로(visibility 값은 앱이 쥔다). USERS 와 PERSONAL 은 그대로다.
+    -->
+    <changeSet id="v1.0.1-move-universe-apps-to-groups" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app" columnName="owner_universe_id"/>
+        </preConditions>
+        <customChange class="com.daquv.quring.agent.migration.AppsWithoutUniverseMigration">
+            <param name="part" value="visibility"/>
+        </customChange>
+    </changeSet>
+    <changeSet id="v1.0.1-drop-quring-app-owner-universe-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quring_app" columnName="owner_universe_id"/>
+        </preConditions>
+        <dropColumn tableName="quring_app" columnName="owner_universe_id"/>
+    </changeSet>
+</databaseChangeLog>

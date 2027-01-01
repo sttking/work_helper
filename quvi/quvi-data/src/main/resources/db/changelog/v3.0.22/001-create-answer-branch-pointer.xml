@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 사람의 답을 QuviBot 이 고쳐 온 Branch — text_store(SURVEY, "{universeId}:{userId}", "branch") 칸에서 Universe·사람마다의
+     행으로. 답할 때마다 쓰고 해체가 Universe 로 세어 지우므로 typed version id 하나를 둔다. FK 없이 Universe 해체와 계정
+     삭제가 지운다. 옛 칸은 기동 보정이 옮기고 지운다(AnswerBranchPointerTableMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.22-create-quvi-answer-branch-pointer" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_answer_branch_pointer"/></not>
+        </preConditions>
+        <createTable tableName="quvi_answer_branch_pointer">
+            <column name="universe_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="version_id" type="BIGINT"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_answer_branch_pointer" columnNames="universe_id, user_id"
+                       constraintName="pk_quvi_answer_branch_pointer"/>
+    </changeSet>
+
+</databaseChangeLog>

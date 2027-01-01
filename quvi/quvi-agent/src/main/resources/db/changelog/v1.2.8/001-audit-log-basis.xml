@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        그 일이 무엇에 따라 돌았거나 막혔는가 — 비면 이 칸이 생기기 전의 줄이거나 경계의 일이 아닌 줄이다.
+    -->
+    <changeSet id="v1.2.8-add-quring-audit-log-basis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_audit_log" columnName="basis"/></not>
+        </preConditions>
+        <addColumn tableName="quring_audit_log">
+            <column name="basis" type="VARCHAR(64)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

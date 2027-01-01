@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Document Index 정합이 점검 사이클의 lease 행을 이어 쓴다: 'assayer' 행(lock_id 1)의 이름을 바꾸고, Note 본문 회수의 'gc' 행(lock_id 2)을
+        지운다. lock_id 2 는 다른 이름으로 다시 심지 않는다.
+    -->
+
+    <changeSet id="v2.17.4-scheduler-lock-document-index" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_scheduler_lock"/></preConditions>
+        <sql>UPDATE quvi_note_scheduler_lock SET lock_name = 'document_index' WHERE lock_name = 'assayer'</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.17.4-scheduler-lock-drop-gc" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_note_scheduler_lock"/></preConditions>
+        <sql>DELETE FROM quvi_note_scheduler_lock WHERE lock_name = 'gc'</sql>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

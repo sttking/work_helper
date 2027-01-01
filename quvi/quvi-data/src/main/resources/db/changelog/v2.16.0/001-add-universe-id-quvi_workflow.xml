@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        발화(turn)가 답한 Universe. 행위자의 배정은 옮겨질 수 있어, 배정으로 거르면 옮긴 계정의 지난 발화가
+        옛 Universe 에서 사라지고 새 Universe 로 따라간다.
+
+        이미 있는 행은 채우지 않는다(data_layer I3) — 비어 있는 행은 읽을 때 session 의 Universe, 그것도
+        없으면 행위자의 지금 배정으로 푼다(TraceQueryRepository).
+    -->
+
+    <changeSet id="v2.16.0-add-universe-id-quvi_workflow" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_workflow" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_workflow">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        Trace·분석 근거 목록은 "이 Universe 의 발화를 최신순으로" 읽는다 — 시작 시각까지 함께 걸어 둔다.
+    -->
+    <changeSet id="v2.16.0-add-index-quvi_workflow-universe_id-workflow_start" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_workflow" indexName="idx_quvi_workflow_universe_id_workflow_start"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_workflow" indexName="idx_quvi_workflow_universe_id_workflow_start">
+            <column name="universe_id"/>
+            <column name="workflow_start"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

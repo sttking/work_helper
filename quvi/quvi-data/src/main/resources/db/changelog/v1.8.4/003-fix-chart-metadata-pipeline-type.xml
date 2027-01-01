@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        002 의 backfill 에서 ANALYTICS 의 chart_metadata prompt/RF 이름을 잘못 `chart_metadata_generate`
+        로 박았음. 실제 DefaultPipelineInitializer 정의는 `chart_metadata` (CHART_METADATA_GENERATE
+        NodeType 의 단일 prompt). pipeline_type IS NULL 인 chart_metadata row 만 갱신.
+    -->
+
+    <changeSet id="v1.8.4-fix-chart-metadata-prompt-pipeline-type" author="claude">
+        <update tableName="quvi_prompt">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>prompt_name = 'chart_metadata' AND pipeline_type IS NULL</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v1.8.4-fix-chart-metadata-rf-pipeline-type" author="claude">
+        <update tableName="quvi_response_format">
+            <column name="pipeline_type" value="ANALYTICS"/>
+            <where>format_name = 'chart_metadata' AND pipeline_type IS NULL</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

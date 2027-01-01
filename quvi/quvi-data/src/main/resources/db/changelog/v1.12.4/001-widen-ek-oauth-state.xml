@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Google OAuth state v2 (broker 와일드카드 콜백 지원). state = v2.{deployment}.{nonce}.{base64url(콜백)}
+         로 구체 콜백 URL 을 실어 보내면서 v1(128자)을 넘긴다 (~139자+). state 는 broker/구글이 그대로 echo 해
+         돌려주는 PK 라 전체 문자열을 저장·조회 → 512 로 확장 (redirect_uri 와 동일, 실측 ~200자 여유 수용).
+         512×4=2048B 로 MySQL InnoDB index 한계(3072B)·Oracle·PG 모두 PK 로 안전.
+         modifyDataType 은 Liquibase 의 vendor-neutral primitive (PG/Oracle/MySQL/MSSQL/H2 안전). -->
+    <changeSet id="v1.12.4-widen-ek-oauth-state-for-v2-callback" author="claude">
+        <validCheckSum>9:6d1134467fbabca7896353fcdac95a3a</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_oauth_state" columnName="state"/>
+        </preConditions>
+        <dropPrimaryKey tableName="quvi_ek_oauth_state" constraintName="pk_quvi_ek_oauth_state"/>
+        <modifyDataType tableName="quvi_ek_oauth_state"
+                        columnName="state"
+                        newDataType="VARCHAR(512)"/>
+    </changeSet>
+
+    <!-- MSSQL 의 ALTER COLUMN 은 NOT NULL 을 풀어 PK 를 다시 걸기 전에 NOT NULL 을 다시 건다. Oracle 은 풀지 않고,
+         이미 NOT NULL 인 column 에 다시 걸면 ORA-01442 라 뺀다. 위 changeset 이 PK 를 떼기 전의 원본으로 돈 배포에는
+         PK 가 남아 있거나 table 이 이미 지워져 있어 아래 둘은 MARK_RAN 이 된다. -->
+    <changeSet id="v1.12.4-ek-oauth-state-not-null" author="claude" dbms="!oracle">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_oauth_state"/>
+            <not><primaryKeyExists tableName="quvi_ek_oauth_state"/></not>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_ek_oauth_state" columnName="state" columnDataType="VARCHAR(512)"/>
+    </changeSet>
+
+    <changeSet id="v1.12.4-ek-oauth-state-pk" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_oauth_state"/>
+            <not><primaryKeyExists tableName="quvi_ek_oauth_state"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_oauth_state" columnNames="state" constraintName="pk_quvi_ek_oauth_state"/>
+    </changeSet>
+
+</databaseChangeLog>

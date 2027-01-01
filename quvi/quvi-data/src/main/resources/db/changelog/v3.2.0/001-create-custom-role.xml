@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Custom Role 과 그 구성원 — 이름과 설명은 짧은 값이라 컬럼이고(DL-I20), 구성원은 사람에게서 거꾸로 찾는 읽기(그 사람이 쥔 Custom Role)가
+     있어 자기 table 이다. 허용 값 CHECK 는 없다. 이름의 유일성은 unique 가 결정한다 — 동시에 같은 이름을 만든 둘 중 하나만 남는다.
+     FK 는 with-fk 맥락이고, 없어도 Custom Role 을 지우는 쪽이 구성원을 먼저 지운다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.2.0-create-seq-quvi-custom-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_custom_role"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_custom_role" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-create-quvi-custom-role" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_custom_role"/></not>
+        </preConditions>
+        <createTable tableName="quvi_custom_role">
+            <column name="custom_role_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="role_nm" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="created_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_custom_role" columnNames="custom_role_id" constraintName="pk_quvi_custom_role"/>
+        <rollback>
+            <dropTable tableName="quvi_custom_role"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.0-uq-quvi-custom-role-role-nm" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_custom_role" constraintName="uq_quvi_custom_role_role_nm"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_custom_role" columnNames="role_nm" constraintName="uq_quvi_custom_role_role_nm"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-create-seq-quvi-custom-role-member" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_custom_role_member"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_custom_role_member" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-create-quvi-custom-role-member" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_custom_role_member"/></not>
+        </preConditions>
+        <createTable tableName="quvi_custom_role_member">
+            <column name="custom_role_member_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="custom_role_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="user_id" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="granted_by" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="granted_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addPrimaryKey tableName="quvi_custom_role_member" columnNames="custom_role_member_id"
+                       constraintName="pk_quvi_custom_role_member"/>
+        <rollback>
+            <dropTable tableName="quvi_custom_role_member"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.2.0-uq-quvi-custom-role-member-custom-role-id-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_custom_role_member"
+                                         constraintName="uq_quvi_custom_role_member_custom_role_id_user_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_custom_role_member" columnNames="custom_role_id, user_id"
+                             constraintName="uq_quvi_custom_role_member_custom_role_id_user_id"/>
+    </changeSet>
+
+    <changeSet id="v3.2.0-idx-quvi-custom-role-member-user-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_custom_role_member_user_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_custom_role_member_user_id" tableName="quvi_custom_role_member">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v3.2.0-fk-quvi-custom-role-member-custom-role-id" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not><foreignKeyConstraintExists foreignKeyTableName="quvi_custom_role_member"
+                                             foreignKeyName="fk_quvi_custom_role_member_custom_role_id"/></not>
+        </preConditions>
+        <addForeignKeyConstraint baseTableName="quvi_custom_role_member" baseColumnNames="custom_role_id"
+                                 referencedTableName="quvi_custom_role" referencedColumnNames="custom_role_id"
+                                 constraintName="fk_quvi_custom_role_member_custom_role_id"/>
+    </changeSet>
+
+</databaseChangeLog>

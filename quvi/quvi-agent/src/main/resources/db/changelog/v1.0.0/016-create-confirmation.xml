@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        쓰기 확인 대기 — 한 확인이 한 줄이고 한 번만 결정된다. 결정은 status 가 waiting 인 줄을 조건부로 갱신하는 한 문장이
+        정하므로, 두 인스턴스가 같은 확인을 동시에 눌러도 한 번만 적용된다. status 는 waiting · approved · rejected · expired ·
+        cancelled · done 이다(값의 집합은 앱이 쥔다). 글을 두지 않는다: summary_bytes 는 data-mcp 가 선언한 요약의 크기뿐이고 요약
+        글은 confirmation Node 에 있다. owner_id 는 이 확인을 결정할 수 있는 사람(Workflow 를 일으킨 사람)이다. expires_at 은 DB 의
+        시각으로 적고 판정한다.
+    -->
+    <changeSet id="v1.0.0-create-quring-confirmation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_confirmation"/></not>
+        </preConditions>
+        <createTable tableName="quring_confirmation">
+            <column name="confirmation_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="session_id" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="workflow_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="owner_id" type="VARCHAR(255)"/>
+            <column name="tool" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="summary_bytes" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="decided_by" type="VARCHAR(255)"/>
+            <column name="decided_at" type="TIMESTAMP"/>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_confirmation"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-confirmation" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_confirmation"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_confirmation" columnNames="confirmation_id"
+                       constraintName="pk_quring_confirmation"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-confirmation-workflow-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_confirmation_workflow_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_confirmation_workflow_id" tableName="quring_confirmation">
+            <column name="workflow_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- 만료한 확인의 정리가 expires_at 으로 훑는다. -->
+    <changeSet id="v1.0.0-idx-quring-confirmation-expires-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_confirmation_expires_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_confirmation_expires_at" tableName="quring_confirmation">
+            <column name="expires_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

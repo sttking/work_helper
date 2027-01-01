@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- quvi_version_pipeline_config: v1.0.3에서 추가됐으나 어떤 service에서도 호출되지 않은 dead table.
+         테이블과 시퀀스를 제거한다. -->
+
+    <changeSet id="v1.0.6-drop-version-pipeline-config-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_version_pipeline_config"/>
+        </preConditions>
+        <dropTable tableName="quvi_version_pipeline_config"/>
+    </changeSet>
+
+    <changeSet id="v1.0.6-drop-version-pipeline-config-seq" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_version_pipeline_config"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_version_pipeline_config"/>
+    </changeSet>
+
+</databaseChangeLog>

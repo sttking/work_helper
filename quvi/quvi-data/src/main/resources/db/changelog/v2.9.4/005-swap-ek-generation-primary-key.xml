@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_ek_generation 은 anchor 가 컬럼이 아니라 PK 인 유일한 표라, 절단이 여기서는 PK 교체다.
+
+        단조 증가 계약(감소·재사용 금지)이 깨지지 않는 이유: P0 의 1:1 사상 덕에 연결 하나가 정확히
+        Universe 하나를 갖고, 이 교체는 행을 합치지도 나누지도 않는다 — 각 행의 seq 가 그대로 따라간다.
+        노드가 로컬 DuckDB 의 _ek_meta.seq 와 대조하는 값이 바뀌지 않으므로 헛돎도 조용한 유실도 없다.
+
+        ⚠️ 소스 N 개짜리 Universe 가 생기는 단계(C2)에서 여러 연결이 한 Universe 로 모이면 이 교체는
+        더 이상 무해하지 않다 — 그때는 행을 합치면서 seq 를 max 로 올리는 별도 이행이 필요하다.
+        이 changeset 은 그 전에 돌아야 한다.
+    -->
+
+    <changeSet id="v2.9.4-drop-pk-quvi_ek_generation" author="claude">
+        <dropPrimaryKey tableName="quvi_ek_generation" constraintName="pk_quvi_ek_generation"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.9.4-add-pk-quvi_ek_generation" author="claude">
+        <addPrimaryKey tableName="quvi_ek_generation" columnNames="universe_id"
+                       constraintName="pk_quvi_ek_generation"/>
+        <rollback><dropPrimaryKey tableName="quvi_ek_generation" constraintName="pk_quvi_ek_generation"/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

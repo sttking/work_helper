@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      WORKFLOW SafeGuard 노드 폐기 후속.
+
+      `quvi_setting.max_safeguard_retry` 컬럼은 IR-컴파일된 SQL 의 외부 retry 한도(SafeGuardNode)
+      에만 쓰였다. AGENT 모드의 self-correction loop 는 `agent_max_iterations` 로 통제하므로
+      더 이상 의미 없다. spec: nl2sql_runtime.md §AGENT — "별도 SafeGuard 노드는 두지 않는다".
+
+      Setting 엔티티 / QuviRuntimeConfiguration / QuviSettingDefaults / TUI / admin UI 코드도
+      함께 제거됐다 (별도 PR 동시 진행).
+    -->
+
+    <changeSet id="v1.6.0-quvi-setting-drop-max_safeguard_retry" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_setting" columnName="max_safeguard_retry"/>
+        </preConditions>
+        <dropColumn tableName="quvi_setting" columnName="max_safeguard_retry"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,29 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"refresh":"qrt1.turn-a"}}
+{"call":{"say":"list the tables"}}
+{"in":{"method":"thread/start","params":{"model":"gpt-5.5","approvalPolicy":"never","sandbox":"danger-full-access","config":{"web_search":"disabled","features":{"shell_tool":false,"unified_exec":false},"mcp_servers":{"relay":{"url":"http://127.0.0.1:8020/mcp-relay","http_headers":{"Authorization":"Bearer qrt1.turn-a"}}}}}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"list the tables"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"list the tables","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'list the tables'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"list the tables","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'list the tables'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","id":"m1","text":"","phase":null}}}}
+{"out":"item.started t1 agentMessage m1 ''"}
+{"notify":{"method":"item/agentMessage/delta","params":{"threadId":"th-1","turnId":"t1","itemId":"m1","delta":"Three "}}}
+{"out":"item.delta t1 m1 'Three '"}
+{"notify":{"method":"item/agentMessage/delta","params":{"threadId":"th-1","turnId":"t1","itemId":"m1","delta":"tables."}}}
+{"out":"item.delta t1 m1 'tables.'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","id":"m1","text":"Three tables."}}}}
+{"out":"item.completed t1 agentMessage m1 'Three tables.'"}
+{"notify":{"method":"thread/tokenUsage/updated","params":{"threadId":"th-1","turnId":"t1","tokenUsage":{"total":{"totalTokens":150,"inputTokens":120,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":30,"reasoningOutputTokens":0},"last":{"totalTokens":150,"inputTokens":120,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":30,"reasoningOutputTokens":0},"modelContextWindow":258400}}}}
+{"out":"usage t1 120/30/150"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

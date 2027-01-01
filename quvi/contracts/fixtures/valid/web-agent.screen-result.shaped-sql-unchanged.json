@@ -1,0 +1,8 @@
+{
+  "result": {
+    "sql": "SELECT region FROM sales.orders",
+    "accessApplied": false,
+    "placeholders": [],
+    "rules": []
+  }
+}

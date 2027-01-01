@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test Run 결과가 쓴 Test Profile 이름과 그 결과가 Masking 재료가 있어야 열린다는 표시 — 결과 행 하나에 딸린 짧은 값이고
+     없으면 기본값(Profile 없음·재료 필요 없음)이라 text_store 가 아니라 그 행의 컬럼이다(DL-I20). masking_material_required 는
+     필요할 때만 TRUE 이고 아니면 NULL 이다. 옛 text_store(TEST_RUN_RESULT, test_profile·maskDisplayRequired) 칸은 기동 보정이
+     옮긴다(TestRunResultOwnedColumnsMigration). -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.0.31-add-quvi_test_run_result-test_profile" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="test_profile"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="test_profile" type="VARCHAR(30)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run_result" columnName="test_profile"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.0.31-add-quvi_test_run_result-masking_material_required" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="masking_material_required"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="masking_material_required" type="BOOLEAN"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run_result" columnName="masking_material_required"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

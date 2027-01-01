@@ -1,0 +1,74 @@
+/* 로딩·진행 표시 — 처음 채울 때 「Loading…」, 누른 일의 결과 칸에 「Running…」, 실패는 그 자리에 오류 한 줄.
+   markup 은 Loading·LoadingRow·LoadFailed 만 낸다. 화면 CSS 에 spin keyframes·*-spinner 를 새로 두지 않는다. 버튼의 진행 표시는 button--busy. */
+
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2px solid var(--border-line);
+  border-top-color: var(--border-brand);
+  border-radius: var(--radius-round);
+  animation: spin 1s linear infinite;
+}
+
+.spinner--sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 300ms 안에 끝나는 일은 아무것도 그리지 않는다 — 깜빡임이 기다림보다 거슬린다. 타이머가 아니라 CSS 지연이라 화면이
+   따로 타이머를 두지 않는다. */
+@keyframes loading-appear {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+
+/* flex 가 아니라 글줄이다 — 그 자리의 text-align 을 따라 가운데였던 칸은 가운데, 왼쪽이던 칸은 왼쪽에 선다. */
+.loading-status {
+  display: block;
+  padding: 0.75rem 0;
+  color: var(--text-tertiary);
+  font-size: var(--type-label);
+  animation: loading-appear 0s linear 300ms both;
+}
+
+.loading-status > * {
+  vertical-align: middle;
+}
+
+.loading-status > .spinner {
+  margin-right: 0.5rem;
+}
+
+.loading-status--center {
+  text-align: center;
+}
+
+.loading-status--inline {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0;
+}
+
+.loading-status--inline > .spinner {
+  margin-right: 0;
+}
+
+.loading-row > td {
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.loading-row .loading-status {
+  padding: 0;
+}
+
+/* 실패는 지연 없이 곧바로 보인다. */
+.loading-status--failed {
+  animation: none;
+  color: var(--text-danger);
+}

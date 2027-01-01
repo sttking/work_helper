@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title data-t="workspace.title"></title>
+<link rel="stylesheet" href="xterm.css">
+<link rel="stylesheet" href="workspace.css">
+</head>
+<body>
+<div class="ws">
+  <aside class="hosts">
+    <div id="side-hosts" class="side-pane">
+      <input id="host-filter" type="search" data-t-placeholder="workspace.filter" autocomplete="off" spellcheck="false">
+      <div id="host-list" class="host-list"></div>
+      <div class="hosts-foot" data-t="workspace.listNote"></div>
+    </div>
+  </aside>
+  <section class="main">
+    <nav class="tabs">
+      <div id="tab-list" class="tab-list"></div>
+      <span class="spacer"></span>
+      <div class="tools">
+        <button id="btn-fwd" type="button" class="tbtn" data-t-title="workspace.portForwarding"></button>
+        <button id="btn-files" type="button" class="tbtn on" data-t-title="workspace.filesKey" data-t="workspace.files"></button>
+        <button id="btn-help" type="button" class="tbtn" data-t-title="workspace.shortcutsHint">⌨</button>
+      </div>
+    </nav>
+    <div class="body">
+      <div id="panes" class="panes"></div>
+      <div id="split-files" class="split-handle"></div>
+      <section id="files" class="files">
+        <div class="files-bar">
+          <button id="f-up" type="button" class="icon" data-t-title="workspace.parent">↑</button>
+          <button id="f-reload" type="button" class="icon" data-t-title="workspace.reload">⟳</button>
+          <input id="f-path" class="path" spellcheck="false" autocomplete="off">
+          <label id="f-follow" class="follow" data-t-title="workspace.followHint"><input type="checkbox" checked><span data-t="workspace.follow"></span></label>
+        </div>
+        <div class="files-bar second">
+          <button id="f-upload" type="button" data-t="workspace.upload"></button>
+          <button id="f-upload-dir" type="button" data-t="workspace.uploadFolder"></button>
+          <button id="f-download" type="button" data-t="workspace.download"></button>
+          <button id="f-mkdir" type="button" data-t="workspace.mkdir"></button>
+          <span class="spacer"></span>
+          <span id="f-count" class="muted"></span>
+        </div>
+        <div id="f-list" class="file-list" tabindex="0">
+          <table><thead><tr><th data-t="workspace.name"></th><th class="num" data-t="common.size"></th><th data-t="workspace.modified"></th><th data-t="workspace.mode"></th></tr></thead><tbody id="f-rows"></tbody></table>
+          <div id="f-drop" class="drop" hidden></div>
+          <p id="f-empty" class="empty" hidden></p>
+        </div>
+        <div id="queue" class="queue"></div>
+      </section>
+    </div>
+    <footer id="status" class="status"><span id="st-route" data-t="workspace.pickLeft"></span><span class="spacer"></span><span id="st-size"></span></footer>
+    <div id="fwd" class="popover" hidden>
+      <b data-t="workspace.portForwarding"></b> <span class="muted" data-t="workspace.forwardLife"></span>
+      <ul id="fwd-list"></ul>
+      <form id="fwd-form"><input id="fwd-spec" placeholder="L 8080:localhost:80 · R 9000:localhost:3000 · D 1080" autocomplete="off" spellcheck="false"><button type="submit" data-t="workspace.add"></button></form>
+      <p class="muted" data-t="workspace.forwardHelp"></p>
+      <p id="fwd-error" class="warning"></p>
+    </div>
+    <div id="help" class="popover help" hidden></div>
+    <div id="menu" class="menu" hidden></div>
+    <form id="ask" class="ask" hidden><label id="ask-label"></label><input id="ask-input" spellcheck="false" autocomplete="off"><div class="row"><button type="button" id="ask-cancel" data-t="common.cancel"></button><button type="submit" class="primary" data-t="common.ok"></button></div></form>
+  </section>
+</div>
+<script src="workspace.js"></script>
+</body>
+</html>

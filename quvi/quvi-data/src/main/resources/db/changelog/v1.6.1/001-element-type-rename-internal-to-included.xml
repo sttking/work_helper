@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      ElementType 4-way → 3-way 단순화 (INTERNAL 폐기, VISIBLE → INCLUDED).
+      배경/근거: docs/spec/smq_deprecation.md §5/§7/§9 + VISIBLE_INTERNAL.md.
+
+      마이그레이션 순서:
+        1) 기존 CHECK 제약 DROP, transient CHECK ADD 로 모든 (legacy + new) 값을 일시 허용
+        2) 데이터 row UPDATE: VISIBLE/INTERNAL → INCLUDED
+        3) text_store 안의 stale 직렬화 JSON SQL REPLACE (best-effort)
+        4) transient CHECK DROP, final CHECK ADD: (INCLUDED, EXCLUDED, DEPRECATED)
+    -->
+
+    <!-- ===== 1) Relax CHECK ===== -->
+
+    <changeSet id="v1.6.1-001-drop-chk_qge_element_type-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-001-drop-chk_qge_element_type-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-001-add-transient-chk-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping transient add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('VISIBLE', 'INTERNAL', 'INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-001-add-transient-chk-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping transient add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('VISIBLE', 'INTERNAL', 'INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+    <!-- ===== 2) Data UPDATE ===== -->
+
+    <changeSet id="v1.6.1-002-update-element-type-rows" author="claude">
+        <sql>
+            UPDATE quvi_semantic_element
+            SET element_type = 'INCLUDED'
+            WHERE element_type IN ('VISIBLE', 'INTERNAL')
+        </sql>
+    </changeSet>
+
+    <!-- ===== 3) text_store stale snapshot JSON REPLACE (best-effort) ===== -->
+
+    <changeSet id="v1.6.1-003-update-text-store-element-type" author="claude">
+        <sql>
+            UPDATE quvi_text_store
+            SET content = REPLACE(REPLACE(content,
+                                          '"elementType":"VISIBLE"',
+                                          '"elementType":"INCLUDED"'),
+                                  '"elementType":"INTERNAL"',
+                                  '"elementType":"INCLUDED"')
+            WHERE content LIKE '%"elementType":"VISIBLE"%'
+               OR content LIKE '%"elementType":"INTERNAL"%'
+        </sql>
+    </changeSet>
+
+    <!-- ===== 4) Tighten CHECK to final 3-way ===== -->
+
+    <changeSet id="v1.6.1-004-drop-transient-chk-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="transient chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-004-drop-transient-chk-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="transient chk_qge_element_type not present; nothing to drop">
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element DROP CONSTRAINT chk_qge_element_type
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-004-add-final-chk-info-schema" author="claude"
+               dbms="postgresql,mysql,mariadb,mssql,h2">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping final add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM information_schema.table_constraints
+                WHERE UPPER(constraint_name) = 'CHK_QGE_ELEMENT_TYPE'
+                  AND UPPER(table_name) = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.6.1-004-add-final-chk-oracle" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN" onFailMessage="chk_qge_element_type already present; skipping final add">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM USER_CONSTRAINTS
+                WHERE CONSTRAINT_NAME = 'CHK_QGE_ELEMENT_TYPE'
+                  AND TABLE_NAME = 'QUVI_SEMANTIC_ELEMENT'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE quvi_semantic_element
+            ADD CONSTRAINT chk_qge_element_type
+            CHECK (element_type IN ('INCLUDED', 'EXCLUDED', 'DEPRECATED'))
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

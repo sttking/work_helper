@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Gold Candidate 판정을 그만둔다. 새 Test Case 는 Suggestion 으로만 들어오고(quvi_text_store), 판정 대기 중이던
+        후보는 옮기지 않고 버린다. 이 table 을 읽거나 쓰는 code 는 없다.
+
+        이미 등록된 Test Case 는 quvi_sql_test 에 그대로 있고, 사용자 신호는 quvi_feedback_event 에 계속 쌓인다.
+    -->
+
+    <changeSet id="v2.16.9-drop-quvi_gold_candidate" author="claude">
+        <preConditions onFail="MARK_RAN"><tableExists tableName="quvi_gold_candidate"/></preConditions>
+        <dropTable tableName="quvi_gold_candidate"/>
+    </changeSet>
+
+</databaseChangeLog>

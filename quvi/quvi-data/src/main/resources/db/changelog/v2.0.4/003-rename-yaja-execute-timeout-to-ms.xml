@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja_execute_timeout_seconds → yaja_execute_timeout_ms. JDBC setQueryTimeout 자체는
+        초 단위 표준이라 실제 cutoff 정밀도는 second 해상도 그대로지만, dynamic label 비교는
+        ms 정밀로 가능해진다. yml/Entity/DTO/UI 도 같은 PR 에서 ms 로 동기.
+        v2.0.0/001 (seconds 컬럼 정의) 는 release 가 있을 수 있어 수정 금지 — forward-only.
+    -->
+    <changeSet id="v2.0.4-update-yaja-execute-timeout-value-to-ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_execute_timeout_seconds"/>
+        </preConditions>
+        <update tableName="quvi_db_connections">
+            <column name="yaja_execute_timeout_seconds" valueComputed="yaja_execute_timeout_seconds * 1000"/>
+            <where>yaja_execute_timeout_seconds IS NOT NULL</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.0.4-rename-yaja-execute-timeout-to-ms" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_execute_timeout_seconds"/>
+            <not><columnExists tableName="quvi_db_connections" columnName="yaja_execute_timeout_ms"/></not>
+        </preConditions>
+        <renameColumn tableName="quvi_db_connections"
+                      oldColumnName="yaja_execute_timeout_seconds"
+                      newColumnName="yaja_execute_timeout_ms"
+                      columnDataType="INT"/>
+    </changeSet>
+
+</databaseChangeLog>

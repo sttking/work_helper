@@ -1,0 +1,17 @@
+/* 확인 카드에서 바뀌는 것 — 항목·지금·바뀐 뒤. 안 바뀌는 것과 저장된 값은 접혀 있다. */
+.change-table { width: 100%; border-collapse: collapse; font-size: var(--type-label); }
+.change-table th, .change-table td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--border-line); vertical-align: top; word-break: break-word; }
+.change-table td { min-width: 3.5rem; white-space: pre-wrap; }
+.change-table td:first-child { min-width: 5rem; color: var(--text-secondary); }
+.change-table tr:last-child td { border-bottom: none; }
+.change-table th { color: var(--text-tertiary); font-size: var(--type-caption); font-weight: 500; }
+.change-table__fold { font-size: var(--type-caption); color: var(--text-secondary); }
+.change-table__fold > summary { width: fit-content; cursor: pointer; }
+.change-table__stored { display: grid; gap: 4px; margin: 6px 0 0; }
+.change-table__stored dt { display: inline; color: var(--text-tertiary); }
+.change-table__stored dt::after { content: ' · '; }
+.change-table__stored dd { display: inline; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.card-section { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--type-label); overflow-wrap: anywhere; white-space: pre-wrap; }
+.card-section > b { color: var(--text-secondary); font-weight: 500; }
+.card-section > ul { flex-basis: 100%; margin: 0; padding-left: 1.1rem; }
+.card-section > pre { flex-basis: 100%; margin: 0; padding: 8px 10px; border-radius: var(--radius-control); background: var(--fill-surface-alt); font: inherit; font-size: var(--type-caption); white-space: pre-wrap; }

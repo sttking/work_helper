@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        ⛔ changeSet id 를 다시 짓지 말 것. Liquibase 는 (파일, id, author) 로 실행 여부를 판단하므로,
+        같은 DDL 이라도 id 철자가 한 글자 다르면 이미 적용된 배포에서 재실행되어 "이미 존재한다"로
+        부팅이 죽는다. 실제로 이 파일의 FK id 를 main_id → main-id 로 적은 적이 있고, 그때 스키마가
+        멀쩡한 DB 가 기동 불능이 됐다. 이름이 마음에 안 들어도 그대로 둔다.
+
+        규칙(agent context)의 브랜치 오버레이 — 한 (규칙, 버전) 조합에 하나.
+
+        규칙은 프롬프트에 실리는 텍스트이고 그것을 고치는 주체는 운영자다. 운영 중인 텍스트를
+        직접 덮어쓰면 되돌릴 지점이 남지 않으므로, prompt/tool/response format 과 같은 규율을
+        쓴다: 내용·켜기끄기는 브랜치에서, 생성·삭제와 이름은 main 에서.
+
+        오버레이하는 값은 활성 상태·적용 조건(이 테이블의 컬럼)과 본문(text_store 의
+        AGENT_CONTEXT_BRANCH — 키는 main 행이 아니라 <b>이 행의 id</b>)이다.
+
+        활성 상태를 오버레이에 둔 이유: 되돌리기의 단위가 "무엇을 썼나"가 아니라 "이 규칙이
+        실렸나"다. 껐다 켜보는 것이 곧 회귀 측정인데, 본문만 오버레이하면 브랜치에서 그 측정을
+        할 수 없다.
+
+        기본값이 DEACTIVE 인 이유: 전략 규칙은 꺼진 채로 심기고 새로 만든 것도 꺼져 있다.
+        fork 는 main 상태를 그대로 복사하므로 이 기본값에 기대지 않지만, copy-on-write 로
+        뒤늦게 생기는 행이 켜진 채로 태어나면 안 된다.
+    -->
+
+    <!-- ============== Sequence ============== -->
+    <!--
+        createSequence 는 increment 1 로 만든 뒤 raw SQL 로 50 상향 — Hibernate
+        @SequenceGenerator(allocationSize=50) 정합. Liquibase <alterSequence incrementBy> 는
+        H2(PG-compat) 검증에서 거부되므로 raw SQL 을 쓴다 (v1.10.2 와 같은 패턴).
+    -->
+    <changeSet id="v2.7.9-seq-quvi_agent_custom_context_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_agent_custom_context_branch"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_agent_custom_context_branch" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.7.9-alter-seq-quvi_agent_custom_context_branch-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_agent_custom_context_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_agent_custom_context_branch INCREMENT BY 50</sql>
+    </changeSet>
+
+    <!-- ============== Table ============== -->
+
+    <changeSet id="v2.7.9-table-quvi_agent_custom_context_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_agent_custom_context_branch"/></not>
+        </preConditions>
+        <createTable tableName="quvi_agent_custom_context_branch">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_agent_custom_context_branch">
+                <constraints nullable="false"/>
+            </column>
+            <column name="main_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="DEACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <!--
+                적용 조건은 발동 판정의 유일한 입력이다. 본문만 오버레이하면 스킬 변경의 절반이
+                브랜치를 그냥 통과해 운영에 바로 반영되고, diff 에도 나타나지 않는다.
+
+                길이는 main 행(quvi_agent_custom_context.description)과 같은 VARCHAR(500) 이다 — 두 값이
+                같은 것을 담으므로 상한이 갈리면 브랜치에서 저장된 조건이 merge 에서 잘린다.
+                NULL 이 정상값이다: ALWAYS 규칙에는 적용 조건이 없고, 그 경우 main 도 NULL 이다.
+            -->
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.7.9-pk-quvi_agent_custom_context_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_agent_custom_context_branch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_agent_custom_context_branch" columnNames="id"
+                       constraintName="pk_quvi_agent_custom_context_branch"/>
+    </changeSet>
+
+    <!-- 한 (규칙, 버전) 조합당 오버레이는 하나 — 둘이면 어느 쪽이 실릴지가 조회 순서에 좌우된다. -->
+    <changeSet id="v2.7.9-uq-quvi_agent_custom_context_branch-main-version" author="claude">
+        <addUniqueConstraint tableName="quvi_agent_custom_context_branch"
+                             columnNames="main_id, version_id"
+                             constraintName="uq_quvi_agent_custom_context_branch_main_id_version_id"/>
+    </changeSet>
+
+    <!-- 버전 삭제·버전별 전량 조회가 이 컬럼으로 들어온다. -->
+    <changeSet id="v2.7.9-idx-quvi_agent_custom_context_branch-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists tableName="quvi_agent_custom_context_branch"
+                    indexName="idx_quvi_agent_custom_context_branch_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_agent_custom_context_branch"
+                     indexName="idx_quvi_agent_custom_context_branch_version_id">
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!--
+        FK 는 onDelete 를 걸지 않는다(NO ACTION) — 참조무결성·cascade 의 단일 소유자는 app 이다.
+        부모 삭제 경로(규칙 삭제 / 버전 삭제)가 자식 정리를 명시 delete 로 직접 수행하며,
+        text_store 본문도 그 경로가 함께 지운다. 배포별 FK 토글을 위해 context="with-fk".
+    -->
+    <changeSet context="with-fk" id="v2.7.9-fk-quvi_agent_custom_context_branch-main_id" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_agent_custom_context_branch"
+                                 baseColumnNames="main_id"
+                                 referencedTableName="quvi_agent_custom_context"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_quvi_agent_custom_context_branch_main_id"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.7.9-fk-quvi_agent_custom_context_branch-version_id" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_agent_custom_context_branch"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 constraintName="fk_quvi_agent_custom_context_branch_version_id"/>
+    </changeSet>
+
+</databaseChangeLog>

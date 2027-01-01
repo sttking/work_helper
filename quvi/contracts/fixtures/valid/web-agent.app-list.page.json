@@ -1,0 +1,1 @@
+{ "items": [ { "id": "hello", "name": "Hello", "icon": "wave", "rail": "main", "bundleHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, { "id": "_probe", "name": "Probe", "bundleHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" } ] }

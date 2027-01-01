@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 결과 하나의 비용 — 밖의 agent 가 밝힌 입력·출력 token 수다. 결과 행 하나에 딸린 짧은 값이라 그 행의 컬럼이다(DL-I20).
+     NULL 은 밝히지 않았거나 서버가 돌린 run 의 결과다. -->
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="v3.4.1-add-quvi_test_run_result-input_tokens" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="input_tokens"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="input_tokens" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run_result" columnName="input_tokens"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v3.4.1-add-quvi_test_run_result-output_tokens" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_test_run_result"/>
+                <not><columnExists tableName="quvi_test_run_result" columnName="output_tokens"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_test_run_result">
+            <column name="output_tokens" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_test_run_result" columnName="output_tokens"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

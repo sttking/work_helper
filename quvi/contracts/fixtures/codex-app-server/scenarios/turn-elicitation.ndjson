@@ -1,0 +1,24 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.177.4 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"write it"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"write it"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"write it","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'write it'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"write it","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'write it'"}
+{"request":{"id":7,"method":"mcpServer/elicitation/request","params":{"threadId":"th-1","turnId":"t1","serverName":"other","mode":"form","message":"Allow the other server to run tool \"put\"?","requestedSchema":{"type":"object","properties":{}}}}}
+{"out":"item.started t1 question elicitation-7 'Allow the other server to run tool \"put\"?' [Accept, Decline]"}
+{"call":{"answer":{"questionId":"elicitation-7","selected":["Decline"]}}}
+{"in":{"id":7,"result":{"action":"decline"}}}
+{"settle":true}
+{"out":"item.completed t1 question elicitation-7 'Allow the other server to run tool \"put\"?' [Accept, Decline]"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

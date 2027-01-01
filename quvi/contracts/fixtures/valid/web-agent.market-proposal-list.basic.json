@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "number": 2,
+      "author": { "id": "user2", "name": "User Two", "left": false },
+      "base": 1,
+      "note": "count returns too",
+      "state": "TAKEN",
+      "createdAt": 1797200000000,
+      "decidedBy": "user3",
+      "decidedAt": 1797300000000,
+      "takenRevision": 2,
+      "description": "When asked for the weekly sales report",
+      "body": "Group the week's sales by branch, subtract returns, and compare with last week."
+    },
+    {
+      "number": 1,
+      "author": { "id": "user2", "name": "User Two", "left": false },
+      "base": 1,
+      "state": "WITHDRAWN",
+      "createdAt": 1797100000000,
+      "decidedBy": "user2",
+      "decidedAt": 1797150000000,
+      "description": "When asked for the weekly report",
+      "body": "Group by branch."
+    }
+  ]
+}

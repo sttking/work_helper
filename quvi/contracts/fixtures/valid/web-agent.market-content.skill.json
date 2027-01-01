@@ -1,0 +1,6 @@
+{
+  "base": 1,
+  "note": "count returns too",
+  "description": "When asked for the weekly sales report",
+  "body": "Group the week's sales by branch, subtract returns, and compare with last week."
+}

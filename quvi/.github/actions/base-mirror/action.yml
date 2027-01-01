@@ -1,0 +1,17 @@
+name: Base images through the mirror
+description: >
+  Sets BASE_REGISTRY_ARG to the build argument that points a Dockerfile's base images at ghcr.io/daquv-core/mirror, when
+  the mirror holds every image of .github/base-images.txt - and to nothing when it does not (then the build takes Docker
+  Hub, as before). Needs a docker login to ghcr.io and a checkout.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        M=ghcr.io/daquv-core/mirror
+        # All at once: one lookup is about a second, and every build job waits for all of them.
+        if ! grep -vE '^[[:space:]]*(#|$)' .github/base-images.txt | M="$M" xargs -P 8 -I{} sh -c \
+            'docker manifest inspect "$M/{}" >/dev/null 2>&1 || { echo "the mirror has no {} - building from Docker Hub"; exit 1; }'; then
+          exit 0
+        fi
+        echo "BASE_REGISTRY_ARG=--build-arg BASE_REGISTRY=$M" >> "$GITHUB_ENV"

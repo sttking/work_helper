@@ -1,0 +1,22 @@
+## Reference: Column Metadata from SQL Generation
+These are the column mappings used when generating the SQL. Use them to understand original column names and types:
+{column_metadata}
+
+## Previous Turn Labels
+{previous_labels}
+
+## Rejected Labels
+{rejected_labels}
+
+## User Question
+{user_question}
+
+## SQL
+{sql}
+
+## Semantic Layer References
+The meaning of the Semantic Layer columns and Expressions the SQL refers to:
+{semantic_references}
+
+## Data Summary
+{data_summary}

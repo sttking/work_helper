@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        timeout_ms 컬럼 폐기. label 은 row 별로 박지 않고 "현재 db_conn 의 execute timeout"
+        기준으로 dynamic 계산 (list/stats/diagnostic/학습 페이로드/llm-timeout-capture).
+        timeoutMs 컬럼도 더 이상 사용처가 없어 같은 changeset 묶음에서 제거.
+
+        v2.0.3/001 (timeout_ms 추가 changeset) 은 release/v3.1 으로 cherry-pick 되어 있어
+        수정 금지 — forward-only drop 으로 v2.0.4 디렉토리에서 처리.
+    -->
+    <changeSet id="v2.0.4-drop-timeout-ms-from-yaja-execution-result" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_execution_result" columnName="timeout_ms"/>
+        </preConditions>
+        <dropColumn tableName="quvi_yaja_execution_result" columnName="timeout_ms"/>
+    </changeSet>
+
+</databaseChangeLog>

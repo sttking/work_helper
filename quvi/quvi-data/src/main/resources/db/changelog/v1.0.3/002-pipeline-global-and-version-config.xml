@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. Pipeline 테이블에 name, description 추가 -->
+    <changeSet id="v1.0.3-pipeline-add-name-description" author="claude">
+        <addColumn tableName="quvi_pipeline">
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(1000)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 2. 신규 시퀀스: quvi_version_pipeline_config -->
+    <changeSet id="v1.0.3-seq-version-pipeline-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_version_pipeline_config"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_version_pipeline_config" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!-- 3. 신규 테이블: quvi_version_pipeline_config -->
+    <changeSet id="v1.0.3-table-version-pipeline-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_version_pipeline_config"/></not>
+        </preConditions>
+        <createTable tableName="quvi_version_pipeline_config">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_version_pipeline_config">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_type" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pipeline_id" type="BIGINT"/>
+        </createTable>
+        <addUniqueConstraint tableName="quvi_version_pipeline_config"
+                             columnNames="version_id, pipeline_type"
+                             constraintName="uq_vpc_version_type"/>
+    </changeSet>
+
+    <!-- 4. PipelineNode: 이름 기반 컬럼 추가 -->
+    <changeSet id="v1.0.3-pipeline-node-add-name-columns" author="claude">
+        <addColumn tableName="quvi_pipeline_node">
+            <column name="user_prompt_name" type="VARCHAR(255)"/>
+            <column name="system_prompt_name" type="VARCHAR(255)"/>
+            <column name="response_format_name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <!-- 5. PipelineNode: 기존 FK에서 이름 populate -->
+    <changeSet id="v1.0.3-pipeline-node-populate-prompt-names" author="claude">
+        <validCheckSum>9:9e1f54623558f9f0d1fd00bb0be6f72d</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node SET user_prompt_name = (
+                SELECT p.prompt_name FROM quvi_prompt p WHERE p.prompt_id = quvi_pipeline_node.user_prompt_id
+            ) WHERE quvi_pipeline_node.user_prompt_id IS NOT NULL AND quvi_pipeline_node.user_prompt_name IS NULL
+        </sql>
+        <sql>
+            UPDATE quvi_pipeline_node SET system_prompt_name = (
+                SELECT p.prompt_name FROM quvi_prompt p WHERE p.prompt_id = quvi_pipeline_node.system_prompt_id
+            ) WHERE quvi_pipeline_node.system_prompt_id IS NOT NULL AND quvi_pipeline_node.system_prompt_name IS NULL
+        </sql>
+        <sql>
+            UPDATE quvi_pipeline_node SET response_format_name = (
+                SELECT r.format_name FROM quvi_response_format r WHERE r.id = quvi_pipeline_node.response_format_id
+            ) WHERE quvi_pipeline_node.response_format_id IS NOT NULL AND quvi_pipeline_node.response_format_name IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 6. PipelineNodeTool: tool_name 추가 및 populate -->
+    <changeSet id="v1.0.3-pipeline-node-tool-add-name" author="claude">
+        <addColumn tableName="quvi_pipeline_node_tool">
+            <column name="tool_name" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.0.3-pipeline-node-tool-populate-name" author="claude">
+        <validCheckSum>9:ccdda44d27f25f34902bf3e822f31061</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node_tool SET tool_name = (
+                SELECT t.tool_name FROM quvi_tool t WHERE t.id = quvi_pipeline_node_tool.tool_id
+            ) WHERE quvi_pipeline_node_tool.tool_id IS NOT NULL AND quvi_pipeline_node_tool.tool_name IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 7. Pipeline 글로벌화: 모든 version_id를 NULL로 -->
+    <changeSet id="v1.0.3-pipeline-globalize" author="claude">
+        <sql>
+            UPDATE quvi_pipeline SET version_id = NULL WHERE version_id IS NOT NULL
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

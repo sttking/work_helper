@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        고객사 도메인 하나를 쓸 수 있게 도메인 관리자가 더한 사람(quvi#11558, RD-I29). 도메인 관리자는 줄 없이도 모든 도메인을 쓴다.
+        도메인은 배포의 설정 파일이라 그 줄이 DB 에 없다 — 이름으로 잇고, FK 를 두지 않는다. 시각은 UTC 벽시계다.
+    -->
+    <changeSet id="v1.0.3-create-quring-domain-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_domain_user"/></not>
+        </preConditions>
+        <createTable tableName="quring_domain_user">
+            <column name="domain_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_domain_user"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.3-pk-quring-domain-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_domain_user"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_domain_user" columnNames="domain_name, user_id"
+                       constraintName="pk_quring_domain_user"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,8 @@
+# Decoupling Memory from Context: Structured Memory for Token-Efficient Test-Time Continual Learning
+
+**Source** NeurIPS 2026 Workshop (TTCL) · 2026-10-02 · [original](https://arxiv.org/abs/2610.02687) · Yehya Farhat (Rice University), Michael Desmond (IBM Research), Anastasios Kyrillidis (Rice University)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Context engineering adapts a frozen LLM through what it is given at inference time, and memory systems carry experience across queries, but memories that keep appending to one shared context (Dynamic Cheatsheet, ACE's evolving playbook) grow in token cost and degrade as the context expands. The paper first gives a unified formulation in which an agent-memory update is an optimization step over the model's context, a framing the authors offer as a principled lens on memory design and its efficiency. It then proposes GraphMemory, built on ACE: ACE-style knowledge points become nodes, weighted edges record useful relationships between them, and for each query the system finds entry nodes and loads only a bounded subgraph by breadth-first traversal. Because retrieval is bounded, the memory a query sees stays constant as processed examples grow. On two financial reasoning tasks (FORMULA, FINER) across three dataset–model settings, GraphMemory stays within 4.0 points of ACE with Claude Haiku 4.5 and beats ACE by 1.5 points on FORMULA with Qwen3.8-27B, so "competitive" means close to, and mostly below, the baseline. Its gain is cost: 81–85% fewer memory-construction (training) tokens, 79–92% fewer test tokens, and 21–34% less active training time.

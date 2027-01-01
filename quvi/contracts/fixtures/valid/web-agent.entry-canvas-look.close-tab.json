@@ -1,0 +1,10 @@
+{
+  "type": "canvasLook",
+  "id": "look-3f4a5b6c",
+  "mode": "tabs",
+  "name": "outputs/report/index.html",
+  "actions": [
+    { "action": "close_tab" }
+  ],
+  "state": "open"
+}

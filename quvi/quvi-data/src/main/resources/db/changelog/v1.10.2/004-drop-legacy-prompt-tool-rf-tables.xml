@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Legacy quvi_prompt / quvi_tool / quvi_response_format 테이블 + sequence drop.
+
+        선행 조건: 002 backfill 완료, 003 pipeline_type junction FK 재지정 완료.
+
+        추가 정리:
+        - quvi_pipeline_node 의 system_prompt_id / user_prompt_id / response_format_id FK,
+          quvi_pipeline_node_tool 의 tool_id FK 도 같이 drop. 이 두 테이블은 v1.0.0 의
+          vestigial 자원으로 PipelineToNodeConfigMigration 후 비어있음 (코드 path 에서 미사용).
+          데이터 자체는 retarget 하지 않고 FK 만 제거 — 테이블 자체는 별도 cleanup 작업으로 미룸.
+
+        본 단계 이후 코드는 새 *_main / *_branch 엔티티만 참조해야 함 (별도 PR, 동시 deploy).
+    -->
+
+    <!-- ============== Drop FKs from quvi_pipeline_node* to legacy tables ============== -->
+
+    <changeSet id="v1.10.2-drop-fk-pipeline_node-system_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_system_prompt_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_system_prompt_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-fk-pipeline_node-user_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_user_prompt_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_user_prompt_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-fk-pipeline_node-response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_response_format_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node"
+                                  constraintName="quvi_pipeline_node_response_format_fkey"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-fk-pipeline_node_tool-tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="quvi_pipeline_node_tool_tool_fkey"/>
+        </preConditions>
+        <dropForeignKeyConstraint baseTableName="quvi_pipeline_node_tool"
+                                  constraintName="quvi_pipeline_node_tool_tool_fkey"/>
+    </changeSet>
+
+    <!-- ============== Drop legacy tables ============== -->
+
+    <changeSet id="v1.10.2-drop-table-quvi_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt"/>
+        </preConditions>
+        <dropTable tableName="quvi_prompt"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-table-quvi_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool"/>
+        </preConditions>
+        <dropTable tableName="quvi_tool"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-table-quvi_response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format"/>
+        </preConditions>
+        <dropTable tableName="quvi_response_format"/>
+    </changeSet>
+
+    <!-- ============== Drop legacy sequences ============== -->
+
+    <changeSet id="v1.10.2-drop-seq-quvi_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_prompt"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-seq-quvi_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_tool"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-drop-seq-quvi_response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_response_format"/>
+    </changeSet>
+
+</databaseChangeLog>

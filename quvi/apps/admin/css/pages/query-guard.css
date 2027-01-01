@@ -1,0 +1,161 @@
+/* Query Guard — Pool · Similarity Probe · Verdict Log · Schedule (web_quvi 의 Bench·Rules 는 앱에 없다). web_quvi css/pages/query-guard.css 의 사본이고, web_quvi 의
+ * 변수를 토큰으로 바꿨다(app.css 와 같은 짝 — 간격·굵기는 값으로, `--font-size-lg` 는 `--type-title`, 진한 indigo 막대는 그 칩의 글자색).
+ * 골격(탭 줄·조건 줄·고른 것 줄·표·page 바·모달)은 부품이 든다: tabs · admin-list(__panel) · admin-filters ·
+ * admin-bulkbar · admin-table · admin-pagination · segmented · card · alert · formModal/textModal.
+ * 여기는 부품에 없는 이 화면의 내용 꾸밈만 둔다. 색은 테마 토큰만 쓴다 — 두 테마를 다 탄다. */
+
+.query-guard__head,
+.query-guard__warnings {
+    flex: 0 0 auto;
+    margin-bottom: 1rem;
+}
+
+/* 화면 루트의 마지막 자식 — 늦게 도착해도 위의 조건 줄·표는 제자리다. */
+.query-guard__warnings {
+    margin: 1rem 0 0;
+}
+
+.query-guard__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+}
+/* DB Source 고르기는 머리줄 끝에 선다 — 조건 줄의 아래 여백은 탭 밑줄과 어긋나므로 이 자리에서는 버린다. */
+.query-guard__source {
+    margin: 0 0 0.25rem auto;
+}
+/* `display: flex` 가 UA 의 [hidden] 을 이기므로 다시 적는다 — 소스가 하나면 서지 않는다. */
+.query-guard__source[hidden] {
+    display: none;
+}
+
+/* ── 글자 ───────────────────────────────────────────────────── */
+.query-guard__muted { color: var(--text-tertiary); font-size: var(--type-caption); }
+.query-guard__hint { color: var(--text-tertiary); font-size: var(--type-caption); font-weight: 400; align-self: center; }
+/* 실패·느림의 증거처럼 먼저 읽혀야 하는 한 구절. 판정 칩이 아니라 문장 속 낱말이라 글자색만 바꾼다. */
+.query-guard__danger { color: var(--text-danger); }
+/* 판 안의 설명·진행 한 줄 — 조건 줄과 표 사이 또는 표 아래. 표처럼 줄지 않는다. */
+.query-guard__note {
+    flex: 0 0 auto;
+    margin: 0 0 0.5rem;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+.query-guard__note:empty { display: none; }
+.query-guard__section-title {
+    flex: 0 0 auto;
+    margin: 1rem 0 0.5rem;
+    font-size: var(--type-body);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.query-guard__push-right { margin-left: auto; }
+
+/* 숫자 칸(Top K·임계·최소 건수) — 공용 admin-filter-input 은 검색어 칸 폭이라 여기선 과하게 넓다. */
+.query-guard__number-input { width: 6rem; flex: 0 0 auto; }
+.query-guard__inline-label {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: var(--type-caption); color: var(--text-tertiary);
+}
+
+/* ── 목록 셀 ───────────────────────────────────────────────── */
+.query-guard__sql-inline {
+    font-family: var(--font-mono); font-size: var(--type-caption);
+    color: var(--text-primary); word-break: break-all;
+}
+/* ID·SQL = 상세 열기(그 SQL 의 주소). 링크임이 보여야 누른다. */
+.query-guard__id-link { color: var(--text-brand); text-decoration: none; font-variant-numeric: tabular-nums; }
+.query-guard__id-link:hover { text-decoration: underline; }
+.query-guard__sql-link { color: inherit; text-decoration: none; }
+.query-guard__sql-link:hover .query-guard__sql-inline { text-decoration: underline; text-decoration-style: dotted; }
+/* ── SQL page ─────────────────────────────────────────────── */
+/* 탭 판 자리에 서는 page — 머리 줄은 판이 고정하고 본문만 스크롤한다. */
+.query-guard__page-title {
+    margin: 0;
+    font-size: var(--type-title);
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+.query-guard__page-title:focus { outline: none; }
+.query-guard__page-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding-bottom: 1rem; }
+/* 판정 사유 — 게이트가 쓴 원문 그대로라 고정폭으로, 안의 (sql N) 은 그 SQL 의 page 로 간다. */
+.query-guard__rationale { font-family: var(--font-mono); font-size: var(--type-caption); }
+
+/* ── SQL page meta ─────────────────────────────────────────── */
+.query-guard__detail-meta {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.9rem 1.5rem;
+}
+.query-guard__detail-row { display: flex; flex-direction: column; gap: 4px; }
+.query-guard__detail-key { font-size: var(--type-caption); color: var(--text-tertiary); }
+.query-guard__detail-val { font-size: var(--type-body); line-height: 1.5; }
+
+/* ── Similarity Probe ─────────────────────────────────────── */
+.query-guard__probe-input { flex: 0 0 auto; display: flex; gap: 0.75rem; align-items: flex-start; }
+.query-guard__sql-input { flex: 1 1 auto; font-family: var(--font-mono); font-size: var(--type-caption); resize: vertical; }
+.query-guard__probe-controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.query-guard__probe-threshold {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;
+    margin: 0.75rem 0 1rem; padding: 8px 12px;
+    background: var(--fill-surface-alt); border-radius: var(--radius-control);
+}
+.query-guard__probe-threshold input[type="range"] { flex: 1 1 200px; max-width: 320px; }
+.query-guard__probe-threshold-value {
+    font-family: var(--font-mono); font-size: var(--type-body); font-weight: 600; min-width: 3rem;
+}
+.query-guard__probe-idle { flex: 1 1 auto; }
+/* 결과 — 판정 줄과 실측 줄은 고정, 이웃 표만 스크롤한다. */
+.query-guard__probe-result { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.query-guard__probe-verdict { flex: 0 0 auto; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.query-guard__probe-detail { font-size: var(--type-caption); color: var(--text-tertiary); }
+.query-guard__probe-notice { flex-basis: 100%; margin: 0; }
+/* 유사도 점수 막대 — 절대값이 아니라 이웃 간 상대 비교용 */
+.query-guard__score-bar {
+    height: 4px; border-radius: 2px; margin-bottom: 4px;
+    background: var(--border-line); overflow: hidden;
+}
+.query-guard__score-bar > span { display: block; height: 100%; background: var(--fill-brand); }
+
+/* ── Schedule ─────────────────────────────────────────────── */
+.query-guard__cycle-card { flex: 0 0 auto; }
+/* 첫 읽기 동안 다 읽은 뒤의 높이를 미리 잡아 실행 이력이 밀려 내려가지 않게 한다. 높이는 JS 가 지난 화면에서 잰 값을
+   내건다. 잰 적이 없으면 Loading 줄을 든 이번 밤 표가 admin-list 의 표 바닥(--admin-list-floor)만큼 자리를 잡는다. */
+.query-guard__cycle-card--loading { min-height: var(--query-guard-cycle-card-height, auto); }
+.query-guard__cycle-header { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.query-guard__cycle-summary { flex: 1; font-size: var(--type-caption); color: var(--text-tertiary); }
+.query-guard__cycle-runid { font-family: var(--font-mono); font-size: var(--type-caption); color: var(--text-tertiary); }
+.query-guard__cycle-scope { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+/* DB Source 별 이번 밤 — 카드의 주인. DB Source 가 많으면 이 표만 스크롤해 실행 이력을 밀어내지 않는다. */
+.query-guard__night { border-top: 1px solid var(--border-line); }
+.query-guard__night > .admin-table-scroll { max-height: 20rem; }
+.query-guard__night-row--attention > td { background: var(--fill-warning-weak); }
+.query-guard__night-name { font-weight: 500; }
+.query-guard__night-why { margin-top: 0.2rem; font-size: var(--type-caption); color: var(--text-warning); }
+.query-guard__night-fail { color: var(--text-danger); }
+.query-guard__night-next { font-size: var(--type-caption); }
+
+/* 단계 기록 — 접어 두는 줄. 단계 하나가 한 칩이고 누르면 단계 상세가 열린다. */
+.query-guard__step-fold { padding: 0.5rem 0.9rem; border-top: 1px solid var(--border-line); font-size: var(--type-body); }
+.query-guard__step-fold > summary { cursor: pointer; color: var(--text-tertiary); }
+.query-guard__step-timeline { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.query-guard__step-chip > .button,
+.query-guard__step-chip-idle { display: inline-flex; align-items: center; gap: 0.3rem; }
+.query-guard__step-chip-idle { padding: 0.15rem 0.5rem; font-size: var(--type-caption); color: var(--text-tertiary); }
+.query-guard__step-chip--active > .button { box-shadow: 0 0 0 2px var(--border-brand); }
+.query-guard__step-chip--next > .query-guard__step-chip-idle { box-shadow: inset 0 -2px 0 var(--border-line); }
+.query-guard__step-icon { line-height: 1; color: var(--text-tertiary); }
+.query-guard__step-icon--running { color: var(--text-brand); }
+.query-guard__step-icon--success { color: var(--text-success); }
+.query-guard__step-icon--failed  { color: var(--text-danger); }
+.query-guard__step-icon--paused,
+.query-guard__step-icon--partial { color: var(--text-warning); }
+/* 단계 상세(textModal) 의 metrics 칩 — DB Source 마다 한 줄. */
+.query-guard__step-metrics { display: flex; flex-direction: column; gap: 0.3rem; }
+.query-guard__step-metric-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--type-caption); }
+/* 단계 상세(textModal) — 소제목 위 여백으로만 끊는다. */
+.query-guard__step-detail .query-guard__step-metrics { margin: 0 0 0.5rem; }
+.query-guard__step-detail > h4 { margin: 1.25rem 0 0.5rem; font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }

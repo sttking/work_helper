@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- context_name 값을 실제 prompt_name과 일치하도록 수정 -->
+    <changeSet id="v1.1.0-context-fix-01-align-context-names" author="claude">
+        <sql>UPDATE quvi_pipeline_node SET context_name = 'extract_complete_smq' WHERE node_type = 'NL2SMQ' AND context_name = 'nl2smq'</sql>
+        <sql>UPDATE quvi_pipeline_node SET context_name = 'extract_metrics_and_group_by' WHERE node_type = 'EXTRACT_METRICS' AND context_name = 'extract_metrics'</sql>
+        <sql>UPDATE quvi_pipeline_node SET context_name = 'extract_filters' WHERE node_type = 'EXTRACT_FILTER' AND context_name = 'extract_filter'</sql>
+        <sql>UPDATE quvi_pipeline_node SET context_name = 'extract_order_by_and_limit' WHERE node_type = 'MANIPULATION' AND context_name = 'manipulation'</sql>
+        <sql>UPDATE quvi_pipeline_node SET context_name = 'metadata_label' WHERE node_type = 'LABEL' AND context_name = 'label'</sql>
+    </changeSet>
+
+    <!-- 수정된 context_name 기준으로 user_prompt_description 재채움 (빈 문자열인 행) -->
+    <changeSet id="v1.1.0-context-fix-02-refill-descriptions" author="claude">
+        <validCheckSum>9:b2b8cfd791b266828808d7adcff64360</validCheckSum>
+        <!-- Oracle에 원본 버전이 배포됨 — 해당 checksum 허용 -->
+        <validCheckSum>9:58bbeba4c3a51dd46ef40f90943ddf53</validCheckSum>
+        <sql>
+            UPDATE quvi_pipeline_node SET user_prompt_description = COALESCE((
+                SELECT MAX(p.description) FROM quvi_prompt p
+                WHERE p.prompt_name = quvi_pipeline_node.context_name AND p.status = 'ACTIVE'
+                  AND p.created_at = (
+                      SELECT MAX(p2.created_at) FROM quvi_prompt p2
+                      WHERE p2.prompt_name = quvi_pipeline_node.context_name AND p2.status = 'ACTIVE'
+                  )
+            ), '')
+            WHERE quvi_pipeline_node.user_prompt_description = ''
+              AND quvi_pipeline_node.context_name IS NOT NULL
+              AND quvi_pipeline_node.status = 'ACTIVE'
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

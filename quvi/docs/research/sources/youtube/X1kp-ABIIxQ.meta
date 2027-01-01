@@ -1,0 +1,7 @@
+{
+  "title": "Your agent architecture has a half-life of 6 months — Dan Farrelly, CTO, Inngest",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-20T20:14:22-07:00",
+  "description": "A short history of the right way to build an agent: RAG, ReAct, prompt chaining, orchestrator-workers, MCP, CLI, MCP again... CLI again?? Every time you adopt a trend you rebuild your architecture. In this talk, Dan Farrelly, Inngest cofounder and CTO, is not going to tell you what comes next. He's going to show you how to build so it doesn't matter. He'll cover the core primitives that show up in every production agent, how bringing decisions closer to code provides more stack flexibility, and why the right execution layer unlocks faster iteration.\\n\\n### Dan Farrelly\\nCTO and Co-founder · Inngest\\n[LinkedIn](https://www.linkedin.com/in/djfarrelly)\\n\\nDan Farrelly is CTO and co-founder of Inngest, a platform for durable serverless functions, workflows and agent orchestration. He was previously CTO at Buffer and created developer tools including Timezone.io and MailDev.",
+  "url": "https://www.youtube.com/watch?v=X1kp-ABIIxQ"
+}

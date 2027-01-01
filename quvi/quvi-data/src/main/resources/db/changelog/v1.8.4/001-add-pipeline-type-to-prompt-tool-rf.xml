@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Prompt / Tool / ResponseFormat 에 pipeline_type 분류 metadata 컬럼 추가.
+        "어느 PipelineType 의 노드용으로 의도된 항목인지" 를 표시하며 web_quvi admin UI 의
+        strict filter (sidebar chip, pipeline edit 모달 picker) 만의 입력값이다.
+        NULL = 모든 PipelineType 에 공통 노출 (universal). runtime resolve / 저장 검증에
+        영향 없음.
+    -->
+
+    <changeSet id="v1.8.4-add-pipeline-type-to-quvi_prompt" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_prompt" columnName="pipeline_type"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_prompt">
+            <column name="pipeline_type" type="VARCHAR(32)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.8.4-add-pipeline-type-to-quvi_tool" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_tool" columnName="pipeline_type"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_tool">
+            <column name="pipeline_type" type="VARCHAR(32)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.8.4-add-pipeline-type-to-quvi_response_format" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_response_format" columnName="pipeline_type"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_response_format">
+            <column name="pipeline_type" type="VARCHAR(32)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

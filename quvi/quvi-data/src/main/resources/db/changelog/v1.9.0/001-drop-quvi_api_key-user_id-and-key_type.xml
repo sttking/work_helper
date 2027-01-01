@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_api_key.user_id, quvi_api_key.key_type 칼럼 제거.
+        근거: docs/spec/auth_and_roles.md Changelog 2026-05-23 batch 1/2.
+          - USER / SERVICE 분류 폐기 → 단일 "API key" (key_type 제거)
+          - 키 ↔ user binding 제거 (user_id 제거; 매 REST 호출의 X-Quvi-User-Id 헤더가 가장 대상 결정)
+          - 키 정체성은 keyName + createdAt 으로만 표현
+    -->
+
+    <changeSet id="v1.9.0-drop-fk_quvi_api_key_user" author="claude" failOnError="false">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_quvi_api_key_user"/>
+        </preConditions>
+        <dropForeignKeyConstraint
+            baseTableName="quvi_api_key"
+            constraintName="fk_quvi_api_key_user"/>
+    </changeSet>
+
+    <changeSet id="v1.9.0-drop-quvi_api_key-user_id" author="claude">
+        <validCheckSum>9:7caf4fc40134c91cd33c78c22a36d54f</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_api_key" columnName="user_id"/>
+        </preConditions>
+        <dropIndex tableName="quvi_api_key" indexName="idx_quvi_api_key_user_id"/>
+        <dropColumn tableName="quvi_api_key" columnName="user_id"/>
+    </changeSet>
+
+    <changeSet id="v1.9.0-drop-quvi_api_key-key_type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_api_key" columnName="key_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_api_key" columnName="key_type"/>
+    </changeSet>
+
+</databaseChangeLog>

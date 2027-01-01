@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        라벨 계열의 전역 티어를 걷는다 — universe_id 는 NOT NULL 이 된다.
+
+        v2.9.6 은 이 두 표만 nullable 로 남겼다. 그때는 NULL 이 "전 배포 공통 기본 라벨"이라는 값이었기
+        때문이다(ADR 0092 D6). 그 뒤 ADR 0096 이 축 A 를 뒤집으며 column_label 을 Universe-scoped 칸에
+        앉혔고(D4), 전역 행이 존재한다는 사실 자체를 누수의 근원으로 지목했다(§1.2). 코드는 이미
+        그쪽으로 갔다 — LabelScope 가 null 을 거부해 전역 스코프가 표현 불가능하고, 전역 질의도 없다.
+        여기서 DB 가 같은 것을 잠근다.
+
+        <b>잔여 NULL 은 사람이 먼저 처리한다.</b> 아래 preCondition 이 HALT 로 막는다 — 자동으로
+        지우거나 아무 Universe 에 배정하면 그 배포에서 쓰이던 라벨이 사람이 못 본 채 사라지거나 남의
+        Universe 로 샌다. v2.9.6 백필이 unresolved 를 로그로만 남기고 판단을 사람에게 넘긴 것과 같은
+        이유다(그 changeset 의 "절단 전에 처리 필요" 경고).
+
+        옛 축 배포가 뒤늦게 올라오는 경우도 같은 실행 안에서 여기까지 온다 — v2.9.6 백필이 다 풀었으면
+        통과하고, 못 푼 행이 있으면 이 자리에서 멈춰 그 사실이 드러난다.
+    -->
+
+    <changeSet id="v2.10.1-require-universe-id-quvi_column_label" author="claude">
+        <validCheckSum>9:347af0efdbe513952a57bc08e9c43fb7</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_column_label 에 universe_id 가 NULL 인 행이 있다. 어느 Universe 의 라벨인지 정해 채우거나(UPDATE) 지운 뒤 다시 배포할 것 — 코드는 이 행들을 이미 읽지 않는다.">
+            <and>
+                <columnExists tableName="quvi_column_label" columnName="universe_id"/>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*) FROM quvi_column_label WHERE universe_id IS NULL
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <dropIndex tableName="quvi_column_label" indexName="idx_quvi_column_label_column_name_universe_id"/>
+        <addNotNullConstraint tableName="quvi_column_label"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <createIndex tableName="quvi_column_label" indexName="idx_quvi_column_label_column_name_universe_id">
+            <column name="column_name"/>
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_column_label"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.1-require-universe-id-quvi_column_label_candidate" author="claude">
+        <validCheckSum>9:6e795b76f2092c9b50b7f48e09f4dacb</validCheckSum>
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_column_label_candidate 에 universe_id 가 NULL 인 행이 있다. 후보는 게이트 장부라 지워도 재관측으로 다시 쌓인다 — 판단이 서지 않으면 삭제가 안전하다.">
+            <and>
+                <columnExists tableName="quvi_column_label_candidate" columnName="universe_id"/>
+                <sqlCheck expectedResult="0">
+                    SELECT COUNT(*) FROM quvi_column_label_candidate WHERE universe_id IS NULL
+                </sqlCheck>
+            </and>
+        </preConditions>
+        <dropIndex tableName="quvi_column_label_candidate" indexName="idx_quvi_column_label_candidate_column_name_universe_id"/>
+        <addNotNullConstraint tableName="quvi_column_label_candidate"
+                              columnName="universe_id"
+                              columnDataType="BIGINT"/>
+        <createIndex tableName="quvi_column_label_candidate" indexName="idx_quvi_column_label_candidate_column_name_universe_id">
+            <column name="column_name"/>
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_column_label_candidate"
+                                   columnName="universe_id"
+                                   columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

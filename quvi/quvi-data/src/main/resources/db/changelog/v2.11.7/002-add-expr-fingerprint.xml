@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SL 행 정체성 이관 2/4 — expr identity 를 DB 가 잠근다.
+
+        지금까지 "한 버전 안에서 같은 expr 은 한 행" 은 앱 관례일 뿐이었고, 그래서 한 번 들어온 중복이
+        복사를 타고 모든 후속 커밋·브랜치로 이월됐다. 003 이후로는 복사가 순수 INSERT ... SELECT 가
+        되어 앱이 중복을 접을 자리가 사라지므로, 그 책임을 DB 제약으로 옮긴다.
+
+        expr 본문에 직접 unique 를 걸 수는 없다 — VARCHAR(4000) 이고 Oracle VARCHAR2 는 4000 bytes 가
+        상한이라 인덱스 키로 못 쓴다(ADR 0052 가 같은 벽에서 지문으로 갔다). 그래서 고정폭 지문 컬럼을
+        따로 두고 그 위에 건다.
+
+        <b>ADR 0052 의 entry_key_hash 와 다른 지문이다.</b> 저쪽은 정규화하지 않는 것이 결정이고
+        (바깥 공백만 다른 두 expression 은 PR 에서 따로 고를 수 있는 서로 다른 항목이다), 여기는 그 둘이
+        같은 행이어야 하는 자리다. 규칙은 SHA-256(normalizeExpr(expr)) — 복사가 지금 쓰는 dedup 키를
+        폭만 바꿔 그대로 옮긴 것이라 <b>병합되는 집합이 마이그레이션 전후로 동일</b>하다.
+
+        expr 이 공백뿐인 행은 identity 가 없다. 지문도 NULL 로 두고 제약도 걸지 않는다 — 복사가 지금도
+        그런 행을 건너뛴다. NULL 은 unique 제약에서 서로 충돌하지 않는다.
+
+        레거시 중복 수렴은 벤더중립 SQL 로 쓸 수 없어(SHA-256, 그리고 자식 재지정 순서) customChange 다.
+    -->
+
+    <changeSet id="v2.11.7-add-expr-fingerprint-quvi_semantic_expression" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_expression" columnName="expr_fingerprint"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_expression">
+            <column name="expr_fingerprint" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_expression" columnName="expr_fingerprint"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-expr-fingerprint-quvi_semantic_join" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_join" columnName="expr_fingerprint"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_join">
+            <column name="expr_fingerprint" type="VARCHAR(64)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_join" columnName="expr_fingerprint"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-converge-expr-identity-and-backfill-fingerprint" author="claude">
+        <customChange class="com.daquv.quvi.migration.SlExprFingerprintBackfillMigration"/>
+    </changeSet>
+
+    <!--
+        수렴이 끝난 뒤에만 제약이 선다. 그래도 걸리는 배포가 있다면 마이그레이션이 못 접은 중복이
+        있다는 뜻이므로 HALT 로 세우고 사람이 본다 — 조용히 넘기면 003 의 복사가 어긋난다.
+    -->
+    <changeSet id="v2.11.7-add-uq-expression-version-fingerprint" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_semantic_expression 에 (version_id, expr_fingerprint) 중복이 남았다. 앞선 수렴 changeset 이 건너뛰어졌거나 그 뒤에 중복이 새로 들어왔다는 뜻이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (
+                    SELECT version_id, expr_fingerprint FROM quvi_semantic_expression
+                     WHERE expr_fingerprint IS NOT NULL
+                     GROUP BY version_id, expr_fingerprint HAVING COUNT(*) > 1
+                ) d
+            </sqlCheck>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_expression"
+                             columnNames="version_id, expr_fingerprint"
+                             constraintName="uq_quvi_semantic_expression_version_id_expr_fingerprint"/>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-uq-join-version-fingerprint" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_semantic_join 에 (version_id, expr_fingerprint) 중복이 남았다. 앞선 수렴 changeset 이 건너뛰어졌거나 그 뒤에 중복이 새로 들어왔다는 뜻이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (
+                    SELECT version_id, expr_fingerprint FROM quvi_semantic_join
+                     WHERE expr_fingerprint IS NOT NULL
+                     GROUP BY version_id, expr_fingerprint HAVING COUNT(*) > 1
+                ) d
+            </sqlCheck>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_semantic_join"
+                             columnNames="version_id, expr_fingerprint"
+                             constraintName="uq_quvi_semantic_join_version_id_expr_fingerprint"/>
+    </changeSet>
+
+</databaseChangeLog>

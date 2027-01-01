@@ -1,0 +1,25 @@
+{
+  "id": "admin",
+  "name": "Admin",
+  "icon": "settings",
+  "rail": "main",
+  "needs": { "anyRole": ["SYSTEM_ADMIN", "ACCESS_ADMIN", "UNIVERSE_ADMIN", "SL_EDITOR", "SL_APPROVER", "SL_MAINTAINER", "AUDITOR"] },
+  "tools": {
+    "quvi-data": ["ListSavedSql",
+      "ListTables", "ListContexts", "ReadVersions",
+      "CreateBranch", "EditTable", "DeleteTable", "EditColumn", "SetColumnVisibility", "DeleteColumn", "EditColumnLabel",
+      "AddExpression", "EditExpression", "DeleteExpression", "AddJoin", "EditJoin", "DeleteJoin",
+      "AddContext", "EditContext", "DeleteContext",
+      "EditVersions", "EditIssues",
+      "ReadUniverses",
+      "ReadTraining", "ListDecodingRules", "EditDecodingRules",
+      "ListWorkflows", "GetWorkflowTrace", "GetLog",
+      "ReadEval",
+      "ReadResources",
+      "EditResources",
+      "EditUniverses",
+      "ReadPipelines", "EditPipelines", "PreviewPipeline", "ReadAuditLog",
+      "ReadQuFeed", "EditQuFeed",
+      "ListSuggestions", "ReviewSuggestion", "ReadProspector"]
+  }
+}

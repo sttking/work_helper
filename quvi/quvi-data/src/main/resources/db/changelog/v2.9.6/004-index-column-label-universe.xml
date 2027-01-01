@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        옛 축 인덱스의 후계. 라벨 조회는 이제 (column_name, universe_id) 로 좁히는데, 그 조합을
+        받쳐주던 인덱스가 전부 domain_name 쪽에 걸려 있다(idx_column_label_domain ·
+        idx_quvi_col_label_cand_key). 절단이 그것들을 걷으면 후보 find-or-create 가 풀스캔이 된다 —
+        절단 changeset 이 아니라 여기서 미리 세운다.
+
+        후보 인덱스에 label_hash 를 넣지 않는다: 이름이 63자를 넘고(PostgreSQL 상한),
+        (column_name, universe_id) 만으로도 후보 수가 한 자릿수라 label_hash 는 선택도를 거의 못 준다.
+    -->
+
+    <changeSet id="v2.9.6-index-quvi_column_label-column_name-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_column_label_column_name_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_column_label_column_name_universe_id"
+                     tableName="quvi_column_label">
+            <column name="column_name"/>
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.9.6-index-quvi_column_label_candidate-column_name-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_column_label_candidate_column_name_universe_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quvi_column_label_candidate_column_name_universe_id"
+                     tableName="quvi_column_label_candidate">
+            <column name="column_name"/>
+            <column name="universe_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

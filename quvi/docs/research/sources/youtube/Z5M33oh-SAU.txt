@@ -1,0 +1,400 @@
+So, today I'm going to talk be talking
+about
+Okay.
+Um, intelligence efficiency, right?
+Um, and how we can maximize it.
+I'm going to start off with three
+graphs.
+And I want to talk about where we are
+today as an industry and where I think
+we should go. Um, so where are we today,
+right?
+Chat GPT came out. LLM boom occurred.
+Intelligence skyrockets over time. We've
+seen this, right? We've all seen the
+benchmarks. Intelligence is only
+increasing. It's increasing at an
+exponential rate,
+right?
+Additionally, with that,
+we've seen tokens skyrocket and over
+time we've seen the token maxing occur
+in the industry, and we've seen industry
+as a whole really adopt, um, LLMs into
+their production processes, um, causing
+this to occur,
+right?
+But additionally, what I think we've
+seen
+is that
+these models are getting smarter, but
+they're not getting more efficiently
+smart, right? The more money you're
+paying, we see like the state of the art
+over here,
+right? You know, this is the fable. This
+is like maybe last year's models. The
+more money you're paying for
+intelligence is actually having
+diminishing returns, right? And this is
+not necessarily what the world was sold,
+right? We were sold with LLMs that you
+could buy intelligence at a unit
+economic price. But what we're actually
+paying for is tokens, right? And this is
+not true, right?
+It's We all know this as, uh,
+technical folk, we know that
+intelligence does not equal tokens.
+Yet people are trying to buy this, but
+are actually purchasing this, right? And
+there's a fundamental difference there
+that exists and I think we'll actually
+come to bite, uh, the LLM providers in
+the ass a little bit, right? We We see
+this logarithmic curve to some extent,
+while folks want a more linear curve,
+right?
+Um some data to back that up. I work at
+Ramp, like Darko said. Um so we we see a
+lot of this in the data as well. Um just
+some stats is that we've seen a 13x
+monthly token spend since January 2025.
+And we've also seen some political
+things happen in the uh technological
+space, right? We've seen Uber, we've
+seen Meta clamping down on this token
+masking, and uh really
+making sure that this exponential
+doesn't actually continue as it affects
+the bottom line.
+Um we also recently did a uh sweet bench
+a version of sweet bench of Ramp, and we
+saw this like more logarithmic curve um
+where intelligence is actually getting
+less efficient over time, not more
+efficient. And some of the research I've
+been doing personally is how can we make
+sure that this graph is more linear
+rather than more logarithmic, right? And
+what I found is that context seems to
+really be the key in order that in order
+to provide to the models, we provide
+more context, they tend to become more
+efficient and need less work to complete
+the same processes. I want to give some
+mathematical foundations of this. Um so
+the way I think about LLMs um and AI as
+a whole um and the generative processes
+is that they are really entropy
+reduction uh machines, right? So entropy
+is a measure of chaos in a state. If you
+think about LLMs, what they do is they
+take very high entropy states, um they
+take PDFs, they take information from
+the web, they take information from very
+scattered fields, and a prompt, and they
+uh organize it into what the user is
+asking for, right? They fundamentally
+reduce the entropy of state. I think out
+of this uh
+field of thought, we can actually derive
+equations that show how introducing
+context into the field um makes LLMs and
+AI as a whole are more efficient. So
+there there's two fundamental views of
+entropy. There's an information
+theoretic view of entropy, which uh is a
+Shannon entropy
+definition, which says that the entropy
+of a state after an observation is
+fundamentally reduced. I think this is
+pretty pretty obvious, right? You you
+have some chaotic system, you measure
+it, you understand a little bit more,
+and so the chaos of the system, at least
+our local representation, is reduced,
+right? Additionally, the thermodynamic
+view of entropy says that the amount you
+can reduce entropy in a system is
+bounded on the is upper bounded by the
+amount of work you put in.
+And combining these two equations,
+we can see that there's an upper bound
+on the change of entropy in a system
+both from the work you put in and from
+the information we already have about
+the system.
+The way I explain this to people is
+like, let's say you're cleaning your
+room, right? You have to know where the
+dirty clothes are to then to put in the
+work and put them in the right place,
+right? So to reduce a chaotic system to
+a more to a less chaotic system, you
+have to have both. And I think modern
+LLMs really focus on how much work we
+can put in, right? Chain of thought,
+reasoning, we see that the more work you
+put in, you can reduce the entropy
+system. We've we've seen it. We know
+it's not linear, but it's it's true. But
+they're not necessarily focusing on the
+information point
+piece of it all, right?
+And I'm going to give three examples
+to try to illustrate how
+providing context, memory, information,
+whatever you want to call it, into the
+system,
+particularly in the latent space, can
+make LLMs more energy or more
+intelligent efficient, okay? And to give
+some context, uh
+the current methods in the field to
+provide context are like rag or memory,
+and but we all know that these have
+problems, right? They don't scale that
+well. They're typically used for needle
+in haystack tasks or semantic search
+tasks,
+and really struggle with multi-hop
+reasoning queries, right? Where
+multi-hop reasoning, if you don't know,
+is, you know, taking a bunch of facts,
+putting them together, and constructing
+a logical answer from that. They also
+both happen in token space, which is
+fundamentally constrained for the models
+rather than a latent space, right? Um
+and I'm going to talk about three
+examples in the latent space that I
+believe are uh efficient ways to um
+convey context to the underlying models
+and increase the intelligence
+efficiency. Um so this is going to be in
+multi-agent systems,
+The chalk is getting small. Okay. Um in
+the context window,
+and uh as inputs, right? So
+these are like the three fields of
+research I've been looking at uh over
+the last few months and then I'll
+explain them. So let's start with uh
+multi-agent systems.
+Um so I'm going to give a a model of
+multi-agent systems and then explain how
+it can be improved and the results we've
+seen from that improvement. Um so
+multi-agent systems, we can say, you
+know, pretty abstractly, there's like a
+supervisory agent, right? And then can
+spawn
+worker agents,
+right? I I I I'm pretty sure everyone's
+pretty
+uh
+everyone knows about this kind of stuff,
+right? Um and they all complete a task,
+but let's say this is time down here.
+Um
+the problem with this, right? Is it's
+extremely inefficient. The amount of
+tokens that this uses is really uh
+astronomical and uh in the current
+economic state where token maxing is
+largely unsustainable, we need a uh fix
+this somehow, right? Additionally, the
+supervisor agent, as it's doing work, is
+generating context. It's exploring the
+system.
+We also see that the worker agents are
+all generating their own context itself,
+and this is not uh shared in the global
+state, right?
+A context a worker discovers here might
+have been discovered here and now we're
+putting in extra work and becoming very
+inefficient, right?
+So, uh part of the research I did is
+let's say we share contacts. We maintain
+a global state of contacts, which I did
+as a
+global KB cache that was shared among
+the agents. And we can when we spawn a
+new agent and take the task that it's
+spawned with, filter out the information
+we need from the KB cache. We did this
+with a
+compression algorithm essentially and
+and then spawn the worker with this
+initialized KB cache that is essentially
+contains the context of the system
+that's important to the worker, right?
+When we
+judge this system versus the system
+without context sharing on a multitude
+of tasks, we saw um in total there was a
+42
+to 57%
+um reduction in worker agent tokens
+and a total reduction of 21 to 31%
+um total tokens with the same accuracy,
+right? So, they become highly more
+efficient just by producing shared
+context uh introducing information into
+the global system, right? Additionally,
+some work I also did is about like in
+context learning, right? We've all seen
+like DeepSeek released the sparse
+attention model, right? Hopefully, we've
+all seen that. And we've seen that
+sparse attention is really taking
+industry by storm. It makes sense,
+right? We needed a more efficient way
+than dense attention. But, the way I
+wanted to investigate sparse attention
+is modeling it as a reranker model,
+right? Uh fundamentally, if you think of
+sparse attention, it's looking at one
+token saying, "What information of the
+past tokens are necessary in order for
+me to generate the next token, right?"
+And this is very similar to how reranker
+models work in rag. And so, I was wanted
+to say, "Okay, if this could model a
+reranker system, it would be uh evidence
+that more efficient model was was partly
+at least because of
+uh accurate context retrieval over its
+own token space uh or latent space, I
+guess. And so, what we did is we took
+the queries and the keys generated by
+the lightning indexer from the deep sick
+model, and we computed document scores
+um over a question answer data set um
+that was like multi-hop to try to see if
+it would accurately get the right
+documents for a question. I'm just going
+to write the equations of how we did
+that. Um
+feel feel free to like come up to me
+after and like ask about any of these
+cuz I'm going pretty quick. Um but
+essentially, we took the ReLU of the
+costs of the um normed query
+over the the queries um like basically,
+we have like a data set with a bunch of
+documents and multiple-choice questions
+over those documents. Um the queries are
+from the questions in the
+multiple-choice data set, and we did
+this with the the keys from the the
+normed keys from the docs itself.
+And then, we could compute a score um
+from the like for each doc that was just
+a sum of these cost scores times uh each
+head, and then we just took the mean
+over all tokens in the doc, right? And
+what we found is that using this like
+pretty simple scoring method um from the
+uh sparse attention mechanism,
+we actually matched or beat
+state-of-the-art um current re-ranker
+models, uh showing how this essentially
+mirrors a re-ranker and is essentially
+just context retrieval over the um
+the context window. Uh so, here I just
+want to reiterate um 2 minutes left, but
+I just want to reiterate that um these
+are both examples of uh fundamental uh
+information introductions to the system,
+context retrieval, that make the full
+system much more efficient, right?
+Sparse attention is way more efficient
+than dense attention. Uh multi-agent
+systems, we showed that there was uh
+a huge reduction in average tokens used
+um in order to get the same result.
+And the the last thing I'm going to talk
+about is some work I've done doing with
+the SNAP lab at Stanford to reduce the
+um number of tokens we actually need in
+the input rather than the ex- uh the
+output um while maintaining save the our
+results.
+Um so we have this idea of uh
+when uh doing um
+uh LLM systems, why do we have to put uh
+the entire doc in the context window
+when doing like rag? Instead, what if we
+just uh treated memory or context uh
+injection as a modality as we do text,
+as we do image, as we do video, where
+it's a full modality onto itself, and
+how would that work, right? So what we
+did
+is we built a memory module, that's what
+we called it, where we took docs in as
+well as a query.
+This is over like a multi- uh hop
+reasoning data set, right? Um
+we we built an architecture
+that um took these in,
+produced uh 16 latent representations,
+right? And then injected them directly
+into the frozen LLM. Here we use Qwen
+8B. Um and our our theory was, okay, if
+we can inject 16 latent space
+representations that tend to take the
+information in the docs from the query
+that is necessary, like how will it
+perform, right? Directly into the frozen
+LLM.
+Um what we found is using the TriviaQA
+uh data set, uh we actually beat um rag
+50, where we took the 50 most uh
+relevant docs to the query and injected
+them directly in the context window in
+the token space
+by a fair margin. So uh using this
+approach, we could
+uh
+inject uh the 16 latent space
+representations and get a 63% um exact
+match over the like I said, the TriviaQA
+data set, while rag 50 got a 55% exact
+match. And fundamentally, this actually
+used 372 times less tokens
+representations in the input. So, it's
+it's doing better, right? It's more
+intelligent efficient while using 372
+less tokens. So, it's incredibly more
+efficient just by introducing
+the correct context through this method
+in the latent space. Okay, so I hope
+that I've convinced you all that latent
+space representations of context and
+context retrieval is incredibly
+important in the LLM sense. I want to
+leave you with
+like what I think is would be the holy
+grail
+of a model that could introduce context
+accurately. I think it should be low
+latency so it can be used at inference
+time. I think it should scale over large
+corpuses, and I think that there should
+be essentially zero switching cost to
+the base LLM so that when the next model
+came out, you could introduce the most
+uh uh state-of-the-art reasoning model
+while still maintaining this context
+interruption into the global system.
+These are like research topics that I'm
+exploring so that we can introduce them
+in the large AI tooling systems that
+we've using at Ramp such as Inspect
+where we're actually only generating
+more context than we ever have before.
+Thank you.

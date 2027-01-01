@@ -1,0 +1,7 @@
+{
+  "title": "Don't Ship Skills Without Evals — Philipp Schmid, Google DeepMind",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-14T15:00:06-07:00",
+  "description": "There are thousands of agent skills. Almost none of them are tested. They get vibe-checked with two manual runs, maybe a thumbs-up from a colleague, then shipped. You wouldn't merge code without tests — so why are we shipping skills without evals? This talk covers the full lifecycle of building reliable agent skills: what a skill actually is (and isn't), how to write one that triggers correctly, and how to build a lightweight eval harness that catches failures before your users do.\\n\\n### Philipp Schmid\\nStaff Engineer · Google DeepMind\\n[X/Twitter](https://x.com/_philschmid) · [LinkedIn](https://www.linkedin.com/in/philipp-schmid-a6a2bb196/) · [Website](https://www.philschmid.de/) · [Blog](https://www.philschmid.de)\\n\\nPhilipp Schmid is a Staff Engineer at Google DeepMind working on Gemini and Gemma. His work focuses on helping developers build and benefit from AI responsibly.\\n\\n## About This Session\\n\\n— [View on the schedule](https://www.ai.engineer/worldsfair/schedule?session=asn_slot_2026_07_01_breakout_track_05_1545_2026_06_26t08_57_00_975z)",
+  "url": "https://www.youtube.com/watch?v=0vphxNt4wyk"
+}

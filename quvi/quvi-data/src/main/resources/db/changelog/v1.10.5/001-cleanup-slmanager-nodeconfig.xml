@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SL Manager(자동 튜닝 루프) 기능 제거에 따른 quvi_node_config 정리.
+
+        배경: ExecuteSlManager / SlManagerNode / createSlManager / /api/quvi-bot/start 경로가
+        제거되면서 node_type='SL_MANAGER' NodeConfig 를 읽는 코드가 사라짐. 과거
+        NodeConfigResolver.ensureSlManagerConfig 가 매 resolve 마다 QUVI_BOT tool 을 복제해
+        자동 생성하던 잔존 행을 정리한다 (해당 back-fill 코드도 동시 제거).
+
+        이 행을 지워야 PipelineNodeType enum 에서 SL_MANAGER 값을 제거할 수 있다 —
+        @Enumerated(STRING) 컬럼이라 행이 남아있는 채 enum 값을 지우면 findBySettingId 로드 시
+        역직렬화 예외가 난다. (enum 값 제거는 동시 deploy 코드 변경.)
+
+        멱등: 대상 행이 없어도 무해.
+    -->
+
+    <changeSet id="v1.10.5-cleanup-node_config-sl_manager" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_node_config WHERE node_type = 'SL_MANAGER'</sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,88 @@
+/* 업로드 — 파일을 끌어다 놓거나 골라 올리는 자리. 끌어 놓기는 markup 만으론 안 걸린다(<Upload> 가 건다). */
+
+/* ⛔ `.upload__zone` 을 따로 만들지 않는다 — 같은 모양이 두 클래스로 갈렸던 자리다. */
+.upload {
+  border: 2px dashed var(--border-line);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  text-align: center;
+  background-color: var(--fill-surface-alt);
+  transition: border-color 200ms;
+}
+
+.upload:hover,
+.upload--dragover {
+  border-color: var(--border-brand);
+  background-color: var(--fill-brand-weak);
+}
+
+.upload__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload__icon-circle {
+  width: 4rem;
+  height: 4rem;
+  background-color: var(--fill-success-weak);
+  border-radius: var(--radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.upload__icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--text-success);
+}
+
+.upload__label {
+  cursor: pointer;
+}
+
+.upload__title {
+  font-size: var(--type-heading);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.upload__subtitle {
+  margin: 0.5rem 0 0;
+  font-size: var(--type-body);
+  color: var(--text-tertiary);
+}
+
+.upload__input {
+  display: none;
+}
+
+/* label 로도 button 으로도 선다 — 숨은 input 을 여는 손잡이라 Tab 이 닿아야 하는 자리는 button 이다.
+   web_quvi 의 초록 바탕은 그 위 글자색 토큰(--text-on-success)이 없어 주 버튼과 같은 파랑으로 그린다. */
+.upload__select-btn {
+  display: inline-block;
+  border: 0;
+  cursor: pointer;
+  margin-top: 1rem;
+  padding: 0.625rem 1.5rem;
+  background-color: var(--fill-brand);
+  color: var(--text-on-brand);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  box-shadow: var(--shadow-raised);
+}
+
+.upload__select-btn:focus-visible {
+  outline: 2px solid var(--border-brand);
+  outline-offset: 2px;
+}
+
+.upload__selected-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

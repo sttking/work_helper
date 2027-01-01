@@ -1,0 +1,6 @@
+psycopg2-binary
+python-dotenv
+oracledb
+
+# sqlast 차분 하네스(script/sqlast_port/ast_dump.py)의 대조 상대.
+sqlglot==26.33.0

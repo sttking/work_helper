@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK origin retire 라이프사이클 (벽③ retire). 외부 원천이 소멸(gone)한 origin 을
+        마킹하기 위한 컬럼: retired_at(은퇴 시각, null=활성) + gone_streak(연속 not-found 관측 카운터 —
+        transient 오류로 오-retire 하지 않도록 임계 grace). 은퇴는 propose-only — 걸린 digest 삭제는
+        무인이 하지 않고 Escalate 로 admin 검수 큐에 제안(§5 코드 floor). 컬럼 추가는 멱등(columnExists 가드).
+    -->
+
+    <changeSet id="v2.2.4-origin-retired-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="retired_at"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="retired_at" type="TIMESTAMP"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.2.4-origin-gone-streak" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="gone_streak"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <!-- 연속 gone 관측 횟수. default 0 = 관측 없음(활성) -->
+            <column name="gone_streak" type="INT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

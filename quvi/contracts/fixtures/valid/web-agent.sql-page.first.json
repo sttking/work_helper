@@ -1,0 +1,18 @@
+{
+  "columns": [
+    { "name": "region", "type": "VARCHAR" },
+    { "name": "sales", "type": "NUMERIC" }
+  ],
+  "rows": [
+    ["North", 1200.5],
+    ["South", 800],
+    ["West", null]
+  ],
+  "offset": 0,
+  "rowCount": 5,
+  "cursor": "qh1.eJyrVspOrVSyUkpUslIqLE0tLsnMz1MqLs3NTSxSsgYAsS0Klg.c2lnbmF0dXJl",
+  "resolvedNames": [
+    { "kind": "TABLE", "from": "orders", "to": "sales.orders" },
+    { "kind": "COLUMN", "from": "orders.amount", "to": "amt" }
+  ]
+}

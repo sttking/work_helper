@@ -1,0 +1,11 @@
+{
+  "result": {
+    "items": [
+      { "id": 12, "title": "Orders by region", "sql": "SELECT region, COUNT(*) FROM orders GROUP BY region", "shared": true, "mine": false, "sharedBy": "Kim", "createdAt": "2026-12-01T09:00", "updatedAt": "2026-12-01T09:00" },
+      { "id": 31, "title": "Monthly sales", "sql": "SELECT month, SUM(amount) FROM orders GROUP BY month", "shared": false, "mine": true, "sharedBy": null, "createdAt": "2026-12-16T10:30", "updatedAt": "2026-12-16T10:30" }
+    ],
+    "folders": { "folders": [ { "id": "f-1", "name": "Sales" } ], "assign": { "31": "f-1" } },
+    "mayShare": false,
+    "accessRulesInUse": true
+  }
+}

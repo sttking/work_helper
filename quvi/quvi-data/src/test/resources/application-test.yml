@@ -1,0 +1,67 @@
+server:
+  servlet:
+    context-path: /v3
+
+spring:
+  datasource:
+    # DATABASE_TO_LOWER=TRUE: unquoted identifier를 lowercase로 normalize (PostgreSQL 동작과 정합).
+    # CASE_INSENSITIVE_IDENTIFIERS 와 mutually exclusive — 후자는 lookup 시 case-insensitive 매칭만
+    # 약속하고 저장 case 가 보장되지 않아 raw SQL (TextStoreRepository 의 native DELETE) 이 매칭에
+    # 실패함. DATABASE_TO_LOWER=TRUE 는 unquoted identifier 를 항상 lowercase 로 저장하여 prod
+    # PostgreSQL 환경과 동일한 동작을 보장한다.
+    # LOCK_TIMEOUT(ms): H2 의 기본 2초는 prod PostgreSQL 에 없는 한도다 — 락을 쥔 thread 가 부하나 GC 로 2초 멈추기만 해도
+    # 경쟁을 보는 시험이 제품과 상관없이 깨진다. 풀리지 않는 락은 이 시간 뒤에, 교착은 H2 가 곧바로 오류로 끝낸다.
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=30000;INIT=CREATE SCHEMA IF NOT EXISTS "public"
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    # 끄는 이유: 한 런에 2만줄 넘게 쏟아져 실패 리포트를 덮고, 직렬 구간의 콘솔 I/O 로 남는다.
+    # 특정 테스트의 SQL 을 봐야 하면 그때만 켠다.
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  liquibase:
+    enabled: false
+  h2:
+    console:
+      enabled: true
+
+quvi:
+  # 켜 두면 context 가 뜰 때마다 별도 thread 가 active 질의를 훑어, 다른 테스트가 커밋해 둔 오래된 active 행을 끝낼 수 있다 —
+  # 점검을 보는 테스트는 sweep 을 직접 부른다.
+  orphan-sweep:
+    enabled: false
+  # 켜 두면 공유 context 의 heartbeat 가 15초마다 quvi_instance 를 쓰고 읽는다 — SessionFactory 전역 통계로 문장 수를 세는
+  # 테스트에 섞인다. registry 를 보는 테스트는 켠 인스턴스를 직접 만든다.
+  instance:
+    registry:
+      enabled: false
+  # 켜 두면 공유 context 의 @Scheduled 작업이 시험이 잡은 락·공유 표와 부딪쳐 경쟁을 보는 시험이 가끔 깨진다(PessimisticLockingFailure).
+  # 일정의 일을 보는 시험은 그 메서드를 직접 부른다.
+  scheduling:
+    enabled: false
+  llm:
+    token-calibration:
+      # 주기 저장이 테스트 도중 끼어들어 배운 표시(dirty)를 가져가면 저장 테스트가 흔들린다 — 테스트가 직접 부른다
+      flush-ms: 86400000
+  security:
+    # 테스트는 마스터 키를 주입하지 않는다. 키 미설정의 기본은 at-rest 암호화 비활성(평문)이지만,
+    # 암호화 경로(SecretCipher/converter)를 테스트에서 실제로 행사하려고 공개 dev fallback 키로 암호화를 켠다.
+    allow-insecure-fallback-key: true
+  # dir 는 앱 기본값이 없다(미설정 = staging 비활성). staging 경로를 실제로 행사하는 테스트를 위해
+  # target/ 하위(build-local, gitignore)를 명시한다.
+  attachment-staging:
+    dir: target/test-attachment-staging
+
+app:
+  quvibot:
+    # 기동 필수 key — 비면 컨텍스트가 뜨지 않는다.
+    hop-api-key: test-console-hop-key
+
+# CORS 설정 추가
+cors:
+  allowed-origins: http://localhost:3000,http://localhost:3010

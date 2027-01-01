@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      quvi_setting.agent_deep_think (INT 0/1).
+
+      SMQ IR 폐기 후 ExecuteSql이 ConvertSmqToSql의 데이터 탐색 책임까지 흡수하면서,
+      SQL_AGENT 종료 조건에 두 가지 모드를 도입한다:
+        - false (default, 단순 SQL 모드): 한 번의 ExecuteSql success로 종료.
+          SqlExecutionOption=EXECUTE/WITH_RESPONSE 기본 동작.
+        - true (탐색 모드): agent가 DIRECT_ANSWER로 자연 종료할 때까지 계속.
+      NO_EXECUTION/DRY_RUN은 옵션 의도상 항상 first-success 종료(deep_think 무관).
+
+      spec: docs/spec/nl2sql_runtime.md §AGENT 종료 조건 매트릭스.
+    -->
+    <changeSet id="v1.6.0-add-quvi_setting-agent_deep_think" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_deep_think"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_deep_think" type="INT" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

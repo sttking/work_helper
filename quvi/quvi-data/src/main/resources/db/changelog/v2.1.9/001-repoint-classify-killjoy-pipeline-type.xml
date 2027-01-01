@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        PipelineType 정션의 SUPERVISOR 태그를 NL2SQL 로 repoint (supervisor 흡수, ADR 0040).
+
+        배경: 별도 supervisor agent 를 제거하고 nl2sql 이 classify/killjoy 를 session-gated 내부 노드로
+        흡수했다. `PipelineNodeType.CLASSIFY_INTENT`/`KILLJOY` 의 allowedModes 가 SUPERVISOR → NL2SQL 로
+        바뀌므로, 이들 노드가 build 되려면 DB 태그도 NL2SQL 이어야 한다
+        (`QuviRuntimeConfigurationProvider.filterByType(steps, NL2SQL)` 소스).
+
+        classify_intent/killjoy(prompt) + ReQuestion(tool) + classify_intent/killjoy(response_format) 는
+        SUPERVISOR 파이프라인의 유일한 멤버였다 — SUPERVISOR 태그를 통째로 NL2SQL 로 옮기는 것이 곧
+        "SUPERVISOR 파이프라인 폐기 → NL2SQL 흡수" 의 정확한 표현이다.
+
+        v1.10.1 에서 단일 `pipeline_type` 컬럼이 정션 테이블(`quvi_{prompt,tool,response_format}_pipeline_type`)
+        로 이관되고 컬럼은 drop 됐으므로 정션 테이블을 대상으로 한다 (v1.10.11 LIBRARIAN→ALCHEMIST 정션
+        rename 패턴 미러). pipeline_type 은 운영자가 튜닝하는 콘텐츠가 아니라 코드(enum)에 종속된 라우팅
+        태그라 "context 데이터 sync" 금지의 취지(운영자 커스텀 clobber 방지)에 걸리지 않는다.
+
+        멱등 + 무해: WHERE 가 구 값('SUPERVISOR')만 매칭 — 재실행 시 0행, 신규(빈)/이미 NL2SQL 배포도 no-op.
+        classify_intent/killjoy 는 [SUPERVISOR] 단일 태그라 (id, 'NL2SQL') 중복 PK 도 발생하지 않는다.
+        신규 배포는 seed(pipelineTypes:[NL2SQL])로 이미 NL2SQL — 이 changeset 은 기존 배포 정합용.
+        portable ANSI SQL (PG/Oracle/MySQL/H2).
+    -->
+
+    <changeSet id="v2.1.9-repoint-prompt-junction-supervisor-to-nl2sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_prompt_pipeline_type">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>pipeline_type = 'SUPERVISOR'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.1.9-repoint-tool-junction-supervisor-to-nl2sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_tool_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_tool_pipeline_type">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>pipeline_type = 'SUPERVISOR'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.1.9-repoint-response-format-junction-supervisor-to-nl2sql" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format_pipeline_type"/>
+        </preConditions>
+        <update tableName="quvi_response_format_pipeline_type">
+            <column name="pipeline_type" value="NL2SQL"/>
+            <where>pipeline_type = 'SUPERVISOR'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

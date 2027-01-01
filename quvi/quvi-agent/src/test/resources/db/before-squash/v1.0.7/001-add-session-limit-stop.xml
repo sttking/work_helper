@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.7/001-add-session-limit-stop.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        한도로 멈춘 대화의 표시 — 오케스트레이터의 턴이 계정의 한도로 끝나면 그 때와 그때 쓰던 계정의 이름을 대화 줄에 적는다.
+        배포를 넘어 남아야 1분 뒤 다른 계정에서 이어 가는 일이 배포 사이에도 서고, 사람이 그 뒤에 무슨 말을 하거나 이어 가기를 보내면
+        앱이 비운다. 두 칸 모두 비어 있으면 멈춘 일이 없는 것이다.
+    -->
+    <changeSet id="v1.0.7-add-quring-session-limit-stop" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="limit_stopped_at"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="limit_stopped_at" type="TIMESTAMP"/>
+            <column name="limit_stopped_account" type="VARCHAR(100)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_session" columnName="limit_stopped_at"/>
+            <dropColumn tableName="quring_session" columnName="limit_stopped_account"/>
+        </rollback>
+    </changeSet>
+    <!-- 이어 가는 일이 멈춘 대화만 훑는다. -->
+    <changeSet id="v1.0.7-idx-quring-session-limit-stopped-at" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_session_limit_stopped_at"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_session_limit_stopped_at" tableName="quring_session">
+            <column name="limit_stopped_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        yaja 연결별 설정을 핵심 테이블(quvi_db_connections)에서 분리한다.
+
+        왜: yaja 를 쓰지 않는 고객이 훨씬 많은데, 그 소수 기능의 설정이 모든 고객이 갖는 핵심 테이블
+        컬럼 22개 중 11개를 차지하고 있었다. yaja 설정을 하나 추가할 때마다 연결 테이블에 ALTER 가
+        들어가고, 쓰지도 않는 고객의 DBA 가 그 changeset 을 검토해야 한다.
+
+        yaja 는 이미 자기 테이블을 19개 갖고 있다 — 연결별 설정도 그중 하나에 있는 것이 맞다.
+        지금 db_connections 에 있는 것은 설계 판단이 아니라 처음에 그렇게 시작했기 때문이다.
+
+        1:1 optional 확장 테이블이라 별도 id·시퀀스를 두지 않고 db_connection_id 를 PK 로 쓴다
+        (값 복사도 ANSI 로 단순해진다). 컬럼명에서는 yaja_ 접두어를 뗀다 — 테이블이 이미 yaja 범위다.
+
+        기존 11개 컬럼은 <b>drop 하지 않고 방치</b>한다 (Step 8·v2.5.1 과 같은 방침 — 배포 데이터 보존).
+        JPA 매핑에서 빠지므로 ddl-auto=validate 는 잉여 컬럼을 문제 삼지 않는다.
+
+        ⚠️ v2.5.2 가 db_connections 에 추가한 3 컬럼(similarity_block_threshold·min_safe_pool_size·
+        response_top_k)은 이 이동으로 태어나자마자 죽는다. v2.5.2 는 이미 실행된 changeset 이라
+        checksum 때문에 수정할 수 없어(CLAUDE.md) 되돌리는 대신 여기서 값만 옮긴다.
+        v2.5.2 의 blocked_pool 근거 컬럼 4개는 그대로 살아 있다.
+    -->
+
+    <changeSet id="v2.5.3-create-yaja-connection-setting" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_yaja_connection_setting"/></not>
+        </preConditions>
+        <createTable tableName="quvi_yaja_connection_setting">
+            <!-- 1:1 확장 — 연결 id 가 곧 PK. 별도 시퀀스 없음. -->
+            <column name="db_connection_id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <!-- 사이클 참여·시간 창 (null = application.yml 글로벌 fallback) -->
+            <column name="enabled" type="INT"/>
+            <column name="start_time" type="VARCHAR(5)"/>
+            <column name="end_time" type="VARCHAR(5)"/>
+
+            <!-- 실측 실행 -->
+            <column name="execute_timeout_ms" type="INT"/>
+
+            <!-- EXPLAIN plan 수집 -->
+            <column name="explain_gate_enabled" type="INT"/>
+            <column name="gate_mode" type="VARCHAR(16)"/>
+            <column name="explain_timeout_ms" type="INT"/>
+            <column name="max_per_entry" type="INT"/>
+
+            <!-- 유사도 게이트 작동점 (ADR 0050) -->
+            <column name="similarity_block_threshold" type="DOUBLE"/>
+            <column name="min_safe_pool_size" type="INT"/>
+            <column name="response_top_k" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <!--
+        기존 값 이관. yaja 설정이 <b>하나라도</b> 있는 연결만 옮긴다 — 전 연결에 빈 행을 만들면
+        "설정 없음"과 "전부 null 로 설정함"이 구분되지 않는다(둘 다 글로벌 fallback 이라 동작은
+        같지만, 행의 존재가 의미를 갖는 것처럼 읽힌다).
+        NOT EXISTS 로 멱등 — 재실행해도 중복 삽입되지 않는다.
+    -->
+    <changeSet id="v2.5.3-copy-yaja-settings-from-db-connections" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_db_connections" columnName="yaja_enabled"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_yaja_connection_setting (
+                db_connection_id, enabled, start_time, end_time, execute_timeout_ms,
+                explain_gate_enabled, gate_mode, explain_timeout_ms, max_per_entry,
+                similarity_block_threshold, min_safe_pool_size, response_top_k)
+            SELECT dc.id, dc.yaja_enabled, dc.yaja_start_time, dc.yaja_end_time,
+                   dc.yaja_execute_timeout_ms, dc.yaja_explain_gate_enabled, dc.yaja_gate_mode,
+                   dc.yaja_explain_timeout_ms, dc.yaja_max_per_entry,
+                   dc.yaja_similarity_block_threshold, dc.yaja_min_safe_pool_size,
+                   dc.yaja_response_top_k
+              FROM quvi_db_connections dc
+             WHERE (dc.yaja_enabled IS NOT NULL
+                 OR dc.yaja_start_time IS NOT NULL
+                 OR dc.yaja_end_time IS NOT NULL
+                 OR dc.yaja_execute_timeout_ms IS NOT NULL
+                 OR dc.yaja_explain_gate_enabled IS NOT NULL
+                 OR dc.yaja_gate_mode IS NOT NULL
+                 OR dc.yaja_explain_timeout_ms IS NOT NULL
+                 OR dc.yaja_max_per_entry IS NOT NULL
+                 OR dc.yaja_similarity_block_threshold IS NOT NULL
+                 OR dc.yaja_min_safe_pool_size IS NOT NULL
+                 OR dc.yaja_response_top_k IS NOT NULL)
+               AND NOT EXISTS (SELECT 1 FROM quvi_yaja_connection_setting s
+                                WHERE s.db_connection_id = dc.id)
+        </sql>
+    </changeSet>
+
+    <!--
+        FK 는 NO ACTION (onDelete 생략) + context="with-fk" — DB FK 금지 배포(은행) 대비.
+        참조무결성·cascade 는 app 이 단일 소유하므로, 연결 삭제 시 이 행 정리는
+        YajaConnectionCleanupService 가 명시 delete 한다.
+    -->
+    <changeSet id="v2.5.3-fk-yaja-connection-setting" author="claude" context="with-fk">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <foreignKeyConstraintExists foreignKeyName="fk_yaja_conn_setting_db_connection"/>
+            </not>
+        </preConditions>
+        <addForeignKeyConstraint
+            baseTableName="quvi_yaja_connection_setting" baseColumnNames="db_connection_id"
+            referencedTableName="quvi_db_connections" referencedColumnNames="id"
+            constraintName="fk_yaja_conn_setting_db_connection"/>
+    </changeSet>
+
+</databaseChangeLog>

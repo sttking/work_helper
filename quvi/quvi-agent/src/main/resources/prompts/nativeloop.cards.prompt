@@ -1,0 +1,3 @@
+## Cards
+
+- A tool whose result the person sees as a card returns, with its result, a `[[data_response:…]]` marker. The person sees that sentence as a card, so do not write the sentence or its numbers again in your answer; write the marker from the result, as it is, where that sentence belongs, then only the interpretation and the next step.

@@ -1,0 +1,479 @@
+[Music]
+hello everyone so my name is Dima um as
+mentioned uh unfortunately my co-founder
+Lino was on the schedule couldn't make
+it today because of some personal
+emergency so you got me and as you saw
+we don't have yet AI to figure out video
+projection but we have a for a lot of
+other things uh so today I'm going to
+talk about fireworks Ai and generally
+I'm going to continue this te which kin
+started about open models uh and how we
+uh basically focus on
+productionize but first uh as an
+introduction uh what's our background uh
+so the founding team of fireworks comes
+from PCH leads at meta and some veterans
+from Google AI so we combined have like
+probably decade of experience in
+productionizing Ai and some of the
+biggest companies in the world and I
+myself personally has been core
+maintainer of PCH uh for the past 5
+years so topic of Open Source is really
+close to my heart and since we kind of
+LED this revolution of Open Source tool
+chain for deep learning through our work
+on P and some of the Google Technologies
+we really believe that open source uh
+models are the future also for like for
+for Gen application and our focus at
+fireworks is precisely on
+that um
+so I mean uh how many people in the
+audience actually like use GPT and
+deploy it in for
+production and how many people how many
+folks use open models um AO prodction oh
+okay so I was about to convince you that
+share of Open Source models is going to
+grow over time but it looks like in this
+audience it's already already sizable
+but
+nevertheless um so why why basically
+this tradeoff why go big or why go small
+uh currently still like bulk of
+production inference is still based on
+proprietary models and uh the catch with
+that those are really good models and
+often froner in in many domains uh
+however the catch is that it's one model
+which is good in many many things and
+it's often served uh in the same way uh
+regardless of the use case which means
+that maybe if you have bch inference uh
+on some nrow domain or you have some
+super realtime use case uh where you
+need to you need to do like voice
+assistant or something uh those often
+serve from the same infrastructure
+without customization in terms of model
+capabilities it also means yeah like GPT
+4 is great or CLA is great and can
+handle a lot of sense but you are often
+paying a lot for additional capabilities
+which are not needed in particular this
+case you don't really need customer
+support chatbot to know about 150
+Pokémons or be able to write write your
+poetry uh but you really want it to be
+really good in the particular uh narrow
+domain so this uh kind uh this kind of
+discrepancy for large models leads to
+several issues one as I mention is high
+latency because using a big model means
+uh longer response times uh which is
+particularly important for Real Time use
+cases like voice assistance it gets more
+and more important with tic stuff
+because for stuff like um for example
+next talk is going to be de right like
+you you need to do a lot of steps for
+like something like agent like
+application to do reasoning and call the
+model many times so latency is really
+important and often you see that you can
+pick smaller models like lar or Gemma
+which you just talk about and achieve
+the for an nrow domain uh same of better
+quality while being you know up to 10
+times faster uh for example for some of
+the function calling use cases like
+externally Benchmark from uh from
+Berkeley yeah like the you get similar
+performance from F tune Lama 3 at 10x
+speed cost is also uh is also an issue
+if you're running a big model for uh on
+a lot of traffic you know even if you
+have perhaps I know 5K tokens prompt and
+10,000 users and each of them call sell
+them 20 times per day you know on GPT 4
+even on GPT 40 it probably adds up to
+like 10K per day or something like
+several million per month Al 7 million
+per year which is a sizable cost of a
+startup you can easily cut that with
+much smaller model models and that often
+we see as a uh as a kind of motivation
+for reaching out for smaller and more
+customizable models uh but really the uh
+like where open models shine is domain
+adaptability and that comes uh in two
+aspects first um there is so many
+different F tunes and customizations uh
+I think Kaitlyn was mentioning about you
+know Gemma built Indian languages
+adaptation like there are model
+specialized for coder for medicine if
+you had to hug and face there are like
+10 of thousands of different model
+variants and because the weights are
+open you can always customize to your
+particular use case and tune and uh tune
+quality specifically for for what you
+need so open source models are great so
+what are the challenges uh the
+challenges really come from three areas
+uh first like what we usually see when
+people try to use you know open model
+something like gem or whatever uh or or
+lb uh you run into complicated setup and
+maintenance right you need to go and
+find gpus somewhere you need to figure
+out which Frameworks to run on those you
+need to like download the models maybe
+do some performance optimization tun in
+and you kind of have to repeat this
+process end to end every time the model
+gets updated or new version is released
+Etc uh on optimization itself uh there
+is especially for llms but generally for
+Gen models there are many attributes uh
+and settings which are really really
+dependent on your use casing
+requirements somebody needs low latency
+somebody needs High throughput proms can
+be short proms can be long Etc and
+choosing the optimal settings across the
+stack is actually not trival and as I
+show later in many cases you can get
+multiple X improvements from doing from
+doing this efficiently and finally like
+just getting it production ready is
+actually hard uh if as you kind of go
+from experimentation to production even
+just BB sitting gpus on public clouds is
+not not as easy because gpus Ain not
+always reliable uh but getting to
+Enterprise scale requires you know SC
+scalability technology Telemetry
+observability Etc so those are uh things
+which we focus on uh solving at
+fireworks so starting with efficiency we
+built uh our own custom serving stack
+which we believe is one of the fastest
+if not the fastest uh we did it did it
+from the ground up meaning from writing
+our own you know Cuda kernels all the
+way to customizing how the stuff gets
+deployed and orchestrated on the service
+level and that brings multiple
+optimizations but most importantly we
+really focus on customizing this service
+tech to your needs uh which basically
+means for your custom work cloud and for
+your custom cost and latency latency
+requirements we can we can tune it for
+uh for those settings what does it mean
+in practice what do customization means
+in practice uh for example many use
+cases use Rag and use very long prompts
+uh so there are many settings you can
+tune actually on the runtime level at
+the deployment level to optimize for
+loan prompts which often can be rep
+fitable so cing is useful or just tun in
+settings so the stut is higher while
+maintaining latency so this is
+independently Benchmark if you go to uh
+you know artificial analysis and select
+La prompt where Firebox actually is the
+fastest even faster than some of the
+other providers which are over there at
+expoo uh and uh we don't only focus we
+don't only focus on LM and Friends uh we
+focus on many modalities uh as an
+example for image generation we are the
+fastest provider serving sdxl we also
+the only providers Ser in sd3 uh
+stabilities new model because their API
+actually routes to our servers um and
+finally as I mentioned for like LMS like
+customiz especially for LMS
+customization matters a lot uh One
+require like one paradig we how to think
+about performance of LMS often it's
+useful for use cases is to think about
+Max like minimizing cost under a
+particular latency constraint we often
+have customers coming and say like hey I
+need to like have this my interactive
+application I need to generate that many
+tokens under two seconds and that's
+where that's really where like cross
+stack optimizations shine uh whereby uh
+T into particular like latency cut off
+and change in many settings you can
+deliver much higher throughput multiple
+times higher throughput uh which B
+higher throughput basically means fewer
+gpus and lower
+cost uh in terms in terms of model
+support we support support best quality
+open source models uh we heard about
+Gemma now obviously llamas uh some of
+the ASR inext to speech models pretty
+much from from many providers we also
+work with model Developers for examp for
+example e large uh in US is also served
+on uh on fireworks launched launch last
+week and uh as a kind of platform
+capabilities as I mentioned we have a
+lot of Open Source models to uh to get
+you started or customized ones we do
+some of the fine tuning of those models
+uh in house so I'm going to talk a
+little bit about function specialized
+models uh later on or we do some of the
+vision language model Fusion ourselves
+which we release as well and of course
+the key for open source um open model
+development is it can tuned for
+particular use case so we do provide a
+platform for fine tuning uh whether
+you're bringing your data set collected
+elsewhere or collecting it life uh with
+a feedback when serves on our
+platform uh specifically on
+customization it's like one uh interest
+one inter in feature which a lot of
+people starting to experiment with
+models uh find interesting is if you try
+to find fine tune and deploy the
+resulting model how uh how to serve it
+efficiently uh turns out if you do lying
+tun which a lot of folks do uh you can
+do uh smart tricks and deploy multiple
+plur models on the same GPU uh actually
+thousands of them which means that we
+can give you still serverless inference
+with pain per token even if you have
+like thousands of model variants uh
+sitting and deployed there without
+having to pay any fixed
+cost of course single model is all great
+uh but what we see increasingly more and
+more in applications is model is not the
+product right uh uh by itself you need a
+kind of bigger system uh in order to
+solve Target application and the reason
+for that is because uh models by
+themselves tend to hallucinate so you
+need some ground in and that's where
+like rag or access to external knowledge
+bases comes in uh also we don't have you
+no yet in Industry magical multimodel uh
+AI across all the modalities so often
+you have to kind of chain multiple types
+of models and of course you have all
+this like external tools and external
+actions which uh kind of end to end
+applications might want to do in tic
+form uh so I think the term which I
+really like which is like popularized by
+data Brak is like compound AI system but
+basically increasingly seen like
+transition from just the model being the
+product to kind of this combination of
+maybe like Rag and function call and
+external tools Etc built together as the
+product and that's pretty much Direction
+which we kind of see uh this field
+moving along uh over time so what does
+it mean from uh from kind of our
+perspective what we what we do in this
+case uh so we see kind of as a function
+calling like agent as a at the core of
+this uh emerging architecture which
+might be connected to either domain
+specialized models uh served on our
+platform directly or maybe tuned for for
+part different needs and connected to
+external tools uh maybe it's a cond
+interpreter or maybe it's like external
+apis somewhere uh with really like this
+kind of central agentic uh view uh kind
+Central Central model kind of
+coordinating and trying to trash the uh
+user user requirements if it's for
+example a chatbot or something uh you
+probably all uh heard about like
+function calling you know popularized by
+open air initially that's that's
+basically the same idea uh so yeah the
+function qu is really like a how to how
+to connect llm to external tools and
+exter and external elements what does it
+mean in practice so we actually uh focus
+on F models specifically for function
+calling so we release a series of models
+like that like the latest one fire
+function V was released two uh two weeks
+ago and uh what you can do with that is
+uh okay if I manage to
+click if I manage to click on this
+button
+uh what it means is that you can build
+uh applications which kind of combine
+free form General chat uh capabilities
+with function Co so in this case the
+this is you know this fire function has
+some chat capabilities so you could see
+you can like ask it what what you can
+you do and it has like some
+self-reflection to tell you what it can
+do it's also connected in this demo app
+to a bunch of uh external tools so it
+can uh query uh like stock quotes it can
+plot some charts all those like external
+apis
+uh it can U also gener generate images
+but what it really needs to figure out
+is how to translate user query into do
+complex reasoning translate it into
+function calls so for example if we ask
+it to generate a bar chart with top
+three uh like this stocks of top Cloud
+providers like the big three it actually
+needs to do several steps right it needs
+to understand that like top three Cloud
+providers means you knows gcp and uh an
+Azure right aure is on by Microsoft it
+needs to uh then go do function calls
+querying their stock prices and finally
+it needs to combine those information
+and send it to chat plotting API which
+is what just happened uh in the in the
+background uh another important aspect
+which you have to do for like efficient
+uh kind of function calling chat
+capabilities you need to have contextual
+awareness so if I ask it to add
+particular uh if I ask to add Oracle to
+this graph it needs to understand what
+I'm referring to and like still keep the
+previous context and regenerate the
+image and finally you know if I switch
+to a part to a different topic it kind
+of needs to drop the previous context
+and understand that like hey this is
+less uh this historical context is less
+important I'm going to start from
+scratch so there is no like Oracle in
+that cat photo or whatever uh so you
+know this particular demo is uh is
+actually open source you can like go to
+our GitHub and try it out it's built
+with fire function and it's built with
+like a few other a few other models
+including like sdxl which are run on our
+platform uh the model s for function
+Callin is actually open source uh it's
+on higen phas I mean you can of course
+call it on uh at fireworks with for
+optimal speeds but you can also uh run
+it locally if you want it uses a bunch
+of uh you know functionality on our
+platform uh for example like structure
+generation uh with like with Json model
+grammar mode which I think was similar
+to some of the previous talks from like
+outline guys which we were talking here
+yesterday uh yeah so finally try try it
+out and generally like how to get
+started in fireworks so if you had head
+out of fireworks a such models you'll
+you'll find a lot of uh open open source
+open wte models which I mentioned about
+they're available in the playground in
+terms of product offering uh we have
+this kind of range which can take you
+from early prototyping all the way to
+Enterprise scale so you can start with
+serverless inference which is you know
+not different from uh getting to open
+API open air playground or something
+where you pay per token uh it's a Conant
+price you don't need to worry about like
+Hardware settings or anything as I
+mentioned you can still do fine tune in
+so you can you can do host at fine tun
+our platform you can bring your own lur
+adapter and still serve with several L
+as you kind of graduate like maybe like
+a startup and you graduate to uh more
+production scale uh you might want to go
+to on demand where where it's more like
+dedicated Hardware with more settings
+and modifications uh for your use case
+uh you can Brint your own custom model f
+tune from scratch or do it on our
+platform and finally you kind of if you
+scale up uh to bigger volume and want to
+go to enter enter Enterprise level where
+it's kind discounted longterm longterm
+contracts and we also will help you to
+kind of personalize Hardware set up and
+do some of those tune in for performance
+which I which I talked about earlier and
+in terms of these cases I mean we're
+running production for uh for many many
+companies ranging from small startups to
+Big Enterprises we're serving like last
+time I checked like more than 150
+billion tokens per day so you know
+companies like quora built chat Bots
+like Po
+uh sour draft and cursor which I think I
+think cursor had a talk here yesterday
+they use us for like some of the code
+assistant functionality and their like
+latency is really important uh as you
+can imagine you know Fox like upstage
+liner building like different assistants
+and agents uh on top of that so uh we're
+definitely production ready go try try
+it out uh finally we care a lot about
+developers you uh you guys um so
+actually this is external numbers from
+uh like last year BL chain state of
+stuff where turns out we are one of the
+like after Hing pH the most popular
+platform for where people pull models
+which is great is was very nice to uh
+nice to hear and again for like for
+getting started just uh you know head
+out to head out to our website you can
+go in the go play in the playground uh
+right away so for example you can run
+you know Llama Or GMA or whatever at the
+at the top speeds um and kind of go
+start building from there I'm really
+excited to see what you can build with
+open models of Fire function or some
+stuff which you can uh which you can
+fune on on your own and yeah last point
+we're as I mentioned open a API
+compatible so you can still use you know
+your your favorite tools uh the same
+clients or you can use Frameworks like
+Len chain or Lama index or Etc so yeah
+really excited uh uh to kind of to be
+here and talk tell a little bit about
+open source uh open source models and
+how we had fireworks uh focusing on
+productionizing that and scaling it up
+uh go try it out and you can also find
+us at the Boost uh at the Expo thank you
+[Music]

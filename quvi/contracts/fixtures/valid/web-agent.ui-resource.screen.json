@@ -1,0 +1,5 @@
+{
+  "uri": "ui://acme-data/orders-view",
+  "mimeType": "text/html;profile=mcp-app",
+  "html": "<!DOCTYPE html><html><body>orders</body></html>"
+}

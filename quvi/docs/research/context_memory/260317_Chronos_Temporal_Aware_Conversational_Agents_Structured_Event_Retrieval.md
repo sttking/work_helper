@@ -1,0 +1,12 @@
+# Chronos: Temporal-Aware Conversational Agents with Structured Event Retrieval for Long-Term Memory
+
+**Source** arXiv · 2026-03-17 · [original](https://arxiv.org/abs/2603.16862) · Sahil Sen, Elias Lumer, Anmol Gulati, Vamse Kumar Subbiah (PwC Commercial Technology and Innovation Office)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+A temporal-aware memory framework that solves the long-term memory problem of conversational AI. It decomposes raw conversation into subject-verb-object event tuples and indexes them in a structured event calendar with resolved datetime ranges and entity aliases. At the same time, it maintains a turn calendar that preserves the full conversational context. At query time, dynamic prompting generates retrieval instructions tailored to each question, performing time-range filtering and multi-hop reasoning via an iterative tool-calling loop. Evaluated on the LongMemEvalS benchmark (500 questions, 6 categories) in two configurations: **Chronos Low (GPT-4o) reaches 92.60%**, matching the backbone every prior system was measured on, which is **+7.67% *relative*** over EmergenceMem Internal (86.00%); **Chronos High (Claude Opus 4.6) reaches 95.60%**, which is **+3.02% relative** over prior records. Both deltas are relative, not percentage points, and they are measured against different baselines — 95.60% and 7.67% do not belong to the same comparison.
+
+⚠️ Two claims in the paper's own abstract do not survive its body. (a) "an improvement of 7.67% over the **best prior system**" — 7.67% is measured against EmergenceMem Internal (86.00%); the best prior system in Table 1 is Honcho at **90.40%**, against which §4.2 reports **+2.43%**. (b) "We evaluate Chronos with 8 LLMs, both **open-source and closed-source**" — Appendix A Table 4 lists **seven** models and every one is closed-source (Claude Opus 4.6 / Sonnet 4.5 / Haiku 4.5 / Claude Code Sonnet, GPT-5.2 / GPT-5-mini / GPT-4o).
+
+## Progression
+- **peer** [Less Context, More Accuracy: A Bi-Temporal Memory Engine for LLM Agents Where a Lean Retrieved Context Beats the Full History](260605_Paper_Less_Context_More_Accuracy_Bi_Temporal_Memory_Engine_For_LLM_Agents.md) · 260605 · [DYNA : Dynamic Episodic Memory Networks for Augmenting Large Language Models with Temporal Knowledge Graphs in Continuous Learning](260614_Paper_DYNA_Dynamic_Episodic_Memory_Networks_Temporal_Knowledge_Graphs_Continuous_Learning.md) · 260614

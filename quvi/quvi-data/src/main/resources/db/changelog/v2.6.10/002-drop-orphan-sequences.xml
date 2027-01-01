@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        주인 없는 시퀀스 정리. v2.5.5 가 은퇴 yaja 테이블을 걷을 때 시퀀스를 일부만 지워서, 대응
+        테이블이 사라진 시퀀스가 남았다. 아무도 nextval 을 부르지 않으므로 동작에는 영향이 없지만,
+        스키마를 읽는 사람에게 "이 테이블이 어딘가 있나" 하는 잘못된 신호를 준다.
+
+        <b>이 셋은 Analytic Layer 와 무관하다</b> — 같은 DDL 왕복(changeset + 에어갭 SQL + 베이스라인
+        재생성 + DBA 전달)에 얹으려고 합류시켰다. 따로 내면 왕복을 한 번 더 낸다.
+
+        ⚠️ 이름 길이 때문이 아니다. Oracle 19c 의 식별자 한계는 128 byte 이고(31~128 은
+        COMPATIBLE<12.2 환경 대비 경고일 뿐), 실제로 Oracle 산출물에 30자 초과 식별자가 이미
+        여럿 있다. 여기서 지우는 근거는 오직 "대응 테이블이 없다" 이다.
+    -->
+
+    <changeSet id="v2.6.10-drop-orphan-yaja-sequences" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_learning_candidate"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_learning_candidate"/>
+        <dropSequence sequenceName="seq_quvi_yaja_test_query"/>
+        <dropSequence sequenceName="seq_quvi_yaja_model_artifact"/>
+        <dropSequence sequenceName="seq_quvi_yaja_model_artifact_group"/>
+    </changeSet>
+
+    <!-- v2.5.1 이 predict_timeout_log 에서 rename 해 왔으나 v2.5.5 가 테이블을 걷었다. -->
+    <changeSet id="v2.6.10-drop-orphan-gate-log-sequence" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_yaja_gate_log"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_yaja_gate_log"/>
+    </changeSet>
+
+    <!--
+        옛 BIGSERIAL 정의가 남긴 PostgreSQL 자동 생성 시퀀스 3종. 해당 테이블의 id 컬럼 DEFAULT 는
+        전부 seq_quvi_* 를 가리키므로 이것들은 아무 컬럼도 참조하지 않는다(실측 확인).
+        PG 전용 잔재라 다른 dialect·신규 배포엔 애초에 없다 → 각각 preConditions 로 MARK_RAN.
+    -->
+    <changeSet id="v2.6.10-drop-legacy-serial-sequence" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="quvi_sql_bookmark_bookmark_id_seq"/>
+        </preConditions>
+        <dropSequence sequenceName="quvi_sql_bookmark_bookmark_id_seq"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-legacy-serial-sequence-bot-test" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="quvi_bot_test_id_seq"/>
+        </preConditions>
+        <dropSequence sequenceName="quvi_bot_test_id_seq"/>
+    </changeSet>
+
+    <changeSet id="v2.6.10-drop-legacy-serial-sequence-custom-report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="custom_report_report_id_seq"/>
+        </preConditions>
+        <dropSequence sequenceName="custom_report_report_id_seq"/>
+    </changeSet>
+
+</databaseChangeLog>

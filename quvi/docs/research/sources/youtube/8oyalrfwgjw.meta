@@ -1,0 +1,7 @@
+{
+  "title": "RLM: Recursive Language Models for Large Codebases - Shashi, Superagentic AI",
+  "channel": "AI Engineer",
+  "upload_date": "2026-07-12T16:00:06-07:00",
+  "description": "Large codebases break coding agents: they lose the architecture and drown in tool output as context grows. This talk introduces Recursive Language Models (RLM) from a MIT paper a pattern that loads the repo into a programmable REPL where the model writes code to inspect it and recursively delegates focused sub-questions via llm_query. With a live demo on RLM Code (independent, unofficial), you'll see the loop run end to end on local and cloud models, with a fully inspectable trajectory.\\n\\nSpeakers:\\n- Shashi (Superagentic AI): Building tools and frameworks for AI Agents\\n  X/Twitter: https://x.com/Shashikant86\\n  LinkedIn: https://www.linkedin.com/in/shashikantjagtap/\\n  GitHub: https://github.com/Shashikant86",
+  "url": "https://www.youtube.com/watch?v=8oyalrfwgjw"
+}

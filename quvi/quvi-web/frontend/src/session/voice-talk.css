@@ -1,0 +1,15 @@
+.voice-talk__fold { display: flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 8px; padding: 0; border: none; border-radius: var(--radius-control); background: none; color: var(--text-secondary); font: inherit; font-size: var(--type-caption); text-align: left; cursor: pointer; }
+.voice-talk__fold:hover { color: var(--text-primary); }
+.voice-talk__fold:focus-visible { outline: 2px solid var(--border-brand); outline-offset: 2px; }
+.voice-talk__fold-chevron { flex: none; width: 13px; height: 13px; }
+.voice-talk__fold[aria-expanded='true'] .voice-talk__fold-chevron { transform: rotate(90deg); }
+.voice-talk__fold-title, .voice-talk__fold-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-talk__fold-title { flex: 0 1 auto; max-width: 45%; font-weight: 600; }
+.voice-talk__fold-text { flex: 1 1 0; }
+
+.voice-talk__lines { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 10px; margin: 8px 0 0; padding: 12px 14px; border: 1px solid var(--border-line); border-radius: var(--radius-card); background: var(--fill-surface); list-style: none; font-size: var(--type-label); line-height: var(--type-leading-body); }
+.voice-talk__lines li { display: contents; }
+.voice-talk__lines time { color: var(--text-tertiary); font-size: var(--type-caption); font-variant-numeric: tabular-nums; }
+.voice-talk__by { color: var(--text-secondary); font-size: var(--type-caption); font-weight: 600; white-space: nowrap; }
+.voice-talk__lines li > span:last-child { overflow-wrap: anywhere; white-space: pre-wrap; }
+.voice-talk__lines li[data-by="gap"] > span:last-child { color: var(--text-secondary); font-style: italic; }

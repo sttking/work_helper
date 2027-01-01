@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_test_sql.display_no — dbConnection-local 안정 표시 번호.
+        설계: docs/spec/test_infrastructure.md §8 (Identity & Numbering) I16~I20.
+        - raw PK(id)는 내부 join key 로 그대로 유지(I20). display_no 는 사람·agent·화면 공용
+          presentation/addressing alias.
+        - (db_connection_id, display_no) suite-unique (I17). db_connection_id 는 INT NOT NULL
+          (v1.0.8 target_db→db_connection_id rename) 이므로 partition null 문제 없음.
+        - backfill: connection 별 id 오름차순 1..N (append-only 의 초기 baseline, I18).
+    -->
+
+    <!-- 1) 컬럼 추가 (backfill 위해 우선 nullable) -->
+    <changeSet id="v1.10.7-add-display-no-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_test_sql" columnName="display_no"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_test_sql">
+            <column name="display_no" type="INT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        2) backfill — connection 별 id 오름차순으로 1..N 부여.
+        portable 패턴: derived-table 로 감싼 correlated scalar subquery + ROW_NUMBER().
+        H2 / PostgreSQL / Oracle / MySQL8 모두 동작 (derived table materialize 로 MySQL 1093 회피,
+        Oracle 은 UPDATE...FROM 미지원이라 correlated subquery 사용). WHERE display_no IS NULL 로 재실행 멱등.
+    -->
+    <changeSet id="v1.10.7-backfill-display-no" author="claude">
+        <validCheckSum>9:51ad5c94139d5f712c51d3dba73c3e0d</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="display_no"/>
+        </preConditions>
+        <sql>
+            UPDATE quvi_test_sql
+            SET display_no = (
+                SELECT rn FROM (
+                    SELECT id, ROW_NUMBER() OVER (PARTITION BY db_connection_id ORDER BY id) AS rn
+                    FROM quvi_test_sql
+                ) x
+                WHERE x.id = quvi_test_sql.id
+            )
+            WHERE quvi_test_sql.display_no IS NULL
+        </sql>
+    </changeSet>
+
+    <!-- 3) backfill 후 NOT NULL (I16: 모든 test 가 번호를 가진다) -->
+    <changeSet id="v1.10.7-display-no-not-null" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="display_no"/>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_test_sql" columnName="display_no" columnDataType="INT"/>
+    </changeSet>
+
+    <!-- 4) suite-unique 제약 (I17). 이름 29자 — Oracle 30자 식별자 한도 내 -->
+    <changeSet id="v1.10.7-display-no-unique" author="claude">
+        <addUniqueConstraint
+            tableName="quvi_test_sql"
+            columnNames="db_connection_id, display_no"
+            constraintName="uq_sql_test_dbconn_display_no"/>
+    </changeSet>
+
+</databaseChangeLog>

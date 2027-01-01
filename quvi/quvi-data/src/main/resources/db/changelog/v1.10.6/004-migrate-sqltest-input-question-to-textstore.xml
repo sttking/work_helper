@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_test_sql.input_question (VARCHAR(4000)) → quvi_text_store 마이그레이션.
+        text_store entity_type=SQL_TEST (이미 goldSql 저장 중), field="inputQuestion".
+        novelty approve 가 (이제 무제한) workflow 질문을 gold test 로 등록하므로 이 컬럼도 풀어준다.
+        id 는 numeric PK — (id || '') 로 문자열화 (Java String.valueOf(id) 와 동일, dialect-neutral).
+    -->
+
+    <changeSet id="v1.10.6-backfill-sqltest-input-question-to-text-store" author="claude">
+        <validCheckSum>9:4f51cae8ce8930389ca5f1a60fc4c28c</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="input_question"/>
+        </preConditions>
+        <sql>
+            INSERT INTO quvi_text_store (entity_type, entity_id, field_name, seq, content)
+            SELECT 'SQL_TEST', CONCAT(t.id, ''), 'inputQuestion', 0, t.input_question
+            FROM quvi_test_sql t
+            WHERE t.input_question IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM quvi_text_store ts
+                  WHERE ts.entity_type = 'SQL_TEST'
+                    AND ts.entity_id = CONCAT(t.id, '')
+                    AND ts.field_name = 'inputQuestion'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.10.6-drop-sqltest-input-question-column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_test_sql" columnName="input_question"/>
+        </preConditions>
+        <dropColumn tableName="quvi_test_sql" columnName="input_question"/>
+    </changeSet>
+
+</databaseChangeLog>

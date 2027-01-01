@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Analytic Layer 를 걷는다 — 그 자리는 Semantic Context(Universe 소유이고 NL2SQL 의 SQL_AGENT 에 실리는
+        custom context)가 잇는다. Analysis Context 하나가 같은 version 의 켜진 Skill 하나가 되고, 묶는 기준·재는 값·
+        쪼개 보는 축은 본문 속 [[...]] 인용이 된다.
+
+        벤더중립 SQL 로 쓸 수 없어 customChange 다: 저장된 id 를 그 version 의 이름으로 풀어 본문을 지어야 하고,
+        본문과 배선이 4000 byte 로 쪼개 적는 text_store 에 산다.
+
+        ⚠️ 이 changeset 이 배포되면 FQCN 이 고정된다 — 아래 클래스는 개명할 수 없다.
+        ⚠️ 002·003(표 걷기)보다 먼저여야 한다 — 이 이관이 그 표를 읽는다. 표가 이미 없으면(새 설치) 옮길 것이 없다.
+    -->
+
+    <changeSet id="v2.17.0-analysis-context-to-semantic-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_analysis_context"/>
+                <tableExists tableName="quvi_analysis_context_anchor"/>
+                <tableExists tableName="quvi_analysis_context_measure"/>
+                <tableExists tableName="quvi_analysis_axis"/>
+                <tableExists tableName="quvi_analytic_ref"/>
+                <tableExists tableName="quvi_agent_custom_context"/>
+            </and>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.AnalyticLayerToSemanticContextMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

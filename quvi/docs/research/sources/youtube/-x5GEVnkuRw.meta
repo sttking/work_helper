@@ -1,0 +1,7 @@
+{
+  "title": "Structuring the Unstructured - Cedric Clyburn, Red Hat",
+  "channel": "AI Engineer",
+  "upload_date": "2026-06-28T09:30:39-07:00",
+  "description": "Modern organizations generate vast amounts of data stored in diverse and often unstructured formats, such as PDFs, scanned documents, and proprietary file types. For engineers working with AI, the challenge isn’t just about extracting text but also about preserving the structure, context, and relationships within the data. Whether fine-tuning models or building retrieval-augmented generation (RAG) pipelines, effective document processing is essential for creating AI applications that bring value.\\n\\nThis live demo session is all about the techniques and open source tools needed to transform unstructured documents into structured formats like JSON or Markdown, ready for AI workflows. You’ll learn how to handle challenges like multi-page tables, image-heavy layouts, and scanned documents using context-aware methods with Docling, part of the Linux AI \\u0026 Data Foundation.\\n\\nSpeakers:\\n- Cedric Clyburn (Red Hat): Cedric Clyburn (@cedricclyburn) is a Senior Developer Advocate at Red Hat and open-source contributor (vLLM, Podman) who helps developers adopt emerging technologies through speaking, workshops, and community leadership (as an organizer of Kubernetes Community Day New York).\\n  X/Twitter: https://x.com/cedricclyburn\\n  LinkedIn: linkedin.com/in/cedricclyburn/\\n  GitHub: github.com/cedricclyburn",
+  "url": "https://www.youtube.com/watch?v=-x5GEVnkuRw"
+}

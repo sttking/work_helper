@@ -1,0 +1,20 @@
+# The Case for Text-to-SQL Friendly Logical Database Design
+
+**Source** arXiv preprint · 2026-06-02 · [original](https://arxiv.org/abs/2606.03145) · Shi Heng Zhang, Zhengjie Miao, Jiannan Wang
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+Traditional database schema design principles (normalization, integrity, storage efficiency) evolved with human developers and query optimizers in mind, but the paper's central claim is that they are not optimal for a new consumer: the LLM-based Text-to-SQL system.
+**Where [EviLink(260528)](260528_EviLink_Multi_Path_Schema_Linking_Uncertainty_Guided_Evidence_Acquisition.md) improved the linking methodology on top of a given schema, this work takes the inverse approach — redesigning the schema itself via Abstraction/Partitioning/Renaming to reduce the linking burden and raise execution accuracy by up to +4.2%.**
+The authors view **designing a schema "to be easy for the LLM to parse" as itself a new optimization objective.** That is, they propose logical-level schema transformations that preserve database semantics while making it easier for the model to translate natural-language queries into correct SQL. They introduce three semantics-preserving transformations (Abstraction, Partitioning, Renaming) and show execution-accuracy improvements of up to +4.2 percentage points across multiple pipelines and LLM backbones on BIRD-Union and Spider-Union.
+
+> ⚠️ **These are not BIRD and Spider.** Both benchmarks are **union-style constructions** built specifically to stress schema understanding: **BIRD-Union** merges the **11 BIRD dev databases into one schema** (75 tables, 1,534 pairs) **with evidence and column descriptions stripped from the prompt**; **Spider-Union** merges **19 Spider dev databases** (78 tables, 1,004 pairs). The gains are measured in a deliberately hostile large-schema regime, so they do not transfer as-is to per-database evaluation.
+>
+> ⚠️ **"+A+P+R consistently improving" ≠ "+A+P+R is consistently best."** The paper says the opposite of the latter: *"the full combination +A+P+R is **not uniformly optimal**"* — it ties or beats every other configuration in **roughly half of the eight** pipeline–benchmark cells. On BIRD-Union the best config is **+A+P** for BaseSQL and **+P** for CSCSQL; on Spider-Union it is **+P+R** for DIN-SQL and **+A+R** for MAC-SQL. The paper's own conclusion is that this is *"an adaptive optimization space"*, and it explicitly calls the effect **non-monotonic**.
+
+## Progression
+- **prev** [EviLink: Multi-Path Schema Linking with Uncertainty-Guided Evidence Acquisition for Large-Scale Text-to-SQL](260528_EviLink_Multi_Path_Schema_Linking_Uncertainty_Guided_Evidence_Acquisition.md) · 260528
+- **next** [Discovering Functional Clusters in Relational Databases with Probabilistic Compatibility](261203_Paper_Discovering_Functional_Clusters_In_Relational_Databases_With_Probabilistic_Compatibility.md) · 261203 — Schema Partitioning (+P) splits the schema offline using the historical workload and hands each question its partition; MODA finds functional partitions with no workload, from schema metadata, LLM descriptions and foreign-key roles, and nests them into a tree, though it measures no downstream query task
+- **peer** [Same Data, Different Schemas: Robustness of LLM-based Text-to-SQL](260525_Paper_Same_Data_Different_Schemas_Robustness_LLM_Text_to_SQL.md) · 260525 · [Evaluating LLMs in Database Scenarios: A Lifecycle Benchmark for Assessing Their Potential in Core Database Tasks](260804_Paper_Evaluating_LLMs_In_Database_Scenarios_A_Lifecycle_Benchmark.md) · 260804 · [Disentangling Structure and Semantics: How Schema Representation Affects LLM-Based SQL Generation](260617_Paper_Disentangling_Structure_And_Semantics_Schema_Representation_LLM_SQL_Generation.md) · 260617
+- **see also** [LinkAlign: Scalable Schema Linking for Real-World Large-Scale Multi-Database Text-to-SQL](250324_LinkAlign_Scalable_Schema_Linking_Real_World_Large_Scale_Multi_Database.md) · 250324

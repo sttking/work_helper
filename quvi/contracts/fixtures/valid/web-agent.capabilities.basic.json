@@ -1,0 +1,21 @@
+{
+  "orchestrator": {
+    "adapter": "claude",
+    "model": "model-1"
+  },
+  "sandbox": {
+    "tier": "container"
+  },
+  "features": {
+    "subagents": true,
+    "background": true,
+    "attachments": false,
+    "codeExecution": true,
+    "shell": "interpreter",
+    "network": {
+      "search": true,
+      "fetch": false
+    },
+    "ptc": false
+  }
+}

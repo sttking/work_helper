@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        판정 LLM 폐기(ADR 0131)에 따른 배포 DB 정리. v2.11.2 의 gold_digger purge 와 같은 자리다.
+
+        ⚠️ correctness-critical: PipelineNodeType.SQL_NOVELTY enum 상수를 지웠으므로 배포 DB 에
+        남은 'SQL_NOVELTY' 문자열은 @Enumerated(STRING) 읽기 시점에 IllegalArgumentException 을
+        낸다 — 그 노드 행을 스치기만 해도 터진다. 신규 설치는 멀쩡하고 기존 배포만 깨지는
+        종류라 개발 환경에서 안 잡힌다.
+
+        나머지는 고아가 될 prompt/response_format 행 purge 다. seed 는 insert-if-absent 라
+        yaml 에서 지워도 기존 배포엔 남고, 이름이 콘솔 /context 목록에 계속 뜬다.
+
+        모든 changeSet 은 리터럴 WHERE 또는 이름 서브쿼리라 idempotent (재실행 = no-op),
+        테이블 부재 배포는 preConditions(MARK_RAN)로 안전 통과.
+        text_store 는 entity_id 가 id 의 문자열이라 MySQL(CAST AS CHAR) / 그 외(CAST AS VARCHAR)로 분기.
+    -->
+
+    <!-- (1) prompt 본문(text_store) — 본체 삭제보다 먼저 (id 해석에 원본 행이 필요) -->
+    <changeSet id="v2.11.4-purge-sql-novelty-prompt-text-mysql" author="claude" dbms="mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_main"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_text_store
+            WHERE entity_type = 'PROMPT_MAIN'
+              AND entity_id IN (
+                  SELECT CAST(id AS CHAR) FROM quvi_prompt_main
+                  WHERE prompt_name = 'sql_novelty'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.4-purge-sql-novelty-prompt-text-other" author="claude" dbms="!mysql,!mariadb">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_main"/>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_text_store
+            WHERE entity_type = 'PROMPT_MAIN'
+              AND entity_id IN (
+                  SELECT CAST(id AS VARCHAR(255)) FROM quvi_prompt_main
+                  WHERE prompt_name = 'sql_novelty'
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.4-purge-sql-novelty-prompt-junction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_prompt_pipeline_type"/>
+                <tableExists tableName="quvi_prompt_main"/>
+            </and>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_prompt_pipeline_type
+            WHERE prompt_id IN (
+                SELECT id FROM quvi_prompt_main WHERE prompt_name = 'sql_novelty'
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.4-purge-sql-novelty-prompt-main-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_prompt_main"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_prompt_main WHERE prompt_name = 'sql_novelty'</sql>
+    </changeSet>
+
+    <!-- (2) response_format — junction 을 먼저 지운다 (본체 id 로 해소하므로) -->
+    <changeSet id="v2.11.4-purge-sql-novelty-rf-junction" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_response_format_pipeline_type"/>
+                <tableExists tableName="quvi_response_format_main"/>
+            </and>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_response_format_pipeline_type
+            WHERE response_format_id IN (
+                SELECT id FROM quvi_response_format_main WHERE format_name = 'sql_novelty'
+            )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.4-purge-sql-novelty-rf-main-rows" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_response_format_main"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_response_format_main WHERE format_name = 'sql_novelty'</sql>
+    </changeSet>
+
+    <!-- (3) correctness-critical: PipelineNodeType 문자열 잔재 제거 -->
+    <changeSet id="v2.11.4-purge-sql-novelty-node-config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_node_config"/>
+        </preConditions>
+        <sql>DELETE FROM quvi_node_config WHERE node_type = 'SQL_NOVELTY'</sql>
+    </changeSet>
+
+</databaseChangeLog>

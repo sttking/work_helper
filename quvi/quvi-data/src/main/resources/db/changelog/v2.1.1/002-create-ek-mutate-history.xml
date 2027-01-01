@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        L1 EK 직접 수정 이력 — append-only. 승격된 DuckDB 편집분은
+        유일본이므로 모든 mutate 를 이전값→이후값으로 기록해 롤백·감사를 가능케 한다. 이력을
+        DuckDB 파일 밖(RDB)에 두어 seed 재생성 + 이력 replay 로 "영구 소실 → 복구 가능" 격하.
+        key/before/after JSON 은 변경 셀만 담아 VARCHAR(4000) 경계 안.
+    -->
+    <changeSet id="v2.1.1-create-seq-ek-mutate-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_mutate_history"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_mutate_history" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!--
+        Hibernate allocationSize=50 (ExternalKnowledgeMutateHistory.@SequenceGenerator) 와 정합하도록
+        incrementBy 를 50 으로 alter. v1.10.0 패턴 동일 — H2(PG-compat)가 <alterSequence incrementBy> 를
+        거부하므로 ANSI 호환 <sql> 로 작성(PostgreSQL/Oracle/H2 모두 지원).
+    -->
+    <changeSet id="v2.1.1-alter-seq-quvi-ek-mutate-history-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_mutate_history"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_mutate_history INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.1.1-create-ek-mutate-history" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_mutate_history"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_mutate_history">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="origin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="structured_table_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="duckdb_ref" type="VARCHAR(512)"/>
+            <column name="table_name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="key_json" type="VARCHAR(4000)"/>
+            <column name="before_json" type="VARCHAR(4000)"/>
+            <column name="after_json" type="VARCHAR(4000)"/>
+            <column name="user_id" type="VARCHAR(255)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.1.1-ek-mutate-history-idx-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_mutate_history_origin"/></not>
+        </preConditions>
+        <createIndex indexName="idx_ek_mutate_history_origin" tableName="quvi_ek_mutate_history">
+            <column name="origin_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

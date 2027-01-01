@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      외부 live origin 편입 + origin blob substrate self-describing.
+      quvi_external_knowledge_origin 에 외부 소스 식별 + blob backend 컬럼 추가.
+      기존 업로드 origin 은 source_type='UPLOAD', storage_backend='textstore' 로 backfill.
+    -->
+
+    <changeSet id="v1.12.2-add-ek-origin-source-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="source_type"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="source_type" type="VARCHAR(32)" defaultValue="UPLOAD">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.2-add-ek-origin-source-ref" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="source_ref"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="source_ref" type="VARCHAR(1024)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.2-add-ek-origin-source-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="source_version"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="source_version" type="VARCHAR(256)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.2-add-ek-origin-storage-backend" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="storage_backend"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="storage_backend" type="VARCHAR(16)" defaultValue="textstore"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.12.2-add-ek-origin-blob-key" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_external_knowledge_origin" columnName="blob_key"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_external_knowledge_origin">
+            <column name="blob_key" type="VARCHAR(512)"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

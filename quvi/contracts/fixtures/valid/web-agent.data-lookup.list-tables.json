@@ -1,0 +1,9 @@
+{
+  "result": {
+    "tables": [
+      { "name": "orders", "description": "One row per order line" },
+      { "name": "customers", "description": "Customer master" }
+    ],
+    "count": 2
+  }
+}

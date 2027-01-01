@@ -1,0 +1,8 @@
+/* 견본 페이지의 배치만 — 부품을 다시 그리지 않는다. */
+.gallery { max-width: 1100px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 28px; }
+.gallery-section { display: flex; flex-direction: column; gap: 10px; }
+.gallery-title { margin: 0; font: 600 var(--type-caption) / 1.4 var(--font-mono); color: var(--text-tertiary); }
+.gallery-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px dashed var(--border-line); border-radius: var(--radius-card); }
+.gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gallery-frame { height: 320px; display: flex; flex-direction: column; border: 1px solid var(--border-line); }
+.gallery-on-brand { display: inline-flex; padding: 8px 12px; border-radius: var(--radius-control); background: var(--fill-brand); }

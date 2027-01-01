@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SL 행 정체성 이관 1/4 — version 축을 갖지 못한 4개 테이블에 version_id 를 심는다.
+
+        나머지 6개 SL 테이블은 이미 version_id 를 들고 있고, 이 넷만 부모(model / context)를
+        join 해야 자기 버전을 알 수 있었다. 그 비대칭이 두 가지를 막고 있었다.
+
+          1. 복사가 테이블마다 다른 모양이 된다 — version_id 를 든 테이블은 WHERE version_id 로
+             한 문장이지만 이 넷은 부모 id 목록을 먼저 만들어 IN 절로 긁어야 한다. 모양이 다르면
+             "모든 version 테이블을 복사한다" 를 기계적으로 강제할 수 없고, 실제로 RLS 가 복사에서
+             통째로 빠진 채 오래 살아남았다.
+          2. 부모 참조를 (parent_id, version_id) 로 적을 수 없다 — 003 의 복합 PK 전제다.
+
+        고아 행은 지운다. 이 넷은 읽는 경로가 전부 부모 id 로 스코프되므로(모델 없는 element,
+        context 없는 measure/anchor/axis) 부모가 사라진 행은 이미 어떤 화면·질의에도 나타나지
+        않는다. 백필이 그 행의 version 을 알아낼 방법도 없다. NULL 을 남기고 배포를 멈추는 대신
+        지우는 쪽을 고른 이유다 — 남겨도 쓸 수 없고, 멈추면 쓰레기 행 때문에 앱이 안 뜬다.
+
+        element 고아의 text_store(GRAPH_ELEMENT) 행은 여기서 함께 지우지 않는다. entity_id 가
+        VARCHAR 이라 BIGINT 와의 대조가 CAST 를 타고, CAST 문법이 벤더마다 갈린다. 어차피 이미
+        고아였던 텍스트라 이 changeset 이 새로 만드는 문제가 아니다.
+    -->
+
+    <changeSet id="v2.11.7-delete-orphan-semantic-element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element" columnName="version_id"/></not>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_semantic_element
+             WHERE model_id NOT IN (SELECT model_id FROM quvi_semantic_model)
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-delete-orphan-analysis-context-children" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_analysis_axis" columnName="version_id"/></not>
+        </preConditions>
+        <sql>
+            DELETE FROM quvi_analysis_context_measure
+             WHERE context_id NOT IN (SELECT context_id FROM quvi_analysis_context)
+        </sql>
+        <sql>
+            DELETE FROM quvi_analysis_context_anchor
+             WHERE context_id NOT IN (SELECT context_id FROM quvi_analysis_context)
+        </sql>
+        <sql>
+            DELETE FROM quvi_analysis_axis
+             WHERE context_id NOT IN (SELECT context_id FROM quvi_analysis_context)
+        </sql>
+    </changeSet>
+
+    <!-- 컬럼 추가 → 백필 → NOT NULL. 세 단계를 한 changeSet 에 묶지 않는 이유는 실패 지점을
+         changelog 이력에서 구분하기 위해서다. -->
+
+    <changeSet id="v2.11.7-add-version-id-quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_semantic_element" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_semantic_element">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_semantic_element" columnName="version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-backfill-version-id-quvi_semantic_element" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_semantic_element WHERE version_id IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_semantic_element
+               SET version_id = (SELECT m.version_id FROM quvi_semantic_model m
+                                  WHERE m.model_id = quvi_semantic_element.model_id)
+             WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-require-version-id-quvi_semantic_element" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_semantic_element 에 version_id 가 NULL 인 행이 남았다. 백필이 그 행의 model 을 찾지 못했다는 뜻이다 — 앞선 고아 삭제 changeset 이 건너뛰어졌는지 확인할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_semantic_element WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_semantic_element"
+                              columnName="version_id" columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_semantic_element"
+                                   columnName="version_id" columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-version-id-quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_analysis_context_measure" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_analysis_context_measure">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_analysis_context_measure" columnName="version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-backfill-version-id-quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_context_measure WHERE version_id IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_analysis_context_measure
+               SET version_id = (SELECT c.version_id FROM quvi_analysis_context c
+                                  WHERE c.context_id = quvi_analysis_context_measure.context_id)
+             WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-require-version-id-quvi_analysis_context_measure" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_analysis_context_measure 에 version_id 가 NULL 인 행이 남았다 — 부모 analysis context 가 없는 행이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_context_measure WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_analysis_context_measure"
+                              columnName="version_id" columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_analysis_context_measure"
+                                   columnName="version_id" columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-version-id-quvi_analysis_context_anchor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_analysis_context_anchor" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_analysis_context_anchor">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_analysis_context_anchor" columnName="version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-backfill-version-id-quvi_analysis_context_anchor" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_context_anchor WHERE version_id IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_analysis_context_anchor
+               SET version_id = (SELECT c.version_id FROM quvi_analysis_context c
+                                  WHERE c.context_id = quvi_analysis_context_anchor.context_id)
+             WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-require-version-id-quvi_analysis_context_anchor" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_analysis_context_anchor 에 version_id 가 NULL 인 행이 남았다 — 부모 analysis context 가 없는 행이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_context_anchor WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_analysis_context_anchor"
+                              columnName="version_id" columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_analysis_context_anchor"
+                                   columnName="version_id" columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-version-id-quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_analysis_axis" columnName="version_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_analysis_axis">
+            <column name="version_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_analysis_axis" columnName="version_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.11.7-backfill-version-id-quvi_analysis_axis" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_axis WHERE version_id IS NOT NULL
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_analysis_axis
+               SET version_id = (SELECT c.version_id FROM quvi_analysis_context c
+                                  WHERE c.context_id = quvi_analysis_axis.context_id)
+             WHERE version_id IS NULL
+        </sql>
+    </changeSet>
+
+    <changeSet id="v2.11.7-require-version-id-quvi_analysis_axis" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="quvi_analysis_axis 에 version_id 가 NULL 인 행이 남았다 — 부모 analysis context 가 없는 행이다.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM quvi_analysis_axis WHERE version_id IS NULL
+            </sqlCheck>
+        </preConditions>
+        <addNotNullConstraint tableName="quvi_analysis_axis"
+                              columnName="version_id" columnDataType="BIGINT"/>
+        <rollback>
+            <dropNotNullConstraint tableName="quvi_analysis_axis"
+                                   columnName="version_id" columnDataType="BIGINT"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        anchor 의 "context 당 하나" 제약은 003 이후 context_id 만으로는 표현할 수 없다 — 같은
+        context_id 가 버전 수만큼 존재하게 되기 때문이다. version 을 포함한 제약으로 갈아끼운다.
+    -->
+    <changeSet id="v2.11.7-drop-uq-qaca-context" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <uniqueConstraintExists tableName="quvi_analysis_context_anchor" constraintName="uq_qaca_context"/>
+        </preConditions>
+        <dropUniqueConstraint tableName="quvi_analysis_context_anchor" constraintName="uq_qaca_context"/>
+    </changeSet>
+
+    <changeSet id="v2.11.7-add-uq-anchor-context-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><uniqueConstraintExists tableName="quvi_analysis_context_anchor"
+                                         constraintName="uq_quvi_analysis_context_anchor_context_id_version_id"/></not>
+        </preConditions>
+        <addUniqueConstraint tableName="quvi_analysis_context_anchor"
+                             columnNames="context_id, version_id"
+                             constraintName="uq_quvi_analysis_context_anchor_context_id_version_id"/>
+    </changeSet>
+
+    <!-- 부모 스코프 조회가 (parent_id, version_id) 로 바뀌므로 인덱스도 같은 모양으로 둔다.
+         기존 단일 컬럼 인덱스(idx_qse_model 등)는 그대로 두어도 무해하므로 건드리지 않는다. -->
+
+    <changeSet id="v2.11.7-index-element-model-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_semantic_element_model_id_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_semantic_element" indexName="idx_quvi_semantic_element_model_id_version_id">
+            <column name="model_id"/>
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.11.7-index-measure-context-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_analysis_context_measure_context_id_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_context_measure"
+                     indexName="idx_quvi_analysis_context_measure_context_id_version_id">
+            <column name="context_id"/>
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="v2.11.7-index-axis-context-version" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_analysis_axis_context_id_version_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_analysis_axis" indexName="idx_quvi_analysis_axis_context_id_version_id">
+            <column name="context_id"/>
+            <column name="version_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

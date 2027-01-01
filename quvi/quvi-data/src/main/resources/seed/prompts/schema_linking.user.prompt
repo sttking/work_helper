@@ -1,0 +1,6 @@
+# 사용 가능한 테이블과 JOIN 관계
+tables 는 고를 수 있는 테이블, joins 는 그 사이에 쓸 수 있는 JOIN 절입니다.
+{table_list}
+
+# 사용자 질문
+{user_question}

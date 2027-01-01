@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        노드 배선이 사람이 아니라 범위(Universe)를 따라간다 — ADR 0109 D3.
+
+        이 표는 이미 절반이 그쪽에 있었다: 기본값 시더가 도구를 versionId 로 읽어 채우면서 행은
+        setting_id 에만 매달았다. 같은 context 위에서 노드 배선만 사람마다 다르면 애초에 동작하지
+        않으므로, 실제로 사람마다 다른 값이 들어 있던 적이 없다.
+
+        <b>그래도 확인하고 옮긴다.</b> 같은 범위·같은 노드에 서로 다른 배선이 들어 있으면 어느
+        쪽이 그 범위의 배선인지 사람이 정해야 한다 — 아래 preCondition 이 HALT 로 막는다.
+
+        setting_id 와 그 유일성 제약은 남는다. 조회가 universe_id 를 먼저 보되 없으면 setting_id 로
+        떨어지는 2단이라 이 단계는 되돌릴 수 있고, 중복 행 정리와 제약 이동은 절단 때 한다.
+    -->
+
+    <changeSet id="v2.10.3-add-universe-id-quvi_node_config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_node_config" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_node_config">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quvi_node_config" columnName="universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.3-index-quvi_node_config-universe_id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quvi_node_config_universe_id"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_node_config" indexName="idx_quvi_node_config_universe_id">
+            <column name="universe_id"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="quvi_node_config" indexName="idx_quvi_node_config_universe_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="v2.10.3-backfill-node-config-universe-id" author="claude">
+        <preConditions onFail="HALT"
+                       onFailMessage="같은 Universe 의 같은 노드에 서로 다른 배선(context/prompt 설명/tool/override)이 들어 있다. 어느 것이 그 범위의 배선인지 정해 한쪽으로 맞춘 뒤(UPDATE) 다시 배포할 것.">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM (
+                    SELECT s.universe_id, n.node_type
+                      FROM quvi_node_config n
+                      JOIN quvi_setting s ON s.id = n.setting_id
+                     WHERE s.universe_id IS NOT NULL
+                     GROUP BY s.universe_id, n.node_type
+                    HAVING COUNT(DISTINCT n.context_name) > 1
+                        OR COUNT(DISTINCT n.user_prompt_description) > 1
+                        OR COUNT(DISTINCT n.system_prompt_description) > 1
+                        OR COUNT(DISTINCT n.tool_names) > 1
+                        OR COUNT(DISTINCT n.node_override) > 1
+                ) divergent
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            UPDATE quvi_node_config
+               SET universe_id = (SELECT s.universe_id FROM quvi_setting s
+                                   WHERE s.id = quvi_node_config.setting_id)
+             WHERE universe_id IS NULL
+        </sql>
+        <rollback>
+            <sql>UPDATE quvi_node_config SET universe_id = NULL</sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

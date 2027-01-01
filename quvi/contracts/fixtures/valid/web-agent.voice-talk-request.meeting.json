@@ -1,0 +1,24 @@
+{
+  "lines": [
+    {
+      "by": "room",
+      "text": "We ship it on Friday.",
+      "at": 1785000200000
+    },
+    {
+      "by": "far",
+      "text": "Friday is fine.",
+      "at": 1785000204000
+    },
+    {
+      "by": "picture",
+      "text": "meeting-1032.jpg",
+      "at": 1785000206000
+    },
+    {
+      "by": "gap",
+      "text": "40 seconds were not written down",
+      "at": 1785000215000
+    }
+  ]
+}

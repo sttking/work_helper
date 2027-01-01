@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board</title>
+<style>
+  body { margin: 0; padding: 12px; font: 13px sans-serif; background: #fff; color: #374151; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  button, .bar label { padding: 6px 10px; border: 1px solid #E5E7EB; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+  #board { display: block; width: 100%; max-width: 800px; border: 1px solid #E5E7EB; touch-action: none; }
+  #note { min-height: 18px; margin: 8px 0; color: #6B7280; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>Picture <input id="pick" type="file" accept="image/*" hidden></label>
+  <button id="read">Read data</button>
+  <button id="save-image">Save image</button>
+  <button id="save-drawing">Save drawing</button>
+</div>
+<canvas id="board" width="800" height="480"></canvas>
+<p id="note"></p>
+<script>
+// A picture under what is drawn on it, saved as a PNG the agent can look at and as shapes it can read and change.
+const board = document.getElementById('board'), note = document.getElementById('note'), pen = board.getContext('2d');
+const drawing = { width: board.width, height: board.height, shapes: [] };
+let picture = null;
+
+function draw() {
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, board.width, board.height);
+  if (picture) pen.drawImage(picture, 0, 0, board.width, board.height);
+  pen.strokeStyle = pen.fillStyle = '#1785FF';
+  pen.lineWidth = 4;
+  pen.font = '20px sans-serif';
+  for (const s of drawing.shapes) {
+    if (s.type === 'text') { pen.fillText(s.text, s.x, s.y); continue; }
+    pen.beginPath();
+    s.points.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)));
+    pen.stroke();
+  }
+}
+
+const at = (e) => {
+  const r = board.getBoundingClientRect();
+  return [Math.round((e.clientX - r.left) * board.width / r.width), Math.round((e.clientY - r.top) * board.height / r.height)];
+};
+let line = null;
+board.onpointerdown = (e) => { board.setPointerCapture(e.pointerId); line = { type: 'line', points: [at(e)] }; drawing.shapes.push(line); };
+board.onpointermove = (e) => { if (line) { line.points.push(at(e)); draw(); } };
+board.onpointerup = board.onpointercancel = () => { line = null; };
+
+document.getElementById('pick').onchange = (e) => {
+  const reader = new FileReader();
+  reader.onload = () => { picture = new Image(); picture.onload = draw; picture.src = reader.result; };
+  if (e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
+};
+
+const save = (name, mimeType, content) => window.quvi.request('ui/download-file',
+  { contents: [{ type: 'resource', resource: { uri: 'file:///' + name, mimeType, ...content } }] })
+  .then(() => { note.textContent = 'Saved ' + name; }, (e) => { note.textContent = e.message; });
+document.getElementById('save-image').onclick = () => save('board.png', 'image/png', { blob: board.toDataURL('image/png').split(',')[1] });
+document.getElementById('save-drawing').onclick = () => save('board.json', 'application/json', { text: JSON.stringify(drawing) });
+
+document.getElementById('read').onclick = async () => {
+  try {
+    const answer = await window.quvi.request('tools/call', { name: 'ReadDataEndpoint', arguments: { endpointId: 'sales' } });
+    if (answer.isError) throw new Error(answer.content[0].text);
+    const { rows } = JSON.parse(answer.content[0].text);
+    rows.forEach(([name, value], i) => drawing.shapes.push({ type: 'text', x: 24, y: 40 + i * 28, text: name + ' ' + value }));
+    draw();
+    note.textContent = rows.length + ' rows read';
+  } catch (e) { note.textContent = e.message; }
+};
+draw();
+</script>
+</body>
+</html>

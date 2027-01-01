@@ -1,0 +1,34 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.179.0 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"look it up"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"look it up"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"look it up","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'look it up'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"look it up","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'look it up'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"webSearch","id":"ws1","query":"","action":null,"results":null,"startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"out":"item.started t1 toolCall ws1 webSearch running"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"webSearch","id":"ws1","query":"weather seoul","action":{"type":"search","query":"weather seoul","queries":["weather seoul"]},"results":null,"startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t1 toolCall ws1 webSearch completed {query=weather seoul}"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"webSearch","id":"ws2","query":"https://example.com/a","action":{"type":"openPage","url":"https://example.com/a"},"results":null,"startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t1 toolCall ws2 webSearch completed {url=https://example.com/a}"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"webSearch","id":"ws3","query":"rain","action":{"type":"findInPage","url":"https://example.com/a","pattern":"rain"},"results":null,"startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t1 toolCall ws3 webSearch completed {url=https://example.com/a, pattern=rain}"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"imageView","id":"v1","path":"/work/in/chart.png","startedAtMs":1790000000000,"completedAtMs":null}}}}
+{"out":"item.started t1 toolCall v1 imageView running {name=chart.png}"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"imageView","id":"v1","path":"/work/in/chart.png","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"item.completed t1 toolCall v1 imageView completed {name=chart.png}"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"enteredReviewMode","id":"r1","review":"x","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"notice t1 debug 'internal item: enteredReviewMode'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"futureItem","id":"x1","startedAtMs":1790000000000,"completedAtMs":1790000000002}}}}
+{"out":"notice t1 debug 'unknown item type: futureItem'"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

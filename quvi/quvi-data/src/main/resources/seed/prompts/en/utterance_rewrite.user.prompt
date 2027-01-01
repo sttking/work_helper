@@ -1,0 +1,8 @@
+[Preceding turns]
+{prior_conversation}
+
+[Current utterance]
+{current_utterance}
+
+[Intent up to this statement — may be empty]
+{statement_intent}

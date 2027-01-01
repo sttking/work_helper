@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        pipelineTypes 의 옛 조인 테이블 세 개를 걷는다 (ADR 0141).
+
+        값은 Universe 단위 text_store 로 옮겨졌고 코드는 이 표를 읽지 않는다. 그래도 남겨 둘 수
+        없는 이유는 읽히지 않는 것과 무해한 것이 다르기 때문이다 — v2.1.7 이 이 표의 FK 를
+        CASCADE 에서 NO ACTION 으로 바꿔 놓아, 아무도 안 지우는 dead 행이 부모(*_main)의 삭제를
+        막는다. 2026-09-11 SL 버전 삭제가 fk_quvi_prompt_pipeline_type_main 으로 실패했다.
+
+        FK 는 따로 걷지 않는다 — 제약이 걸린 쪽이 지워지는 표라 dropTable 이 함께 가져간다.
+
+        순서 함정: liquibase 는 부팅 때 ContextScopeMigration(ApplicationRunner)보다 먼저 돈다.
+        0141 이전 배포가 이 릴리스로 한 번에 올라오면 이행이 표를 읽기 전에 여기서 지워져 태그가
+        조용히 사라진다. 그래서 옮길 것이 남아 있지 않을 때만 지운다 — 이행이 한 번이라도 적은
+        흔적(CONTEXT_SCOPE 행)이 있거나, 애초에 옮길 행이 없거나(신규 설치). 둘 다 아니면
+        onFail=CONTINUE 로 이번 부팅만 건너뛴다: 그 부팅의 이행이 값을 옮기므로 다음 부팅에
+        지워진다. MARK_RAN 이 아닌 이유가 이것이다(영영 건너뛰면 부채가 그대로 남는다).
+
+        정리용 changeset 이 부팅을 막지 않게 onError 도 CONTINUE 다.
+    -->
+
+    <changeSet id="v2.12.3-drop-table-quvi_prompt_pipeline_type" author="claude">
+        <preConditions onFail="CONTINUE" onError="CONTINUE">
+            <and>
+                <tableExists tableName="quvi_prompt_pipeline_type"/>
+                <or>
+                    <!-- 행이 있으면 1, 없으면 NULL — expectedResult 와 어긋나 건너뛴다. -->
+                    <sqlCheck expectedResult="1">
+                        SELECT MIN(1) FROM quvi_text_store WHERE entity_type = 'CONTEXT_SCOPE'
+                    </sqlCheck>
+                    <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_prompt_pipeline_type</sqlCheck>
+                </or>
+            </and>
+        </preConditions>
+        <dropTable tableName="quvi_prompt_pipeline_type"/>
+    </changeSet>
+
+    <changeSet id="v2.12.3-drop-table-quvi_tool_pipeline_type" author="claude">
+        <preConditions onFail="CONTINUE" onError="CONTINUE">
+            <and>
+                <tableExists tableName="quvi_tool_pipeline_type"/>
+                <or>
+                    <!-- 행이 있으면 1, 없으면 NULL — expectedResult 와 어긋나 건너뛴다. -->
+                    <sqlCheck expectedResult="1">
+                        SELECT MIN(1) FROM quvi_text_store WHERE entity_type = 'CONTEXT_SCOPE'
+                    </sqlCheck>
+                    <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_tool_pipeline_type</sqlCheck>
+                </or>
+            </and>
+        </preConditions>
+        <dropTable tableName="quvi_tool_pipeline_type"/>
+    </changeSet>
+
+    <changeSet id="v2.12.3-drop-table-quvi_response_format_pipeline_type" author="claude">
+        <preConditions onFail="CONTINUE" onError="CONTINUE">
+            <and>
+                <tableExists tableName="quvi_response_format_pipeline_type"/>
+                <or>
+                    <!-- 행이 있으면 1, 없으면 NULL — expectedResult 와 어긋나 건너뛴다. -->
+                    <sqlCheck expectedResult="1">
+                        SELECT MIN(1) FROM quvi_text_store WHERE entity_type = 'CONTEXT_SCOPE'
+                    </sqlCheck>
+                    <sqlCheck expectedResult="0">SELECT COUNT(*) FROM quvi_response_format_pipeline_type</sqlCheck>
+                </or>
+            </and>
+        </preConditions>
+        <dropTable tableName="quvi_response_format_pipeline_type"/>
+    </changeSet>
+
+</databaseChangeLog>

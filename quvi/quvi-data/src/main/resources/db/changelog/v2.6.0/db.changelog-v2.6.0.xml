@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- PR 선택 항목 identity 를 원문 → 고정폭 지문으로 (ADR 0052). entry_key 는 표시용 라벨로 강등 -->
+    <include file="db/changelog/v2.6.0/001-pr-selected-entry-fingerprint.xml"/>
+
+</databaseChangeLog>

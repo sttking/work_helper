@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        ✖ origin.mime_type — 채울 수 있는 원천이 없어 전 배포처에서 null 인 화석.
+
+        원천 셋 중 둘은 구조상 값이 없다: 업로드는 첨부 wire 에 mime 칸이 없고(staging 은 octet-stream),
+        FS 는 파일시스템에 content-type 슬롯이 없다. S3 만 object metadata 를 갖지만 지금 어댑터가
+        읽지 않는다. 그래서 모든 소비자가 어차피 null 경로를 정확히 처리해야 하는데, 그 폴백이
+        정확하면(정형/문서 라우팅은 전부 확장자 = EkFileKinds, engine 은 magic bytes) 이 값은 어떤
+        분기도 바꾸지 못한다 — 즉 load-bearing 이 되는 순간이 없다.
+
+        mime 힌트 자체를 버리는 게 아니다. 힌트는 바이트와 함께 흐르는 request-scope 값(OriginInput.
+        mimeType → engine X-Mime-Type)으로 남는다. 애초에 영속할 필요가 없던 것을 컬럼으로 들고
+        있었던 것이고, 나중에 S3 어댑터가 Content-Type 을 읽게 되어도 그 경로만 채우면 되므로
+        이 컬럼이 다시 필요해지지 않는다.
+    -->
+
+    <changeSet id="v2.6.9-drop-ek-origin-mime-type" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_ek_origin" columnName="mime_type"/>
+        </preConditions>
+        <dropColumn tableName="quvi_ek_origin" columnName="mime_type"/>
+    </changeSet>
+
+</databaseChangeLog>

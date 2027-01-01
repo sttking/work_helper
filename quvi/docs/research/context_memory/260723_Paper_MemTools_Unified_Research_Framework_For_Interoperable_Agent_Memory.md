@@ -1,0 +1,14 @@
+# MemTools: A Unified Research Framework for Interoperable Agent Memory
+
+**Source** arXiv preprint · 2026-07-23 · [original](https://arxiv.org/abs/2607.21404) · Chengfeng Zhao, Jinhui Chen, Sirui Liang, Shizhu He, Yequan Wang, Jun Zhao, Kang Liu (Institute of Automation CAS · University of Chinese Academy of Sciences · Beijing Academy of Artificial Intelligence · Zhongguancun Institute of AI)
+**Difficulty** L2 · **Verdict** KEEP
+- **Code**: https://github.com/JJJAYYYZhao/MemTools-public · demo video https://youtu.be/nH03SeVBOPc
+
+## Abstract
+Memory systems are essential to agent architectures, but **pervasive architectural fragmentation restricts systematic research**: existing implementations couple different stages of the memory lifecycle, **entangle evaluation logic with specific datasets**, and give limited support for managing heterogeneous memory types. **MemTools** is an interoperability research framework that decouples memory-system components from their deployment environments. It standardizes the memory lifecycle through **declarative data contracts**, enabling interchangeable assembly of components across different systems; **orthogonally separates benchmark datasets from execution protocols** to allow controlled assessment; and provides a **unified computational interface for coordinating symbolic, neural and multimodal memory representations** within a shared runtime. Empirical evaluation on cross-system component integration, evaluation-protocol reconfiguration, and heterogeneous memory coordination shows MemTools enables systematic isolation and analysis of memory design variables. **In the collection this attaches to the unified-memory-framework / lifecycle-infrastructure cluster spanning [CE-12](AGENTS.md) (long-horizon agent memory) and [CE-14](AGENTS.md) (governance/lifecycle), whose same systematization move [MemFactory (260331)](260331_MemFactory_Unified_Inference_Training_Framework_Agent_Memory.md) made four months earlier.**
+
+## Progression
+- **prev** [Memory as a Controlled Process: Learned Adaptive Memory Management for LLM Agents](260715_Paper_Memory_As_A_Controlled_Process_Learned_Adaptive_Memory_Management_For_LLM_Agents.md) · 260715
+- **prev** [PReM: Learning What to Preserve and When to Refresh for Context Compression](260715_Paper_PReM_Learning_What_To_Preserve_And_When_To_Refresh_For_Context_Compression.md) · 260715
+- **peer** [MemFactory: Unified Inference & Training Framework for Agent Memory](260331_MemFactory_Unified_Inference_Training_Framework_Agent_Memory.md) · 260331 · [Mi-Memory: A Lifecycle Memory Framework for Personal AI](260721_Paper_Mi_Memory_A_Lifecycle_Memory_Framework_For_Personal_AI.md) · 260721
+- **see also** [Is Agent Memory a Database? Rethinking Data Foundations for Long-Term AI Agent Memory](260525_Is_Agent_Memory_A_Database_Rethinking_Data_Foundations_Long_Term_AI_Agent_Memory.md) · 260525

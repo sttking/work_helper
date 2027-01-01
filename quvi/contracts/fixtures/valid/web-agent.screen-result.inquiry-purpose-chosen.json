@@ -1,0 +1,9 @@
+{
+  "result": {
+    "code": "ANALYSIS",
+    "name": "Analysis",
+    "reason": "Month-end close",
+    "chosenAt": "2026-12-16T09:00:00",
+    "oneShot": false
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "toolCall",
+  "id": "call-9",
+  "name": "TablePreview",
+  "state": "ok",
+  "startedAt": 1765800000000,
+  "endedAt": 1765800000400,
+  "visibility": "shared",
+  "screen": {
+    "uri": "ui://acme-data/table-preview",
+    "input": { "table": "Orders", "sort": { "column": "sales", "direction": "desc" } }
+  }
+}

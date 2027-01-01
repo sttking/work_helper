@@ -1,0 +1,13 @@
+# Eigenius: A Typed Knowledge-Graph DBMS with Epistemic Stratification and Institution-Mediated Reasoning
+
+**Source** arXiv preprint · 2026-08-05 · [original](https://arxiv.org/abs/2608.04457) · Hans-Martin Will, Allen L. Brown, Matthew Fuchs (affiliations not listed on the arXiv abstract page)
+**Difficulty** L3 · **Verdict** CORE
+- **Source access**: arXiv abstract page only; the type-theoretic kernel, the comorphism checker, and the Nature-study recomputation details are unverified.
+
+## Abstract
+
+"As 'AI Scientists' emerge to drive research via the Model Context Protocol (MCP), systems relying on ephemeral scripts will fail. The sheer scale of stateful, interconnected evidence requires a **machine-walkable warranty** grounded in a purpose-built database architecture." **Eigenius** is an open-source typed knowledge-graph DBMS built on the premise that answering the audit question — *"what do you know, and what is your warranty?"* — requires a **unified kernel**. By tightly coupling type system, storage engine, and integration protocol, it "turns data provenance into a **structural invariant** rather than a property reconstructed across subsystem boundaries." Three pillars: a **dependent type theory** woven through the core, **institutions** as strongly typed integration boundaries, and a **content-addressed immutable storage layer**. On that foundation, **epistemic status (declared / observed / derived / verified) is enforced as a strict commit-time invariant**, and cross-system translations (**comorphisms**) are checked at commit and materialized into the graph as durable first-class resources. Shared on-chain intermediate representations collapse multi-system translations to identity, eliminating O(N²) polystore bottlenecks. The kernel unifies both domains of scientific epistemology — justification logic for empirical science, plus an in-process term checker evaluating formal proofs via **Lean 4** without IPC overhead. In an end-to-end recomputation of a published *Nature* study, **all 52 derived conclusions hold from pinned data, surfacing four machine-checked discrepancies in the original study**.
+
+## Progression
+- **peer** [Provenance-Enhanced Statements in Knowledge Graphs](260613_Paper_Provenance_Enhanced_Statements_In_Knowledge_Graphs.md) · 260613 · [Quipu: A Governed Bitemporal Knowledge Graph Store](260817_Paper_Quipu_A_Governed_Bitemporal_Knowledge_Graph_Store.md) · 260817
+- **see also** [Tractable Query Answering under Epistemic Confidentiality Policies in DL Ontologies (extended version)](260718_Paper_Tractable_Query_Answering_Under_Epistemic_Confidentiality_Policies_In_DL_Ontologies.md) · 260718

@@ -1,0 +1,42 @@
+/* 질문 수정 — 말풍선의 손잡이 줄, 편집기, 걷어낸 자리. web_quvi 채팅 messages.css 의 같은 이름 그대로(색은 토큰으로). */
+
+/* 손잡이 줄(.message-user-actions)은 chat/messages.css 의 것이다. 고치는 동안에는 연필 줄을 열어 둔다. */
+.message-user--editing .message-user-actions { opacity: 1; }
+
+.message-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 80%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-card);
+  background-color: var(--fill-surface-alt);
+}
+.message-edit-input { width: 100%; resize: vertical; line-height: var(--type-leading-body); }
+.message-edit-hint { margin: 0; font-size: var(--type-caption); color: var(--text-tertiary); }
+.message-edit-buttons { display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+/* 걷어낸 자리 — 대화가 아니라 대화가 있었다는 사실이라 가운데에 한 줄로 눕는다. */
+.message-retracted { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.message-retracted-toggle {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.message-retracted-toggle:hover { color: var(--text-secondary); background-color: var(--fill-hover); }
+.message-retracted-detail {
+  width: 80%;
+  padding: 0.75rem;
+  border: 1px dashed var(--border-line);
+  border-radius: var(--radius-card);
+  font-size: var(--type-body);
+  color: var(--text-tertiary);
+}
+.message-retracted-detail p { margin: 0 0 0.5rem; word-break: break-word; white-space: pre-wrap; }
+.message-retracted-detail p:last-child { margin-bottom: 0; }

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+      Prompt/Tool/ResponseFormat을 단순 fork 모델로 정리한다.
+      - main = (version_id IS NULL) 단일 row
+      - branch = (version_id = branchId) 임시 row
+      - main commit chain은 SemanticModel/Element 등 DB 결합 엔티티에만 유지
+
+      마이그레이션 정책 (각 엔티티별 동일):
+        (a) NULL row가 이미 있는 main-version row → 비활성화 (NULL이 우선)
+        (b) NULL이 없고 main-version row만 있으면 → version_id = NULL로 변환
+        (c) 브랜치(version_id가 main이 아닌 LayerVersion을 가리키는) row → 손대지 않음
+
+      주의: TextStore에 저장된 prompt content는 prompt_id에 연결되어 있어
+      DEACTIVE 상태의 row 데이터는 그대로 잔존하지만 런타임 조회(status=ACTIVE)에서 제외됨.
+    -->
+
+    <!-- ========== Prompt ========== -->
+
+    <changeSet id="v1.0.6-prompt-deactivate-main-when-null-exists" author="claude">
+        <sql>
+            UPDATE quvi_prompt
+            SET status = 'DEACTIVE', updated_at = CURRENT_TIMESTAMP
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+              AND prompt_name IN (
+                  SELECT prompt_name FROM quvi_prompt
+                  WHERE status = 'ACTIVE' AND version_id IS NULL
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.6-prompt-convert-main-to-null" author="claude">
+        <sql>
+            UPDATE quvi_prompt
+            SET version_id = NULL, updated_at = CURRENT_TIMESTAMP
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+        </sql>
+    </changeSet>
+
+    <!-- ========== Tool ========== -->
+
+    <changeSet id="v1.0.6-tool-deactivate-main-when-null-exists" author="claude">
+        <sql>
+            UPDATE quvi_tool
+            SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+              AND tool_name IN (
+                  SELECT tool_name FROM quvi_tool
+                  WHERE status = 'ACTIVE' AND version_id IS NULL
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.6-tool-convert-main-to-null" author="claude">
+        <sql>
+            UPDATE quvi_tool
+            SET version_id = NULL
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+        </sql>
+    </changeSet>
+
+    <!-- ========== ResponseFormat ========== -->
+
+    <changeSet id="v1.0.6-rf-deactivate-main-when-null-exists" author="claude">
+        <sql>
+            UPDATE quvi_response_format
+            SET status = 'DEACTIVE'
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+              AND format_name IN (
+                  SELECT format_name FROM quvi_response_format
+                  WHERE status = 'ACTIVE' AND version_id IS NULL
+              )
+        </sql>
+    </changeSet>
+
+    <changeSet id="v1.0.6-rf-convert-main-to-null" author="claude">
+        <sql>
+            UPDATE quvi_response_format
+            SET version_id = NULL
+            WHERE status = 'ACTIVE'
+              AND version_id IN (SELECT version_id FROM quvi_layer_version WHERE branch_name = 'main')
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

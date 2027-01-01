@@ -1,0 +1,4 @@
+{
+  "settings": { "voiceKey": "Alt+V", "voiceTone": "calm", "voiceWhilePresenting": "open", "voiceStillAfter": "60" },
+  "applied": { "language": "ko", "theme": "light", "voiceName": "Zephyr", "voiceKey": "Alt+V", "voiceLogo": "shown", "voiceWhilePresenting": "open", "voiceTakingOn": "said", "voiceStillAfter": "60", "voiceStillEvery": "off" }
+}

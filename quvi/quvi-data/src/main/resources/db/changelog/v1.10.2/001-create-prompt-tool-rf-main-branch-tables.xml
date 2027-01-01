@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Prompt / Tool / ResponseFormat 의 main(글로벌) vs branch(per-LayerVersion overlay) 를
+        nullable versionId 단일 테이블에서 분리된 main / branch 테이블 쌍으로 분리.
+        의도: docs/spec/sl_version.md §5 "Prompt/Tool/ResponseFormat 의 main 은 도메인을
+        가로지르는 글로벌 자원" 의 storage 표현. ANSI UK 로 정체성 잠금 가능 (NULL 판별 제거).
+
+        본 changeset 은 새 스키마 생성 단계.
+        - 002: 기존 quvi_prompt / quvi_tool / quvi_response_format 데이터 → 새 테이블 backfill
+          + text_store entityType (PROMPT → PROMPT_MAIN / PROMPT_BRANCH) 마이그레이션
+        - 003: pipeline_type 정션 (quvi_*_pipeline_type) FK 를 *_main 테이블로 재지정
+        - 004: legacy 테이블 drop
+
+        정체성:
+        - Prompt: (prompt_name, description) — UK on main
+        - Tool: tool_name — UK on main
+        - ResponseFormat: format_name — UK on main
+
+        Branch:
+        - main_id FK NOT NULL → main 없는 branch 불가
+        - version_id FK NOT NULL → LayerVersion FK 진짜로 enforce (기존엔 nullable 라 soft)
+        - UK(main_id, version_id) — 한 (main, version) 조합당 branch 1개
+    -->
+
+    <!-- ============== Sequences ============== -->
+    <!--
+        createSequence 는 increment 1 로 만든 뒤 raw SQL ALTER 로 50 으로 상향 — v1.7.5/v1.10.0
+        패턴. Hibernate @SequenceGenerator allocationSize=50 정합. Liquibase <alterSequence
+        incrementBy> 는 H2(PG-compat) 검증에서 거부되므로 raw SQL 사용 (ANSI 호환).
+    -->
+
+    <changeSet id="v1.10.2-seq-quvi_prompt_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_prompt_main"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_prompt_main" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_main-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_main INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-seq-quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_prompt_branch"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_prompt_branch" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_prompt_branch-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_prompt_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_prompt_branch INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-seq-quvi_tool_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_tool_main"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_tool_main" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_main-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_main INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-seq-quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_tool_branch"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_tool_branch" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_tool_branch-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_tool_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_tool_branch INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-seq-quvi_response_format_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_response_format_main"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_response_format_main" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_main-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_main"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_main INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v1.10.2-seq-quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_response_format_branch"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_response_format_branch" startValue="1" incrementBy="1"/>
+    </changeSet>
+    <changeSet id="v1.10.2-alter-seq-quvi_response_format_branch-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_response_format_branch"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_response_format_branch INCREMENT BY 50</sql>
+    </changeSet>
+
+    <!-- ============== quvi_prompt_main ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_prompt_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_prompt_main"/></not>
+        </preConditions>
+        <createTable tableName="quvi_prompt_main">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_prompt_main">
+                <constraints nullable="false"/>
+            </column>
+            <column name="prompt_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <!-- description: 정체성의 일부. ANSI UK 가 의미 있도록 NOT NULL + 빈 문자열 default. -->
+            <column name="description" type="VARCHAR(500)" defaultValue="">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_prompt_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_prompt_main"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_prompt_main" columnNames="id"
+                       constraintName="pk_quvi_prompt_main"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_prompt_main" author="claude">
+        <addUniqueConstraint tableName="quvi_prompt_main"
+                             columnNames="prompt_name, description"
+                             constraintName="uk_quvi_prompt_main_name_desc"/>
+    </changeSet>
+
+    <!-- ============== quvi_prompt_branch ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_prompt_branch"/></not>
+        </preConditions>
+        <createTable tableName="quvi_prompt_branch">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_prompt_branch">
+                <constraints nullable="false"/>
+            </column>
+            <column name="main_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_prompt_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_prompt_branch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_prompt_branch" columnNames="id"
+                       constraintName="pk_quvi_prompt_branch"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_prompt_branch" author="claude">
+        <addUniqueConstraint tableName="quvi_prompt_branch"
+                             columnNames="main_id, version_id"
+                             constraintName="uk_quvi_prompt_branch_main_ver"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_prompt_branch-main" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_prompt_branch"
+                                 baseColumnNames="main_id"
+                                 referencedTableName="quvi_prompt_main"
+                                 referencedColumnNames="id"
+                                 onDelete="RESTRICT"
+                                 constraintName="fk_quvi_prompt_branch_main"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_prompt_branch-version" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_prompt_branch"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_prompt_branch_version"/>
+    </changeSet>
+
+    <!-- ============== quvi_tool_main ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_tool_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tool_main"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tool_main">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_tool_main">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tool_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="parameters" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_tool_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tool_main"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tool_main" columnNames="id"
+                       constraintName="pk_quvi_tool_main"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_tool_main" author="claude">
+        <addUniqueConstraint tableName="quvi_tool_main"
+                             columnNames="tool_name"
+                             constraintName="uk_quvi_tool_main_name"/>
+    </changeSet>
+
+    <!-- ============== quvi_tool_branch ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_tool_branch"/></not>
+        </preConditions>
+        <createTable tableName="quvi_tool_branch">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_tool_branch">
+                <constraints nullable="false"/>
+            </column>
+            <column name="main_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="parameters" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_tool_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_tool_branch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_tool_branch" columnNames="id"
+                       constraintName="pk_quvi_tool_branch"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_tool_branch" author="claude">
+        <addUniqueConstraint tableName="quvi_tool_branch"
+                             columnNames="main_id, version_id"
+                             constraintName="uk_quvi_tool_branch_main_ver"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_tool_branch-main" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_tool_branch"
+                                 baseColumnNames="main_id"
+                                 referencedTableName="quvi_tool_main"
+                                 referencedColumnNames="id"
+                                 onDelete="RESTRICT"
+                                 constraintName="fk_quvi_tool_branch_main"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_tool_branch-version" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_tool_branch"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_tool_branch_version"/>
+    </changeSet>
+
+    <!-- ============== quvi_response_format_main ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_response_format_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_response_format_main"/></not>
+        </preConditions>
+        <createTable tableName="quvi_response_format_main">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_response_format_main">
+                <constraints nullable="false"/>
+            </column>
+            <column name="format_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="schema" type="VARCHAR(4000)"/>
+            <column name="status" type="VARCHAR(20)" defaultValue="ACTIVE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_response_format_main" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_response_format_main"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_response_format_main" columnNames="id"
+                       constraintName="pk_quvi_response_format_main"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_response_format_main" author="claude">
+        <addUniqueConstraint tableName="quvi_response_format_main"
+                             columnNames="format_name"
+                             constraintName="uk_quvi_response_format_main_name"/>
+    </changeSet>
+
+    <!-- ============== quvi_response_format_branch ============== -->
+
+    <changeSet id="v1.10.2-table-quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_response_format_branch"/></not>
+        </preConditions>
+        <createTable tableName="quvi_response_format_branch">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_response_format_branch">
+                <constraints nullable="false"/>
+            </column>
+            <column name="main_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="schema" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="updated_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.10.2-pk-quvi_response_format_branch" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_response_format_branch"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_response_format_branch" columnNames="id"
+                       constraintName="pk_quvi_response_format_branch"/>
+    </changeSet>
+
+    <changeSet id="v1.10.2-uk-quvi_response_format_branch" author="claude">
+        <addUniqueConstraint tableName="quvi_response_format_branch"
+                             columnNames="main_id, version_id"
+                             constraintName="uk_quvi_response_format_branch_main_ver"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_response_format_branch-main" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_response_format_branch"
+                                 baseColumnNames="main_id"
+                                 referencedTableName="quvi_response_format_main"
+                                 referencedColumnNames="id"
+                                 onDelete="RESTRICT"
+                                 constraintName="fk_quvi_response_format_branch_main"/>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v1.10.2-fk-quvi_response_format_branch-version" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_response_format_branch"
+                                 baseColumnNames="version_id"
+                                 referencedTableName="quvi_layer_version"
+                                 referencedColumnNames="version_id"
+                                 onDelete="CASCADE"
+                                 constraintName="fk_quvi_response_format_branch_version"/>
+    </changeSet>
+
+</databaseChangeLog>

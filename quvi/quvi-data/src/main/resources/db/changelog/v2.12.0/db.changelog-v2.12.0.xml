@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        순서가 계약이다: 드롭 → 표 rename → 컬럼 rename → 식별자 rename → 저장된 enum 값.
+        003 이후의 파일은 새 표·새 컬럼 이름으로만 말한다.
+    -->
+    <include file="db/changelog/v2.12.0/001-drop-retired-ek-tables.xml"/>
+    <include file="db/changelog/v2.12.0/002-rename-ek-tables-to-note.xml"/>
+    <include file="db/changelog/v2.12.0/003-rename-ek-columns-to-note.xml"/>
+    <include file="db/changelog/v2.12.0/004-rename-ek-identifiers.xml"/>
+    <include file="db/changelog/v2.12.0/005-migrate-text-store-entity-type.xml"/>
+    <include file="db/changelog/v2.12.0/006-rename-ek-blob-event.xml"/>
+    <include file="db/changelog/v2.12.0/007-migrate-node-type-note-generate.xml"/>
+    <include file="db/changelog/v2.12.0/008-allow-unstructured-element-type.xml"/>
+    <include file="db/changelog/v2.12.0/009-migrate-note-kind-values.xml"/>
+    <include file="db/changelog/v2.12.0/010-drop-blob-store.xml"/>
+    <include file="db/changelog/v2.12.0/011-rename-element-type-check-constraint.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        범위 축 이전 — domain_name(문자열) → universe_id (ADR 0092).
+
+        db_connection_id 이전(v2.9.0~v2.9.4)이 걷어낸 것은 *버전 anchor* 였고, 같은 축을 문자열로
+        들던 domain_name 이 남아 있었다. domain_name 은 두 질문을 겸했다: "이 데이터가 어느
+        세계 것인가"(→ Universe) 와 "이 사람이 어느 회사인가"(→ 후계 없음, Setting 이 답한다).
+
+        quvi_user 는 여기 없다 — 후계 컬럼 없이 절단 단계에서 사라진다.
+
+        여기까지는 순수 추가라 되돌릴 수 있다. NOT NULL 조이기와 절단은 뒤 단계다 — 사상이
+        모호한 배포(한 도메인이 Universe 여럿)를 changeset 실패가 아니라 셀 수 있는 수로
+        드러내려고 가른다.
+    -->
+
+    <changeSet id="v2.9.6-add-universe-id-quvi_session" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_session" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_session">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.6-add-universe-id-quvi_sql_bookmark" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_sql_bookmark" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_sql_bookmark">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.6-add-universe-id-quvi_custom_report" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_custom_report" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_custom_report">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.6-add-universe-id-quvi_dashboard_config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_dashboard_config" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_dashboard_config">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <!--
+        라벨 계열의 universe_id 는 NOT NULL 이 되지 않는다 — 이 표에서 NULL 은 "아직 안 정해짐"이
+        아니라 "전역 기본 라벨"이라는 값이다(ADR 0092 D6). 조회는 전역 → Universe 순으로 덮는다.
+    -->
+    <changeSet id="v2.9.6-add-universe-id-quvi_column_label" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v2.9.6-add-universe-id-quvi_column_label_candidate" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_column_label_candidate" columnName="universe_id"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_column_label_candidate">
+            <column name="universe_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

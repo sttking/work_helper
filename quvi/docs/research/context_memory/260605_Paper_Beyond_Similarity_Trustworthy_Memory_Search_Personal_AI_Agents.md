@@ -1,0 +1,14 @@
+# Beyond Similarity: Trustworthy Memory Search for Personal AI Agents
+
+**Source** arXiv preprint · 2026-06-05 · [original](https://arxiv.org/abs/2606.06054) · Jiawen Zhang, Kejia Chen, Jiachen Ma, Yangfan Hu, Lipeng He, Yechao Zhang, Jian Liu, Xiaohu Yang, Tianwei Zhang, Ruoxi Jia
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+The long-term memory systems of personal AI agents almost always retrieve memory by **semantic similarity** alone. This paper points out that this similarity-first design ignores **contextual appropriateness** (whether this memory may be surfaced *for this task right now*), causing memory to degrade into an attackable **control channel**. The concrete threats are cross-domain leakage (leaking another domain's memory), sycophancy, tool-call drift, and memory-induced jailbreak. The authors demonstrate these vulnerabilities on three mainstream memory frameworks (A-Mem, Mem0, MemOS) plus **OpenClaw — not a memory framework but a real-world personal-agent system with persistent state and tool use**, which is what makes the tool-call-drift threat observable at all. They propose **MemGate** (9M params, 35.1MB), a lightweight gating module that turns similarity search into **task-conditioned memory admission**. MemGate slots between the vector memory store and the LLM backbone requiring **no LLM modification, no memory-database rewriting, and no inference-time LLM judge**, reducing memory-induced threats while preserving — and in several cases improving — memory utility across diverse frameworks, real-world agents, and multiple backbones.
+
+The paper's own framing of the shift: the central problem is **not memory recall but memory *admission*** — a remembered fact should influence the response only when it is legitimate, safe evidence for the current task. It also distinguishes this failure mode from ordinary retrieval error, hallucination and prompt injection: the problematic influence does not originate in a malicious current prompt but in **persistent user-specific state the agent is explicitly designed to trust**.
+
+## Progression
+- **peer** [When Should Memory Stay Silent: Measuring Memory-Use Boundaries in Memory-Augmented Conversational Agents](260605_Paper_When_Should_Memory_Stay_Silent_Measuring_Memory_Use_Boundaries_Conversational_Agents.md) · 260605 · [Learning When to Remember: Risk-Sensitive Contextual Bandits for Abstention-Aware Memory Retrieval in LLM-Based Coding Agents](260430_Learning_When_to_Remember_Risk_Sensitive_Bandits_Memory_Coding_Agents.md) · 260430 · [Learning What to Remember: A Cognitively Grounded Multi-Factor Value Model for Agentic Memory](260611_Learning_What_To_Remember_Cognitively_Grounded_Multi_Factor_Value_Model_For_Agentic_Memory.md) · 260611
+- **see also** [3x Faster Search: Parallel Test-Time Scaling with Instructed-Retriever-1](260604_Blog_3x_Faster_Search_Parallel_Test_Time_Scaling_Instructed_Retriever_1.md) · 260604

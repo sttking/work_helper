@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["com.daquv.quring.downloads.DownloadsModule"]
+  }
+}

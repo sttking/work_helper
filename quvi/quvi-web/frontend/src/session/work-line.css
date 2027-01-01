@@ -1,0 +1,11 @@
+/* 세션의 상태 한 줄 — 작업창의 줄과 작업 카드가 함께 쓴다. */
+.work-line { display: flex; align-items: center; min-width: 0; font-size: var(--type-caption); line-height: var(--type-leading-ui); color: var(--text-tertiary); white-space: nowrap; }
+.work-line--running { color: var(--text-brand); }
+.work-line--asking { color: var(--text-warning); font-weight: 600; }
+.work-line--failed { color: var(--text-danger); }
+.work-line__spinner { width: 12px; height: 12px; margin-right: 6px; }
+/* 하는 일과 끝난 때는 좁으면 줄고 걸린 시간은 늘 보인다. */
+.work-line__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.work-line__time { flex-shrink: 0; white-space: pre; font-variant-numeric: tabular-nums; }
+/* flex 칸의 끝 빈칸은 사라진다 — 가운뎃점 뒤가 붙지 않게 한다. */
+.work-line__state { flex-shrink: 0; white-space: pre; }

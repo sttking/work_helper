@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="quring_push_channel">Notifications</string>
+  <string name="quring_push_waiting">Something is waiting for your answer</string>
+  <string name="quring_push_message">You have a message to read</string>
+  <string name="quring_push_answer">Your answer has arrived</string>
+  <string name="quring_push_call">Your agent has something to tell you</string>
+  <string name="quring_push_test">This is a test notification</string>
+  <string name="quring_push_other">There is something new</string>
+  <string name="quring_link_channel">Server connection</string>
+  <string name="quring_link">Ready to receive notifications</string>
+</resources>

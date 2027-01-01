@@ -1,0 +1,10 @@
+{
+  "type": "userMessage",
+  "id": "i3",
+  "text": "@default what changed since Monday?",
+  "author": {
+    "kind": "person",
+    "id": "user2",
+    "name": "Bo"
+  }
+}

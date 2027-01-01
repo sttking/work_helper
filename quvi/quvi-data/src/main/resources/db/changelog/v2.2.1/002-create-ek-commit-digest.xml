@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        EK commit checkpoint 의 per-digest 스냅샷 (ADR 0042 D2·Iζ). commit 시점의 각 digest 메타데이터
+        (name/kind/category/entity/alias/description)를 고정하고, body 는 text_store(EK_COMMIT_DIGEST_BODY,
+        entityId=이 행 id)에 스냅샷한다. diff 는 두 commit 의 스냅샷 비교(metadata FieldChange + body LineDiff).
+
+        참조무결성·cascade 는 app(Java) 단일 소유: FK 는 NO ACTION +
+        context="with-fk"(no-fk 배포 토글 대비), 부모 commit 은 선형 이력이라 삭제하지 않는다.
+    -->
+
+    <changeSet id="v2.2.1-seq-ek-commit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><sequenceExists sequenceName="seq_quvi_ek_commit_digest"/></not>
+        </preConditions>
+        <createSequence sequenceName="seq_quvi_ek_commit_digest" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-alter-seq-ek-commit-digest-incr50" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_commit_digest"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_ek_commit_digest INCREMENT BY 50</sql>
+    </changeSet>
+
+    <changeSet id="v2.2.1-create-ek-commit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_ek_commit_digest"/></not>
+        </preConditions>
+        <createTable tableName="quvi_ek_commit_digest">
+            <column name="id" type="BIGINT" defaultValueSequenceNext="seq_quvi_ek_commit_digest">
+                <constraints nullable="false"/>
+            </column>
+            <column name="commit_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="digest_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="VARCHAR(16)"/>
+            <column name="category" type="VARCHAR(200)"/>
+            <column name="entity_csv" type="VARCHAR(4000)"/>
+            <column name="alias_csv" type="VARCHAR(4000)"/>
+            <column name="description" type="VARCHAR(4000)"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v2.2.1-pk-ek-commit-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_ek_commit_digest"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_ek_commit_digest" columnNames="id"
+                       constraintName="pk_quvi_ek_commit_digest"/>
+    </changeSet>
+
+    <changeSet id="v2.2.1-idx-ek-commit-digest-commit" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_ek_commit_digest_commit"/></not>
+        </preConditions>
+        <createIndex tableName="quvi_ek_commit_digest" indexName="idx_ek_commit_digest_commit">
+            <column name="commit_id"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet context="with-fk" id="v2.2.1-fk-ek-commit-digest-commit" author="claude">
+        <addForeignKeyConstraint baseTableName="quvi_ek_commit_digest"
+                                 baseColumnNames="commit_id"
+                                 referencedTableName="quvi_ek_commit"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_ek_commit_digest_commit"/>
+    </changeSet>
+
+</databaseChangeLog>

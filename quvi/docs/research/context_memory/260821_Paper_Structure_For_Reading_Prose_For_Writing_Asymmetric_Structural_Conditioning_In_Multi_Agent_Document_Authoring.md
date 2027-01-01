@@ -1,0 +1,15 @@
+# Structure for Reading, Prose for Writing: Asymmetric Structural Conditioning in Multi-Agent Document Authoring
+
+**Source** arXiv preprint · 2026-08-21 · [original](https://arxiv.org/abs/2608.20786) · Cheng Yu, Nikhil Mathew, Zhengjie Wang (**ML Research Labs**, a Trellis Data company — Canberra, Australia)
+**Difficulty** L2 · **Verdict** CORE
+
+## Abstract
+
+A deployed multi-agent tender-response system — open-weights model under **data-sovereignty constraints**, no frontier API available — is evaluated against bids the same organisation actually wrote and submitted. On a blind comparison where the system had **no worked example**, an LLM judge rated it at least as good as the human answer on **40 of 55 ground-truth sections**, better on 4, missing on none, with **one** unsupported claim flagged across the whole document. Classifying every gap the judge found shows **68% were content absent from the system's own sources** — so only 6 of 15 adverse verdicts involve a deficiency the system could have avoided; the paper's methodological claim is that a divergence from ground truth is more often an *information-availability* result than a writing-quality one. Against that backdrop it reports the title finding: rendering documents as structural markup improves extraction — reproduced on three reading tasks — but **the benefit does not transfer to conditioning**. Converting a bid's *instruction* material from prose to nested XML dropped answer quality from **74% to 48%** under a paired comparison. Two further mechanisms: **naming a forbidden construction concentrates rather than removes it** (96% of surviving defects land in the two forms the prompt explicitly names), and **coupling a stochastic annotation to a deterministic windowing function** moves the extracted requirement count from 68 to 51 on a byte-identical file. *Structure belongs where the model reads; prose and self-applied tests belong where it writes.*
+
+## Progression
+- **prev** [Which Table Format Do LLMs Understand Best? (11 Formats)](250930_Which_Table_Format_LLMs_Understand_Best.md) · 250930 — read-side format ranking this reproduces on three reading tasks before showing the benefit does not transfer to conditioning
+- **prev** [Which Nested Data Format Do LLMs Understand Best?](251014_Which_Nested_Data_Format_LLMs_Understand_Best.md) · 251014 — nested-format comprehension measured on the document side; this uses nested XML as the instruction side instead
+- **prev** [What Does Context Compression Cost an Agent? Interaction Costs Unrevealed by Task-Completion Metrics](260817_Paper_What_Does_Context_Compression_Cost_An_Agent_Interaction_Costs_Unrevealed_By_Task_Completion_Metrics.md) · 260817
+- **peer** [Output Format x Model Identity: Interaction Effects in Single-Round Coding Agent Performance](../agent_evaluation/260723_Paper_Output_Format_X_Model_Identity_Interaction_Effects_In_Single_Round_Coding_Agent_Performance.md) · 260723
+- **see also** [Table Serialization Determines Which Relations Language Models Preserve](261017_Paper_Table_Serialization_Determines_Which_Relations_Language_Models_Preserve.md) · 261017

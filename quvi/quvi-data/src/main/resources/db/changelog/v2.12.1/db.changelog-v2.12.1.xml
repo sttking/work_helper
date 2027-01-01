@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 순서가 계약이다: 요소 행에 자리를 먼저 만들고, 그 자리로 옛 좌표를 옮긴다. -->
+    <include file="db/changelog/v2.12.1/001-add-unstructured-updated-at-column.xml"/>
+    <include file="db/changelog/v2.12.1/002-rebind-db-column-origin-coordinate.xml"/>
+    <!-- 003 은 002 뒤여야 한다 — 002 가 결함으로 죽은 행의 은퇴를 푼 뒤에 남은 은퇴만 사유를 받는다. -->
+    <include file="db/changelog/v2.12.1/003-add-origin-retired-reason.xml"/>
+
+</databaseChangeLog>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        consent bootstrap 의 pending state — authorization-code 흐름에서 authorize→callback 사이를 잇는다.
+        단기 TTL(만료 후 정리). HA(멀티 인스턴스)에서 authorize/callback 이 다른 인스턴스로 가도 동작하도록
+        in-memory 가 아니라 DB 에 둔다. (ADR 0007 §2-(8))
+    -->
+
+    <changeSet id="v1.12.0-create-mcp-auth-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quvi_mcp_auth_state"/></not>
+        </preConditions>
+        <createTable tableName="quvi_mcp_auth_state">
+            <!-- CSRF 방지 state (난수). authorize→callback 바인딩 키. -->
+            <column name="state" type="VARCHAR(128)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mcp_server_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <!-- PKCE verifier (S256). callback 에서 token 교환에 사용. -->
+            <column name="code_verifier" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="redirect_uri" type="VARCHAR(512)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="v1.12.0-pk-mcp-auth-state" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quvi_mcp_auth_state"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quvi_mcp_auth_state" columnNames="state"
+                       constraintName="pk_quvi_mcp_auth_state"/>
+    </changeSet>
+
+</databaseChangeLog>

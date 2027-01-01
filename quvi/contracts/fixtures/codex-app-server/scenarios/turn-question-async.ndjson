@@ -1,0 +1,25 @@
+{"call":{"open":{}}}
+{"in":{"method":"initialize","params":{"clientInfo":{"name":"quring-agent"},"capabilities":{"experimentalApi":true}}}}
+{"result":{"userAgent":"quring-agent/0.179.0 (Ubuntu 24.4.0; x86_64) unknown (quring-agent; 0)","codexHome":"/tmp/codex-lease","platformFamily":"unix","platformOs":"linux"}}
+{"in":{"method":"initialized"}}
+{"settle":true}
+{"call":{"say":"which universe should I use?"}}
+{"in":{"method":"thread/start","params":{"approvalPolicy":"never","sandbox":"danger-full-access"}}}
+{"result":{"thread":{"id":"th-1","status":{"type":"idle"}},"model":"gpt-5.5","approvalPolicy":"never"}}
+{"in":{"method":"turn/start","params":{"threadId":"th-1","input":[{"type":"text","text":"which universe should I use?"}],"approvalPolicy":"never","sandboxPolicy":{"type":"externalSandbox","networkAccess":"restricted"}}}}
+{"result":{"turn":{"id":"t1","items":[],"itemsView":"notLoaded","status":"inProgress","error":null}}}
+{"notify":{"method":"turn/started","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"status":"inProgress","error":null}}}}
+{"out":"turn.started t1"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"which universe should I use?","text_elements":[]}]}}}}
+{"out":"item.started t1 userMessage u1 joined=false 'which universe should I use?'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"userMessage","id":"u1","content":[{"type":"text","text":"which universe should I use?","text_elements":[]}]}}}}
+{"out":"item.completed t1 userMessage u1 joined=false 'which universe should I use?'"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","moderation":null,"id":"call-q","text":"Which one?\n- A\n- B","phase":"final_answer","memoryCitation":null,"delivery":"async","questions":[{"title":"Which one?","options":["A","B"]}]}}}}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","moderation":null,"id":"call-q","text":"Which one?\n- A\n- B","phase":"final_answer","memoryCitation":null,"delivery":"async","questions":[{"title":"Which one?","options":["A","B"]}]}}}}
+{"out":"item.completed t1 question call-q 'Which one?\n- A\n- B' [A, B] async"}
+{"notify":{"method":"item/started","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","moderation":null,"id":"m1","text":"Going on meanwhile.","phase":null,"memoryCitation":null,"delivery":null,"questions":null}}}}
+{"out":"item.started t1 agentMessage m1 'Going on meanwhile.'"}
+{"notify":{"method":"item/completed","params":{"threadId":"th-1","turnId":"t1","item":{"type":"agentMessage","moderation":null,"id":"m1","text":"Going on meanwhile.","phase":null,"memoryCitation":null,"delivery":null,"questions":null}}}}
+{"out":"item.completed t1 agentMessage m1 'Going on meanwhile.'"}
+{"notify":{"method":"turn/completed","params":{"threadId":"th-1","turn":{"id":"t1","items":[],"itemsView":"summary","status":"completed","error":null}}}}
+{"out":"turn.completed t1 COMPLETED"}

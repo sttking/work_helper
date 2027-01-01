@@ -1,0 +1,1 @@
+{ "id": "report-7", "name": "Monthly sales", "bundleHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "tools": { "quvi-data": ["CallDataEndpoint", "ExportReportHtml"] }, "dataEndpoints": ["endpoint-000000000a01", "endpoint-000000000a02"], "madeBy": "ada", "visibility": "PERSONAL", "editable": true, "changedAt": "2026-12-19T01:02:03Z" }

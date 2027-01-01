@@ -1,0 +1,16 @@
+# The Compaction Cliff in Long-Running AI Agent Memory
+
+**Source** arXiv preprint · 2026-08-24 · [original](https://arxiv.org/abs/2608.22752) · Saber Zerhoudi, Jelena Mitrovic, Michael Granitzer (affiliations not listed on the arXiv abstract page)
+**Difficulty** L2 · **Verdict** KEEP
+- **Source access**: arXiv abstract page only (no PDF read). The abstract carries the failure measurement, the three operators, the five headline numbers and the released artifacts. Per-corpus breakdowns, the classifier's taxonomy and the cost of triage are not visible in the source.
+
+## Abstract
+
+A safety rule and an episodic log **compete for the same tokens** in an agent's context, and when the budget overflows both are summarized at the same rate — but only the rule needs *exact wording* to remain enforceable. Measured on 20 production agent configurations, Claude Code's `/compact` prompt on Sonnet 4.6 preserves **53% of safety rules after one compaction round and 10% after five**. The authors name this the **Compaction Cliff** and address it with **Knowledge Triage**: classify each line of an agent's knowledge base *by type*, and route each type through its own retention policy. Three deterministic operators implement the triage across the three context-management operations — **TypeCompact** (rewrite in place under per-type fidelity), **TypeDecompose** (partition a topic too large to compact safely, replicating in-scope safety rules across partitions) and **TypeRetrieve** (fetch from external storage with in-scope rules pinned *ahead of* relevance). They release **AgentArtifactCorpus** (396,934 agent configurations from 54,628 public GitHub repositories), the classifier and a reference implementation.
+
+## Progression
+- **prev** [Density-aware Soft Context Compression with Semi-Dynamic Compression Ratio](260326_Density_Aware_Soft_Context_Compression_Semi_Dynamic_Ratio.md) · 260326 — CE-11 differentiates compression ratio by density; this by verbatim-enforceability
+- **prev** [Developing Adaptive Context Compression Techniques for Large Language Models in Long-Running Interactions](260331_Developing_Adaptive_Context_Compression_LLMs_Long_Running_Interactions.md) · 260331 — adaptive compression schedule vs. typed retention policy
+- **prev** [EMBER: Efficient Memory via Budgeted Evidence Retention for Long-Horizon Agents](260604_Paper_EMBER_Efficient_Memory_Budgeted_Evidence_Retention_Long_Horizon_Agents.md) · 260604 — Compaction Cliff differentiates compaction rate by enforceability where EMBER budgets evidence retention
+- **rival** [Decision-Aware Memory Cards: Counterfactual-Inspired Context Selection and Compression for Tool-Using LLM Agents](260606_Paper_Decision_Aware_Memory_Cards_Counterfactual_Inspired_Context_Selection_Compression.md) · 260606 — decision-utility retention vs. type-based retention; an unexercised safety rule has zero decision utility
+- **peer** [SKILL.state: Scalable Long-Horizon Agent Skills](../agent_engineering/260826_Paper_SKILL_State_Scalable_Long_Horizon_Agent_Skills.md) · 260826 · [When "Must" Becomes "Maybe": Constraint Weakening in LLM Agent Workflows](260825_Paper_When_Must_Becomes_Maybe_Constraint_Weakening_In_LLM_Agent_Workflows.md) · 260825

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Semantic Layer Retrieval (spec docs/spec/semantic_layer_retrieval.md) — top-K 설정값 영속화.
+        expression_top_k: prompt + GetTableSchema 에서 expression 노출 시 사용할 top-K.
+        model_top_k:      ModelSelector LLM 에 노출할 model 후보 압축 시 사용할 top-K.
+
+        기본값 20 (spec I5 — 알고리즘/threshold/K 자체는 eval 위에서 결정).
+    -->
+
+    <changeSet id="v1.7.2-add-expression-top-k" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_setting" columnName="expression_top_k"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="expression_top_k" type="INT" defaultValueNumeric="20"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.7.2-add-model-top-k" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quvi_setting" columnName="model_top_k"/></not>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="model_top_k" type="INT" defaultValueNumeric="20"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

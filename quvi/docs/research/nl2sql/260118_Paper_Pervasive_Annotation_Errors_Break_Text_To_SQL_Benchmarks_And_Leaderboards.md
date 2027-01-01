@@ -1,0 +1,26 @@
+# Pervasive Annotation Errors Break Text-to-SQL Benchmarks and Leaderboards
+
+**Source** PVLDB 19(5) 2026 · 2026-01-18 · [original](https://www.vldb.org/pvldb/vol19/p931-jin.pdf) · Tengjun Jin, Yoojin Choi, Yuxuan Zhu, Daniel Kang (University of Illinois, Urbana-Champaign)
+**Difficulty** L4 · **Verdict** CORE
+- **DOI**: 10.14778/3796195.3796206
+- **Code & Data**: https://github.com/uiuc-kang-lab/text_to_sql_benchmarks
+> This is the peer-reviewed PVLDB long version of the earlier CIDR preview. The headline findings (BIRD Mini-Dev **52.8%** / Spider 2.0-Snow **62.8%** error rates; rank correlation collapse to rs=0.32) are unchanged, but the full paper adds the **SAPAR** correction pipeline, a formal function-calling **SAR-Agent** framework, an **ablation study** on correction settings (rs=0.95/0.73/0.59), per-agent CHESS / SFT CodeS-15B case analysis, two released corrected dataset versions, and a Related Work positioning.
+
+## Abstract
+Text-to-SQL benchmarks rely heavily on human annotation during both question construction and answer evaluation, so the validity of those annotations is a precondition for trusting any leaderboard. This paper (i) benchmarks the annotation error rate of two widely used benchmarks — [BIRD (230504)](230504_BIRD_Big_Bench_Large_Scale_Database_Text_to_SQL.md) Mini-Dev and Spider 2.0-Snow — and (ii) corrects a 100-example subset of BIRD Dev to measure how errors propagate into agent performance and rankings. Through expert analysis assisted by an AI reviewer, the authors find error rates of **52.8%** (BIRD Mini-Dev) and **62.8%** (Spider 2.0-Snow). Re-evaluating all 16 open-source agents from the BIRD leaderboard on original vs. corrected subsets yields relative performance changes of **−7% to +31%** and rank changes of **−9 to +9** positions. Crucially, rankings on the uncorrected subset correlate strongly with the full Dev set (Spearman rs=0.85, p=3.26e-5) but only weakly with the corrected subset (rs=0.32, p=0.23) — i.e., the leaderboard largely measures *the ability to match incorrect annotations* rather than SQL-generation quality.
+
+## Progression
+- **prev** [Can LLM Already Serve as A Database Interface? A Big Bench for Large-Scale Database Grounded Text-to-SQL (BIRD)](230504_BIRD_Big_Bench_Large_Scale_Database_Text_to_SQL.md) · 230504 — audits BIRD Mini-Dev annotations (52.8% error rate)
+- **prev** [NL2SQL-BUGs: A Benchmark for Detecting Semantic Errors](250315_NL2SQL_BUGs_Semantic_Error_Benchmark.md) · 250315
+- **next** [Agent-Agnostic Evaluation of SQL Accuracy in Production Text-to-SQL Systems](260430_STEF_Agent_Agnostic_Evaluation_SQL_Accuracy_Production_Text_to_SQL.md) · 260430 — production eval inheriting the trust-the-gold-not-the-leaderboard concern
+- **next** [SynSQL: Synthesizing Relational Databases for Robust Evaluation of Text-to-SQL Systems](260429_SynSQL_Synthesizing_Relational_Databases_Robust_Evaluation_Text_to_SQL.md) · 260429 — same benchmark-reliability problem from the synthetic-data side
+- **next** [Both Ends Count! Just How Good are LLM Agents at "Text-to-Big SQL"?](260225_Both_Ends_Count_Text_to_Big_SQL.md) · 260225
+- **next** [SpotIt+: Verification-based Text-to-SQL Evaluation with Database Constraints](260304_SpotIt_Plus_Verification_Based_Text_to_SQL_Evaluation.md) · 260304
+- **next** [An Efficient and Effective Evaluator for Text2SQL Models on Unseen and Unlabeled Data (FusionSQL)](260308_FusionSQL_Efficient_Evaluator_For_Text2SQL.md) · 260308
+- **next** [MCI-SQL: Text-to-SQL with Metadata-Complete Context and Intermediate Correction](260311_MCI_SQL_Metadata_Complete_Context_And_Intermediate_Correction.md) · 260311
+- **next** [ReViSQL: Achieving Human-Level Text-to-SQL](260320_ReViSQL_Achieving_Human_Level_Text_to_SQL.md) · 260320
+- **next** [ROSE: An Intent-Centered Evaluation Metric for NL2SQL](260414_ROSE_Intent_Centered_Evaluation_Metric_NL2SQL.md) · 260414
+- **next** [NL2SQLBench: A Modular Benchmarking Framework for LLM-Enabled NL2SQL Solutions](260413_NL2SQLBench_Modular_Benchmarking_Framework.md) · 260413
+- **next** [SALUS: Automated Auditing of NL-to-SQL Benchmarks through Weak Supervision of Multi-Agent Output](261004_Paper_SALUS_Automated_Auditing_Of_NL_To_SQL_Benchmarks_Through_Weak_Supervision_Of_Multi_Agent_Output.md) · 261004 — Benchmarks Broken measured annotation error rates by expert audit; SALUS automates the audit with no human ground truth and estimates about 37% on BIRD dev and 27% on Spider
+- **next** [Text-to-SQL Models Make Choices Without Saying So](261103_Paper_Text_To_SQL_Models_Make_Choices_Without_Saying_So.md) · 261103 — Benchmarks Broken measured wrong annotations; SpecBridge separates a valid alternative interpretation from a wrong reference and finds over two in five BIRD answers marked wrong on such questions are right under the other reading
+- **next** [Mind the Trap As LLMs Guess the Data Model: Grain-Aware Guards Against Fan-out in Text-to-SQL and Its Benchmarks](261121_Paper_Mind_The_Trap_As_LLMs_Guess_The_Data_Model_Grain_Aware_Guards_Against_Fan_Out_In_Text_To_SQL_And_Its_Benchmarks.md) · 261121 — adds a new gold-error class: fan-out over-counting, audited against the data rather than by expert review (4.2% of BIRD dev)

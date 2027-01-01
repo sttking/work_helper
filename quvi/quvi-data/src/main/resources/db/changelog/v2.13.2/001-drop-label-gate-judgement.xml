@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        라벨 자동 승격 게이트가 폐기되면서(ADR 0160) 판정이 쓰던 칸들이 죽었다.
+
+        남기는 것은 집계 시그니처 하나다 — 캐시 키(alias)가 의미를 미결정하는지 보는
+        다의성 가드가 그것만 읽는다. 라벨이 옳은지는 이제 아무도 기계로 묻지 않는다.
+
+        지우는 칸: 불변성 점수(score)와 그 사유(reasons), 가중치 재적합용 성분 카운트
+        6종, 그리고 consensus 가 distinct-컨텍스트를 세던 두 해시(obs_hash·q_token_sig).
+        consensus 자체가 사라졌으므로 세는 재료도 남을 이유가 없다.
+
+        quvi_label_gate_config 는 θ/k override 의 거처였다. 판정이 없으니 조절할 값이 없다.
+    -->
+
+    <changeSet id="v2.13.2-drop-quvi_column_label_evidence-judgement-columns" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_column_label_evidence" columnName="score"/>
+        </preConditions>
+        <dropColumn tableName="quvi_column_label_evidence">
+            <column name="score"/>
+            <column name="reasons"/>
+            <column name="obs_hash"/>
+            <column name="q_token_sig"/>
+            <column name="scored_tokens"/>
+            <column name="innocent_tokens"/>
+            <column name="lit_hits"/>
+            <column name="dim_hits"/>
+            <column name="q_hits"/>
+            <column name="redflag_hits"/>
+        </dropColumn>
+    </changeSet>
+
+    <changeSet id="v2.13.2-drop-quvi_label_gate_config" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_label_gate_config"/>
+        </preConditions>
+        <dropTable tableName="quvi_label_gate_config"/>
+    </changeSet>
+
+</databaseChangeLog>

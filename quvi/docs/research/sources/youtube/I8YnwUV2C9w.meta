@@ -1,0 +1,7 @@
+{
+  "title": "The Memory Problem, Baseten | Compile 26",
+  "channel": "Cursor",
+  "upload_date": "2026-06-29T08:30:09-07:00",
+  "description": "Mudith Jayasekara, Charlie O'Neill, and Harry Partridge of Baseten's research team on the memory problem for long-horizon agents: compressing the KV cache to get near-lossless retrieval of relevant context at inference time.\\n\\n00:00 The memory problem\\n03:15 Selection vs. synthesis\\n04:22 Amortization and sparse autoencoders\\n05:38 Compressing the KV cache\\n08:39 Iterative compaction\\n10:41 A compacted cache is an MLP",
+  "url": "https://www.youtube.com/watch?v=I8YnwUV2C9w"
+}

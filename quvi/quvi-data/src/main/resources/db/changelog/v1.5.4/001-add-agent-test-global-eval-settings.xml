@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ============================================================
+         agent-test / workflow-test 화면 상단의 "평가 설정 (Global)" popover
+         값을 user별로 영속화한다. 두 view가 같은 4개 컬럼을 공유한다.
+         - tolerance: 결과 비교 시 허용 오차 (DOUBLE)
+         - ignore_row_order / ignore_column_order / allow_extra_column:
+           비교 옵션 (BooleanIntegerConverter — INT 0/1)
+         ============================================================ -->
+
+    <changeSet id="v1.5.4-add-quvi_setting-agent_test_global_tolerance" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_tolerance"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_tolerance" type="DOUBLE" defaultValueNumeric="0"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.4-add-quvi_setting-agent_test_global_ignore_row_order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_ignore_row_order"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_ignore_row_order" type="INT" defaultValueNumeric="1"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.4-add-quvi_setting-agent_test_global_ignore_column_order" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_ignore_column_order"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_ignore_column_order" type="INT" defaultValueNumeric="1"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="v1.5.4-add-quvi_setting-agent_test_global_allow_extra_column" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <tableExists tableName="quvi_setting"/>
+                <not><columnExists tableName="quvi_setting" columnName="agent_test_global_allow_extra_column"/></not>
+            </and>
+        </preConditions>
+        <addColumn tableName="quvi_setting">
+            <column name="agent_test_global_allow_extra_column" type="INT" defaultValueNumeric="1"/>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

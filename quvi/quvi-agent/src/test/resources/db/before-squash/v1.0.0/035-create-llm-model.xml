@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog logicalFilePath="db/changelog/v1.0.0/035-create-llm-model.xml"
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        공급자에 등록한 모델 하나 — model_nm 은 요청의 model 칸에 나가는 이름, display_nm 은 사람이 고르는 이름. 출력 상한과 모델 창은
+        비면 제품 기본값·공급자 조회를 따른다. 공급자를 지울 때 앱이 그 모델을 먼저 지운다(DB FK 에 기대지 않는다).
+    -->
+    <changeSet id="v1.0.0-create-quring-llm-model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_llm_model"/></not>
+        </preConditions>
+        <createTable tableName="quring_llm_model">
+            <column name="model_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="provider_id" type="VARCHAR(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="model_nm" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="display_nm" type="${quring.human.varchar}(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_tokens" type="INTEGER"/>
+            <column name="context_window_tokens" type="INTEGER"/>
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_llm_model"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-llm-model" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_llm_model"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_llm_model" columnNames="model_id"
+                       constraintName="pk_quring_llm_model"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-llm-model-provider-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_llm_model_provider_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_llm_model_provider_id" tableName="quring_llm_model">
+            <column name="provider_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

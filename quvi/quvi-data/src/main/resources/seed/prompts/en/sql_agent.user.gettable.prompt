@@ -1,0 +1,6 @@
+## Table description
+tables are the tables you can use; joins are the JOIN clauses you can use between them.
+{table_list}
+
+# User Input
+{user_input}

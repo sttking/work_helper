@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 이 대화를 연 바깥 MCP client 의 id. null 은 이 quring 안에서 연 대화. 폭은 quring_mcp_client_grant.client_id 와 같다. -->
+    <changeSet id="v1.1.18-add-quring-session-opened-by-client" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><columnExists tableName="quring_session" columnName="opened_by_client"/></not>
+        </preConditions>
+        <addColumn tableName="quring_session">
+            <column name="opened_by_client" type="VARCHAR(2048)"/>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="quring_session" columnName="opened_by_client"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

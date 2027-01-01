@@ -1,0 +1,725 @@
+/* Semantic Layer 화면 자신의 것 — web_quvi css/pages/semantic-layer.css 가운데 탐색기가 쓰는 규칙을 옮기고, web_quvi 의 변수를
+ * 토큰으로 바꿨다(quring-web 부품이 고른 짝 그대로 — 간격·굵기는 값으로). SQL 칠하기의 코드 테마는 css/sql-theme.css. */
+
+/* 탭 화면의 뿌리 — web_quvi components/topbar.css 의 .tab-content. 높이 고정 flex column 이라 탐색기가 남는 높이를 먹는다. */
+.tab-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sl-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.sl-page__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.5rem 1rem;
+}
+
+/* 탭을 품은 머리줄은 아래 여백을 버린다 — 고른 탭의 밑줄이 머리줄의 선 위에 앉아야 한다. */
+.sl-page__head.tabs-head {
+    padding-bottom: 0;
+}
+
+/* 좁은 화면에서 상세를 열면 상세가 화면 전체를 쓴다(components/explorer.css) — 탭 줄·제목 줄은 목록 걸음의 것이고, 위 한 줄
+ * (‹ 돌아가기)이 이미 "어디서 왔나" 를 말해 경로 맨 앞(탐색기 이름)은 같은 말이라 접는다. */
+@media (max-width: 900px) {
+    .sl-page--detail > .sl-page__head {
+        display: none;
+    }
+
+    .sl-page--detail .sl-crumb > :first-child:not(:last-child),
+    .sl-page--detail .sl-crumb > :first-child:not(:last-child) + span {
+        display: none;
+    }
+
+}
+
+.sl-crumb {
+    margin-bottom: 0.25rem;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+}
+
+.sl-crumb a { color: inherit;
+}
+
+.sl-page-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.sl-page-head__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.sl-page-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.sl-sub {
+    margin: 0.25rem 0 0.75rem;
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+}
+
+.sl-desc {
+    margin: 2px 0 0;
+    font-size: var(--type-caption);
+    line-height: 1.5;
+    color: var(--text-tertiary);
+    overflow-wrap: anywhere;
+}
+
+.sl-desc--lead {
+    margin: 0 0 1rem;
+    font-size: var(--type-body);
+    color: var(--text-primary);
+}
+
+.sl-muted { color: var(--text-tertiary);
+}
+
+.sl-strong { font-weight: 600; color: var(--text-primary);
+}
+
+/* 본문 + 오른쪽 기둥(이웃 그림·가리키는 것). 기둥은 본문보다 좁고(남는 폭을 3:1 로 나눈다), 판 자신의 폭이 두 기준 폭의 합에 못 미치면 한 줄로 쌓는다.
+ * 뷰포트 media query 는 판 앞의 목록 폭을 모르고, 판에 container-type 을 걸면 안의 position:fixed(툴팁)가 판에 갇히므로 flex-wrap 으로 푼다. */
+.sl-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.sl-cols__main,
+.sl-cols__side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.sl-cols__main { flex: 3 1 40rem;
+}
+
+.sl-cols__side { flex: 1 1 17rem;
+}
+
+.sl-card { min-width: 0;
+}
+
+.sl-card + .sl-card,
+.sl-card + .sl-cols,
+.sl-cols + .sl-card { margin-top: 1rem;
+}
+
+.sl-cols .sl-card + .sl-card { margin-top: 0;
+}
+
+.sl-card .admin-table-scroll { max-height: none;
+}
+
+.sl-card--graph { overflow: hidden;
+}
+
+/* 종류 표지 — navigator·참조 목록·칩·그림이 같은 모양을 쓴다(Model 사각, Element 원, Expression 마름모, Join 동그라미,
+ * Semantic Context 둥근 사각 — Skill 은 한 모서리가 각진 채운 꼴, Memory 는 테두리).
+ * 색 — Model 초록, Element 파랑, Join 보라, Expression 주황(--color-amber-500, 큐비의 주황 기준색), Semantic Context 남색.
+ * Join 과 Expression 은 그림에서 나란히 서므로 같은 계열(보라·남색)을 쓰지 않는다. [[인용]] 은 남색 점선이다. */
+.sl-kind {
+    flex: none;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--fill-success);
+}
+
+.sl-kind--column { width: 10px; height: 10px; border-radius: var(--radius-pill); background: transparent; border: 2px solid var(--text-category-blue);
+}
+
+.sl-kind--expression { width: 10px; height: 10px; margin: 0 1px; border-radius: 2px; background: var(--fill-warning); transform: rotate(45deg);
+}
+
+.sl-kind--join { border-radius: var(--radius-pill); background: var(--text-category-purple);
+}
+
+.sl-kind--context { border-radius: 4px; background: var(--text-category-indigo);
+}
+
+.sl-kind--skill { border-radius: 4px 4px 4px 0; background: var(--text-category-indigo);
+}
+
+.sl-kind--memory { width: 10px; height: 10px; margin: 0 1px; border-radius: 4px 4px 4px 0; background: transparent; border: 2px solid var(--text-category-indigo);
+}
+
+.sl-kind--graph { background: transparent; border: 2px solid var(--text-tertiary); border-radius: var(--radius-pill);
+}
+
+.sl-kind--unchecked { width: 10px; height: 10px; border-radius: var(--radius-pill); background: transparent; border: 2px dotted var(--text-tertiary);
+}
+
+/* 참조 목록 — 무엇을 가리키나 / 무엇이 가리키나 */
+.sl-refs { list-style: none; margin: 0; padding: 0;
+}
+
+/* 묶음 머리(Model·Element·…·Semantic Context) — 한 카드 안에서 가리키는 것을 종류별로 나눈다 */
+.sl-refs__section {
+    padding: 0.5rem 1rem 0.25rem;
+    border-top: 1px solid var(--border-line);
+    background: var(--fill-surface-alt);
+    font-size: var(--type-micro);
+    color: var(--text-tertiary);
+}
+
+.sl-refs__section:first-child { border-top: 0;
+}
+
+.sl-refs__section + .sl-refs__item { border-top: 0;
+}
+
+.sl-refs__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--border-line);
+}
+
+.sl-refs__item:first-child { border-top: 0;
+}
+
+.sl-refs__item > .sl-kind { margin-top: 4px;
+}
+
+.sl-refs__main { flex: 1 1 auto; min-width: 0;
+}
+
+.sl-refs__main > a { font-weight: 600; color: var(--text-primary); text-decoration: none;
+}
+
+.sl-refs__main > a:hover { text-decoration: underline;
+}
+
+.sl-refs__via {
+    margin-top: 2px;
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    overflow-wrap: anywhere;
+}
+
+/* 줄어들 수 있어야 flex-wrap 이 산다 — flex:none 이면 상대 Model 이름이 긴 Join 에서 왼쪽 본문이 0px 로 눌린다. */
+.sl-refs__badge { flex: 0 1 auto; min-width: 0; max-width: 50%; justify-content: flex-end; display: inline-flex; flex-wrap: wrap; gap: 4px;
+}
+
+.sl-refs__empty {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: var(--type-body);
+    color: var(--text-tertiary);
+}
+
+/* 참조 칩 — Semantic Layer 의 그 페이지로 가는 링크 */
+.sl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 1px 8px 1px 6px;
+    border: 1px solid var(--border-line);
+    border-radius: var(--radius-pill);
+    background: var(--fill-surface);
+    color: var(--text-primary);
+    font-size: var(--type-caption);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sl-chip:hover { border-color: var(--border-brand);
+}
+
+.sl-chip > span:last-child { overflow: hidden; text-overflow: ellipsis;
+}
+
+.sl-chip .sl-kind { transform-origin: center;
+}
+
+.sl-chip--broken { border-style: dashed; color: var(--text-category-red);
+}
+
+.sl-chips { display: inline-flex; flex-wrap: wrap; gap: 4px;
+}
+
+/* SQL 속 참조 — 분석기가 푼 식별자는 그 Element 로 가는 링크(Model 마다 밑줄 색이 다르다), 판정하지 않은 것은 점선 */
+.sl-sql {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.7;
+}
+
+.sl-ref {
+    --sl-ref-color: var(--border-brand);
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 2px solid var(--sl-ref-color);
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in srgb, var(--sl-ref-color) 12%, transparent);
+}
+
+.sl-ref:hover { background: color-mix(in srgb, var(--sl-ref-color) 28%, transparent);
+}
+
+.sl-ref--m0 { --sl-ref-color: var(--border-brand);
+}
+
+.sl-ref--m1 { --sl-ref-color: var(--text-category-indigo);
+}
+
+.sl-ref--m2 { --sl-ref-color: var(--text-category-purple);
+}
+
+.sl-ref--m3 { --sl-ref-color: var(--text-category-green);
+}
+
+.sl-ref--m4 { --sl-ref-color: var(--border-warning);
+}
+
+.sl-ref--m5 { --sl-ref-color: var(--border-warning);
+}
+
+.sl-ref--unchecked { border-bottom: 2px dotted var(--text-tertiary); background: none; cursor: help;
+}
+
+.sl-row--inactive td { color: var(--text-tertiary);
+}
+
+/* Expression·Join 목록 — 본문을 한 번에 훑는 자리 */
+.sl-sqllist { list-style: none; margin: 0; padding: 0;
+}
+
+.sl-sqllist__item { padding: 0.75rem 1rem; border-top: 1px solid var(--border-line);
+}
+
+.sl-sqllist__item:first-child { border-top: 0;
+}
+
+.sl-sqllist__head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;
+}
+
+.sl-sqllist__sql { margin: 0;
+}
+
+/* `.admin-table td`(300px·nowrap)를 이기려면 부품 선택자 꼴이어야 한다 — 클래스 하나로는 지고 라벨이 잘린다. */
+.admin-table td.sl-cell-name { min-width: 12rem; max-width: 32rem; white-space: normal; overflow-wrap: anywhere;
+}
+
+.sl-cell-name__physical { display: block; margin-top: 2px; font-size: var(--type-caption); color: var(--text-tertiary);
+}
+
+/* 행 링크 앵커가 nowrap·overflow:hidden 이라, 그 안에 선 Physical Table 도 긴 이름이면 … 으로 끝나야 잘린 줄 안다. */
+.row-link > .sl-cell-name__physical { overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 한 항목이 두 줄인 표(Semantic Table Map 의 Semantic Table 목록·Semantic Table 페이지의 Element 표) — 위는 칸들, 아래는 표 폭 전체의
+   설명. 설명이 가장 긴 칸이라 한 칸에 가두지 않는다. 두 줄을 tbody 하나로 묶어 함께 밝히고 그 사이 선은 없앤다. */
+.admin-table .sl-row-group:hover > tr { background-color: var(--fill-hover);
+}
+
+.admin-table .sl-row-group > tr:first-child:not(:last-child) > td { border-bottom: 0;
+}
+
+.admin-table tr.sl-row-group__desc { cursor: default;
+}
+
+.admin-table tr.sl-row-group__desc > td { max-width: none; padding-top: 0; white-space: normal; overflow-wrap: break-word;
+}
+
+.admin-table tr.sl-row-group__desc .sl-desc { margin: 0;
+}
+
+.sl-legend { display: inline-flex; flex-wrap: wrap; gap: 0.75rem;
+}
+
+.sl-legend__item { display: inline-flex; align-items: center; gap: 6px;
+}
+
+.sl-legend__note { gap: 0;
+}
+
+.sl-legend__line { display: inline-block; width: 20px; border-bottom: 2px solid var(--text-category-purple);
+}
+
+.sl-legend__line--ref { border-bottom: 2px dashed var(--border-warning);
+}
+
+.sl-legend__line--cite { border-bottom: 2px dotted var(--text-category-indigo);
+}
+
+.sl-legend__line--hub { width: 16px; height: 10px; border: 1.5px dashed var(--text-tertiary); border-radius: 3px;
+}
+
+/* 교차 — 가로 선이 세로 선을 ⌒ 로 넘는 모양 */
+.sl-legend__line--hop { position: relative; width: 24px; height: 12px; border-bottom: 2px solid var(--text-category-purple);
+    background: linear-gradient(var(--text-category-purple), var(--text-category-purple)) center / 2px 100% no-repeat;
+}
+
+.sl-legend__line--hop::after { content: ''; position: absolute; left: 7px; bottom: -2px; width: 10px; height: 6px; background: var(--fill-surface);
+    border: 2px solid var(--text-category-purple); border-bottom: 0; border-radius: 6px 6px 0 0; box-sizing: border-box;
+}
+
+.sl-legend__line--expression { width: 16px; height: 10px; border: 1px solid color-mix(in srgb, var(--border-warning) 60%, transparent); border-radius: 3px;
+    background: color-mix(in srgb, var(--fill-warning) 14%, var(--fill-surface));
+}
+
+.sl-legend__line--resolved { border-bottom: 2px solid var(--border-brand);
+}
+
+.sl-legend__line--unchecked { border-bottom: 2px dotted var(--text-tertiary);
+}
+
+.sl-legend__line--citation { border-bottom: 1px dashed var(--text-category-indigo);
+}
+
+/* 그래프 그림 (explorer/sl-graph-svg.js) — 노드는 <a> 라 주소로 간다. hover 하면 그 노드와 간선 끝만 밝다. */
+.sl-graph { display: block; max-width: 100%; height: auto; margin: 0 auto; user-select: none;
+}
+
+/* Semantic Table Map 의 판 — 그림은 카메라 transform 으로 확대·이동한다(wireMap). 스크롤바가 없으니 빈 곳을 끌어 옮긴다.
+   높이는 그림 높이와 화면의 70% 중 작은 것 — 아래의 Semantic Table 목록은 지도를 다 지나지 않아도 닿는다. */
+.sl-map { position: relative; min-height: 280px; overflow: hidden; cursor: grab; touch-action: none; outline: none;
+}
+
+.sl-map:focus-visible { box-shadow: inset 0 0 0 2px var(--border-brand);
+}
+
+/* 휠이 확대·축소로 가는 중이다 — 페이지가 안 내려가는 까닭이 보인다 */
+.sl-map--engaged { box-shadow: inset 0 0 0 1px var(--border-brand);
+}
+
+.sl-map--panning,
+.sl-map--panning * { cursor: grabbing !important;
+}
+
+.sl-graph--map { width: 100%; height: 100%; max-width: none; margin: 0;
+}
+
+.sl-map__floor { fill: transparent;
+}
+
+/* 'Join 이름' 을 켜 두었는지 보인다 */
+.sl-card--graph [data-act="map-labels"][aria-pressed="true"] { background: var(--fill-brand-weak); color: var(--text-brand);
+}
+
+.sl-map__zoom { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; background: var(--fill-surface);
+    border: 1px solid var(--border-line); border-radius: var(--radius-control); box-shadow: var(--shadow-raised); overflow: hidden;
+}
+
+.sl-map__zoom button { min-width: 30px; height: 28px; padding: 0 0.5rem; border: 0; background: none; color: var(--text-primary);
+    font-size: var(--type-body); cursor: pointer;
+}
+
+.sl-map__zoom button:hover { background: var(--border-line);
+}
+
+.sl-map__zoom .sl-map__pct { min-width: 52px; font-variant-numeric: tabular-nums; border-left: 1px solid var(--border-line); border-right: 1px solid var(--border-line);
+}
+
+.sl-map__zoom .sl-map__fit { border-left: 1px solid var(--border-line);
+}
+
+/* 미니맵 — 그림이 판보다 클 때만. 파란 네모가 지금 보이는 곳이고, 누르거나 끌면 그리로 간다. */
+.sl-map__mini { position: absolute; right: 0.5rem; bottom: 0.5rem; width: 180px; height: 110px; background: var(--fill-surface);
+    border: 1px solid var(--border-line); border-radius: var(--radius-control); box-shadow: var(--shadow-raised); cursor: pointer; opacity: 0.94;
+}
+
+.sl-map__mini svg { display: block; width: 100%; height: 100%;
+}
+
+/* 미니맵의 그림은 본판의 복제(<use>)라 그 안의 링크가 눌리면 안 된다 — 누름은 미니맵이 받아 그 자리로 간다. */
+.sl-map__mini use { pointer-events: none;
+}
+
+.sl-map__mini .sl-graph__join-tag { display: none;
+}
+
+.sl-map__mini-view { fill: color-mix(in srgb, var(--fill-brand) 10%, transparent); stroke: var(--border-brand); stroke-width: 2; vector-effect: non-scaling-stroke;
+}
+
+.sl-map__drop { fill: color-mix(in srgb, var(--fill-brand) 8%, transparent); stroke: var(--border-brand); stroke-width: 2; stroke-dasharray: 5 4;
+}
+
+.sl-graph__head { fill-opacity: 0.16; stroke: none;
+}
+
+.sl-graph__rule { stroke: var(--border-line); stroke-width: 1;
+}
+
+.sl-graph__label--head { font-weight: 600;
+}
+
+/* Join 이름표 — 자리는 그릴 때 서로·상자와 비켜 정해 두고(mapGeometry), 보이는 것은 Model 에 올렸을 때 그 Model 의 선,
+   선에 올렸을 때 그 선, 'Join 이름' 을 켰을 때 전부. */
+.sl-graph__join-tag { display: none; pointer-events: none;
+}
+
+.sl-graph__join-tag.sl-graph--lit,
+.sl-graph__join-tag--on,
+.sl-graph--labels .sl-graph__join-tag { display: inline;
+}
+
+.sl-graph__join-tag rect { fill: color-mix(in srgb, var(--text-category-purple) 12%, var(--fill-surface)); stroke: var(--text-category-purple); stroke-width: 1;
+}
+
+.sl-graph__join-tag text { font-size: var(--type-caption); font-weight: 600; fill: var(--text-primary);
+}
+
+.sl-graph__join-leader { stroke: var(--text-category-purple); stroke-width: 1; stroke-dasharray: 2 2;
+}
+
+/* Join 선은 그 Join 페이지로 가는 링크 — 투명한 굵은 선이 click 을 받고, 올리면 선이 굵어지며 이름이 선다. */
+.sl-graph__edge-link { cursor: pointer;
+}
+
+.sl-graph__edge-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke;
+}
+
+.sl-graph__edge-link:hover .sl-graph__edge,
+.sl-graph__edge-link:focus-visible .sl-graph__edge { stroke-width: 3.5;
+}
+
+.sl-graph__edge-link:focus-visible .sl-graph__edge { stroke: var(--border-brand);
+}
+
+/* 선이 겹치는 자리 — 흰 테가 아래 선을 끊고 위 선은 ⌒ 로 넘는다. 이어진 것처럼 보이지 않는다. */
+.sl-graph__edge-halo { fill: none; stroke: var(--fill-surface); stroke-width: 6; stroke-linejoin: round;
+}
+
+.sl-graph--map .sl-graph__edge { stroke-width: 1.8; stroke-linejoin: round;
+}
+
+.sl-graph__port { fill: var(--fill-surface); stroke: var(--text-category-purple); stroke-width: 1.5;
+}
+
+/* 상자 안 Expression 칩 — ⇄n 은 n 개 Model 을 딛는 것. 올리면 딛는 다른 Model 로 점선(wireMap). */
+.sl-graph__chip { cursor: pointer;
+}
+
+.sl-graph__chip rect { fill: color-mix(in srgb, var(--fill-warning) 14%, var(--fill-surface)); stroke: color-mix(in srgb, var(--border-warning) 60%, transparent); stroke-width: 1;
+}
+
+.sl-graph__chip:hover rect,
+.sl-graph__chip:focus-visible rect { stroke: var(--text-category-amber); stroke-width: 1.5;
+}
+
+.sl-graph__chip text { font-size: var(--type-caption); fill: var(--text-primary);
+}
+
+.sl-graph__chip .sl-graph__chip-multi { fill: var(--text-warning); font-weight: 600;
+}
+
+.sl-graph__chip-mark { fill: var(--fill-warning);
+}
+
+.sl-graph__chip--more { cursor: default;
+}
+
+.sl-graph__chip--more rect { fill: none; stroke: var(--border-line); stroke-dasharray: 2 2;
+}
+
+.sl-graph__chip--more text { fill: var(--text-tertiary);
+}
+
+.sl-map__x-ref { fill: none; pointer-events: none; stroke-width: 1.8;
+}
+
+.sl-map__x-dot { fill: var(--fill-warning); pointer-events: none;
+}
+
+.sl-graph__node--x-target .sl-graph__box { stroke: var(--border-warning); stroke-width: 2.5;
+}
+
+/* 끌어 옮기는 동안 — 상자 위의 손 모양과 hover 밝히기가 끄는 손을 따라 흔들리지 않게. */
+.sl-graph--dragging,
+.sl-graph--dragging * { cursor: grabbing !important;
+}
+
+/* 선은 놓은 뒤 새 칸 배치로 다시 그린다 — 끄는 동안의 옛 선은 흐리게. */
+.sl-graph--dragging .sl-graph__edge-link,
+.sl-graph--dragging .sl-graph__join-tag { opacity: 0.25;
+}
+
+.sl-graph__edge { fill: none; stroke: var(--text-category-purple); stroke-width: 2;
+}
+
+.sl-graph__edge--ref { stroke: var(--border-warning); stroke-width: 1.5; stroke-dasharray: 4 3;
+}
+
+.sl-graph__edge--cite { stroke: var(--text-category-indigo); stroke-width: 1.5; stroke-dasharray: 1 3;
+}
+
+.sl-graph__edge-label { font-size: var(--type-caption); fill: var(--text-tertiary); paint-order: stroke; stroke: var(--fill-surface); stroke-width: 4px;
+}
+
+.sl-graph__node { cursor: pointer;
+}
+
+.sl-graph__node:focus-visible .sl-graph__box,
+.sl-graph__node:focus-visible .sl-graph__mark { stroke: var(--border-brand); stroke-width: 3;
+}
+
+.sl-graph__box { fill: var(--fill-surface); stroke: var(--border-line); stroke-width: 1.5;
+}
+
+.sl-graph__node:hover .sl-graph__box,
+.sl-graph__node--focus .sl-graph__box { stroke: var(--border-brand); stroke-width: 2.5;
+}
+
+.sl-graph__hub { fill: none; stroke: var(--text-tertiary); stroke-width: 1.5; stroke-dasharray: 3 3;
+}
+
+.sl-graph__stripe { fill: var(--fill-brand);
+}
+
+.sl-graph__stripe--1 { fill: var(--text-category-indigo);
+}
+
+.sl-graph__stripe--2 { fill: var(--text-category-purple);
+}
+
+.sl-graph__stripe--3 { fill: var(--fill-success);
+}
+
+.sl-graph__stripe--4 { fill: var(--fill-warning);
+}
+
+.sl-graph__stripe--5 { fill: var(--fill-warning);
+}
+
+.sl-graph__label { fill: var(--text-primary); font-size: var(--type-caption);
+}
+
+.sl-graph__label--strong { font-weight: 700;
+}
+
+.sl-graph__meta { fill: var(--text-tertiary); font-size: var(--type-caption);
+}
+
+.sl-graph__mark { fill: var(--fill-surface); stroke: var(--text-category-blue); stroke-width: 2;
+}
+
+.sl-graph__node--expression .sl-graph__mark { fill: var(--fill-warning); stroke: none;
+}
+
+.sl-graph__node--join .sl-graph__mark { fill: var(--text-category-purple); stroke: none;
+}
+
+.sl-graph__node--context .sl-graph__mark { fill: var(--text-category-indigo); stroke: none;
+}
+
+.sl-graph__node--focus .sl-graph__mark { stroke: var(--border-brand); stroke-width: 3;
+}
+
+.sl-graph--hovering .sl-graph__node,
+.sl-graph--hovering .sl-graph__chips,
+.sl-graph--hovering .sl-graph__edge,
+.sl-graph--hovering .sl-graph__port,
+.sl-graph--hovering .sl-graph__edge-label,
+.sl-graph--hovering .sl-graph__join-tag { opacity: 0.15; transition: opacity 0.12s;
+}
+
+.sl-graph--hovering .sl-graph--lit { opacity: 1;
+}
+
+/* 인용 칩 안의 종류 표지 — web_quvi components/citation.css */
+.cite .sl-kind { width: 8px; height: 8px; margin-right: 4px; vertical-align: 0; }
+
+/* 경고 상자(Semantic Context 의 깨진 인용·가려진 대상·실리지 않음)와 그 아래 카드 사이. */
+.sl-issues { margin-bottom: 0.75rem; }
+
+/* 접어 둔 설정 한 줄 — 이름과 지금 값이 한 줄에 서고, 누르면 아래로 펼쳐진다. */
+.sl-fold { border-top: 1px solid var(--border-line); }
+.card__header + .sl-fold { border-top: 0; }
+.sl-fold__head { display: flex; align-items: center; gap: 0.625rem; padding: 0.6875rem 1rem; cursor: pointer; list-style: none; font-size: var(--type-body); }
+.sl-fold__head::-webkit-details-marker { display: none; }
+.sl-fold__head::before { content: '\25B8'; font-size: var(--type-caption); color: var(--text-tertiary); }
+.sl-fold[open] > .sl-fold__head::before { content: '\25BE'; }
+.sl-fold__head:hover { background: var(--fill-hover); }
+.sl-fold__head:focus-visible { outline: 2px solid var(--border-brand); outline-offset: -2px; }
+.sl-fold__head > .sl-strong { flex: none; }
+.sl-fold__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-caption); color: var(--text-tertiary); }
+
+/* Masking Exception 표 — 그 묶음을 열지 않는 역할의 칸은 비워 회색으로 둔다.
+ * select 는 칸 폭을 따르고 머리글·값은 줄을 바꾼다 — select 에 최소 폭을 두면 역할 일곱 칸이 1366·1440 폭의 카드를 넘어 오른쪽
+ * 역할이 스크롤 밖에 가려진다. 그래서 값은 두 글자 낱말(기본·원본·가림)로 두고 기본이 무엇인지는 역할 머리글에 적으며, 역할 칸과
+ * select 의 옆 여백을 줄여 1366 폭의 select 에도 낱말이 끝까지 든다. */
+.admin-table.sl-mx th,
+.admin-table.sl-mx td { white-space: normal; }
+.admin-table.sl-mx td { padding-left: 0.5rem; padding-right: 0.5rem; }
+.sl-mx select { padding-left: 0.5rem; padding-right: 0.5rem; }
+.sl-mx td.sl-mx__none { background: var(--fill-surface-alt); color: var(--text-tertiary); text-align: center; }
+
+/* 표 아래 보조 설명 — web_quvi components/form.css 의 .modal__hint. 평문이라 줄바꿈이 서식의 전부다. */
+.modal__hint {
+    font-size: var(--type-caption);
+    color: var(--text-tertiary);
+    margin-top: 0.25rem;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+/* Semantic Context — 항목 페이지(언제 실리나·본문·실리는 곳) */
+.sl-kv {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    margin: 0;
+    font-size: var(--type-body);
+}
+
+.sl-kv dt { color: var(--text-tertiary); }
+.sl-kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.sl-when {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-control);
+    background: var(--fill-category-indigo);
+    color: var(--text-primary);
+    font-size: var(--type-body);
+    line-height: 1.6;
+}
+
+/* markdown 본문 — 인용 칩이 줄 사이에 서므로 줄 간격을 넉넉히 */
+.sl-prose { font-size: var(--type-body); line-height: 1.75; color: var(--text-primary); overflow-wrap: anywhere; }
+.sl-prose h1, .sl-prose h2, .sl-prose h3, .sl-prose h4 { margin: 0.75rem 0 0.25rem; font-size: var(--type-body); font-weight: 600; }
+.sl-prose > :first-child { margin-top: 0; }
+.sl-prose > :last-child { margin-bottom: 0; }
+.sl-prose p { margin: 0 0 0.5rem; }
+.sl-prose ul, .sl-prose ol { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.sl-prose li { margin-bottom: 2px; }
+.sl-prose code { font-family: var(--font-mono); font-size: var(--type-caption); }
+.sl-prose pre { overflow-x: auto; padding: 0.5rem 0.75rem; border-radius: var(--radius-control); background: var(--fill-surface-alt); }
+.sl-prose table { border-collapse: collapse; margin: 0 0 0.5rem; }
+.sl-prose th, .sl-prose td { padding: 2px 0.5rem; border: 1px solid var(--border-line); }
+.sl-prose__plain { white-space: pre-wrap; }
+.sl-sc-line { margin-top: 0.25rem; }
+.sl-sc-missing { color: var(--text-danger); text-decoration: line-through; }

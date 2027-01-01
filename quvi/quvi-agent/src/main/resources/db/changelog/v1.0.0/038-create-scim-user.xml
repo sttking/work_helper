@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        SCIM 이 계정에 준 externalId — IdP 가 그 사람을 부르는 값이다. 계정 표는 quvi-data 의 것이라 이 표에 둔다. 계정을 지우면 줄도
+        지운다(앱이 진다).
+    -->
+    <changeSet id="v1.0.0-create-quring-scim-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="quring_scim_user"/></not>
+        </preConditions>
+        <createTable tableName="quring_scim_user">
+            <column name="user_id" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="external_id" type="${quring.human.varchar}(255)"/>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <rollback>
+            <dropTable tableName="quring_scim_user"/>
+        </rollback>
+    </changeSet>
+    <changeSet id="v1.0.0-pk-quring-scim-user" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><primaryKeyExists tableName="quring_scim_user"/></not>
+        </preConditions>
+        <addPrimaryKey tableName="quring_scim_user" columnNames="user_id"
+                       constraintName="pk_quring_scim_user"/>
+    </changeSet>
+    <changeSet id="v1.0.0-idx-quring-scim-user-external-id" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <not><indexExists indexName="idx_quring_scim_user_external_id"/></not>
+        </preConditions>
+        <createIndex indexName="idx_quring_scim_user_external_id" tableName="quring_scim_user">
+            <column name="external_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

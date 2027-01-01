@@ -1,0 +1,7 @@
+{
+  "title": "I Gave an AI Agent the Keys to My Life (Here's What Happened) — Radek Sienkiewicz (@velvetshark-com)",
+  "channel": "AI Engineer",
+  "upload_date": "2026-05-02T15:00:06-07:00",
+  "description": "An honest look at what happens when a personal AI agent is allowed to operate around the clock. Over months, one permission at a time, it went from reading files to handling email, backing up its own memory at 2am, monitoring its own health, and drafting real business replies. This talk covers the permission creep, the overnight cron ecosystem, self-monitoring and recovery, trust boundaries, and the surprising value of giving an agent a personality that disagrees with its owner.\\n\\nSpeaker info:\\n- https://x.com/velvet_shark\\n- https://www.linkedin.com/in/radeksienkiewicz/\\n- https://github.com/velvetshark\\n\\nTimestamps\\n0:15 Radek's path to OpenClaw\\n2:17 The philosophy of incremental growth and system updates\\n4:51 Integrating the Obsidian knowledge base\\n8:59 Ambient operations and overnight automation\\n11:02 Core job types for the AI agent (Ambient Operations, Attention Filtering, Execution)\\n13:03 Deep dive into specific Discord integration channels\\n14:54 System architecture: LLMs, scripts, and memory management\\n16:28 Challenges: Bad memory, brittle automations, and noisy nodes\\n17:19 Conclusion: Optimizing for the future self",
+  "url": "https://www.youtube.com/watch?v=sJ2jc7leKBk"
+}

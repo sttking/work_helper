@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        label 컬럼 폐기. 학습할 때 timeout 인지 아닌지는 "현재 db_conn 의 execute timeout"
+        기준으로 dynamic 계산해서 engine 으로 넘긴다. db_conn timeout 변경 시 누적 row 가
+        새 기준으로 즉시 reclassify 되도록 stored 값 없앰.
+    -->
+    <changeSet id="v2.0.4-drop-label-from-yaja-execution-result" author="claude">
+        <validCheckSum>9:4e018d4825eb2b0cec5e0d039ea1dda3</validCheckSum>
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="quvi_yaja_execution_result" columnName="label"/>
+        </preConditions>
+        <dropIndex tableName="quvi_yaja_execution_result" indexName="idx_yaja_execution_result_label"/>
+        <dropColumn tableName="quvi_yaja_execution_result" columnName="label"/>
+    </changeSet>
+
+</databaseChangeLog>

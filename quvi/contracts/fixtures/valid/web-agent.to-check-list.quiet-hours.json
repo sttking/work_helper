@@ -1,0 +1,4 @@
+{
+  "items": [{ "sessionId": "c-1", "title": "Branch report", "why": "waiting", "at": 1785000300000 }],
+  "quietHours": { "from": 1784984400000, "to": 1785020400000 }
+}

@@ -1,0 +1,198 @@
+/* 연동 가이드 — 운영 화면에서 여는 긴 안내 창(modal --scroll + __container--xl)의 본문(목차 + 긴 글)과 그 창 하나만 남기는 인쇄. */
+.integration-guide {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.integration-guide__toc {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: var(--type-caption);
+}
+
+.integration-guide__toc a {
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-control);
+  color: var(--text-tertiary);
+  text-decoration: none;
+}
+
+.integration-guide__toc a:hover {
+  background-color: var(--fill-hover);
+  color: var(--text-primary);
+}
+
+.integration-guide__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  line-height: 1.7;
+}
+
+.integration-guide__body p {
+  margin: 0;
+}
+
+.integration-guide__body code {
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--radius-chip);
+  background-color: var(--fill-surface-alt);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.integration-guide__lead {
+  color: var(--text-tertiary);
+}
+
+.integration-guide__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  scroll-margin-top: 0.5rem;
+}
+
+.integration-guide__section + .integration-guide__section {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-line);
+}
+
+.integration-guide__title {
+  margin: 0;
+  font-size: var(--type-heading);
+  font-weight: 600;
+}
+
+.integration-guide__subtitle {
+  margin: 0.25rem 0 0;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+
+.integration-guide__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.integration-guide__list--ordered {
+  list-style: decimal;
+}
+
+.integration-guide__list--check {
+  padding-left: 0;
+  list-style: none;
+}
+
+.integration-guide__list--check > li::before {
+  content: "\2610\00a0";
+  color: var(--text-tertiary);
+}
+
+.integration-guide__code {
+  margin: 0;
+  white-space: pre;
+}
+
+/* 표의 칸은 긴 글이 든다 — 목록 표의 한 줄 자르기를 풀고 위에 맞춘다. 클래스 하나를 더해 admin-table 을 이긴다. */
+.admin-table.integration-guide__table td,
+.admin-table.integration-guide__table th {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  vertical-align: top;
+}
+
+.integration-guide__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.integration-guide__fill-label {
+  color: var(--text-tertiary);
+}
+
+.integration-guide__fill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.integration-guide__state {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-control);
+}
+
+@media (max-width: 900px) {
+  .integration-guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .integration-guide__toc {
+    display: none;
+  }
+}
+
+/* 읽는 사람은 대개 quvi 계정이 없어 운영자가 PDF 로 넘긴다 — 인쇄할 때는 그 창 하나만 종이에 남긴다. */
+@media print {
+  .integration-guide-printing body * {
+    visibility: hidden;
+  }
+
+  .integration-guide-printing .integration-guide-modal--printing,
+  .integration-guide-printing .integration-guide-modal--printing * {
+    visibility: visible;
+  }
+
+  .integration-guide-printing .integration-guide-modal--printing {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    background: none;
+  }
+
+  .integration-guide-modal--printing .modal__container {
+    max-width: none;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .integration-guide-modal--printing .modal__body {
+    overflow: visible;
+    max-height: none;
+  }
+
+  .integration-guide-modal--printing .modal__footer,
+  .integration-guide-modal--printing .modal__close,
+  .integration-guide-modal--printing .integration-guide__toc {
+    display: none;
+  }
+
+  .integration-guide-modal--printing .integration-guide {
+    display: block;
+  }
+}

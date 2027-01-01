@@ -1,0 +1,161 @@
+name: Which images to build
+description: >
+  What the calling run has to build: the images of .github/images.json that belong to its workflow and changed since that
+  workflow's last successful run on this branch. Needs a checkout, and `actions: read` for the lookup.
+inputs:
+  image:
+    description: The one image the workflow builds, when it has only one. Checked against OWN_RUN below.
+    default: ''
+outputs:
+  primary:
+    description: The tag this branch moves - main is latest, release/v3.0 is v3.0.
+    value: ${{ steps.p.outputs.primary }}
+  images:
+    description: A JSON list with one entry per image to build; [] when there is nothing to build.
+    value: ${{ steps.p.outputs.images }}
+runs:
+  using: composite
+  steps:
+    # Only the base commit is needed (diff + its images.json), not the whole history. If the lookup fails or the
+    # commit cannot be fetched (force-push, expired), BASE stays empty and the script below builds everything.
+    - name: Find and fetch the last successful deploy of this branch
+      id: base
+      if: github.event_name == 'push'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        API: ${{ github.api_url }}/repos/${{ github.repository }}/actions/workflows
+        CALLER: ${{ github.workflow_ref }}
+        REF: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import json, os, subprocess, urllib.parse, urllib.request
+        base = ""
+        try:
+            # github.workflow_ref names the calling workflow: <owner>/<repo>/.github/workflows/<file>@<ref>
+            workflow = os.environ["CALLER"].split("@")[0].rsplit("/", 1)[1]
+            q = urllib.parse.urlencode({"branch": os.environ["REF"], "status": "success", "per_page": 1})
+            req = urllib.request.Request(f"{os.environ['API']}/{workflow}/runs?{q}", headers={
+                "Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"})
+            runs = json.load(urllib.request.urlopen(req, timeout=30)).get("workflow_runs", [])
+            if runs:
+                base = runs[0]["head_sha"]
+        except Exception as e:
+            print(f"::warning::could not look up the last successful deploy ({e}); building all")
+        if base and subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", base]).returncode != 0:
+            print(f"::warning::could not fetch {base}; building all")
+            base = ""
+        print("base:", base or "none")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"sha={base}\n")
+        PY
+    - id: p
+      env:
+        REF: ${{ github.ref_name }}
+        EVENT: ${{ github.event_name }}
+        CALLER: ${{ github.workflow_ref }}
+        BASE: ${{ steps.base.outputs.sha }}
+        ONLY: ${{ inputs.image }}
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import json, os, re, shlex, subprocess, sys
+
+        def git(*a):
+            return subprocess.run(["git", *a], capture_output=True, text=True)
+
+        ref, event, before, sha = os.environ["REF"], os.environ["EVENT"], os.environ.get("BASE", ""), os.environ["GITHUB_SHA"]
+        primary = ref[len("release/"):] if ref.startswith("release/v") else "latest"
+
+        MANIFEST = ".github/images.json"
+        # Images built by a run of their own, so that neither waits for the other; deploy.yml builds all the rest. A
+        # quring-web change takes about 4 minutes and must not queue behind a quring-agent build, and control-plane takes
+        # a digest only from a run that succeeded as a whole, so no image waits for quring-agent's tests to be deployable.
+        OWN_RUN = {"quvi-web": "deploy-quring-web.yml", "quvi-agent": "deploy-quring-agent.yml"}
+        WORKFLOW = os.environ["CALLER"].split("@")[0].rsplit("/", 1)[1]
+        NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
+        PATH = re.compile(r"[A-Za-z0-9._/-]+")
+        ARG_KEY = re.compile(r"[A-Z][A-Z0-9_]*")
+        ARG_VAL = re.compile(r"[A-Za-z0-9._:/=-]*")
+
+        def fail(msg):
+            print(f"::error file={MANIFEST}::{msg}")
+            sys.exit(1)
+
+        def safe_path(p, what, name):
+            if not isinstance(p, str) or not PATH.fullmatch(p) or p.startswith("/") or ".." in p.split("/"):
+                fail(f"{name}: {what} {p!r} is not a relative path inside the repository")
+            return p
+
+        def entries(text):
+            return {i.get("name"): i for i in json.loads(text).get("images", [])}
+
+        images = json.load(open(MANIFEST)).get("images", [])
+        seen = set()
+        for i in images:
+            n = i.get("name")
+            if not isinstance(n, str) or not NAME.fullmatch(n) or n in seen:
+                fail(f"bad or duplicate image name {n!r}")
+            seen.add(n)
+            also = i.get("also_as") or []
+            if not isinstance(also, list):
+                fail(f"{n}: also_as must be a list of image names")
+            for a in also:
+                if not isinstance(a, str) or not NAME.fullmatch(a) or a in seen:
+                    fail(f"{n}: bad or duplicate image name {a!r} in also_as")
+                seen.add(a)
+            safe_path(i.get("dockerfile"), "dockerfile", n)
+            safe_path(i.get("context"), "context", n)
+            if not i.get("paths"):
+                fail(f"{n}: paths is empty")
+            for p in i["paths"]:
+                safe_path(p, "path", n)
+            for k, v in (i.get("build_args") or {}).items():
+                if not ARG_KEY.fullmatch(k) or not isinstance(v, str) or not ARG_VAL.fullmatch(v):
+                    fail(f"{n}: build arg {k}={v!r} is not allowed")
+            t = i.get("timeout_minutes", 30)
+            if not isinstance(t, int) or not 1 <= t <= 60:
+                fail(f"{n}: timeout_minutes must be 1..60")
+            test = i.get("test")
+            if test is not None and (not isinstance(test, list) or not test or not all(isinstance(a, str) for a in test)):
+                fail(f"{n}: test must be a non-empty list of strings")
+            if any(c in a for a in test or [] for c in "\r\n"):
+                fail(f"{n}: test must not hold a line break")
+
+        if WORKFLOW != "deploy.yml" and WORKFLOW not in OWN_RUN.values():
+            fail(f"{WORKFLOW} builds no image: OWN_RUN in .github/actions/plan-images does not name it")
+        for n in OWN_RUN:
+            if n not in {i["name"] for i in images}:
+                fail(f"{n} is in OWN_RUN in .github/actions/plan-images but is not an image here")
+        images = [i for i in images if OWN_RUN.get(i["name"], "deploy.yml") == WORKFLOW]
+        only = os.environ["ONLY"]
+        if only and [i["name"] for i in images] != [only]:
+            fail(f"{WORKFLOW} names {only!r}, but OWN_RUN in .github/actions/plan-images gives it {[i['name'] for i in images]}")
+
+        changed, old = None, {}
+        if event == "push" and before and set(before) != {"0"} and git("cat-file", "-e", f"{before}^{{commit}}").returncode == 0:
+            changed = git("diff", "--name-only", before, sha).stdout.split()
+            prev = git("show", f"{before}:{MANIFEST}")
+            old = entries(prev.stdout) if prev.returncode == 0 else {}
+
+        out = []
+        for i in images:
+            n = i["name"]
+            if changed is not None and old.get(n) == i and not any(f.startswith(p) for f in changed for p in i["paths"]):
+                continue
+            out.append({
+                "name": n,
+                "also_as": " ".join(i.get("also_as") or []),
+                "dockerfile": i["dockerfile"],
+                "context": i["context"],
+                "timeout_minutes": i.get("timeout_minutes", 30),
+                "build_args": " ".join(f"--build-arg {k}={v}" for k, v in (i.get("build_args") or {}).items()),
+                "test": shlex.join(i["test"]) if i.get("test") else "",
+            })
+
+        print("build:", ", ".join(o["name"] for o in out) or "nothing",
+              "(all: no usable last successful deploy)" if changed is None else "")
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"primary={primary}\n")
+            f.write(f"images={json.dumps(out, separators=(',', ':'))}\n")
+        PY

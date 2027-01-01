@@ -1,0 +1,12 @@
+# Rethinking the Evaluation of Harness Evolution for Agents
+
+**Source** arXiv preprint · 2026-07-14 · [original](https://arxiv.org/abs/2607.12227) · Yike Wang¹², Huaisheng Zhu¹³*, Zhengyu Hu², Yige Yuan², Zhengyu Chen³, Shakti Senthil², Hannaneh Hajishirzi², Yulia Tsvetkov², Pradeep Dasigi¹, Teng Xiao¹* (¹**Allen Institute for AI**, ²**University of Washington**, ³Independent; *equal contribution)
+**Difficulty** L3 · **Verdict** CORE
+- **Code**: https://github.com/rethinking-harness-evolution
+
+## Abstract
+Existing automatic harness-evolution methods **use unit test cases to search for harness configurations and then report final performance on the same public benchmark**. This protocol raises two fundamental concerns. **First**, harness evolution *is itself an iterative search procedure* that repeatedly evaluates and revises candidates using task feedback — so, as with agentic test-time scaling, it must be compared against **simple task-level search baselines under matched feedback and inference budgets** to determine whether gains come from **improved harness design or from additional search alone**. **Second**, because the search and the final evaluation **share the same benchmark**, reported gains risk **overfitting to that task set**. The paper runs an extensive evaluation against simple test-time-scaling and discovery baselines under comparable budgets, and evaluates evolved harnesses on **held-out tasks**. On **Terminal-Bench 2.1 with GPT-5.4 and Claude Opus 4.6**, **automatic harness evolution does not consistently outperform simple test-time scaling and exhibits limited generalization**. **In the collection this bridges [AA-Attribution-Eval](AGENTS.md) and [AA-CodeBench-ConstructValidity](AGENTS.md) into the forming agent_engineering harness-evolution cluster it directly evaluates.**
+
+## Progression
+- **prev** [Measuring Harness-Induced Belief Divergence in Multi-Step LLM Agents](260705_Paper_Measuring_Harness_Induced_Belief_Divergence_Multi_Step_LLM_Agents.md) · 260705 — the search loop itself invalidates the estimate, where the prior fixes the harness per condition
+- **peer** [Do Agent Optimizers Compound? A Continual-Learning Evaluation on Terminal-Bench 2.0](260715_Paper_Do_Agent_Optimizers_Compound_Continual_Learning_Evaluation_On_Terminal_Bench_2.md) · 260715 · [Evaluating AI Agents Live at the Grounded Reasoning Cup](260818_Blog_Evaluating_AI_Agents_Live_At_The_Grounded_Reasoning_Cup.md) · 260818

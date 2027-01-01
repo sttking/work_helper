@@ -1,0 +1,19 @@
+# Storage Is Not Memory: A Retrieval-Centered Architecture for Agent Recall
+
+**Source** arXiv preprint · 2026-05-06 · [original](https://arxiv.org/abs/2605.04897) · Joshua Adler, Guy Zehavi (Sauron Labs)
+**Difficulty** L3 · **Verdict** CORE
+
+## Abstract
+
+The authors take the position that "extraction at ingestion time is the wrong primitive for agent memory." That is, they point to the irreversible-loss problem that content discarded through summarization·compression before the query is fixed cannot be restored at retrieval time. To solve this, they propose a 6-layer architecture called **True Memory**. This system centers on retrieval rather than a storage schema, and preserves events in verbatim form. The implementation is possible with a single SQLite file (FTS5 lexical index + sqlite-vec dense vectors) + commodity CPU hardware, requiring no external DB, GPU, or cloud service — the Edge tier is ~30M parameters (123 MB fp32) and runs under 1 GB RAM on a Raspberry Pi 4. It reports accuracies of LoCoMo 93.0% (vs. extraction systems Mem0 61.43%, Supermemory 65.39% — though EverMemOS holds the higher 94.48%), LongMemEval 87.8% (vs. RAG-ChromaDB 87.0%), and BEAM-1M 76.6% (vs. Hindsight 73.9%), and the small variance across a **56-configuration** ablation grid (89.9–93.1% full range) suggests the robustness of the architecture itself. The load-bearing diagnostic is a counterfactual: on the 357 LoCoMo questions answered incorrectly, supplying the full context recovered **92%** of them — i.e. the bottleneck is retrieval, not storage.
+
+## Progression
+- **prev** [ReasoningBank: Enabling agents to learn from experience](260421_blog_google_reasoningbank_agents_learn_from_experience.md) · 260421
+- **prev** [RAG is dead, long live agentic retrieval](250529_Blog_llamaindex_rag_is_dead_agentic_retrieval.md) · 250529
+- **next** [MeMo: Memory as a Model](260514_Paper_MeMo_Memory_as_a_Model.md) · 260514
+- **next** [Episodic-Semantic Memory Architecture for Long-Horizon Scientific Agents](260517_Episodic_Semantic_Memory_Architecture_Long_Horizon_Scientific_Agents.md) · 260517
+- **next** [QUMem: Personalized Memory for Query-Conditioned User-State Inference in LLM Agents](260817_Paper_QUMem_Personalized_Memory_For_Query_Conditioned_User_State_Inference_In_LLM_Agents.md) · 260817 — query-time assembly pole, with the query itself decomposed into user-state facets
+- **next** [Just-In-Time Agent Memory with Runtime Agentic Research](260928_Paper_Just_In_Time_Agent_Memory_With_Runtime_Agentic_Research.md) · 260928 — verbatim events + fixed 6-layer query-time pipeline → the query-time work done by a trained multi-step research agent
+- **rival** [Memory is Reconstructed, Not Retrieved: Graph Memory for LLM Agents](260605_Paper_Memory_Is_Reconstructed_Not_Retrieved_Graph_Memory_LLM_Agents.md) · 260605 — Storage ≠ memory; shares the LoCoMo and LongMemEval benchmarks
+- **peer** [MemForest: An Efficient Agent Memory System with Hierarchical Temporal Indexing](260516_MemForest_Efficient_Agent_Memory_System_Hierarchical_Temporal_Indexing.md) · 260516 · [Is Agent Memory a Database? Rethinking Data Foundations for Long-Term AI Agent Memory](260525_Is_Agent_Memory_A_Database_Rethinking_Data_Foundations_Long_Term_AI_Agent_Memory.md) · 260525 · [EvoEmbedding: Evolvable Representations for Long-Context Retrieval and Agentic Memory](260619_Paper_EvoEmbedding_Evolvable_Representations_For_Long_Context_Retrieval_And_Agentic_Memory.md) · 260619 · [Memory Harnesses for Long-Running Research Agents — Stefania Druga, Sakana.ai](260812_Blog_Memory_Harnesses_For_Long_Running_Research_Agents_Stefania_Druga_Sakana.md) · 260812
+- **see also** [Rhythms of Work: Multi-Scale Interpretation of Human Behavioral Traces for Workplace Agents](260903_Paper_Rhythms_Of_Work_Multi_Scale_Interpretation_Of_Human_Behavioral_Traces_For_Workplace_Agents.md) · 260903

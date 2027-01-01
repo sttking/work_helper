@@ -1,0 +1,8 @@
+{
+  "id": 1,
+  "name": "Release notes",
+  "template": "What's new:\n- ",
+  "collectInUpdates": true,
+  "updatedAt": "2026-12-01T01:00:00Z",
+  "updatedBy": "admin1"
+}

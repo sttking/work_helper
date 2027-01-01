@@ -1,0 +1,8 @@
+{
+  "type": "task",
+  "id": "i7",
+  "title": "make build",
+  "state": "run",
+  "parentId": "i3",
+  "kind": "background"
+}

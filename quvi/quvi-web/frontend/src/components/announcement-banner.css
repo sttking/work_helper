@@ -1,0 +1,53 @@
+/* Announcement 배너 — 화면 흐름 밖, 위 가운데에 뜬다. 셸의 배치를 모르는 채로 어느 화면에서나 같은 자리에 서야 해서다. */
+.announcement-banner {
+  position: fixed;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: min(44rem, calc(100vw - 2rem));
+  padding: 0.625rem 0.75rem 0.625rem 1rem;
+  border: 1px solid var(--border-brand-weak);
+  border-radius: var(--radius-control);
+  background: var(--fill-brand-weak);
+  color: var(--text-brand);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--type-body);
+  line-height: 1.5;
+}
+
+.announcement-banner--warning {
+  border-color: var(--border-warning);
+  background: var(--fill-warning-weak);
+  color: var(--text-warning);
+}
+
+/* 운영자가 친 줄바꿈을 그대로 살린다 — 문구는 글자로만 들어가 태그가 없다. */
+.announcement-banner__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.announcement-banner__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 1;
+  padding: 0 0.25rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.announcement-banner__close:hover,
+.announcement-banner__close:focus-visible {
+  opacity: 1;
+}

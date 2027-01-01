@@ -1,0 +1,11 @@
+{
+  "type": "canvasLook",
+  "id": "look-5e6f7a8b",
+  "mode": "control",
+  "actions": [
+    { "action": "click", "qid": "q3" },
+    { "action": "set_value", "qid": "q5", "value": "2026-06" }
+  ],
+  "waitMs": 10000,
+  "state": "answered"
+}

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "type": "userMessage",
+      "id": "i1",
+      "text": "hi"
+    },
+    {
+      "type": "agentMessage",
+      "id": "i2",
+      "text": "hello",
+      "phase": "final"
+    }
+  ]
+}

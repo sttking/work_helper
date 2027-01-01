@@ -1,0 +1,141 @@
+/* 작업창 — 사이드바와 대화 사이의 목록. 여기는 이 판의 배치만, 상태 한 줄은 work-line.css. */
+.work-pane-slot { flex: none; min-height: 0; display: flex; }
+/* 움직이는 동안만 자른다(fold.ts) — 늘 자르면 단추의 툴팁이 잘린다. */
+.work-pane-slot[data-folding] { overflow: clip; }
+.work-pane-button[data-folding] { overflow: clip; white-space: nowrap; }
+
+.work-pane {
+  flex: 0 0 15.5rem;
+  width: 15.5rem;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-line);
+  background: var(--fill-surface);
+}
+
+/* 열면 검색 칸이 작업창 단추가 있던 자리에 선다 — 줄의 높이와 왼쪽 여백은 대화의 머리(chat-pane.css)와, 칸의 높이·아이콘·글자 크기는
+   아래의 .work-pane-button 과 같아야 바뀌는 순간 튀지 않는다. */
+.work-pane__head { flex: none; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: var(--pane-head-height); padding: var(--pane-head-top) 12px 0 1rem; }
+.work-pane__search { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; }
+.work-pane__search > .icon,
+.work-pane__search > svg { position: absolute; left: 13px; width: 1rem; height: 1rem; color: var(--text-tertiary); pointer-events: none; }
+.work-pane__search input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px 0 35px;
+  border: 1px solid var(--border-line);
+  border-radius: var(--radius-pill);
+  background: var(--fill-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-body);
+  outline: none;
+}
+.work-pane__search input:focus { border-color: var(--border-brand); box-shadow: 0 0 0 3px var(--border-brand-weak); }
+
+.work-pane__btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.work-pane__btn:hover { background: var(--fill-hover); color: var(--text-primary); }
+.work-pane__btn svg { width: 1rem; height: 1rem; }
+
+.work-pane__hint { margin: 0; padding: 0 16px 8px; font-size: var(--type-caption); color: var(--text-tertiary); }
+.work-pane__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px 16px 16px; }
+.work-pane__empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 8px; text-align: center; color: var(--text-tertiary); }
+.work-pane__empty p { margin: 0; }
+
+.work-row { position: relative; display: flex; align-items: center; gap: 8px; min-height: 56px; margin-bottom: 4px; padding: 8px 12px; border-radius: var(--radius-control); cursor: pointer; }
+.work-row:hover { background: var(--fill-hover); }
+.work-row.active { background: var(--fill-surface-alt); }
+.work-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+/* 점은 제목 글자 바로 뒤에 선다 — 제목이 넘치면 제목만 줄고 점은 「…」 뒤에 남는다. */
+.work-row__head { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.work-row__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-body); line-height: var(--type-leading-ui); color: var(--text-primary); text-decoration: none; }
+.work-row__title:focus-visible { outline: 2px solid var(--border-brand); outline-offset: 2px; border-radius: var(--radius-chip); }
+.work-row__title--untitled { color: var(--text-tertiary); }
+.work-row--unread .work-row__title { font-weight: 700; }
+/* 찾은 말이 맡긴 일에만 있을 때 서는 한 줄 — 제목과 상태 사이. */
+.work-row__task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--type-caption); line-height: var(--type-leading-ui); color: var(--text-secondary); }
+.work-row__hit { padding: 0 1px; border-radius: var(--radius-chip); background: var(--fill-brand-weak); color: var(--text-brand); font-weight: 600; }
+.work-row__dot { flex: none; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--fill-brand); }
+
+/* 줄의 단추는 손을 올리거나 포커스가 올 때만 자리를 차지한다 — 늘 서 있으면 제목이 줄고 목록이 단추의 기둥으로 읽힌다. 고정한
+   줄은 핀이 남아 왜 위에 있는지 말한다. 점이 있든 없든 단추는 같은 자리에 선다. */
+.work-row__actions { flex: none; display: flex; gap: 2px; }
+.work-row__action {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.work-row__action svg { width: 0.875rem; height: 0.875rem; }
+.work-row:hover .work-row__action,
+.work-row:has(:focus-visible) .work-row__action,
+.work-row__action.is-pinned { display: inline-flex; }
+/* 고정한 줄은 삭제의 자리를 비워 둔다 — 줄에 손을 올려도 핀이 움직이지 않는다. */
+.work-row__action.is-pinned + .work-row__action--delete { display: inline-flex; visibility: hidden; }
+.work-row:hover .work-row__action--delete,
+.work-row:has(:focus-visible) .work-row__action--delete { visibility: visible; }
+.work-row__action:hover { background: var(--fill-surface); color: var(--text-primary); }
+.work-row__action--delete:hover { color: var(--text-danger); }
+.work-row__action.is-pinned { color: var(--text-brand); }
+@media (hover: none) {
+  .work-row__action,
+  .work-row__action.is-pinned + .work-row__action--delete { display: inline-flex; visibility: visible; }
+}
+
+/* 대화 화면 머리의 단추. */
+.work-pane-button {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-pill);
+  /* 입력창과 같은 유리(input.css) — 작은 단추라 그림자는 낮다. */
+  background: linear-gradient(180deg, var(--fill-glass), var(--fill-glass-end));
+  box-shadow: var(--shadow-float-low);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  cursor: pointer;
+}
+.work-pane-button:hover { background: var(--fill-surface); }
+.work-pane-button svg { width: 1rem; height: 1rem; }
+.work-pane-button__dot { position: absolute; top: 0; right: 4px; width: 8px; height: 8px; border-radius: var(--radius-round); background: var(--fill-brand); box-shadow: 0 0 0 2px var(--fill-surface); }
+
+@media (max-width: 767px) {
+  .work-pane { position: fixed; inset: 0; z-index: 25; width: auto; border-right: none; }
+  .work-pane__head { height: auto; padding: 12px 12px 10px 16px; }
+  .work-pane__btn { width: 36px; height: 36px; }
+  .work-pane__search input { height: 36px; }
+  .work-pane__body { padding: 0 12px 16px; }
+}

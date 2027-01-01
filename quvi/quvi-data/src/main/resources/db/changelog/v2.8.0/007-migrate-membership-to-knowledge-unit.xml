@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        구성을 origin 통째에서 지식 단위(clip)로 내린다 — 원본 하나를 그대로 clip 하나로 심어 기존 구성을
+        전부 살린 채 층만 끼워 넣는다. 판정은 여기서 하나도 내리지 않는다: 어느 원본을 몇 개로 쪼갤지는
+        사람이 나중에 SplitOrigin 으로 결정할 일이고, 이 단계는 그 결정을 할 수 있는 자리를 만들 뿐이다.
+        그래서 심는 clip 는 body_hash 가 비어 있다(= 원본 통째, 발췌 사본 없음).
+
+        <sql> 이 아니라 customChange 인 이유: 새 행의 id 를 받아 다음 INSERT 에 써야 하는데
+        NEXTVAL 문법이 dialect 마다 갈린다(ADR 0004). JDBC 로 넣고 다시 읽으면 벤더 중립이다.
+        재실행해도 같은 결과가 되게 짰다(이미 clip 가 있는 origin·이미 옮긴 구성은 건너뛴다).
+    -->
+
+    <changeSet id="v2.8.0-backfill-knowledge-unit-membership" author="claude" runOnChange="false">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_origin"/>
+        </preConditions>
+        <customChange class="com.daquv.quvi.migration.EkKnowledgeUnitBackfillMigration"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <!--
+        옛 조인 테이블을 지운다. 진실이 두 벌이면 어느 쪽이 정본인지 코드마다 갈리므로, 백필 직후
+        같은 실행 안에서 없앤다. 시퀀스도 함께 — 남겨 두면 아무도 안 쓰는 이름이 영구히 남는다.
+    -->
+    <changeSet id="v2.8.0-drop-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_ek_digest_origin"/>
+        </preConditions>
+        <dropTable tableName="quvi_ek_digest_origin"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+    <changeSet id="v2.8.0-drop-seq-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_ek_digest_origin"/>
+        </preConditions>
+        <dropSequence sequenceName="seq_quvi_ek_digest_origin"/>
+        <rollback><empty/></rollback>
+    </changeSet>
+
+</databaseChangeLog>

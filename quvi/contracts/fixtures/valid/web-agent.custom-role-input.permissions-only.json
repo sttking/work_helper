@@ -1,0 +1,3 @@
+{
+  "permissions": ["quring.app.publish", "quring.group-restriction.write"]
+}

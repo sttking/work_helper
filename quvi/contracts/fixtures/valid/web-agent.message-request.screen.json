@@ -1,0 +1,53 @@
+{
+  "text": "is it still waiting?",
+  "clientRequestId": "r4",
+  "screen": {
+    "device": "pc",
+    "view": {
+      "kind": "app",
+      "id": "app-1",
+      "name": "Approvals",
+      "shown": "fullscreen",
+      "state": "Filter: waiting"
+    },
+    "canvas": {
+      "open": false,
+      "tabs": [
+        "outputs/report.html"
+      ],
+      "front": "outputs/report.html",
+      "state": "Page 2"
+    },
+    "cards": [
+      {
+        "kind": "confirmation",
+        "about": "Send the report"
+      }
+    ],
+    "dialog": "Delete the app",
+    "desktop": {
+      "open": [
+        {
+          "about": "The agent wants to run a command on dev1",
+          "conversation": "Deploy",
+          "secondsAgo": 12
+        }
+      ],
+      "ended": [
+        {
+          "about": "The agent wants to write a file on dev1",
+          "conversation": "Deploy",
+          "end": "approved",
+          "secondsAgo": 40
+        }
+      ]
+    },
+    "passedAnswers": [
+      {
+        "id": "turn-0001",
+        "question": "How much did we sell in March?",
+        "secondsAgo": 95
+      }
+    ]
+  }
+}

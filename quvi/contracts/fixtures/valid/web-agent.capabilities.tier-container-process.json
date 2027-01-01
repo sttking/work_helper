@@ -1,0 +1,21 @@
+{
+  "orchestrator": {
+    "adapter": "native",
+    "model": "model-1"
+  },
+  "sandbox": {
+    "tier": "container"
+  },
+  "features": {
+    "subagents": true,
+    "background": false,
+    "attachments": true,
+    "codeExecution": true,
+    "shell": "process",
+    "network": {
+      "search": false,
+      "fetch": false
+    },
+    "ptc": false
+  }
+}

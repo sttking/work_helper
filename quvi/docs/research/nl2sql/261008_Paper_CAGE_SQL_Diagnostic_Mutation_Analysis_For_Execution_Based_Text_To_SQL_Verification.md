@@ -1,0 +1,9 @@
+# CAGE-SQL: Diagnostic Mutation Analysis for Execution-Based Text-to-SQL Verification
+
+**Source** APWeb-WAIM 2026 (LNCS, Web and Big Data) · 2026-10-08 · [original](https://doi.org/10.1007/978-981-92-5696-9_1) · Bochen Wu, Haoyu Gao (Tongji University)
+**Difficulty** L1 · **Verdict** KEEP
+- **Source access**: paywalled LNCS chapter; only the abstract on the Springer page was read (through WebFetch, as the page blocks direct download). Method details and per-mutation-class results are unverified.
+
+## Abstract
+
+Syntactically valid SQL can still be semantically wrong, and CAGE-SQL is an offline diagnostic framework for asking how much of that execution-based verification catches. The authors say explicitly that it is not a deployable verifier. They inject controlled semantic mutations into Spider gold queries and check whether comparing execution results exposes them. The mutation set covers token-level and structure-level errors: aggregation, ranking, DISTINCT removal, boundary conditions, logical connectors, nested conditions, GROUP BY removal, join-key mismatch, join omission and column/table selection mismatch, with schema-aware replacements checked for executability. On the complete executable set, SQL-semantics-aware comparison detects 990 of 1,162 mutations (frequency-weighted 0.852, macro-average 0.815); balanced subsampling over five seeds gives 0.836 ± 0.017. Syntax-only checking catches none of these executable semantic errors, while semantics-aware comparison, which preserves ordering, row multiplicity and SQL result semantics, gives only a modest improvement over naive result comparison. An undetected mutation may be truly equivalent or merely not exposed by the current database instance, so execution-based verification is inherently data-dependent; the authors take this as motivation for counterexample-guided database construction.

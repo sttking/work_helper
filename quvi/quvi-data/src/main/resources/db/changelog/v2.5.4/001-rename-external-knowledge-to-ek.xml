@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        quvi_external_knowledge_* → quvi_ek_* 개명 (EK 테이블 접두사 통일).
+
+        EK 도메인은 v1.10.x 에 `quvi_external_knowledge_*` 로 5개가 생겼고, v1.12.2 부터 신규 테이블은
+        전부 `quvi_ek_*` 로 만들어져 11개가 쌓였다. 같은 도메인이 두 접두사로 갈린 채였다 — 이 changeset
+        이 옛 5개를 다수파 쪽으로 맞춘다. 도메인 개념 이름("External Knowledge")은 그대로다; 바뀌는 건
+        물리 식별자뿐이다.
+
+        제약·인덱스 이름은 <b>이미 대부분 ek_ 형</b>이라 손댈 게 없다. 오히려 옛 5개의 PK 4개
+        (pk_quvi_ek_digest / _digest_origin / _review / _structured_table)는 이미 새 테이블명과 일치해서,
+        이 rename 이 기존 불일치를 해소한다. 잔존 예외 pk_quvi_external_knowledge_origin 만 아래에서 함께
+        개명한다.
+
+        ⚠️ text_store 의 entity_type 은 <b>enum 이름이 문자열로 저장</b>된다. 테이블 rename 과 같은
+        묶음에서 UPDATE 하지 않으면 origin 원문·digest 본문이 전부 고아가 된다 (MIGRATION_YAJA 선례).
+        맨 아래 2개 UPDATE 가 그 짝이다 — 순서상 rename 뒤여도 무관(독립 테이블).
+
+        멱등성: 각 changeset 이 "옛 이름이 아직 존재할 때만" 실행되도록 preConditions + MARK_RAN.
+        이미 새 이름인 환경(신규 배포)에서는 조용히 건너뛴다.
+    -->
+
+    <!-- ── 테이블 rename ───────────────────────────────────────────────── -->
+
+    <changeSet id="v2.5.4-rename-table-ek-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge_origin"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_external_knowledge_origin" newTableName="quvi_ek_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-table-ek-digest" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge_digest"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_external_knowledge_digest" newTableName="quvi_ek_digest"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-table-ek-digest-origin" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge_digest_origin"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_external_knowledge_digest_origin"
+                     newTableName="quvi_ek_digest_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-table-ek-review" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge_review"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_external_knowledge_review" newTableName="quvi_ek_review"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-table-ek-structured-table" author="claude">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="quvi_external_knowledge_structured_table"/>
+        </preConditions>
+        <renameTable oldTableName="quvi_external_knowledge_structured_table"
+                     newTableName="quvi_ek_structured_table"/>
+    </changeSet>
+
+    <!-- ── 시퀀스 rename (엔티티 @SequenceGenerator 와 짝) ──────────────── -->
+
+    <!--
+        liquibase <renameSequence> 는 h2 미지원이고, h2 는 ALTER SEQUENCE … RENAME TO 구문이 없다.
+        그래서 dialect 를 셋으로 가른다 (v2.5.1 predict-timeout→yaja-gate 개명과 동일 패턴):
+          - PostgreSQL/MySQL/MSSQL : ALTER SEQUENCE … RENAME TO  (현재 값 보존)
+          - Oracle                 : RENAME … TO                 (현재 값 보존)
+          - H2                     : drop + create               (테스트 전용 fresh DB 라 값 보존 불필요)
+
+        ⚠️ H2 재생성의 incrementBy 는 <b>50</b> — EK 엔티티가 @SequenceGenerator(allocationSize=50) 이라
+        1 로 만들면 Hibernate 할당 폭과 어긋난다. (v2.5.1 은 allocationSize=1 짜리라 1 이었다.)
+    -->
+
+    <changeSet id="v2.5.4-rename-seq-ek-origin-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_origin"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_origin RENAME TO seq_quvi_ek_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-origin-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_origin"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_external_knowledge_origin TO seq_quvi_ek_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-origin-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_origin"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_ek_origin" columnName="origin_id"/>
+        <dropSequence sequenceName="seq_quvi_external_knowledge_origin"/>
+        <createSequence sequenceName="seq_quvi_ek_origin" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_ek_origin" columnName="origin_id" defaultValueSequenceNext="seq_quvi_ek_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_digest RENAME TO seq_quvi_ek_digest</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_external_knowledge_digest TO seq_quvi_ek_digest</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_ek_digest" columnName="digest_id"/>
+        <dropSequence sequenceName="seq_quvi_external_knowledge_digest"/>
+        <createSequence sequenceName="seq_quvi_ek_digest" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_ek_digest" columnName="digest_id" defaultValueSequenceNext="seq_quvi_ek_digest"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-origin-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest_origin"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_digest_origin RENAME TO seq_quvi_ek_digest_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-origin-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest_origin"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_external_knowledge_digest_origin TO seq_quvi_ek_digest_origin</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-digest-origin-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_digest_origin"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_ek_digest_origin" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_external_knowledge_digest_origin"/>
+        <createSequence sequenceName="seq_quvi_ek_digest_origin" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_ek_digest_origin" columnName="id" defaultValueSequenceNext="seq_quvi_ek_digest_origin"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-review-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_review"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_review RENAME TO seq_quvi_ek_review</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-review-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_review"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_external_knowledge_review TO seq_quvi_ek_review</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-review-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_review"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_ek_review" columnName="review_id"/>
+        <dropSequence sequenceName="seq_quvi_external_knowledge_review"/>
+        <createSequence sequenceName="seq_quvi_ek_review" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_ek_review" columnName="review_id" defaultValueSequenceNext="seq_quvi_ek_review"/>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-structured-table-pg" author="claude" dbms="postgresql,mysql,mariadb">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_structured_table"/>
+        </preConditions>
+        <sql>ALTER SEQUENCE seq_quvi_external_knowledge_structured_table RENAME TO seq_quvi_ek_structured_table</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-structured-table-ora" author="claude" dbms="oracle">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_structured_table"/>
+        </preConditions>
+        <sql>RENAME seq_quvi_external_knowledge_structured_table TO seq_quvi_ek_structured_table</sql>
+    </changeSet>
+
+    <changeSet id="v2.5.4-rename-seq-ek-structured-table-h2" author="claude" dbms="h2,mssql">
+        <preConditions onFail="MARK_RAN">
+            <sequenceExists sequenceName="seq_quvi_external_knowledge_structured_table"/>
+        </preConditions>
+        <dropDefaultValue tableName="quvi_ek_structured_table" columnName="id"/>
+        <dropSequence sequenceName="seq_quvi_external_knowledge_structured_table"/>
+        <createSequence sequenceName="seq_quvi_ek_structured_table" startValue="1" incrementBy="50"/>
+        <addDefaultValue tableName="quvi_ek_structured_table" columnName="id" defaultValueSequenceNext="seq_quvi_ek_structured_table"/>
+    </changeSet>
+
+    <!-- ── PK 제약 이름 개명 (잔존 1개) ────────────────────────────────── -->
+
+    <!--
+        RENAME CONSTRAINT 는 drop 이 아니라 개명이라 이 PK 를 참조하는 FK 들
+        (fk_ek_digest_origin_origin, fk_ek_structured_table_origin …)을 건드리지 않는다.
+        dropPrimaryKey+addPrimaryKey 로 하면 FK 의존성 때문에 with-fk 배포에서만 실패해
+        환경별로 갈리므로 쓰지 않는다 (FK 는 context="with-fk" 로 배포별 토글).
+
+        MySQL 은 PK 제약 이름이 항상 PRIMARY 로 고정이라 이 이름 자체가 존재하지 않는다 → 대상 외.
+    -->
+    <changeSet id="v2.5.4-rename-pk-ek-origin" author="claude" dbms="postgresql,oracle,h2">
+        <preConditions onFail="MARK_RAN">
+            <primaryKeyExists primaryKeyName="pk_quvi_external_knowledge_origin"
+                              tableName="quvi_ek_origin"/>
+        </preConditions>
+        <sql>ALTER TABLE quvi_ek_origin RENAME CONSTRAINT pk_quvi_external_knowledge_origin TO pk_quvi_ek_origin</sql>
+    </changeSet>
+
+    <!-- ── text_store entity_type 값 마이그레이션 (enum 이름이 문자열로 저장됨) ─ -->
+
+    <changeSet id="v2.5.4-migrate-text-store-entity-type-ek-origin" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="EK_ORIGIN"/>
+            <where>entity_type = 'EXTERNAL_KNOWLEDGE_ORIGIN'</where>
+        </update>
+    </changeSet>
+
+    <changeSet id="v2.5.4-migrate-text-store-entity-type-ek-digest-body" author="claude">
+        <update tableName="quvi_text_store">
+            <column name="entity_type" value="EK_DIGEST_BODY"/>
+            <where>entity_type = 'EXTERNAL_KNOWLEDGE_DIGEST_BODY'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

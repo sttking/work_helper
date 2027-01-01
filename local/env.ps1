@@ -7,13 +7,9 @@ $RepoDir  = Split-Path $LocalDir -Parent
 $QuviDir  = Join-Path $RepoDir "quvi"
 $DataDir  = Join-Path $LocalDir "data"
 
-# ── 도구 경로 ──
-if (-not $env:JAVA_HOME) { $env:JAVA_HOME = [Environment]::GetEnvironmentVariable("JAVA_HOME", "Machine") }
-$env:Path = "$env:JAVA_HOME\bin;C:\tools\apache-maven-3.9.16\bin;C:\Program Files\Git\cmd;$env:Path"
-
-# ── .env.local ──
+# ── .env.local (비밀값 + 이 PC 만의 값) ──
 $envFile = Join-Path $LocalDir ".env.local"
-if (-not (Test-Path $envFile)) { throw ".env.local 이 없다: $envFile" }
+if (-not (Test-Path $envFile)) { throw ".env.local 이 없다: $envFile  (SERVER_SETUP.md 5장)" }
 Get-Content $envFile | ForEach-Object {
     $line = $_.Trim()
     if ($line -and -not $line.StartsWith("#") -and $line.Contains("=")) {
@@ -22,8 +18,20 @@ Get-Content $envFile | ForEach-Object {
     }
 }
 
-# ── 공통: DB (로컬 Docker 의 quvi-postgres, 15432) ──
-$env:SPRING_DATASOURCE_URL      = "jdbc:postgresql://localhost:15432/quvi"
+# ── 도구 경로 ── (.env.local 의 JAVA_HOME·MAVEN_HOME 이 있으면 그것을, 없으면 시스템 값·기본 위치)
+if (-not $env:JAVA_HOME) { $env:JAVA_HOME = [Environment]::GetEnvironmentVariable("JAVA_HOME", "Machine") }
+$mavenBin = if ($env:MAVEN_HOME) { "$env:MAVEN_HOME\bin" } else { "C:\tools\apache-maven-3.9.16\bin" }
+$env:Path = "$env:JAVA_HOME\bin;$mavenBin;C:\Program Files\Git\cmd;$env:Path"
+
+# ── 이 PC 만의 값 (.env.local 로 바꾼다) ──
+#   QUVI_DB_URL    = quvi 자체(계정·대화·설정)가 쓰는 PostgreSQL. 기본은 로컬 Docker quvi-postgres(15432)의 quvi DB
+#   QUVI_PUBLIC_URL= 브라우저가 여는 주소. 밖에서 들어오게 열면(Tailscale Funnel 등) https 주소로 바꾼다 — 토큰 발급자(iss)라 틀리면 로그인이 안 된다
+$dbUrl     = if ($env:QUVI_DB_URL)    { $env:QUVI_DB_URL }    else { "jdbc:postgresql://localhost:15432/quvi" }
+$publicUrl = if ($env:QUVI_PUBLIC_URL) { $env:QUVI_PUBLIC_URL.TrimEnd("/") } else { "http://localhost:8030" }
+$isHttps   = $publicUrl.StartsWith("https://")
+
+# ── 공통: DB ──
+$env:SPRING_DATASOURCE_URL      = $dbUrl
 $env:SPRING_DATASOURCE_DRIVER   = "org.postgresql.Driver"
 $env:HIBERNATE_DIALECT          = "org.hibernate.dialect.PostgreSQLDialect"
 $env:HIKARI_SCHEMA              = "public"
@@ -42,14 +50,14 @@ $env:EGRESS_INSECURE_TLS = "false"
 $env:QUVI_PUBLIC_BASE_URL          = "http://localhost:8199"
 $env:QUVI_MCP_SERVER_ENABLED       = "true"
 $env:QUVI_UI_LANGUAGE              = "ko"
-$env:CORS_ALLOWED_ORIGINS          = "http://localhost:8030"
+$env:CORS_ALLOWED_ORIGINS          = if ($publicUrl -eq "http://localhost:8030") { $publicUrl } else { "$publicUrl,http://localhost:8030" }
 $env:QUVI_ATTACHMENT_STAGING_DIR   = Join-Path $DataDir "attachment-staging"
 $env:QUVI_QUVIBOT_WORKSPACE_DIR    = Join-Path $DataDir "data-workspace"
 $env:FEDERATION_DUCKDB_TEMP_DIR    = Join-Path $DataDir "federation-spill"
 $env:QUVI_EVAL_SPILL_DIR           = Join-Path $DataDir "eval-spill"
 $env:QUVI_DB_SOURCE_KEY_DIR        = Join-Path $DataDir "keys"
 # quring-agent 가 사람마다 찍어 주는 JWT 를 quvi-data 의 /mcp/data 가 믿게 한다 (발급자 = QUVI_AGENT_ISSUER_URL, 키는 agent 의 /oauth/jwks)
-$env:QUVI_OAUTH_TRUSTED_ISSUER_URL        = "http://localhost:8030"
+$env:QUVI_OAUTH_TRUSTED_ISSUER_URL        = $publicUrl
 $env:QUVI_OAUTH_TRUSTED_ISSUER_JWKS_URL   = "http://localhost:8020/oauth/jwks"
 $env:QUVI_OAUTH_TRUSTED_ISSUER_USER_CLAIM = "sub"
 $env:QUVI_OAUTH_TRUSTED_ISSUER_ALGORITHMS = "RS256"
@@ -57,8 +65,8 @@ $env:QUVI_OAUTH_TRUSTED_ISSUER_ALGORITHMS = "RS256"
 $env:SERVER_SERVLET_CONTEXT_PATH          = "/"
 
 # ── quring-agent ──
-$env:QUVI_AGENT_ISSUER_URL          = "http://localhost:8030"
-$env:QUVI_AGENT_LOGIN_SECURE_COOKIE = "false"     # http 로컬 개발
+$env:QUVI_AGENT_ISSUER_URL          = $publicUrl
+$env:QUVI_AGENT_LOGIN_SECURE_COOKIE = if ($isHttps) { "true" } else { "false" }   # https 로 열면 쿠키도 secure
 $env:QUVI_AGENT_DEFAULT_LANGUAGE    = "ko"
 $env:QUVI_AGENT_WORKSPACE_DIR       = Join-Path $DataDir "agent-workspace"
 $env:QUVI_AGENT_SANDBOX_TIER        = "none"      # container 로 바꾸면 대화마다 docker 컨테이너를 만든다

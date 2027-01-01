@@ -13,6 +13,7 @@ quring 에 등록: Settings/대화에서 개인 MCP Server 로  http://127.0.0.1
 from __future__ import annotations
 
 import argparse
+import base64
 import fnmatch
 import json
 import os
@@ -39,6 +40,9 @@ TEXT_SUFFIXES = {".md", ".txt", ".java", ".kt", ".py", ".ts", ".tsx", ".js", ".j
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 WRITES = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True)
+# 저장소 안의 파일을 바꾸고 원격에 push 한다 — 되돌리려면 git 이력을 손봐야 하므로 에이전트가 먼저 사람에게 확인하게 destructive 로 표시한다.
+WRITES_REPO = ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True)
+MAX_WRITE_BYTES = 5_000_000
 
 
 @dataclass
@@ -130,10 +134,12 @@ server = MCPServer(
     name="knowledge",
     title="My git knowledge",
     instructions=(
-        "Read-only access to the person's own git repositories (documents, code, notes). "
+        "The person's own git repositories (documents, code, notes). "
         "Start with list_repos, then repo_overview to orient, search to find, read_file to read. "
         "Quote file paths as repo:path so the person can open them. sync pulls the latest commits; "
-        "add_repo clones a new repository. Nothing here writes into the repositories themselves."
+        "add_repo clones a new repository. write_file puts a file the person gave you (or text you wrote for them) "
+        "into a repository, commits and pushes it — only when the person asked to keep something there, and confirm "
+        "the repository and path with them first when either is not obvious."
     ),
 )
 
@@ -311,6 +317,50 @@ def add_repo(name: str, url: str = "", branch: str = "", path: str = "") -> dict
     _save(root, repos)
     result = sync(name)[0] if not path else {"repo": name, "action": "registered", "path": str(r.path)}
     return result
+
+
+@server.tool(annotations=WRITES_REPO, description=(
+    "Write one file into a repository and commit + push it (git pull --ff-only first, so the push lands on the latest "
+    "remote head). path is relative to the repository root, e.g. 'docs/2027-01-meeting.md'; folders are created. "
+    "Give text in content, or a binary file as content_base64 (one of the two). message is the commit subject; omitted, "
+    "a default one names the path. Returns the commit hash and whether the push happened (a repo with no remote url is "
+    "committed only). Refuses to write outside the repository or into .git."))
+def write_file(repo: str, path: str, content: str = "", content_base64: str = "", message: str = "",
+               overwrite: bool = True) -> dict[str, Any]:
+    r = _repo(repo)
+    if bool(content) == bool(content_base64):
+        raise ValueError("give exactly one of content or content_base64")
+    rel = path.strip().replace("\\", "/").lstrip("/")
+    if not rel or rel.split("/")[0] == ".git":
+        raise ValueError("path must be a file path inside the repository, not under .git")
+    target = _safe_rel(r, rel)
+    data = base64.b64decode(content_base64, validate=True) if content_base64 else content.encode("utf-8")
+    if len(data) > MAX_WRITE_BYTES:
+        raise ValueError(f"file is {len(data)} bytes; the limit is {MAX_WRITE_BYTES}")
+    existed = target.exists()
+    if existed and not overwrite:
+        raise ValueError(f"{rel} already exists; pass overwrite=true to replace it")
+    if r.url:
+        # 원격이 앞서 있으면 push 가 거절되므로 먼저 맞춘다. 로컬에 커밋 안 된 변경이 있어도 ff-only 는 그것을 건드리지 않는다.
+        _git(r, "pull", "--ff-only", "--quiet", check=False, timeout=600)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    _git(r, "add", "--", rel)
+    if not _git(r, "status", "--porcelain", "--", rel).strip():
+        return {"repo": r.name, "path": rel, "action": "unchanged", "bytes": len(data)}
+    subject = message.strip() or (("Update " if existed else "Add ") + rel)
+    _git(r, "-c", "user.name=knowledge-mcp", "-c", "user.email=knowledge-mcp@localhost",
+         "commit", "--quiet", "-m", subject, "--", rel)
+    commit = _git(r, "rev-parse", "--short", "HEAD").strip()
+    pushed = False
+    push_error = None
+    if r.url:
+        p = subprocess.run([GIT, "-C", str(r.path), "push", "--quiet"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=600)
+        pushed = p.returncode == 0
+        push_error = None if pushed else (p.stderr.strip() or p.stdout.strip())
+    return {"repo": r.name, "path": rel, "action": "updated" if existed else "added", "bytes": len(data),
+            "commit": commit, "pushed": pushed, **({"push_error": push_error} if push_error else {})}
 
 
 @server.tool(annotations=WRITES, description="Forget a repository (removes it from the list; the clone on disk is kept).")

@@ -37,6 +37,17 @@
 - quvi-web 프론트: Windows 대소문자 충돌 때문에 `host/ToolFrame.tsx`→`ToolFrameView.tsx`, `shell/WorkPane.tsx`→`WorkPaneView.tsx`
 - env 를 비우면(SINGLE_USER·ALLOW_LOOPBACK) 원본 동작으로 돌아간다.
 
+## 스크립트
+| 스크립트 | 하는 일 |
+|---|---|
+| `build.ps1 [data|agent|web]` | 빌드 |
+| `start.ps1 [-NoData] [-NoBridge] [-Hidden]` | 창으로(또는 숨겨서) 띄운다. `.env.local` 의 `QUVI_PG_CONTAINER` 컨테이너를 먼저 켠다 |
+| `stop.ps1` | 8020·8030·8199·8040·8050 의 java/python 만 끈다 |
+| `install-autostart.ps1 [-WithBridge] [-Remove]` | PC 시작 때 `start.ps1 -Hidden` 을 돌리는 예약 작업 (관리자) |
+| `db-dump.ps1` | quvi 자체 DB 를 `.dump` 로 (다른 PC 로 옮길 때) |
+
+`.env.local` 로 바꾸는 값: `QUVI_DB_URL`(quvi 자체 DB), `QUVI_PUBLIC_URL`(브라우저 주소, https 면 secure 쿠키), `QUVI_PG_CONTAINER`, `MAVEN_HOME`, `QUVI_AGENT_XMX`, `QUVI_DATA_XMX`.
+
 ## 알아 둘 것
 - `.ps1` 은 UTF-8 **BOM** 으로 저장한다 (PowerShell 5.1 이 한글 주석을 잘못 읽는다).
 - PC 가 절전에 들어가면 돌던 턴이 시간 초과로 끝난다. 깨운 뒤 같은 대화에서 "계속 진행해줘" 라고 하면 이어진다.

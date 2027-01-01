@@ -25,3 +25,9 @@ quvi/quvi-web/frontend/dist/
 my-db.env
 llm-bridge/queue/
 llm-bridge/done/
+
+# 예전에 실수로 올라갔던 비밀 파일 — 더는 추적하지 않는다 (디스크에는 남는다)
+.env
+front/.env
+front/.env_key
+

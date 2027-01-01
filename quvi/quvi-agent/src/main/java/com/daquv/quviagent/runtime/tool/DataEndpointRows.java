@@ -47,7 +47,10 @@ final class DataEndpointRows implements WorkspaceHtmlData.EndpointSource {
 
     /** endpoint 목록({@code endpoints[].endpointId})을 내는 도구인가. */
     static boolean isListTool(McpToolSpec spec) {
-        return spec.returns("endpoints") && spec.inputSchema().get("required") == null;
+        // quvi-data 의 catalog 는 인자가 없는 도구에도 "required": [] 를 싣는다 — 빈 목록은 없는 것과 같다.
+        Object required = spec.inputSchema().get("required");
+        boolean none = required == null || (required instanceof java.util.Collection<?> c && c.isEmpty());
+        return spec.returns("endpoints") && none;
     }
 
     /** 하나라도 데이터를 바꾸는 endpoint 면 아무것도 부르기 전에 던진다 — 앞선 endpoint 만 돌고 파일이 안 쓰이는 일이 없게. */

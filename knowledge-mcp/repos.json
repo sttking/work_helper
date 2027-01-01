@@ -1,9 +1,6 @@
 {
   "root": "repos",
   "repos": [
-    {
-      "name": "work-helper",
-      "path": "C:\\project\\work_helper"
-    }
+    { "name": "work_helper", "path": "..", "branch": "main" }
   ]
 }

@@ -19,3 +19,7 @@ quvi/**/target/
 quvi/quvi-web/frontend/dist/
 **/node_modules/
 *.log
+
+# llm-bridge: 요청·응답 큐 (대화 내용이 들어 있다)
+llm-bridge/queue/
+llm-bridge/done/

@@ -48,6 +48,13 @@ $env:QUVI_QUVIBOT_WORKSPACE_DIR    = Join-Path $DataDir "data-workspace"
 $env:FEDERATION_DUCKDB_TEMP_DIR    = Join-Path $DataDir "federation-spill"
 $env:QUVI_EVAL_SPILL_DIR           = Join-Path $DataDir "eval-spill"
 $env:QUVI_DB_SOURCE_KEY_DIR        = Join-Path $DataDir "keys"
+# quring-agent 가 사람마다 찍어 주는 JWT 를 quvi-data 의 /mcp/data 가 믿게 한다 (발급자 = QUVI_AGENT_ISSUER_URL, 키는 agent 의 /oauth/jwks)
+$env:QUVI_OAUTH_TRUSTED_ISSUER_URL        = "http://localhost:8030"
+$env:QUVI_OAUTH_TRUSTED_ISSUER_JWKS_URL   = "http://localhost:8020/oauth/jwks"
+$env:QUVI_OAUTH_TRUSTED_ISSUER_USER_CLAIM = "sub"
+$env:QUVI_OAUTH_TRUSTED_ISSUER_ALGORITHMS = "RS256"
+# quvi-data 는 기본이 /v3 아래에 서지만 MCP 주소는 <QUVI_PUBLIC_BASE_URL>/mcp/data 로 알린다 — 앞단 프록시 없이 쓰려고 루트에 세운다
+$env:SERVER_SERVLET_CONTEXT_PATH          = "/"
 
 # ── quring-agent ──
 $env:QUVI_AGENT_ISSUER_URL          = "http://localhost:8030"

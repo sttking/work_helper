@@ -186,7 +186,14 @@ def list_files(repo: str, subdir: str = "", glob: str = "", max_results: int = 5
     files = sorted({f for f in _git(r, *args).splitlines() if f})
     if glob:
         files = [f for f in files if fnmatch.fnmatch(f, glob) or fnmatch.fnmatch(Path(f).name, glob)]
-    return {"repo": r.name, "total": len(files), "files": files[:max_results], "truncated": len(files) > max_results}
+    # 에이전트는 도구 결과를 10만 자쯤에서 자른다 — 그보다 큰 목록은 잘린 JSON 이 되어 쓸모가 없다. 상한을 두고 폴더별 수를 같이 준다.
+    max_results = max(1, min(max_results, 1500))
+    by_dir: dict[str, int] = {}
+    for f in files:
+        head = f.split("/", 1)[0] if "/" in f else "(root)"
+        by_dir[head] = by_dir.get(head, 0) + 1
+    return {"repo": r.name, "total": len(files), "files": files[:max_results], "truncated": len(files) > max_results,
+            "by_top_dir": by_dir, "hint": "narrow with subdir or glob when truncated; repo_overview gives per-folder counts"}
 
 
 @server.tool(annotations=READ_ONLY, description=(
